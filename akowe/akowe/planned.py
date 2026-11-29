@@ -39,7 +39,7 @@ MAX_ITEMS = 16          # planned items checked per chapter
 AI_MAX_ITEMS = 12       # items sent to the AI checker in one call
 MAX_TEXT_CHARS = 60000  # chapter text sent to the AI checker
 LABEL_MAX = 160
-ROUNDS = 1              # fix rounds per chapter inside a Make-a-book run
+ROUNDS = 2              # fix rounds per chapter inside a Make-a-book run (a failed round: the next by another AI)
 MUST_SHOW_BRIEF = 5     # must-show details in one chapter prompt
 NOT_INDEPENDENT = "Reviews are not independent — the same AI wrote and reviewed this"
 

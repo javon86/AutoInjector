@@ -139,7 +139,9 @@ def test_repeats_gestures_phrases_similes_and_the_focus_of_a_stretch():
     rep = hv.repeats(chs)
     g = next(f for f in rep["findings"] if f["kind"] == "gesture" and f["what"] == "jaw tightened")
     assert g["chapters"] == [1, 2, 3] and "3×" in g["message"]
-    assert any(f["kind"] == "phrase" and "counted the boats tied up" in f["what"] for f in rep["findings"])
+    # FILL's sentences are in every chapter word for word: one whole-sentence finding each (round 2, 4.3), not phrases
+    assert any(f["kind"] == "sentence" and "counted the boats tied up" in f["what"] and f["severity"] == "major"
+               for f in rep["findings"])
     assert any(f["kind"] == "phrase" and "restless teeth" in f["what"] for f in rep["findings"])  # the simile
     for f in rep["findings"]:
         for e in f["examples"]:

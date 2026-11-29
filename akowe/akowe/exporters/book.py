@@ -40,6 +40,18 @@ import unicodedata
 SCENE_BREAK = re.compile(r"^\s*(\*\s*\*\s*\*|#)\s*$")
 PLACEHOLDER = re.compile(r"\{([a-z_]*)\}")
 LOGIC_FRONT = ("title_page", "copyright", "toc")
+# 🖋 R-5: the author of a book without a pen name. The contracts want a non-empty author in the publication metadata,
+# so the records carry this; the files never print it (``shown_meta``: no author line, no creator, title-only heads).
+NO_AUTHOR = "No pen name"
+
+
+def shown_meta(meta: dict) -> dict:
+    """The metadata as the files print it: a copy with the author left out ("") when there is no pen name."""
+    out = dict(meta or {})
+    if str(out.get("author") or "").strip() == NO_AUTHOR:
+        out["author"] = ""
+    return out
+
 LOGIC_BACK = ("colophon",)
 # XML 1.0-illegal or non-printing characters removed from all book text (tab/LF/CR are kept and later
 # collapsed as whitespace).
@@ -321,7 +333,7 @@ def build_book(meta: dict, chapters: list[dict], *, title_rules: dict | None = N
         heading = plain_text(clean_text(item["title"]))
         if iid == "title_page":
             blocks = [{"t": "meta", "text": plain_text(line)} for line in clean_text(item["text"]).split("\n")
-                      if plain_text(line)]
+                      if plain_text(line) and plain_text(line) != NO_AUTHOR]  # no pen name: no author line
             sections.append({"id": "front-title_page", "kind": "title_page", "heading": heading,
                              "number": None, "blocks": blocks})
         elif iid == "toc":
@@ -341,10 +353,16 @@ def build_book(meta: dict, chapters: list[dict], *, title_rules: dict | None = N
         iid = item["item_id"]
         sections.append({"id": f"back-{iid}", "kind": "back", "heading": plain_text(clean_text(item["title"])),
                          "number": None,
-                         "blocks": text_blocks(iid, item["text"], "back")})
+                         "blocks": text_blocks(iid, _no_placeholder(item["text"]) if iid in LOGIC_BACK else
+                                               item["text"], "back")})
     if placements:
         place_assets(sections, placements)
-    return {"meta": clean_meta(meta), "sections": sections}
+    return {"meta": clean_meta(shown_meta(meta)), "sections": sections}
+
+
+def _no_placeholder(text: str) -> str:
+    """A derived page's text without the NO_AUTHOR line (the colophon of a book without a pen name)."""
+    return "\n".join(x for x in str(text or "").split("\n") if x.strip() != NO_AUTHOR)
 
 
 def all_anchors(book: dict) -> set[str]:
