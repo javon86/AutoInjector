@@ -833,6 +833,22 @@ function buildReadScript(site, overrides) {
         }
       }
     }
+    // RD-2 (fix 2.1): after a "part of the reply" fix with a saved reader, would the BUILT-IN selectors alone have read
+    // this reply? Only then is the saved one out of date; otherwise it is the reader that works (with help) and must
+    // not be retired (a retired reader left ChatGPT with nothing that reads).
+    let builtinReads = null;
+    if (CFG.OVERRIDE && fragmentFixed && text.trim()) {
+      if (fragmentFixed === "defaults") builtinReads = true;
+      else {
+        builtinReads = false;
+        for (const sel of CFG.DEFAULT_ASSISTANT || []) {
+          const list = qsaOk(sel); if (!list.length) continue;
+          const bt = squash(textOf(list[list.length - 1]));
+          builtinReads = !!bt && bt.indexOf(squash(text)) !== -1;
+          break;
+        }
+      }
+    }
     // For the log when a reply can't be read properly: what the reader landed on.
     let nodeInfo = null;
     if (node && text.trim().length <= 40) {
@@ -902,7 +918,7 @@ function buildReadScript(site, overrides) {
     const rows = rowMode ? { n: rowInfo.rows.length, user: rowInfo.users, assistant: rowInfo.assistants, how: rowInfo.how, waiting: via === "rows-waiting" } : null;
     // 2026-11-12: the saved reply selector itself found this reply (whole) — only that proves a saved reader works
     const overrideHit = !!(CFG.OVERRIDE && overrideOk > 0 && !overrideIgnored && !fragmentFixed && text.trim());
-    return { ok: true, text, generating, stopShown, sendReady, composerEmpty, inputFound, count, fragmentFixed, nodeInfo, rows, overrideIgnored, overrideHit };
+    return { ok: true, text, generating, stopShown, sendReady, composerEmpty, inputFound, count, fragmentFixed, builtinReads, nodeInfo, rows, overrideIgnored, overrideHit };
   })();
   `;
 }

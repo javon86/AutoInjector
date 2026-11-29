@@ -124,7 +124,7 @@ async function main() {
   const calls = [];
   wc.freshChatPage = (script) => {
     if (/new-chat/.test(script)) { calls.push("click"); wc.currentText = ""; wc.replyCount = 0; return { ok: true, clicked: 'button[aria-label="New chat"]' }; }
-    calls.push("check"); return { ok: true, replies: 0, input: true };
+    calls.push("check"); return { ok: true, replies: 0, input: true, markers: 0, users: 0 } /* fix 2.3: the empty chat has no [MSG #] stamps or user rows either */;
   };
   r = await ask(token, "claude", "Plan chapter 2.", "lr-3", "Plan two.");
   assert(r.status === 200 && r.json.text === "Plan two.", "the request is answered");

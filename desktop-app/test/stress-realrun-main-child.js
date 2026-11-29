@@ -39,7 +39,9 @@ async function main() {
   fs.writeFileSync(path.join(userData, "autoinjector-state.json"), JSON.stringify({
     schemaVersion: 1, savedAt: Date.now() - H,
     // the reader ChatGPT's page search learned earlier in the day (as in the log): one block of a reply
-    learnedSelectors: { version: 1, sites: { chatgpt: { assistant: { selector: "div.prose-block", how: "page-search", learnedAt: Date.now() - 2 * H, version: 1 } } } }
+    learnedSelectors: { version: 1, sites: { chatgpt: { assistant: { selector: "div.prose-block", how: "page-search", learnedAt: Date.now() - 2 * H, version: 1 } } } },
+    // the same one-block reader was set aside 20 min ago once before (fix 2.1: the page search must not learn it again)
+    retiredSelectors: { chatgpt: { assistant: { selector: "div.prose-block", source: "learned", retiredAt: Date.now() - 20 * 60000, kind: "fragment", learned: { selector: "div.prose-block", how: "page-search" } } } }
   }));
   require(path.join(__dirname, "..", "main.js"));
   await waitUntil(() => reg("chatgpt") && reg("claude") && reg("gemini") && mockElectron.__ipcHandlers["selfrepair:status"]);
@@ -75,41 +77,43 @@ async function main() {
   await sleep(800); // start-up check-ins settle
   const out = { cycles: [], startLearned: "div.prose-block" };
   let replyNo = 0;
+  const siteLines = (kind) => logLines(kind).filter((l) => l.detail && l.detail.site === "chatgpt");
+  // Part 1 (fix 2.1): two cycles an hour apart, 4 split replies each, read with the learned one-block reader
   for (let cycle = 1; cycle <= 2; cycle++) {
-    const c = { cycle, captured: 0, fragments: 0, retiredAfter: null, lostReply: null, stallMs: null, relearnMs: null, relearned: null, recoveredLostReply: false };
+    const c = { cycle, captured: 0, sent: 0 };
     const retiredBefore = logLines("selector-retired").length;
-    c.stalls0 = logLines("capture-stalled").filter((l) => l.detail && l.detail.site === "chatgpt").length;
-    c.learned0 = logLines("selector-learned").filter((l) => l.detail && l.detail.site === "chatgpt").length;
+    const fragBefore = siteLines("reply-selector-fragment").length;
     for (let i = 0; i < 4; i++) {
-      replyNo++;
+      replyNo++; c.sent++;
       await call("send:compose", { text: `question ${replyNo}`, targets: ["chatgpt"] });
-      const got = await waitUntil(() => transcriptHas(new RegExp(`Answer ${replyNo}, part one`)), 2500);
-      if (got) { c.captured++; continue; }
-      if (logLines("selector-retired").length > retiredBefore) {
-        // the reader was retired: this reply is not read; time the stall and the re-learn
-        const t0 = realNow();
-        c.lostReply = replyNo;
-        c.retiredAfter = c.captured;
-        const stalls0 = c.stalls0;
-        const st = await waitUntil(() => logLines("capture-stalled").filter((l) => l.detail && l.detail.site === "chatgpt").length > stalls0, 8000);
-        c.stallMs = st ? realNow() - t0 : null;
-        const lr = await waitUntil(() => logLines("selector-learned").filter((l) => l.detail && l.detail.site === "chatgpt").length > c.learned0, 15000);
-        c.relearnMs = lr ? realNow() - t0 : null;
-        const learnedNow = logLines("selector-learned").filter((l) => l.detail && l.detail.site === "chatgpt").pop();
-        c.relearned = learnedNow && learnedNow.detail ? learnedNow.detail.selector || null : null;
-        c.stallReason = (logLines("capture-stalled").filter((l) => l.detail && l.detail.site === "chatgpt").pop() || {}).detail;
-        c.stallReason = c.stallReason ? c.stallReason.reason : null;
-        await sleep(1500);
-        c.carryOn = logLines("checkin-continue").filter((l) => l.detail && l.detail.site === "chatgpt").slice(-1).map((l) => ({ sent: l.detail.sent, resent: l.detail.resent }))[0] || null;
-        c.recoveredLostReply = await transcriptHas(new RegExp(`Answer ${replyNo}, part one`));
-        break;
-      }
+      if (await waitUntil(() => transcriptHas(new RegExp(`Answer ${replyNo}, part one`)), 2500)) c.captured++;
     }
-    c.fragmentLogs = logLines("reply-selector-fragment").length;
     c.retiredLog = logLines("selector-retired").slice(retiredBefore).map((l) => l.detail && { selector: l.detail.selector, source: l.detail.source, after: l.detail.after, starts: l.detail.starts });
+    c.fragmentLogs = siteLines("reply-selector-fragment").length - fragBefore;
     c.staleSeen = logLines("selector-stale-seen").map((l) => l.detail && { selector: l.detail.selector, kind: l.detail.kind, starts: l.detail.starts });
     out.cycles.push(c);
-    shift += 61 * 60000; // an hour later (the re-learned reader may then be retired again)
+    shift += 61 * 60000; // an hour later (past the "never retire a selector set in the last hour" rule)
+  }
+  // Part 2: the reader is gone (cleared) — the stall's check-in page search learns the WHOLE turn, not one block, and
+  // not the reader set aside a short while ago (state file: retiredSelectors)
+  {
+    const r = { stalled: false, learned: null, again: null, capturedAfter: false, fragmentAfter: null };
+    await call("selector:clear", { site: "chatgpt", role: "assistant" });
+    const stalls0 = siteLines("capture-stalled").length, learned0 = siteLines("selector-learned").length;
+    replyNo++;
+    await call("send:compose", { text: `question ${replyNo}`, targets: ["chatgpt"] });
+    r.stalled = !!(await waitUntil(() => siteLines("capture-stalled").length > stalls0, 8000));
+    const lr = await waitUntil(() => siteLines("selector-learned").length > learned0, 15000);
+    const ln = siteLines("selector-learned").pop();
+    r.learned = lr && ln ? ln.detail.selector : null;
+    r.again = lr && ln ? !!ln.detail.again : null;
+    await sleep(1500); // the carry-on follow-up settles
+    const frag0 = siteLines("reply-selector-fragment").length;
+    replyNo++;
+    await call("send:compose", { text: `question ${replyNo}`, targets: ["chatgpt"] });
+    r.capturedAfter = !!(await waitUntil(() => transcriptHas(new RegExp(`Answer ${replyNo}, part one`)), 4000));
+    r.fragmentAfter = siteLines("reply-selector-fragment").length - frag0;
+    out.relearn = r;
   }
   const st = await call("selfrepair:status");
   out.finalLearned = st.sites.chatgpt.learned && st.sites.chatgpt.learned.assistant ? st.sites.chatgpt.learned.assistant.selector || st.sites.chatgpt.learned.assistant : null;

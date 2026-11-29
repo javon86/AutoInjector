@@ -1068,7 +1068,7 @@ const relayPolicy = require("./relay-policy");
 const autoHops = relayPolicy.createHopCounter({ max: Number(process.env.AUTOINJECTOR_MAX_AUTO_HOPS) || relayPolicy.DEFAULT_MAX_AUTO_HOPS });
 // TR-07 / TR-03: one honest status per AI pane, from proven sends + captures.
 const { createPaneHealth } = require("./pane-health");
-const paneHealth = createPaneHealth({ sites: SITE_IDS, stallMs: Number(process.env.AUTOINJECTOR_STALL_MS) || undefined });
+const paneHealth = createPaneHealth({ sites: SITE_IDS, stallMs: Number(process.env.AUTOINJECTOR_STALL_MS) || undefined, writingQuietMs: Number(process.env.AUTOINJECTOR_WRITING_QUIET_MS) || undefined });
 let lastHealthJson = "";
 function broadcastHealth() {
   const snap = paneHealth.snapshot();
@@ -4550,13 +4550,20 @@ async function pollSite(site) {
     // 2026-11-09: a "part of the reply" fix with NO saved reply selector is the reader's own job (the page split one
     // reply over several blocks) — never blamed on a saved selector (the log's Gemini warning at every start).
     const savedReader = !!effectiveOverrides(site).assistant;
-    if (res && res.ok) lastReadFlags[site] = { ignored: !!res.overrideIgnored, fragment: !!res.fragmentFixed && savedReader, hit: typeof res.overrideHit === "boolean" ? res.overrideHit : undefined };
+    // RD-2 (fix 2.1): a "part of the reply" fix says the saved reader is out of date only when the BUILT-IN reader
+    // alone reads this reply (res.builtinReads). Otherwise (e.g. climbing from the saved reader's block to the whole
+    // turn while the built-in selectors match nothing) it is the saved reader working with help — that used to count
+    // as a failure, so a reader that read every reply was retired and left nothing that reads.
+    // "ignored" (the saved one found nothing) counts only when the built-in reader really read text.
+    const builtinFragment = !!res && !!res.fragmentFixed && savedReader && res.builtinReads === true;
+    const helpedFragment = !!res && !!res.fragmentFixed && savedReader && res.builtinReads !== true;
+    if (res && res.ok) lastReadFlags[site] = { ignored: !!res.overrideIgnored && !!String(res.text || "").trim(), fragment: builtinFragment, helped: helpedFragment, hit: typeof res.overrideHit === "boolean" ? res.overrideHit || helpedFragment : undefined };
     if (res && res.overrideIgnored && !overrideIgnoredWarned[site]) {
       overrideIgnoredWarned[site] = true;
       try { noteStaleThisStart(site, "assistant", "ignored"); } catch (_) {}
       logEvent("reply-selector-ignored", { site, selector: effectiveOverrides(site).assistant || null, severity: "warn", note: `the saved reply selector finds no reply of ${siteLabel(site)}'s (nothing, only your own messages, or the sidebar) — reading with the built-in reader instead; if this keeps happening AutoInjector stops using it by itself.` });
     } else if (res && res.ok && !res.overrideIgnored && overrideIgnoredWarned[site] && res.text) overrideIgnoredWarned[site] = false;
-    if (res && res.fragmentFixed && savedReader && !fragmentWarned[site]) {
+    if (builtinFragment && !fragmentWarned[site]) {
       fragmentWarned[site] = true;
       try { noteStaleThisStart(site, "assistant", "fragment"); } catch (_) {}
       logEvent("reply-selector-fragment", { site, selector: effectiveOverrides(site).assistant || null, severity: "warn", note: "the saved reply selector only reads part of each reply; using the whole reply instead — if this keeps happening AutoInjector stops using it by itself" });
@@ -9596,13 +9603,23 @@ async function selfRepairMakeWay(site, token) {
   }
   return how;
 }
-function selfRepairSaveLearned(site, role, selector, how) {
+// RD-2 (fix 2.1): the page search learned THE SAME reader that had just been retired, and an hour later it was
+// retired again (a ~30 min outage per cycle). A reader retired in the last RELEARN_AVOID_MS is skipped by the page
+// search while anything else fits; when nothing else does it is learned again, and the log says so.
+const RELEARN_AVOID_MS = Number(process.env.AUTOINJECTOR_RELEARN_AVOID_MS) || 6 * 3600e3;
+function selfRepairAvoidSelectors(site, role) {
+  const b = (state.retiredSelectors[site] || {})[role];
+  return b && b.selector && Date.now() - (Number(b.retiredAt) || 0) < RELEARN_AVOID_MS ? [b.selector] : [];
+}
+function selfRepairSaveLearned(site, role, selector, how, extra) {
   if (!SITES[site] || !LEARNED_ROLES.has(role)) return false;
   const sel = String(selector || "").trim();
   if (!sel || sel.length > 300 || badRoleSelector(role, sel)) return false;
   state.learnedSelectors[site] = { ...(state.learnedSelectors[site] || {}), [role]: { selector: sel, how: String(how || "learned").slice(0, 20), learnedAt: Date.now(), version: selfRepairLib.LEARNED_VERSION } };
   saveStateDebounced();
-  logEvent("selector-learned", { site, role, how, selector: sel });
+  const again = selfRepairAvoidSelectors(site, role).includes(sel);
+  logEvent("selector-learned", { site, role, how, selector: sel, again: again || (extra && extra.again) ? true : undefined,
+    note: again ? `${siteLabel(site)}'s page search found only the ${ROLE_WORDS[role] || role} that was set aside a short while ago, so it is used again (nothing else on the page fits)` : undefined });
   return true;
 }
 const SELF_REPAIR_SAY = {
@@ -9721,6 +9738,7 @@ const selfRepair = selfRepairLib.createSelfRepair({
   // saved Send button that isn't on the page any more is dropped (PC test 2026-10-28)
   sendWorks: (s, how) => teachSendWorks(s, how),
   saveLearned: selfRepairSaveLearned,
+  avoidSelectors: selfRepairAvoidSelectors, // fix 2.1: a reader retired a short while ago is not learned again
   // P38 🔢: what the number teach learned is SAVED like a 🎯 Save (per site, versioned)
   savePick: (s, role, selector, how) => {
     if (!SITES[s] || !PICK_ROLES_ALL.includes(role)) return false;
@@ -9832,8 +9850,16 @@ ipcMain.handle("selfrepair:settings", (_evt, payload) => {
 // (unless the site said the chat is full — then it can't be used anyway).
 const FRESH_CHAT_CLICK_SETTLE_MS = Number(process.env.AUTOINJECTOR_FRESH_CHAT_SETTLE_MS) || 2500;
 const freshChatHeldSaid = {}; // site -> the hold already logged (said once per hold)
+// RD-4-c (fix 2.2): "a reply is owed" (state.waiting) holds the fresh chat only as long as it holds a check-in
+// (CHECKIN_OWED_MS, as in selfRepairBusy): a reply that was never read leaves state.waiting true for ever, and the
+// fresh chat was held "busy" while the chat grew to ~400 000 characters.
+function freshChatWaiting(site) {
+  if (!state.waiting[site]) return false;
+  const since = Number(state.waitingSince[site]) || 0;
+  return !since || Date.now() - since < CHECKIN_OWED_MS;
+}
 function freshChatBusy(site) {
-  return !!(state.generating[site] || state.stopShown[site] || state.waiting[site] || sendQueues[site] || chatImageHolds(site));
+  return !!(state.generating[site] || state.stopShown[site] || freshChatWaiting(site) || sendQueues[site] || chatImageHolds(site));
 }
 function freshChatUserAt(site) { return Math.max(lastUserInputAt[site] || 0, relayConvoAt[site] || 0); }
 function freshChatForget(site) {
@@ -9863,11 +9889,17 @@ async function startFreshChatNow(site) {
   const ov = effectiveOverrides(site);
   const assistant = [ov.assistant].concat(sel.ASSISTANT_CANDIDATES || []).filter(Boolean);
   const input = [ov.input].concat(sel.INPUT_CANDIDATES || []).filter(Boolean);
+  // RD-4-b (fix 2.3): "empty" is proven by a change — the user's rows and the [MSG #] stamps gone, or a new address
+  // with fewer stamps — not by reply selectors that may match nothing on this page.
+  let users = [];
+  try { users = Array.from(new Set([ov.user].concat(selfRepairLib.altsFor(site, "user")).filter(Boolean))); } catch (_) {}
+  let urlBefore = "";
+  try { urlBefore = String(view.webContents.getURL() || ""); } catch (_) {}
   const click = await selfRepairRunPage(site, freshChatMod.buildNewChatScript(site));
   if (click && click.ok && click.clicked) {
     await new Promise((r) => setTimeout(r, FRESH_CHAT_CLICK_SETTLE_MS));
-    const chk = await selfRepairRunPage(site, freshChatMod.buildFreshCheckScript(assistant, input));
-    if (chk && chk.ok && chk.replies === 0 && chk.input) { freshChatForget(site); return { ok: true, how: "button" }; }
+    const chk = await selfRepairRunPage(site, freshChatMod.buildFreshCheckScript(assistant, input, users));
+    if (freshChatMod.freshCheckPassed({ ok: true, url: urlBefore, markers: click.markers }, chk)) { freshChatForget(site); return { ok: true, how: "button" }; }
   }
   const r = await selfRepairReload(site, { home: true, why: "fresh-chat" });
   return { ok: !!(r && r.ok), how: "address" };

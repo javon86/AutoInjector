@@ -191,7 +191,8 @@ async function makeRig(o) {
     options: Object.assign({ intervalMs: 20 * MIN, pollStepMs: 1000, reloadSettleMs: 4000, unfreezeWaitMs: 3000 }, o.selfRepair || {})
   });
   // main.js akoweFreshChatIfDue / startFreshChatNow (9844-9890)
-  const freshChatBusy = (s) => !!(sims[s].generating || sims[s].waiting || sims[s].sending);
+  // fix 2.2 (main.js freshChatWaiting): "a reply is owed" holds the fresh chat only CHECKIN_OWED_MS, as in selfRepairBusy
+  const freshChatBusy = (s) => !!(sims[s].generating || (sims[s].waiting && (!sims[s].waitingSince || now() - sims[s].waitingSince < CHECKIN_OWED_MS)) || sims[s].sending);
   const heldSaid = {};
   async function akoweFreshChatIfDue(s, ct, book) {
     if (book) freshChat.noteBook(s, book);
@@ -203,13 +204,16 @@ async function makeRig(o) {
     delete heldSaid[s];
     const sim = sims[s];
     const ov = effectiveOverrides(s);
+    const urlBefore = URLS[s];
     const click = await runScript(freshChatMod.buildNewChatScript(s), sim.doc);
     let how = "address", ok = true;
     if (click && click.ok && click.clicked) {
       if (sim.o.newChatWorks) { sim.history = []; sim.chatChars = 0; sim.build(); }
       await clock.sleep(2500);
-      const chk = await runScript(freshChatMod.buildFreshCheckScript([ov.assistant].concat(SITES[s].ASSISTANT_CANDIDATES).filter(Boolean), SITES[s].INPUT_CANDIDATES), sim.doc);
-      if (chk && chk.ok && chk.replies === 0 && chk.input) { how = "button"; sim.lastCapturedRaw = null; }
+      // main.js startFreshChatNow (fix 2.3): "0 replies + a message box" AND a positive sign of a new chat
+      const users = Array.from(new Set([ov.user].concat(SR.altsFor(s, "user")).filter(Boolean)));
+      const chk = await runScript(freshChatMod.buildFreshCheckScript([ov.assistant].concat(SITES[s].ASSISTANT_CANDIDATES).filter(Boolean), SITES[s].INPUT_CANDIDATES, users), sim.doc);
+      if (freshChatMod.freshCheckPassed({ ok: true, url: urlBefore, markers: click.markers }, chk)) { how = "button"; sim.lastCapturedRaw = null; }
     }
     if (how === "address") { sim.reloads++; sim.homeReloads++; sim.history = []; sim.chatChars = 0; sim.build(); ev("reload", { site: s, by: "fresh-chat", home: true }); }
     freshChat.reset(s);
@@ -430,12 +434,17 @@ async function rd2() {
   const r = await runChild();
   if (r.error) { assert(false, `main.js child: ${r.error}`); result("RD-2-a", "learned reader flip-flop in the real main.js", "❌", `child failed: ${r.error}`, null); }
   else {
-    const c1 = r.cycles[0] || {}, c2 = r.cycles[1] || {};
-    assert(c1.retiredLog && c1.retiredLog.length === 1 && c1.retiredLog[0].after === 3, `the learned "div.prose-block" (it reads each reply via its 'climb' fix) is retired after ${c1.retiredAfter} fragment reads ("${c1.retiredLog && c1.retiredLog[0] && c1.retiredLog[0].selector}")`);
-    assert(c1.stallReason && /matches nothing/.test(c1.stallReason), `the next reply is not read: capture-stalled "${c1.stallReason}"`);
-    assert(c1.relearned === "div.prose-block" && c2.relearned === "div.prose-block" && c2.retiredLog && c2.retiredLog.length === 1, `the check-in's page search learns THE SAME selector again, and an hour later it is retired again (cycle 2: retired after ${c2.retiredAfter} reads)`);
-    result("RD-2-a", "the REAL main.js: a learned reader that reads replies only through its fragment fix", "⚠️",
-      `selector-learned "div.prose-block" (page-search, from a one-block check-in answer) reads every split reply only through the reader's 'climb' fix → counted as a failure ("reply-selector-fragment") → retired after 3 replies ("the built-in one works" — it does not: it matches nothing) → the next reply is unreadable (capture-stalled "matches nothing") → the stall's check-in re-learns the SAME selector by page search → an hour later it is retired again (cycle 2 after ${c2.retiredAfter} reads). The lost user reply was re-sent by the carry-on follow-up (${c1.carryOn ? c1.carryOn.resent : "-"}); an Akọwe request gets no such help (see RD-2-b).`,
+    // fix 2.1: a reply read through the reader's 'climb' fix (the built-in selectors alone read nothing) counts as the
+    // saved reader WORKING; a reader is retired only when the built-in one really reads the reply.
+    const cs = r.cycles || [];
+    const sent = cs.reduce((n, c) => n + (c.sent || 0), 0), got = cs.reduce((n, c) => n + (c.captured || 0), 0);
+    const retired = cs.reduce((n, c) => n + ((c.retiredLog || []).length), 0), frag = cs.reduce((n, c) => n + (c.fragmentLogs || 0), 0);
+    const rl = r.relearn || {};
+    const okKeep = assert(retired === 0 && got === sent && sent === 8, `the learned "div.prose-block" reads every split reply through its 'climb' fix and is kept: ${got} of ${sent} replies read in two cycles an hour apart, retired ×${retired}, "reply-selector-fragment" ×${frag}`);
+    const okLearn = assert(rl.learned && /:has\(/.test(rl.learned) && rl.learned !== "div.prose-block" && rl.again === false, `with the reader cleared, the stall's check-in page search learns the WHOLE turn ("${rl.learned}"), not the one-block reader set aside 20 min earlier (again=${rl.again})`);
+    const okRead = assert(rl.capturedAfter && rl.fragmentAfter === 0, `…and the next split reply is read with it, no fragment fix needed (captured=${rl.capturedAfter}, fragment warnings ${rl.fragmentAfter})`);
+    result("RD-2-a", "the REAL main.js: a learned reader that reads replies only through its fragment fix", okKeep && okLearn && okRead ? "✅" : "⚠️",
+      `the learned "div.prose-block" read ${got} of ${sent} split replies (through the reader's 'climb' fix) over two cycles an hour apart and was retired ×${retired} — a fix the built-in reader could not have made counts as the saved reader working. With the reader cleared, the next reply stalled (${rl.stalled ? "capture-stalled" : "no stall?"}) and the check-in's page search learned the whole turn ("${rl.learned}") instead of the one block it had set aside before; the next reply was ${rl.capturedAfter ? "read whole" : "NOT read"}.`,
       null, { child: r });
   }
 
@@ -449,7 +458,9 @@ async function rd2() {
       rig.hooks.onCapture = (s, res) => {
         const l = rig.sims[s].learned.assistant;
         if (!l) return;
-        if (res && res.fragmentFixed) {
+        // main.js lastReadFlags / markCaptured (fix 2.1): a fix counts against the saved reader only when the
+        // built-in reader alone reads the reply (res.builtinReads), or the saved one found nothing (overrideIgnored)
+        if (res && ((res.fragmentFixed && res.builtinReads === true) || (res.overrideIgnored && String(res.text || "").trim()))) {
           streak.n++;
           if (streak.n >= 3 && rig.now() - l.learnedAt >= H) { delete rig.sims[s].learned.assistant; streak.n = 0; rig.ev("selector-retired", { site: s, selector: l.selector, after: 3 }); }
         } else streak.n = 0;
@@ -472,12 +483,11 @@ async function rd2() {
       const failedReqs = new Set(reqs.filter((x) => x.c === "c1" && !x.ok).map((x) => x.i)).size;
       const total = (rig.now() - t0) / MIN;
       const yields = rig.log.filter((e) => e.site === "chatgpt" && e.kind === "yield").length;
-      if (id !== "RD-2-d") assert(retired >= 1 && learned >= 1, `flip-flop: retired ×${retired}, re-learned ×${learned} in ${fmt(total / 60)} h (${seq.join(", ")})`);
-      else assert(retired >= 1 && learned === 0 && failedReqs >= 3, `back to back: retired ×${retired}, never re-learned (a check-in made way for Akọwe ${yields}×), ${failedReqs} of ${nReq} requests failed`);
-      result(id, `…the same flip-flop while ${label}`, "⚠️",
-        id !== "RD-2-d"
-          ? `in ${fmt(total / 60)} h, ${nReq} requests: ${seq.join(" → ")} (minutes). ${timeouts.length} tries timed out (${failedReqs} requests failed both tries), ${fmt(lostMin)} min lost. Each retire costs the next ChatGPT request ~20 min (first try) + ~10 min (the retry) before the stall's check-in may run; the page search then learns the SAME fragment selector, which is retired again an hour (3 replies) later.`
-          : `${seq[0] || "retired ?"} min and never re-learned: the check-in queued by every stall started in the short gaps but made way for Akọwe's next request ${yields}× (selfRepairMakeWay). ${failedReqs} of ${nReq} requests failed both tries, ${fmt(lostMin)} min lost in ${fmt(total / 60)} h — the reader stays dead as long as Akọwe keeps ChatGPT busy.`,
+      const kept = assert(retired === 0 && timeouts.length === 0, `the learned one-block reader is kept and reads every reply (retired ×${retired}, re-learned ×${learned}; ${timeouts.length} tries timed out, ${nReq} requests in ${fmt(total / 60)} h${seq.length ? `: ${seq.join(", ")}` : ""})`);
+      result(id, `…the same reader while ${label}`, kept ? "✅" : "⚠️",
+        kept
+          ? `in ${fmt(total / 60)} h, ${nReq} requests: every reply read through the reader's 'climb' fix, the learned reader never retired (fix 2.1: a fix the built-in reader could not have made counts as the saved one working), no try timed out.`
+          : `in ${fmt(total / 60)} h, ${nReq} requests: ${seq.join(" → ") || "-"} (minutes). ${timeouts.length} tries timed out (${failedReqs} requests failed both tries), ${fmt(lostMin)} min lost${yields ? `; a check-in made way for Akọwe ${yields}×` : ""}.`,
         lostMin, { retired, learned, timeouts: timeouts.length, failed_requests: failedReqs, requests: nReq, sequence: seq });
     } finally { await rig.stop(); }
   }
@@ -561,9 +571,12 @@ async function rd4() {
     const fc = rig.kinds("akowe-fresh-chat", "chatgpt").slice(-1)[0];
     const held = rig.kinds("akowe-fresh-chat-held", "chatgpt")[0];
     await p;
-    assert(fc && fc.how === "button" && fc.chatCharsLeft === before, `the fresh-chat check counted 0 replies (its reply selectors match nothing) and took the OLD chat for an empty one (how=${fc && fc.how}, ${fc && fc.chatCharsLeft} chars still in the chat)`);
-    result("RD-4-b", "…while the reply selector matches nothing: the empty-chat check is fooled", "⚠️",
-      `New chat did nothing, but the check "0 replies + a message box" passed because its reply selectors (the same ones that match nothing) found 0 replies: logged as a fresh chat (how=button), the counters were reset, and the prompt went into the old ${Math.round(before / 1000)}k-character chat. The chat keeps growing while AutoInjector believes it is fresh.${held ? ` (held: ${held.held})` : ""}`,
+    const rl = rig.kinds("reload", "chatgpt").filter((e) => e.by === "fresh-chat");
+    const okB = assert(fc && fc.how === "address" && fc.chatCharsLeft === 0 && rl.length >= 1, `fix 2.3: "0 replies" alone no longer passes — the old chat's [MSG #] stamps are still there, so the new-chat address is opened (how=${fc && fc.how}, ${fc && fc.chatCharsLeft} chars left in the chat, was ${Math.round(before / 1000)}k)`);
+    result("RD-4-b", "…while the reply selector matches nothing: the empty-chat check is fooled", okB ? "✅" : "⚠️",
+      okB
+        ? `New chat did nothing and the reply selectors still match nothing, but the check now also needs a positive sign of a new chat (the user's rows and the [MSG #] stamps gone, or a new address with fewer stamps): the old ${Math.round(before / 1000)}k-character chat still showed its stamps, so the new-chat address was opened ("reload by fresh-chat") and the prompt went into an empty chat.${held ? ` (held: ${held.held})` : ""}`
+        : `the check was fooled again (how=${fc && fc.how}, ${fc && fc.chatCharsLeft} chars left).`,
       null);
   } finally { await rig.stop(); }
 
@@ -585,10 +598,13 @@ async function rd4() {
     }
     const held = rig.kinds("akowe-fresh-chat-held", "chatgpt");
     const fresh = rig.kinds("akowe-fresh-chat", "chatgpt").length;
-    assert(held.length >= 1 && held[0].held === "busy" && fresh === 0, `the fresh chat is due (${held[0] && held[0].reason}, ${held[0] && Math.round(held[0].chars / 1000)}k chars) but held "busy": the unread reply leaves the pane waiting`);
-    assert(sim.chatChars > 340000, `the chat grew to ${Math.round(sim.chatChars / 1000)}k characters (${out.map((x) => `${x.id}: ${x.status}, ${Math.round(x.chars / 1000)}k`).join("; ")})`);
-    result("RD-4-c", "an unread reply keeps the pane \"waiting\": the fresh chat is held and the chat grows past 340 000 characters", "⚠️",
-      `from the 2nd try on the fresh chat was due (${held[0] ? `${held[0].reason}, ${Math.round(held[0].chars / 1000)}k` : "?"}), but main.js freshChatBusy() counts state.waiting — which stays true while no reply is captured — so it was held "busy" (logged once: akowe-fresh-chat-held) and every new prompt went into the same chat: ${out.map((x) => `${Math.round(x.chars / 1000)}k`).join(" → ")} characters in ${fmt((rig.now() - t0) / MIN)} min. A fresh chat (a new page) might even have fixed the reading.`,
+    const fc = rig.kinds("akowe-fresh-chat", "chatgpt");
+    const heldBusy = held.filter((h) => h.held === "busy").length;
+    const okC = assert(heldBusy === 0 && fresh >= 1 && sim.chatChars < 120000, `fix 2.2: the unread reply holds the due fresh chat no longer than a check-in (10 min): a fresh chat was opened (${fc.map((e) => `${e.reason}, ${Math.round(e.chars / 1000)}k, how=${e.how}`).join("; ") || "none"}; held "busy" ×${heldBusy}), and the chat stays small: ${out.map((x) => `${x.id}: ${x.status}, ${Math.round(x.chars / 1000)}k`).join("; ")}`);
+    result("RD-4-c", "an unread reply keeps the pane \"waiting\": the fresh chat is held and the chat grows past 340 000 characters", okC ? "✅" : "⚠️",
+      okC
+        ? `the fresh chat was due by size (${fc[0] ? `${Math.round(fc[0].chars / 1000)}k` : "?"}) and is no longer held "busy" by the reply that was never read (state.waiting now counts for 10 min, as for a check-in): it was opened before the next prompt, and the chat went ${out.map((x) => `${Math.round(x.chars / 1000)}k`).join(" → ")} instead of growing past 340k. The tries still end 504 because ChatGPT's replies stay unreadable on this page (RD-1, the stall hand-back), not because of the chat's size.`
+        : `held "busy" ×${heldBusy}, fresh chats ${fresh}; the chat went ${out.map((x) => `${Math.round(x.chars / 1000)}k`).join(" → ")} in ${fmt((rig.now() - t0) / MIN)} min.`,
       (rig.now() - t0) / MIN, { chars: sim.chatChars });
   } finally { await rig.stop(); }
 }
@@ -664,9 +680,14 @@ async function rd6() {
     const t0 = rig.now();
     const a = await rig.akoweAttempt("chatgpt", "run-ice:planned_check:c0-chatgpt", 899000, BOOK);
     const st = firstAt(rig, "capture-stalled", "chatgpt");
-    assert(a.status === 504, `504 after ${fmt(a.minutes)} min; capture-stalled ${st ? `at ${fmt((st - t0) / MIN)} min` : "never during the request"}`);
-    result("RD-6-b", "ChatGPT's page keeps saying it is writing (Stop button stuck)", "⚠️",
-      `pane health calls it "still writing" for 4× the stall time (12 min) before it is a stall (${st ? `logged at ${fmt((st - t0) / MIN)} min` : "not logged"}); the request ran ${fmt(a.minutes)} min to 504; the "unfreeze" repair (press Stop) cannot run while the request is open (busy). Another AI could have answered meanwhile.`,
+    const stallMin = st ? (st - t0) / MIN : null;
+    const stallE = rig.kinds("capture-stalled", "chatgpt")[0];
+    const early = assert(stallMin != null && stallMin < 6 && /not changed|has appeared/.test(String(stallE && stallE.reason)), `fix 2.4: a page stuck on "writing" whose text stopped changing is a stall at ${stallMin == null ? "never" : fmt(stallMin) + " min"} (was 12.1), reason "${stallE && stallE.reason}"`);
+    const ended = a.minutes < 8;
+    result("RD-6-b", "ChatGPT's page keeps saying it is writing (Stop button stuck)", early && ended ? "✅" : early ? "🟡" : "⚠️",
+      early
+        ? `pane health no longer gives a page stuck on "writing" 4× the stall time: its text had not changed, so it was a stall at ${fmt(stallMin)} min (was 12.1) — "${stallE.reason}". ${ended ? `The request ended after ${fmt(a.minutes)} min.` : `The request itself still ran ${fmt(a.minutes)} min to ${a.status}: ending it at the stall is the stall hand-back (fix 1.3, another branch), and the "unfreeze" repair (press Stop) cannot run while the request is open.`}`
+        : `capture-stalled ${stallMin == null ? "never logged" : `at ${fmt(stallMin)} min`}; the request ran ${fmt(a.minutes)} min to ${a.status}.`,
       a.minutes);
   } finally { await rig.stop(); }
 
