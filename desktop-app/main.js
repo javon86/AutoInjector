@@ -1069,6 +1069,7 @@ const autoHops = relayPolicy.createHopCounter({ max: Number(process.env.AUTOINJE
 // TR-07 / TR-03: one honest status per AI pane, from proven sends + captures.
 const { createPaneHealth } = require("./pane-health");
 const paneHealth = createPaneHealth({ sites: SITE_IDS, stallMs: Number(process.env.AUTOINJECTOR_STALL_MS) || undefined });
+const captureStall = require("./capture-stall"); // FIX2 1.3: an unreadable reply hands the Akọwe request back at once
 let lastHealthJson = "";
 function broadcastHealth() {
   const snap = paneHealth.snapshot();
@@ -1255,8 +1256,9 @@ function healthTick() {
   for (const st of paneHealth.newStalls()) {
     // P18.10: never the reply text — length, flags and the reason only.
     logEvent("capture-stalled", { site: st.site, minutes: st.minutes, reason: st.reason, read: st.read ? { textLen: st.read.textLen, generating: st.read.generating, hasEndTag: st.read.hasEndTag, nodeInfo: st.read.nodeInfo || undefined } : null });
-    // P18.2: a stalled AI gets a check-in (and repairs) once it is free.
-    try { selfRepair.requestCheck(st.site, "stalled"); } catch (_) {}
+    // P18.2: a stalled AI gets a check-in (and repairs) once it is free. FIX2 1.3: when the reply cannot be read,
+    // the waiting Akọwe request is handed back now (CAPTURE_STALLED) and the AI shows as repairing in /v1/health.
+    captureStall.handleStall(st, { bridge: akoweBridge, selfRepair, log: (k, d) => logEvent(k, d) });
   }
   broadcastHealth();
 }
@@ -9582,10 +9584,10 @@ function selfRepairBusy(site, level) {
 }
 // An Akọwe request is about to type into `site`: let a check-in there settle
 // first (withdrawn if not typed yet), for at most CHECKIN_YIELD_MAX_MS.
-async function selfRepairMakeWay(site, token) {
+async function selfRepairMakeWay(site, token, opts) {
   let how = "none";
-  try { how = selfRepair.makeWay(site); } catch (_) { return "none"; }
-  if (how === "none") return how;
+  try { how = selfRepair.makeWay(site, opts); } catch (_) { return "none"; }
+  if (how === "none" || how === "repairing") return how; // FIX2 1.4: "repairing" = a repair that does not make way for Akọwe
   const t0 = Date.now();
   logEvent("checkin-yield", { site, how, note: "an Akọwe request waits for this AI's check-in to settle" });
   while (Date.now() - t0 < CHECKIN_YIELD_MAX_MS && !(token && token.cancelled)) {
@@ -9930,11 +9932,14 @@ async function startAkoweBridgeNow() {
     chatKey: (s) => akoweChatKey(s),
     userActedSince: (s, t) => (lastUserInputAt[s] || 0) >= t, // same millisecond as the answer counts as "since" (never type a correction over the user)
     startProbe: (list) => selfRepair.probeMany(list, "akowe", "demand"),
+    // FIX2 1.4: while a repair that does not make way runs (or is queued), Akọwe hears "repairing"
+    repairBusy: (s) => selfRepair.firmRepair(s),
     sendToSite: async (site, text, meta) => {
       // P18.1: a check-in on this AI never interleaves with an Akọwe prompt — one
       // not typed yet is withdrawn, one typed is left to settle (bounded) first.
       const ct = meta && meta.cancelToken ? meta.cancelToken : null;
-      await selfRepairMakeWay(site, ct);
+      // FIX2 1.4: a repair started by a stall / an Akọwe timeout keeps the AI: nothing is typed, Akọwe hears "repairing"
+      if (await selfRepairMakeWay(site, ct, { akowe: true }) === "repairing") return { ok: false, error: "SITE_REPAIRING", seq: null };
       if (ct && ct.cancelled) return { ok: false, error: "CANCELLED", seq: null };
       if (meta && meta.followup) {
         // PR #123: a short correction belongs in the chat that holds the prompt: never a fresh chat first, and

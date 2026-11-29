@@ -1,5 +1,7 @@
 // test/stress-realrun.test.js — stress round 2, section R-D (desktop side): scenarios rebuilt from the real
-// "What the Ice Kept" run of 2026-11-27 (build b4a0402). TESTS ONLY — nothing in the product is changed.
+// "What the Ice Kept" run of 2026-11-27 (build b4a0402). Round-2 fixes (FIX2) measured here: 1.3 / 1.4 (RD-1, RD-2-d,
+// RD-6-a: the REAL capture-stall.js hand-back + self-repair's firm repair), 1.6 (RD-3-b: run-guard back-off) and
+// 3.1 (RD-5-b: the bridge's "author used the pane" rule).
 //
 // What runs for real here (no copies): akowe-bridge.js (HTTP on 127.0.0.1, port 0), pane-health.js, self-repair.js
 // (its page scripts run on test/fake-dom.js), relay-trace.js, fresh-chat.js (its page scripts too), run-guard.js
@@ -31,6 +33,7 @@ const { buildReadScript } = require("../automation");
 const { createRelayTrace } = require("../relay-trace");
 const freshChatMod = require("../fresh-chat");
 const runGuard = require("../run-guard");
+const captureStall = require("../capture-stall"); // FIX2 1.3: the REAL stall hand-back (main.js healthTick calls it)
 const { parseHTML, runScript, append } = require("./fake-dom");
 
 let passed = 0, failed = 0;
@@ -223,11 +226,15 @@ async function makeRig(o) {
     chatKey: (s) => `${s}:${freshChat.snapshot()[s] ? freshChat.snapshot()[s].fresh : 0}:${sims[s].history.length}`,
     userActedSince: (s, t) => (sims[s].userAt || 0) >= t,
     startProbe: (list) => selfRepair.probeMany(list, "akowe", "demand"),
+    repairBusy: (s) => selfRepair.firmRepair(s), // FIX2 1.4 (main.js startAkoweBridgeNow)
     sendToSite: async (s, text, meta) => {
       const ct = meta && meta.cancelToken;
       // selfRepairMakeWay: a check-in under way is let finish first (bounded)
       // (main.js selfRepairMakeWay 9585: at most CHECKIN_YIELD_MAX_MS = 60 s)
-      if (selfRepair.makeWay(s) !== "none") { ev("checkin-yield", { site: s }); for (let i = 0; i < 600 && selfRepair.busyWithSite(s) && !(ct && ct.cancelled); i++) await clock.sleep(100); }
+      // FIX2 1.4: a repair started by a stall / an Akọwe timeout does not make way: nothing typed, 503 "repairing"
+      const how = selfRepair.makeWay(s, { akowe: true });
+      if (how === "repairing") { ev("checkin-refused-yield", { site: s }); return { ok: false, error: "SITE_REPAIRING", seq: null }; }
+      if (how !== "none") { ev("checkin-yield", { site: s }); for (let i = 0; i < 600 && selfRepair.busyWithSite(s) && !(ct && ct.cancelled); i++) await clock.sleep(100); }
       if (ct && ct.cancelled) return { ok: false, error: "CANCELLED", seq: null };
       if (!(meta && meta.followup)) await akoweFreshChatIfDue(s, ct, meta && meta.book);
       if (ct && ct.cancelled) return { ok: false, error: "CANCELLED", seq: null };
@@ -269,12 +276,12 @@ async function makeRig(o) {
   const timers = [];
   let polling = false;
   timers.push(setInterval(async () => { if (polling) return; polling = true; try { for (const s of siteIds) await pollSite(s); } catch (e) { ev("poll-error", { error: String(e && e.stack || e) }); } polling = false; }, Math.max(1, Math.round(3000 * SCALE))));
-  // main.js healthTick (1254-1262): every 5 s
+  // main.js healthTick (1254-1262): every 5 s — FIX2 1.3: the REAL capture-stall.js hand-back
   timers.push(setInterval(() => {
     for (const st of paneHealth.newStalls()) {
       ev("capture-stalled", { site: st.site, minutes: st.minutes, reason: st.reason, textLen: st.read ? st.read.textLen : null });
-      selfRepair.requestCheck(st.site, "stalled");
-      if (o.onStall) { try { o.onStall(st.site, { bridge, selfRepair }); } catch (_) {} } // a SIMULATED hook (main.js has none)
+      const h = captureStall.handleStall(st, { bridge, selfRepair });
+      if (h.handedBack) ev("stall-handback", { site: st.site, typed: h.handedBack.typed });
     }
   }, Math.max(1, Math.round(5000 * SCALE))));
   timers.push(setInterval(() => { selfRepair.tick().catch(() => {}); }, Math.max(1, Math.round(15000 * SCALE))));
@@ -330,6 +337,9 @@ const BOOK = { book_id: "proj-ice", run_id: "run-ice" };
 // RD-1: the AI has answered on the page, but the reply selector matches nothing (capture-stalled)
 // =====================================================================================================================
 async function rd1() {
+  // FIX2 1.3 / 1.4: the stall hands the request back (CAPTURE_STALLED), the repair runs at once and does not make way
+  // for Akọwe, and /v1/health says "repairing" until a check-in proves ChatGPT works (the REAL capture-stall.js,
+  // akowe-bridge.js and self-repair.js; main.js's glue as in the rig).
   console.log("\n== RD-1 ChatGPT answered, the reply selector matches nothing (capture-stalled) ==");
   let rig = await makeRig({ sites: { chatgpt: { layout: "changed", answerMs: 90000, writeMs: 30000 } } });
   try {
@@ -337,52 +347,45 @@ async function rd1() {
     const a0 = await rig.akoweAttempt("chatgpt", "run-ice:bible:c0-chatgpt", 899000, BOOK);
     const stall = rig.kinds("capture-stalled", "chatgpt")[0];
     const stallMin = stall ? (stall.at - t0) / MIN : null;
-    const endAt = (rig.kinds("akowe-outcome", "chatgpt").find((e) => e.outcome === "LATE_EXPIRED") || {}).at || rig.now();
-    const checksDuring = rig.selfRepair.events().filter((e) => e.site === "chatgpt" && e.kind === "probe" && e.at < endAt).length;
-    const pend = rig.selfRepair.events().filter((e) => e.site === "chatgpt" && e.kind === "pending").map((e) => e.reason);
     const outs = rig.kinds("akowe-outcome", "chatgpt").map((e) => `${e.outcome} at ${Math.round((e.elapsed_ms || 0) / 1000)} s`);
     const h0 = await rig.health();
     assert(stall && /reply selector matches nothing/.test(stall.reason) && stall.textLen === 0, `capture-stalled ${fmt(stallMin)} min after the prompt: "${stall && stall.reason}"`);
-    assert(a0.status === 504 && a0.json && a0.json.late_expired === true, `Akọwe's first try ends 504 late_expired after ${fmt(a0.minutes)} min (${outs.join(", ")})`);
-    assert(checksDuring === 0 && pend.includes("stalled"), `the stall only QUEUES a check-in (pending: ${pend.join(", ")}); none runs while the request is open (${checksDuring})`);
-    assert(h0.sites.chatgpt.ready === true && !["broken", "needs_user", "repairing"].includes(h0.sites.chatgpt.state), `/v1/health right after: ChatGPT ready=${h0.sites.chatgpt.ready}, state ${h0.sites.chatgpt.state}, problem ${h0.sites.chatgpt.problem}`);
-    result("RD-1-a", "ChatGPT's reply is on the page, the reply selector matches nothing — Akọwe's first try (deadline 900 s)", "⚠️",
-      `capture-stalled at ${fmt(stallMin)} min (textLen 0, generating false), yet the request ran to its deadline and the late window: ${outs.join(", ")} → 504 late_expired after ${fmt(a0.minutes)} min. Nothing ends or hands back the request at the stall; the stall only queues a check-in, which cannot run while the request (and its late window) is open (self-repair busy reason "akowe"). /v1/health keeps ChatGPT ready=true (state ${h0.sites.chatgpt.state}) — nothing tells Akọwe to use another AI.`,
+    assert(a0.status === 504 && a0.json && a0.json.error === "CAPTURE_STALLED" && a0.json.capture_stalled === true && a0.json.late_expired === true && a0.json.state === "repairing" && a0.minutes < stallMin + 0.5,
+      `Akọwe's first try is handed back at the stall: 504 ${a0.json && a0.json.error} after ${fmt(a0.minutes)} min (${outs.join(", ")})`);
+    assert(h0.sites.chatgpt.ready === false && h0.sites.chatgpt.state === "repairing", `/v1/health right after: ChatGPT ready=${h0.sites.chatgpt.ready}, state ${h0.sites.chatgpt.state}, problem ${h0.sites.chatgpt.problem}`);
+    result("RD-1-a", "ChatGPT's reply is on the page, the reply selector matches nothing — Akọwe's first try (deadline 900 s)", a0.json && a0.json.error === "CAPTURE_STALLED" && h0.sites.chatgpt.ready === false ? "✅" : "⚠️",
+      `capture-stalled at ${fmt(stallMin)} min (textLen 0, generating false) → the request is handed back at once: ${outs.join(", ")} → 504 CAPTURE_STALLED (late_expired, state repairing) after ${fmt(a0.minutes)} min instead of 20. /v1/health says ChatGPT ready=${h0.sites.chatgpt.ready} (state ${h0.sites.chatgpt.state}, ${h0.sites.chatgpt.problem}), so Akọwe uses another AI.`,
       a0.minutes - stallMin, { stall_min: stallMin, request_min: a0.minutes });
 
     // Akọwe retries at once (-c1-, deadline 300 s), to ChatGPT again (as in the log)
-    const hb = await rig.health();
-    const t1 = rig.now();
     const a1 = await rig.akoweAttempt("chatgpt", "run-ice:bible:c1-chatgpt", 300000, BOOK);
-    const learnedBetween = rig.kinds("selector-learned", "chatgpt").filter((e) => e.at < t1 + a1.minutes * MIN).length;
-    const yields = rig.selfRepair.events().filter((e) => e.site === "chatgpt" && (e.kind === "yield" || (e.kind === "result" && /DISPLACED/.test(String(e.outcome))))).length;
-    assert(hb.sites.chatgpt.ready === true && a1.status === 504, `the retry goes to a "ready" ChatGPT and times out again: ${a1.steps.map((x) => `${x.status}@${fmt(x.at_min)}`).join(" → ")}`);
-    assert(learnedBetween === 0, `the queued check-in never repaired anything between the tries (learned: ${learnedBetween}; a check-in made way for Akọwe ${yields}×)`);
-    // nothing asks for ChatGPT any more: the check-in finally runs
-    const tFree = rig.now();
-    await rig.waitV(() => rig.kinds("selector-learned", "chatgpt").length > 0 || rig.selfRepair.state("chatgpt").state === "broken", 15 * MIN);
+    const ranAt = (rig.selfRepair.events().find((e) => e.site === "chatgpt" && e.kind === "probe") || {}).at;
+    await rig.waitV(() => rig.kinds("selector-learned", "chatgpt").length > 0 && !rig.selfRepair.state("chatgpt").running, 15 * MIN);
     const learnAt = firstAt(rig, "selector-learned", "chatgpt");
-    const total = (rig.now() - t0) / MIN;
-    result("RD-1-b", "…Akọwe retries at once (-c1-, deadline 300 s) — to ChatGPT again", "⚠️",
-      `the retry also timed out: ${a1.steps.map((x) => `${x.status} at ${fmt(x.at_min)} min`).join(", then ")} (log: TIMEOUT ~295 s, LATE_EXPIRED ~590 s). The check-in queued at ${fmt(stallMin)} min never repaired anything between the tries (Akọwe's retry took the site first${yields ? `; a check-in that had just started made way for it ${yields}×` : ""}). Only when nothing asked for ChatGPT did it run: the page search re-learned the reader ${learnAt ? `at ${fmt((learnAt - t0) / MIN)} min (${fmt((learnAt - tFree) / MIN)} min after the last try)` : "— never"}. Both answers were on the page; ${fmt(a0.minutes + a1.minutes)} min lost for one request.`,
-      a0.minutes + a1.minutes, { retry_min: a1.minutes, learn_min: learnAt ? (learnAt - t0) / MIN : null, total_min: total });
+    const yields = rig.selfRepair.events().filter((e) => e.site === "chatgpt" && e.kind === "yield" && e.outcome !== "REFUSED").length;
+    const hAfter = await rig.health();
+    assert(a1.status === 503 && a1.json && a1.json.state === "repairing" && a1.minutes < 0.5, `the retry to ChatGPT gets 503 ${a1.json && a1.json.error} (${a1.json && a1.json.state}) at once (${fmt(a1.minutes)} min) — Akọwe uses another AI`);
+    assert(learnAt && yields === 0 && hAfter.sites.chatgpt.ready === true, `the stall's check-in ran ${ranAt ? `${fmt((ranAt - t0) / MIN)} min` : "?"} in (it made way for Akọwe ${yields}×) and re-learned the reader at ${learnAt ? fmt((learnAt - t0) / MIN) : "never"} min; then health ready=${hAfter.sites.chatgpt.ready}`);
+    result("RD-1-b", "…Akọwe retries at once (-c1-, deadline 300 s) — to ChatGPT again", a1.status === 503 && learnAt && hAfter.sites.chatgpt.ready ? "✅" : "⚠️",
+      `the retry got 503 SITE_NOT_READY (state repairing) after ${fmt(a1.minutes)} min, so it goes to another AI; the stall's check-in started ${ranAt ? `${fmt((ranAt - t0) / MIN)} min` : "?"} in without making way and the page search re-learned the reader ${learnAt ? `at ${fmt((learnAt - t0) / MIN)} min` : "— never"}; afterwards /v1/health says ready again. ${fmt(a0.minutes + a1.minutes)} min spent on ChatGPT instead of ~30.`,
+      a0.minutes + a1.minutes, { retry_min: a1.minutes, learn_min: learnAt ? (learnAt - t0) / MIN : null });
   } finally { await rig.stop(); }
 
-  // RD-1-c: the same with a hand-back at the stall (SIMULATED hook: bridge.release() exists, nothing calls it on a stall)
-  console.log("\n== RD-1-c the same, with a SIMULATED hand-back at the stall (bridge.release on capture-stalled) ==");
-  rig = await makeRig({ sites: { chatgpt: { layout: "changed", answerMs: 90000, writeMs: 30000 } }, onStall: (site, x) => { if (x.bridge.awaitingReply(site)) x.bridge.release(site, "stalled"); } });
+  // RD-1-c: the whole way back — once the check-in proved the repair, ChatGPT answers again
+  console.log("\n== RD-1-c the same, end to end: the hand-back, the repair, and ChatGPT answering again ==");
+  rig = await makeRig({ sites: { chatgpt: { layout: "changed", answerMs: 90000, writeMs: 30000 } } });
   try {
     const t0 = rig.now();
     const a0 = await rig.akoweAttempt("chatgpt", "run-ice:bible:c0-chatgpt", 899000, BOOK);
-    await rig.waitV(() => rig.kinds("selector-learned", "chatgpt").length > 0 && !rig.selfRepair.state("chatgpt").running, 10 * MIN);
+    await rig.waitV(async () => rig.kinds("selector-learned", "chatgpt").length > 0 && !rig.selfRepair.state("chatgpt").running && (await rig.health()).sites.chatgpt.ready, 10 * MIN);
     const learnAt = firstAt(rig, "selector-learned", "chatgpt");
     const a1 = await rig.akoweAttempt("chatgpt", "run-ice:bible:c1-chatgpt", 300000, BOOK);
     const total = (rig.now() - t0) / MIN;
-    assert(a0.status === 504 && a0.minutes < 6, `with the hand-back Akọwe hears 504 after ${fmt(a0.minutes)} min, not 20`);
-    assert(a1.ok, `the check-in re-learns the reader ${learnAt ? `at ${fmt((learnAt - t0) / MIN)} min` : "never"}; the retry is answered (${a1.status}) after ${fmt(a1.minutes)} min`);
-    result("RD-1-c", "…what a hand-back at the stall would give (SIMULATED hook, not in the product)", "✅",
-      `Akọwe got 504 at ${fmt(a0.minutes)} min, the check-in ran at once and the page search re-learned the reader at ${learnAt ? fmt((learnAt - t0) / MIN) : "?"} min; the retry was answered after ${fmt(a1.minutes)} min — ${fmt(total)} min in all instead of ~30. (Shows the size of the saving; Akọwe could also move to another AI at the 504.)`,
-      total, { simulated: true });
+    assert(a0.status === 504 && a0.minutes < 6, `with the hand-back Akọwe hears 504 ${a0.json && a0.json.error} after ${fmt(a0.minutes)} min, not 20`);
+    assert(a1.ok, `the check-in re-learns the reader ${learnAt ? `at ${fmt((learnAt - t0) / MIN)} min` : "never"}; the next request is answered (${a1.status}) after ${fmt(a1.minutes)} min`);
+    result("RD-1-c", "…end to end: hand-back, repair, ChatGPT answers again (was a SIMULATED hook, now the product)", a1.ok ? "✅" : "⚠️",
+      `Akọwe got 504 CAPTURE_STALLED at ${fmt(a0.minutes)} min, the check-in ran at once and the page search re-learned the reader at ${learnAt ? fmt((learnAt - t0) / MIN) : "?"} min; the next request was answered after ${fmt(a1.minutes)} min — ${fmt(total)} min in all instead of ~30 (and Akọwe could use another AI meanwhile).`,
+      total);
   } finally { await rig.stop(); }
 
   // RD-1-d: the page search cannot learn the reader either (every reply flat in one container)
@@ -400,14 +403,15 @@ async function rd1() {
       tries.push({ id, status: a.status, err: a.json && a.json.error, min: a.minutes, ready: h.sites.chatgpt.ready, state: h.sites.chatgpt.state });
     }
     await rig.waitV(() => { const st = rig.selfRepair.state("chatgpt"); return !st.running && (st.state === "broken" || st.state === "ok") && rig.selfRepair.events().some((e) => e.kind === "result" && e.site === "chatgpt"); }, 20 * MIN);
-    const brokenAt = firstAt(rig, "repair-change", "chatgpt");
     const st = rig.selfRepair.state("chatgpt");
+    const brokenMin = st.since ? (st.since - t0) / MIN : null;
     const h = await rig.health();
     const a2 = await rig.akoweAttempt("chatgpt", "run-ice:review:c2-chatgpt", 300000, BOOK);
-    assert(tries.every((t) => t.status === 504 && t.ready === true), `two tries, both 504 while health said ready (${tries.map((t) => `${t.id} ${fmt(t.min)} min`).join(", ")})`);
-    assert(st.state === "broken" && h.sites.chatgpt.ready === false && a2.status === 503, `only afterwards: self-repair "broken" (${st.problem}), health ready=false, the next request 503 at once (${a2.json && a2.json.error})`);
-    result("RD-1-d", "…and the page search cannot learn the reader either", "⚠️",
-      `${tries.map((t) => `${t.id}: 504 after ${fmt(t.min)} min (health: ready=${t.ready}, ${t.state})`).join("; ")}. Then the check-in ran: alternatives → page search → reload all failed → "broken" (${st.problem}) at ${brokenAt ? fmt((rig.now() - t0) / MIN) : "?"} min, ONE notice for the user. From then on /v1/health says ready=false and a request gets 503 SITE_NOT_READY at once (good) — but ~${fmt((tries[0].min + tries[1].min))} min went first.`,
+    const asks = rig.selfRepair.events().filter((e) => e.kind === "ask_user" && e.site === "chatgpt").length;
+    assert(tries[0].status === 504 && tries[0].err === "CAPTURE_STALLED" && tries[0].min < 4 && tries[1].status === 503 && tries[1].ready === false, `c0: 504 ${tries[0].err} after ${fmt(tries[0].min)} min; c1: ${tries[1].status} at once while health says ${tries[1].state} (${fmt(tries[1].min)} min)`);
+    assert(st.state === "broken" && h.sites.chatgpt.ready === false && a2.status === 503, `then self-repair "broken" (${st.problem}) at ${fmt(brokenMin)} min, health ready=false, the next request 503 at once (${a2.json && a2.json.error})`);
+    result("RD-1-d", "…and the page search cannot learn the reader either", tries[0].err === "CAPTURE_STALLED" && tries[1].status === 503 ? "✅" : "⚠️",
+      `${tries.map((t) => `${t.id}: ${t.status} ${t.err} after ${fmt(t.min)} min (health before: ready=${t.ready}, ${t.state})`).join("; ")}. The check-in ran at once: alternatives → page search → reload all failed → "broken" (${st.problem}) at ${fmt(brokenMin)} min, ${asks} notice for the user; from then on 503 SITE_NOT_READY (broken) at once. ~${fmt(tries[0].min + tries[1].min)} min spent on ChatGPT instead of ~30; nothing more can be done without the user (🎯 / 🔢).`,
       tries[0].min + tries[1].min, { tries });
   } finally { await rig.stop(); }
 }
@@ -471,13 +475,15 @@ async function rd2() {
       const nReq = new Set(reqs.map((x) => x.i)).size;
       const failedReqs = new Set(reqs.filter((x) => x.c === "c1" && !x.ok).map((x) => x.i)).size;
       const total = (rig.now() - t0) / MIN;
-      const yields = rig.log.filter((e) => e.site === "chatgpt" && e.kind === "yield").length;
+      const yields = rig.selfRepair.events().filter((e) => e.site === "chatgpt" && e.kind === "yield" && e.outcome !== "REFUSED").length;
+      const repairing503 = rig.kinds("akowe-outcome", "chatgpt").filter((e) => e.outcome === "SITE_NOT_READY" && e.state === "repairing").length;
       if (id !== "RD-2-d") assert(retired >= 1 && learned >= 1, `flip-flop: retired ×${retired}, re-learned ×${learned} in ${fmt(total / 60)} h (${seq.join(", ")})`);
-      else assert(retired >= 1 && learned === 0 && failedReqs >= 3, `back to back: retired ×${retired}, never re-learned (a check-in made way for Akọwe ${yields}×), ${failedReqs} of ${nReq} requests failed`);
+      // FIX2 1.4: the stall's repair no longer makes way for Akọwe's next request (Akọwe hears 503 "repairing" meanwhile)
+      else assert(retired >= 1 && learned >= 1 && yields === 0 && lostMin < 10, `back to back: retired ×${retired}, re-learned ×${learned} (the repair made way for Akọwe ${yields}×; ${repairing503} requests were told "repairing" at once), ${fmt(lostMin)} min lost`);
       result(id, `…the same flip-flop while ${label}`, "⚠️",
         id !== "RD-2-d"
-          ? `in ${fmt(total / 60)} h, ${nReq} requests: ${seq.join(" → ")} (minutes). ${timeouts.length} tries timed out (${failedReqs} requests failed both tries), ${fmt(lostMin)} min lost. Each retire costs the next ChatGPT request ~20 min (first try) + ~10 min (the retry) before the stall's check-in may run; the page search then learns the SAME fragment selector, which is retired again an hour (3 replies) later.`
-          : `${seq[0] || "retired ?"} min and never re-learned: the check-in queued by every stall started in the short gaps but made way for Akọwe's next request ${yields}× (selfRepairMakeWay). ${failedReqs} of ${nReq} requests failed both tries, ${fmt(lostMin)} min lost in ${fmt(total / 60)} h — the reader stays dead as long as Akọwe keeps ChatGPT busy.`,
+          ? `in ${fmt(total / 60)} h, ${nReq} requests: ${seq.join(" → ")} (minutes). ${timeouts.length} tries did not get an answer (${failedReqs} requests failed both tries), ${fmt(lostMin)} min lost. Since FIX2 1.3 a retire costs the next ChatGPT request ~3 min (the stall hands it back, CAPTURE_STALLED) and a short repair (Akọwe hears "repairing" and can use another AI); the page search still learns the SAME fragment selector, which is retired again an hour (3 replies) later.`
+          : `${seq.join(" → ")} (minutes): the stall's repair ran at once and did not make way for Akọwe (made way ${yields}×; ${repairing503} requests were told 503 "repairing" at once, so Akọwe could use another AI) and re-learned the reader; ${fmt(lostMin)} min lost in ${fmt(total / 60)} h (was 358.6 min in 6.2 h). The flip-flop itself (retired again after 3 fragment reads) is still there.`,
         lostMin, { retired, learned, timeouts: timeouts.length, failed_requests: failedReqs, requests: nReq, sequence: seq });
     } finally { await rig.stop(); }
   }
@@ -491,7 +497,7 @@ async function rd3() {
   const rig = await makeRig({ scale: 1 / 2000, sites: { claude: { sendError: "SEND_NOT_CONFIRMED", sendTryMs: 15000 } } });
   try {
     const shows = [];
-    const notifier = runGuard.createNotifier({ now: rig.now, show: (c) => shows.push({ at: rig.now(), key: c.key, again: c.again, title: c.title }) });
+    const notifier = runGuard.createNotifier({ now: rig.now, show: (c) => shows.push({ at: rig.now(), key: c.key, again: c.again, title: c.title, quiet: !!c.quiet }) });
     const panes = () => Object.fromEntries(["chatgpt", "claude", "gemini"].map((s) => [s, { label: SITES[s].label, active: true, health: rig.selfRepair.health(s) }]));
     const tick = setInterval(() => notifier.update(runGuard.conditionsFrom({ run: { id: "run-ice", state: "writing", title: "x" }, sites: panes(), watching: true })), Math.max(1, Math.round(15000 * SCALE)));
     const t0 = rig.now();
@@ -525,9 +531,11 @@ async function rd3() {
       `1st request: 502 SEND_FAILED after ${fmt(r0.minutes)} min; a 2nd call meanwhile: 409 SITE_BUSY; a retry 20 s later: ${r1.status} ${r1.json && r1.json.error}${r1.json && r1.json.state ? ` (${r1.json.state})` : ""} after ${fmt(r1.minutes)} min; Claude "broken" (SEND_NOT_CONFIRMED) ${fmt((brokenAt - tFail) / MIN)} min after the failure (alternatives, ${reloads} reload, no automatic teach). From then on: 503 at once (state broken), and Gemini answered. The bridge never hands a request to another AI by itself — that is Akọwe's job (its 503/502 carry ambiguous:false).`,
       r0.minutes + r1.minutes, { send_errors: sendErrs.length });
     const between = paneShows.map((x, i) => (i ? (x.at - paneShows[i - 1].at) / MIN : 0)).slice(1);
-    assert(paneShows.length >= 10, `run-guard told the author "Claude needs you" ${paneShows.length}× in 6 h (every ${between.length ? fmt(between.reduce((a, b) => a + b, 0) / between.length) : "?"} min)`);
-    result("RD-3-b", "…6 hours with Claude broken while Gemini and ChatGPT work: alerts and re-checks", "⚠️",
-      `the author was notified "Claude needs you" ${paneShows.length} times in 6 h (once, then every ~30 min: notification + taskbar flash + sound) although the book did not need Claude; self-repair re-checked ${rechecks.length} times (at ${rechecks.join(", ")} min: after 5, 15, then every 60 min — each one types a check-in that fails 3 tries, ${sendErrs.length} SEND_NOT_CONFIRMED in all). Nothing changes the state until the author acts.`,
+    // FIX2 1.6: while Gemini and ChatGPT carry the book, "Claude needs you" is backed off (30 min, 2 h, then 6 h)
+    const gaps = between.map((m) => Math.round(m));
+    assert(paneShows.length <= 3 && paneShows.length >= 1 && paneShows.every((x) => x.quiet), `run-guard told the author "Claude needs you" ${paneShows.length}× in 6 h (gaps ${gaps.join(", ") || "-"} min), marked as not needed by the book`);
+    result("RD-3-b", "…6 hours with Claude broken while Gemini and ChatGPT work: alerts and re-checks", paneShows.length <= 3 ? "✅" : "⚠️",
+      `the author was notified "Claude needs you" ${paneShows.length} times in 6 h (at once, then after ${gaps.join(" and ") || "-"} min: the reminder backs off to 30 min, 2 h, then 6 h while Gemini and ChatGPT carry the book; it says so, and it would come back at once if Claude were the last AI). Self-repair still re-checked ${rechecks.length} times (at ${rechecks.join(", ")} min: after 5, 15, then every 60 min — ${sendErrs.length} SEND_NOT_CONFIRMED in all, quietly in the pane).`,
       null, { notifications: paneShows.length, rechecks: rechecks.length, send_errors: sendErrs.length });
   } finally { await rig.stop(); }
 }
@@ -585,9 +593,18 @@ async function rd4() {
     }
     const held = rig.kinds("akowe-fresh-chat-held", "chatgpt");
     const fresh = rig.kinds("akowe-fresh-chat", "chatgpt").length;
-    assert(held.length >= 1 && held[0].held === "busy" && fresh === 0, `the fresh chat is due (${held[0] && held[0].reason}, ${held[0] && Math.round(held[0].chars / 1000)}k chars) but held "busy": the unread reply leaves the pane waiting`);
-    assert(sim.chatChars > 340000, `the chat grew to ${Math.round(sim.chatChars / 1000)}k characters (${out.map((x) => `${x.id}: ${x.status}, ${Math.round(x.chars / 1000)}k`).join("; ")})`);
-    result("RD-4-c", "an unread reply keeps the pane \"waiting\": the fresh chat is held and the chat grows past 340 000 characters", "⚠️",
+    // FIX2 1.3: the unreadable reply now hands the request back (CAPTURE_STALLED) and the next tries are told
+    // "repairing" before anything is typed, so this path no longer reaches freshChatBusy (batch 2.2 is not measured here)
+    const sidestepped = !held.length && out.slice(1).every((x) => x.status === 503) && sim.chatChars <= 340000;
+    if (sidestepped) assert(true, `since FIX2 1.3 nothing more goes into the unreadable chat: ${out.map((x) => `${x.id}: ${x.status}, ${Math.round(x.chars / 1000)}k`).join("; ")}`);
+    else {
+      assert(held.length >= 1 && held[0].held === "busy" && fresh === 0, `the fresh chat is due (${held[0] && held[0].reason}, ${held[0] && Math.round(held[0].chars / 1000)}k chars) but held "busy": the unread reply leaves the pane waiting`);
+      assert(sim.chatChars > 340000, `the chat grew to ${Math.round(sim.chatChars / 1000)}k characters (${out.map((x) => `${x.id}: ${x.status}, ${Math.round(x.chars / 1000)}k`).join("; ")})`);
+    }
+    if (sidestepped) result("RD-4-c", "an unread reply keeps the pane \"waiting\": the fresh chat is held and the chat grows past 340 000 characters", "🟡",
+      `not reached any more: the first try was handed back at the stall (${out[0].status} CAPTURE_STALLED) and the next ones got 503 "repairing" before anything was typed, so the chat stayed at ${Math.round(sim.chatChars / 1000)}k characters (${out.map((x) => `${x.id}: ${x.status}`).join(", ")}). The stale "waiting" in freshChatBusy itself (batch 2.2) is not exercised by this path.`,
+      (rig.now() - t0) / MIN, { chars: sim.chatChars });
+    else result("RD-4-c", "an unread reply keeps the pane \"waiting\": the fresh chat is held and the chat grows past 340 000 characters", "⚠️",
       `from the 2nd try on the fresh chat was due (${held[0] ? `${held[0].reason}, ${Math.round(held[0].chars / 1000)}k` : "?"}), but main.js freshChatBusy() counts state.waiting — which stays true while no reply is captured — so it was held "busy" (logged once: akowe-fresh-chat-held) and every new prompt went into the same chat: ${out.map((x) => `${Math.round(x.chars / 1000)}k`).join(" → ")} characters in ${fmt((rig.now() - t0) / MIN)} min. A fresh chat (a new page) might even have fixed the reading.`,
       (rig.now() - t0) / MIN, { chars: sim.chatChars });
   } finally { await rig.stop(); }
@@ -631,10 +648,11 @@ async function rd5() {
     await rig.idle(8 * MIN); // Akọwe's real answer lands later
     const last = rig.kinds("captured", "chatgpt").slice(-1)[0];
     const authorsTaken = a.ok && /Icebound/.test(a.json.text);
-    assert(authorsTaken, `Akọwe's request was answered with the AUTHOR's chat reply (${a.status}, "${a.ok ? a.json.text.slice(0, 40) : ""}") after ${fmt(a.minutes)} min`);
-    assert(last && last.owner === "relay", `the real answer to Akọwe's prompt arrived later and went nowhere (owner ${last && last.owner})`);
-    result("RD-5-b", "the author asks ChatGPT their own question in the pane while Akọwe's prompt waits", "❌",
-      `ChatGPT answered the author's question first, in the conversation's [TO:]/[FROM:] format; the Relay Trace has only Akọwe's [MSG #] open, so the bridge took the author's chat answer as Akọwe's reply (200 after ${fmt(a.minutes)} min, the same seq). The real answer came ${fmt((last.at - t0) / MIN)} min in and was treated as an ordinary relay reply — lost to Akọwe. Akọwe's JSON check would most likely refuse the text and ask again (a wasted try), but a reply that happens to fit is used. Nothing in AutoInjector checks "the user typed in this pane after the prompt".`,
+    // FIX2 3.1: the author typed in the pane after the prompt, so no reply there is handed to Akọwe
+    assert(!authorsTaken && a.status === 409 && a.json && a.json.user_used_pane === true && a.json.typed === true, `Akọwe's request is NOT answered with the author's chat reply: ${a.status} ${a.json && a.json.error} (user_used_pane) after ${fmt(a.minutes)} min`);
+    assert(last && last.owner === "relay", `the author's reply and the later answer stay in the pane's normal handling (last capture: owner ${last && last.owner})`);
+    result("RD-5-b", "the author asks ChatGPT their own question in the pane while Akọwe's prompt waits", !authorsTaken && a.status === 409 ? "✅" : "❌",
+      `the author typed in ChatGPT's pane after Akọwe's prompt, so the bridge no longer trusts which reply is whose: the first reply (the author's answer, in the conversation's [TO:]/[FROM:] format) was left to the author and Akọwe got 409 SITE_BUSY (user_used_pane, typed) after ${fmt(a.minutes)} min — it asks again or uses another AI. No wrong answer is used; the cost is one try (the late answer to Akọwe's prompt, ${last ? fmt((last.at - t0) / MIN) : "?"} min in, stays in the pane).`,
       a.minutes, {});
   } finally { await rig.stop(); }
 }
@@ -652,10 +670,14 @@ async function rd6() {
     const r = rig.selfRepair.probeMany(["chatgpt"], "you-asked", "demand"); // 🩺 (main.js selfrepair:probe)
     const rq = rig.selfRepair.requestCheck("chatgpt", "user");
     const a = await p;
-    assert(r.started.length === 0 && r.skipped.chatgpt === "akowe", `🩺 is skipped: "${r.skipped.chatgpt}"; a user check request only queues (${rq})`);
-    result("RD-6-a", "the author presses 🩺 Check on the stalled ChatGPT while Akọwe waits", "⚠️",
-      `skipped ("${r.skipped.chatgpt}"): even the author cannot start the repair while an Akọwe request (or its late window) is open; the request still ran ${fmt(a.minutes)} min (🩺 pressed at ${fmt((t - (rig.now() - a.minutes * MIN)) / MIN)} min).`,
-      a.minutes - (t - (rig.now() - a.minutes * MIN)) / MIN);
+    const pressedMin = (t - (rig.now() - a.minutes * MIN)) / MIN;
+    const how = r.started.length ? "started" : r.skipped.chatgpt;
+    // FIX2 1.3 / 1.4: the stall already handed the request back and queued a repair that does not make way, so 🩺
+    // starts the check (or finds it running)
+    assert(a.status === 504 && a.json && a.json.error === "CAPTURE_STALLED" && (how === "started" || how === "checking"), `the request was handed back at the stall (${a.status} ${a.json && a.json.error} after ${fmt(a.minutes)} min); 🩺 then: ${how}${rq ? " (a user check is queued too)" : ""}`);
+    result("RD-6-a", "the author presses 🩺 Check on the stalled ChatGPT while Akọwe waits", how === "started" || how === "checking" ? "✅" : "⚠️",
+      `the stall had already handed Akọwe's request back (504 CAPTURE_STALLED after ${fmt(a.minutes)} min), so 🩺 pressed at ${fmt(pressedMin)} min ${how === "started" ? "started the check-in at once" : how === "checking" ? "found the repair already running" : `was skipped ("${how}")`}; nothing waits for the late window any more.`,
+      Math.max(0, a.minutes - pressedMin));
   } finally { await rig.stop(); }
 
   console.log("\n== RD-6-b ChatGPT's page keeps 'writing' (Stop button stuck) ==");
@@ -666,7 +688,7 @@ async function rd6() {
     const st = firstAt(rig, "capture-stalled", "chatgpt");
     assert(a.status === 504, `504 after ${fmt(a.minutes)} min; capture-stalled ${st ? `at ${fmt((st - t0) / MIN)} min` : "never during the request"}`);
     result("RD-6-b", "ChatGPT's page keeps saying it is writing (Stop button stuck)", "⚠️",
-      `pane health calls it "still writing" for 4× the stall time (12 min) before it is a stall (${st ? `logged at ${fmt((st - t0) / MIN)} min` : "not logged"}); the request ran ${fmt(a.minutes)} min to 504; the "unfreeze" repair (press Stop) cannot run while the request is open (busy). Another AI could have answered meanwhile.`,
+      `pane health calls it "still writing" for 4× the stall time (12 min) before it is a stall (${st ? `logged at ${fmt((st - t0) / MIN)} min` : "not logged"}); the request ran ${fmt(a.minutes)} min to 504${a.json && a.json.error === "CAPTURE_STALLED" ? " (handed back at the stall: the reader saw no text, CAPTURE_STALLED — FIX2 1.3; the 12-minute grace itself is batch 2)" : "; the \"unfreeze\" repair (press Stop) cannot run while the request is open (busy)"}. Another AI could have answered meanwhile.`,
       a.minutes);
   } finally { await rig.stop(); }
 
