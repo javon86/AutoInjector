@@ -1,4 +1,4 @@
-# Fix list — stress test round 2 + the "What the Ice Kept" recommendations (not started)
+# Fix list — stress test round 2 + the "What the Ice Kept" recommendations (done 2026-11-29)
 
 Round 2 (2026-11-28) re-ran the standard 588 stresses on main (b4a0402): **unchanged, 586 ✅/🟡, 2 ⚠️** — and added
 two new sections built from the real 3-chapter run of 2026-11-27 (10½ hours instead of ~2½), graded stricter (a
@@ -9,7 +9,17 @@ stop or a wait that another working AI could have avoided is ⚠️):
 | R — the real-world run, Akọwe's side | 31 | 8 | 2 | 0 | 21 | [R-real-world-run.md](R-real-world-run.md) |
 | RD — the real-world run, AutoInjector's side | 18 | 3 | 1 | 1 | 13 | [RD-desktop-real-run.md](RD-desktop-real-run.md) |
 
-**Nothing below is implemented — waiting for the user's go-ahead.** Worst first.
+**Done (2026-11-29, PRs #160–#161)** — re-run after the fixes:
+
+| Section | ✅ | 🟡 | ❌ | ⚠️ | before |
+|---|---|---|---|---|---|
+| A–G (588) | 398 | 188 | 0 | 2 | 398 / 188 / 0 / 2 |
+| R (31) | 26 | 5 | 0 | 0 | 8 / 2 / 0 / 21 |
+| RD (18) | 16 | 1 | 0 | 1 | 3 / 1 / 1 / 13 |
+
+Left: RD-6-c (the desktop app alone cannot resume a stopped run; Akọwe's own automatic retry after a timeout stop now
+does — R-4-a/b/c 🟡), F-16-a and G-20-k's unrecorded-clue case (unchanged, see SUMMARY.md). Plus the 🎯 Reconnect
+buttons in Akọwe's ⚡ start and run windows (new). The items below are kept for the record.
 
 ## Batch 1 — Never wait on a dead AI (the 10½ hours)
 | # | Problem | IDs | Where | Fix |

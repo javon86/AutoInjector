@@ -2,7 +2,7 @@
  "section": "E",
  "name": "Writing (part 1: 12.1–12.6)",
  "slug": "writing-part-1",
- "generated_at": "2026-11-29T19:36:58Z",
+ "generated_at": "2026-11-29T19:53:02Z",
  "legend": {
   "✅": "HANDLED",
   "🟡": "SAFE STOP",
@@ -66,7 +66,7 @@
    "notes": [],
    "faults_fired": 2,
    "ai_calls": 154,
-   "seconds": 3.72,
+   "seconds": 3.89,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -107,7 +107,7 @@
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.1-b",
@@ -127,7 +127,7 @@
    "notes": [],
    "faults_fired": 3,
    "ai_calls": 79,
-   "seconds": 1.87,
+   "seconds": 1.85,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -162,7 +162,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.1-c",
@@ -182,7 +182,7 @@
    "notes": [],
    "faults_fired": 6,
    "ai_calls": 82,
-   "seconds": 1.74,
+   "seconds": 1.88,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -217,7 +217,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.1-d",
@@ -239,7 +239,7 @@
    ],
    "faults_fired": 81,
    "ai_calls": 306,
-   "seconds": 8.97,
+   "seconds": 9.09,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -274,7 +274,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.1-e",
@@ -294,7 +294,7 @@
    "notes": [],
    "faults_fired": 54,
    "ai_calls": 204,
-   "seconds": 6.19,
+   "seconds": 6.02,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -329,7 +329,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.1-f",
@@ -349,7 +349,7 @@
    "notes": [],
    "faults_fired": 302,
    "ai_calls": 378,
-   "seconds": 5.65,
+   "seconds": 5.49,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -398,7 +398,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.1-g",
@@ -418,7 +418,7 @@
    "notes": [],
    "faults_fired": 0,
    "ai_calls": 76,
-   "seconds": 1.84,
+   "seconds": 1.88,
    "likely": "",
    "log_errors": 1,
    "log_tracebacks": 1,
@@ -467,7 +467,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.1-h",
@@ -487,7 +487,7 @@
    "notes": [],
    "faults_fired": 1,
    "ai_calls": 77,
-   "seconds": 1.8,
+   "seconds": 1.87,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -521,7 +521,7 @@
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.1-i",
@@ -541,7 +541,7 @@
    "notes": [],
    "faults_fired": 1,
    "ai_calls": 77,
-   "seconds": 3.91,
+   "seconds": 3.98,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -575,7 +575,7 @@
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.1-j",
@@ -597,7 +597,7 @@
    ],
    "faults_fired": 9,
    "ai_calls": 88,
-   "seconds": 1.85,
+   "seconds": 1.92,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -632,7 +632,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.1-k",
@@ -652,7 +652,7 @@
    "notes": [],
    "faults_fired": 3,
    "ai_calls": 66,
-   "seconds": 1.71,
+   "seconds": 1.72,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -687,7 +687,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.1-l",
@@ -707,7 +707,7 @@
    "notes": [],
    "faults_fired": 3,
    "ai_calls": 76,
-   "seconds": 2.02,
+   "seconds": 1.81,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -741,7 +741,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.1-m",
@@ -761,7 +761,7 @@
    "notes": [],
    "faults_fired": 3,
    "ai_calls": 76,
-   "seconds": 1.87,
+   "seconds": 1.79,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -795,7 +795,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.1-n",
@@ -815,7 +815,7 @@
    "notes": [],
    "faults_fired": 27,
    "ai_calls": 102,
-   "seconds": 3.09,
+   "seconds": 3.12,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -850,7 +850,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.1-o",
@@ -872,7 +872,7 @@
    ],
    "faults_fired": 0,
    "ai_calls": 85,
-   "seconds": 2.11,
+   "seconds": 2.03,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -914,7 +914,7 @@
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.2-a",
@@ -934,7 +934,7 @@
    "notes": [],
    "faults_fired": 2,
    "ai_calls": 154,
-   "seconds": 3.74,
+   "seconds": 4.15,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -975,7 +975,7 @@
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.2-b",
@@ -995,7 +995,7 @@
    "notes": [],
    "faults_fired": 3,
    "ai_calls": 79,
-   "seconds": 1.93,
+   "seconds": 2.03,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1030,7 +1030,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.2-c",
@@ -1050,7 +1050,7 @@
    "notes": [],
    "faults_fired": 6,
    "ai_calls": 82,
-   "seconds": 1.85,
+   "seconds": 1.86,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1085,7 +1085,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.2-d",
@@ -1107,7 +1107,7 @@
    ],
    "faults_fired": 27,
    "ai_calls": 291,
-   "seconds": 9.87,
+   "seconds": 10.45,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1156,7 +1156,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.2-e",
@@ -1176,7 +1176,7 @@
    "notes": [],
    "faults_fired": 18,
    "ai_calls": 194,
-   "seconds": 6.45,
+   "seconds": 7.14,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1225,7 +1225,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.2-f",
@@ -1245,7 +1245,7 @@
    "notes": [],
    "faults_fired": 302,
    "ai_calls": 378,
-   "seconds": 7.46,
+   "seconds": 8.17,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1294,7 +1294,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.2-g",
@@ -1314,7 +1314,7 @@
    "notes": [],
    "faults_fired": 0,
    "ai_calls": 76,
-   "seconds": 1.72,
+   "seconds": 2.12,
    "likely": "",
    "log_errors": 1,
    "log_tracebacks": 1,
@@ -1363,7 +1363,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.2-h",
@@ -1383,7 +1383,7 @@
    "notes": [],
    "faults_fired": 1,
    "ai_calls": 77,
-   "seconds": 1.79,
+   "seconds": 2.08,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1417,7 +1417,7 @@
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.2-i",
@@ -1437,7 +1437,7 @@
    "notes": [],
    "faults_fired": 1,
    "ai_calls": 76,
-   "seconds": 3.88,
+   "seconds": 3.94,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1471,7 +1471,7 @@
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.2-j",
@@ -1493,7 +1493,7 @@
    ],
    "faults_fired": 2,
    "ai_calls": 82,
-   "seconds": 1.87,
+   "seconds": 1.99,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1543,7 +1543,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.2-k",
@@ -1565,7 +1565,7 @@
    ],
    "faults_fired": 3,
    "ai_calls": 80,
-   "seconds": 2.53,
+   "seconds": 2.59,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1615,7 +1615,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.2-l",
@@ -1635,7 +1635,7 @@
    "notes": [],
    "faults_fired": 4,
    "ai_calls": 85,
-   "seconds": 2.12,
+   "seconds": 1.95,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1685,7 +1685,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.2-m",
@@ -1705,7 +1705,7 @@
    "notes": [],
    "faults_fired": 3,
    "ai_calls": 79,
-   "seconds": 2.09,
+   "seconds": 1.88,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1741,7 +1741,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.2-n",
@@ -1761,7 +1761,7 @@
    "notes": [],
    "faults_fired": 3,
    "ai_calls": 88,
-   "seconds": 3.23,
+   "seconds": 3.37,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1795,7 +1795,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.2-o",
@@ -1815,7 +1815,7 @@
    "notes": [],
    "faults_fired": 3,
    "ai_calls": 76,
-   "seconds": 1.76,
+   "seconds": 1.95,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1857,7 +1857,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.2-p",
@@ -1875,11 +1875,11 @@
    "issues": [],
    "risks": [],
    "notes": [
-    "25 chapters in 38 s, 491 AI calls."
+    "25 chapters in 40 s, 491 AI calls."
    ],
    "faults_fired": 0,
    "ai_calls": 491,
-   "seconds": 38.1,
+   "seconds": 40.49,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1912,7 +1912,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.2-q",
@@ -1932,7 +1932,7 @@
    "notes": [],
    "faults_fired": 9,
    "ai_calls": 228,
-   "seconds": 5.55,
+   "seconds": 5.56,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1975,7 +1975,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.3-a",
@@ -1995,7 +1995,7 @@
    "notes": [],
    "faults_fired": 2,
    "ai_calls": 154,
-   "seconds": 3.92,
+   "seconds": 3.64,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2036,7 +2036,7 @@
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.3-b",
@@ -2056,7 +2056,7 @@
    "notes": [],
    "faults_fired": 3,
    "ai_calls": 79,
-   "seconds": 1.68,
+   "seconds": 2.02,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2091,7 +2091,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.3-c",
@@ -2111,7 +2111,7 @@
    "notes": [],
    "faults_fired": 6,
    "ai_calls": 82,
-   "seconds": 1.82,
+   "seconds": 1.91,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2146,7 +2146,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.3-d",
@@ -2168,7 +2168,7 @@
    ],
    "faults_fired": 27,
    "ai_calls": 291,
-   "seconds": 10.51,
+   "seconds": 9.8,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2217,7 +2217,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.3-e",
@@ -2237,7 +2237,7 @@
    "notes": [],
    "faults_fired": 18,
    "ai_calls": 194,
-   "seconds": 6.3,
+   "seconds": 6.32,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2286,7 +2286,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.3-f",
@@ -2306,7 +2306,7 @@
    "notes": [],
    "faults_fired": 302,
    "ai_calls": 378,
-   "seconds": 5.72,
+   "seconds": 5.64,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2355,7 +2355,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.3-g",
@@ -2375,7 +2375,7 @@
    "notes": [],
    "faults_fired": 0,
    "ai_calls": 77,
-   "seconds": 1.9,
+   "seconds": 1.95,
    "likely": "",
    "log_errors": 1,
    "log_tracebacks": 1,
@@ -2424,7 +2424,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.3-h",
@@ -2444,7 +2444,7 @@
    "notes": [],
    "faults_fired": 1,
    "ai_calls": 77,
-   "seconds": 1.87,
+   "seconds": 2.25,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2478,7 +2478,7 @@
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.3-i",
@@ -2498,7 +2498,7 @@
    "notes": [],
    "faults_fired": 1,
    "ai_calls": 77,
-   "seconds": 3.93,
+   "seconds": 4.7,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2532,7 +2532,7 @@
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.3-j",
@@ -2596,7 +2596,7 @@
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.3-k",
@@ -2616,7 +2616,7 @@
    "notes": [],
    "faults_fired": 6,
    "ai_calls": 84,
-   "seconds": 3.98,
+   "seconds": 4.29,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2654,7 +2654,7 @@
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.3-l",
@@ -2674,7 +2674,7 @@
    "notes": [],
    "faults_fired": 1,
    "ai_calls": 77,
-   "seconds": 1.77,
+   "seconds": 2.08,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2715,7 +2715,7 @@
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.3-m",
@@ -2735,7 +2735,7 @@
    "notes": [],
    "faults_fired": 2,
    "ai_calls": 80,
-   "seconds": 1.89,
+   "seconds": 1.81,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2770,7 +2770,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.3-n",
@@ -2792,7 +2792,7 @@
    ],
    "faults_fired": 3,
    "ai_calls": 79,
-   "seconds": 1.77,
+   "seconds": 1.96,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2836,7 +2836,7 @@
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.3-o",
@@ -2856,7 +2856,7 @@
    "notes": [],
    "faults_fired": 6,
    "ai_calls": 84,
-   "seconds": 1.94,
+   "seconds": 1.99,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2890,7 +2890,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.3-p",
@@ -2910,7 +2910,7 @@
    "notes": [],
    "faults_fired": 9,
    "ai_calls": 97,
-   "seconds": 3.31,
+   "seconds": 3.4,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2959,7 +2959,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.3-q",
@@ -2981,7 +2981,7 @@
    ],
    "faults_fired": 2,
    "ai_calls": 78,
-   "seconds": 1.8,
+   "seconds": 1.91,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3016,7 +3016,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.3-r",
@@ -3038,7 +3038,7 @@
    ],
    "faults_fired": 1,
    "ai_calls": 76,
-   "seconds": 1.82,
+   "seconds": 1.81,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3072,7 +3072,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.4-a",
@@ -3092,7 +3092,7 @@
    "notes": [],
    "faults_fired": 4,
    "ai_calls": 186,
-   "seconds": 12.55,
+   "seconds": 13.16,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3133,7 +3133,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.4-b",
@@ -3153,7 +3153,7 @@
    "notes": [],
    "faults_fired": 3,
    "ai_calls": 107,
-   "seconds": 7.49,
+   "seconds": 7.78,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3193,7 +3193,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.4-c",
@@ -3213,7 +3213,7 @@
    "notes": [],
    "faults_fired": 6,
    "ai_calls": 110,
-   "seconds": 7.51,
+   "seconds": 7.83,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3253,7 +3253,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.4-d",
@@ -3275,7 +3275,7 @@
    ],
    "faults_fired": 81,
    "ai_calls": 357,
-   "seconds": 20.65,
+   "seconds": 21.72,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3315,7 +3315,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.4-e",
@@ -3335,7 +3335,7 @@
    "notes": [],
    "faults_fired": 54,
    "ai_calls": 238,
-   "seconds": 13.93,
+   "seconds": 15.06,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3375,7 +3375,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.4-f",
@@ -3395,7 +3395,7 @@
    "notes": [],
    "faults_fired": 906,
    "ai_calls": 989,
-   "seconds": 17.49,
+   "seconds": 18.39,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3427,7 +3427,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.4-g",
@@ -3447,7 +3447,7 @@
    "notes": [],
    "faults_fired": 0,
    "ai_calls": 105,
-   "seconds": 7.67,
+   "seconds": 7.95,
    "likely": "",
    "log_errors": 1,
    "log_tracebacks": 1,
@@ -3501,7 +3501,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.4-h",
@@ -3521,7 +3521,7 @@
    "notes": [],
    "faults_fired": 1,
    "ai_calls": 106,
-   "seconds": 7.77,
+   "seconds": 7.96,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3561,7 +3561,7 @@
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.4-i",
@@ -3581,7 +3581,7 @@
    "notes": [],
    "faults_fired": 1,
    "ai_calls": 106,
-   "seconds": 16.05,
+   "seconds": 16.39,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3621,7 +3621,7 @@
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.4-j",
@@ -3643,7 +3643,7 @@
    ],
    "faults_fired": 0,
    "ai_calls": 98,
-   "seconds": 6.99,
+   "seconds": 6.97,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3683,7 +3683,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.4-k",
@@ -3705,7 +3705,7 @@
    ],
    "faults_fired": 3,
    "ai_calls": 92,
-   "seconds": 6.54,
+   "seconds": 6.38,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3745,7 +3745,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.4-l",
@@ -3767,7 +3767,7 @@
    ],
    "faults_fired": 5,
    "ai_calls": 92,
-   "seconds": 6.41,
+   "seconds": 6.03,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3807,7 +3807,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.4-m",
@@ -3829,7 +3829,7 @@
    ],
    "faults_fired": 4,
    "ai_calls": 97,
-   "seconds": 6.76,
+   "seconds": 6.37,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3877,7 +3877,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.4-n",
@@ -3899,7 +3899,7 @@
    ],
    "faults_fired": 14,
    "ai_calls": 103,
-   "seconds": 6.66,
+   "seconds": 6.88,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3939,7 +3939,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.5-a",
@@ -3959,7 +3959,7 @@
    "notes": [],
    "faults_fired": 4,
    "ai_calls": 176,
-   "seconds": 11.9,
+   "seconds": 11.19,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4000,7 +4000,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.5-b",
@@ -4020,7 +4020,7 @@
    "notes": [],
    "faults_fired": 3,
    "ai_calls": 91,
-   "seconds": 6.64,
+   "seconds": 6.08,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4060,7 +4060,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.5-c",
@@ -4080,7 +4080,7 @@
    "notes": [],
    "faults_fired": 6,
    "ai_calls": 94,
-   "seconds": 6.04,
+   "seconds": 6.39,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4120,7 +4120,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.5-d",
@@ -4142,7 +4142,7 @@
    ],
    "faults_fired": 81,
    "ai_calls": 378,
-   "seconds": 23.84,
+   "seconds": 24.48,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4182,7 +4182,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.5-e",
@@ -4202,7 +4202,7 @@
    "notes": [],
    "faults_fired": 54,
    "ai_calls": 252,
-   "seconds": 15.29,
+   "seconds": 16.66,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4242,7 +4242,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.5-f",
@@ -4262,7 +4262,7 @@
    "notes": [],
    "faults_fired": 906,
    "ai_calls": 991,
-   "seconds": 17.56,
+   "seconds": 18.1,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4292,7 +4292,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.5-g",
@@ -4312,7 +4312,7 @@
    "notes": [],
    "faults_fired": 0,
    "ai_calls": 85,
-   "seconds": 6.79,
+   "seconds": 6.3,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4352,7 +4352,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.5-h",
@@ -4372,7 +4372,7 @@
    "notes": [],
    "faults_fired": 1,
    "ai_calls": 89,
-   "seconds": 6.18,
+   "seconds": 6.05,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4412,7 +4412,7 @@
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.5-i",
@@ -4432,7 +4432,7 @@
    "notes": [],
    "faults_fired": 1,
    "ai_calls": 89,
-   "seconds": 13.29,
+   "seconds": 13.01,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4472,7 +4472,7 @@
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.5-j",
@@ -4494,7 +4494,7 @@
    ],
    "faults_fired": 3,
    "ai_calls": 88,
-   "seconds": 5.84,
+   "seconds": 6.2,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4534,7 +4534,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.5-k",
@@ -4556,7 +4556,7 @@
    ],
    "faults_fired": 3,
    "ai_calls": 92,
-   "seconds": 6.32,
+   "seconds": 6.18,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4596,7 +4596,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.5-l",
@@ -4618,7 +4618,7 @@
    ],
    "faults_fired": 3,
    "ai_calls": 92,
-   "seconds": 6.81,
+   "seconds": 6.47,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4658,7 +4658,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.5-m",
@@ -4680,7 +4680,7 @@
    ],
    "faults_fired": 27,
    "ai_calls": 126,
-   "seconds": 8.92,
+   "seconds": 7.75,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4720,7 +4720,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.5-n",
@@ -4742,7 +4742,7 @@
    ],
    "faults_fired": 3,
    "ai_calls": 88,
-   "seconds": 6.38,
+   "seconds": 6.52,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4782,7 +4782,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.5-o",
@@ -4804,7 +4804,7 @@
    ],
    "faults_fired": 6,
    "ai_calls": 91,
-   "seconds": 6.76,
+   "seconds": 6.73,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4844,7 +4844,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.5-p",
@@ -4866,7 +4866,7 @@
    ],
    "faults_fired": 3,
    "ai_calls": 92,
-   "seconds": 6.33,
+   "seconds": 6.55,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4906,7 +4906,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.6-a",
@@ -4926,7 +4926,7 @@
    "notes": [],
    "faults_fired": 4,
    "ai_calls": 176,
-   "seconds": 12.44,
+   "seconds": 12.88,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4974,7 +4974,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.6-b",
@@ -4994,7 +4994,7 @@
    "notes": [],
    "faults_fired": 3,
    "ai_calls": 91,
-   "seconds": 6.29,
+   "seconds": 5.97,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -5034,7 +5034,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.6-c",
@@ -5054,7 +5054,7 @@
    "notes": [],
    "faults_fired": 6,
    "ai_calls": 94,
-   "seconds": 6.32,
+   "seconds": 5.68,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -5094,7 +5094,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.6-d",
@@ -5116,7 +5116,7 @@
    ],
    "faults_fired": 81,
    "ai_calls": 378,
-   "seconds": 23.01,
+   "seconds": 24.06,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -5164,7 +5164,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.6-e",
@@ -5184,7 +5184,7 @@
    "notes": [],
    "faults_fired": 54,
    "ai_calls": 252,
-   "seconds": 16.32,
+   "seconds": 15.99,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -5232,7 +5232,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.6-f",
@@ -5252,7 +5252,7 @@
    "notes": [],
    "faults_fired": 906,
    "ai_calls": 991,
-   "seconds": 17.73,
+   "seconds": 18.15,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -5291,7 +5291,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.6-g",
@@ -5311,7 +5311,7 @@
    "notes": [],
    "faults_fired": 0,
    "ai_calls": 85,
-   "seconds": 6.21,
+   "seconds": 6.59,
    "likely": "",
    "log_errors": 3,
    "log_tracebacks": 3,
@@ -5351,7 +5351,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.6-h",
@@ -5371,7 +5371,7 @@
    "notes": [],
    "faults_fired": 1,
    "ai_calls": 90,
-   "seconds": 6.53,
+   "seconds": 6.12,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -5411,7 +5411,7 @@
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.6-i",
@@ -5431,7 +5431,7 @@
    "notes": [],
    "faults_fired": 1,
    "ai_calls": 88,
-   "seconds": 13.64,
+   "seconds": 14.03,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -5471,7 +5471,7 @@
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.6-j",
@@ -5493,7 +5493,7 @@
    ],
    "faults_fired": 3,
    "ai_calls": 88,
-   "seconds": 6.15,
+   "seconds": 5.63,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -5533,7 +5533,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.6-k",
@@ -5555,7 +5555,7 @@
    ],
    "faults_fired": 3,
    "ai_calls": 88,
-   "seconds": 6.56,
+   "seconds": 6.38,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -5595,7 +5595,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.6-l",
@@ -5617,7 +5617,7 @@
    ],
    "faults_fired": 3,
    "ai_calls": 88,
-   "seconds": 7.18,
+   "seconds": 6.31,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -5665,7 +5665,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.6-m",
@@ -5687,7 +5687,7 @@
    ],
    "faults_fired": 3,
    "ai_calls": 89,
-   "seconds": 7.6,
+   "seconds": 7.1,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -5727,7 +5727,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.6-n",
@@ -5735,24 +5735,21 @@
    "part": "12.6",
    "stress": "n",
    "title": "good subtler lines, but the consistency reviewer rejects the rewrite (the earlier text must come back)",
-   "result": "❌",
+   "result": "✅",
    "happened": "Subtext rewrite rejected: The book finished with nothing lost.",
    "status": "done",
    "final_status": "done",
    "problem_code": "",
    "problem_message": "",
    "problem_fix": "",
-   "issues": [
-    "the earlier line did not come back in ch2",
-    "the earlier line did not come back in ch3"
-   ],
+   "issues": [],
    "risks": [],
    "notes": [
     "codes: ['SUBTEXT_FIX_REJECTED', 'SUBTEXT_NOTES']."
    ],
    "faults_fired": 6,
    "ai_calls": 91,
-   "seconds": 7.39,
+   "seconds": 6.41,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -5790,9 +5787,9 @@
    ],
    "alert": {},
    "finding": {},
-   "result_word": "PROBLEM",
+   "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   },
   {
    "id": "E-12.6-o",
@@ -5812,7 +5809,7 @@
    "notes": [],
    "faults_fired": 3,
    "ai_calls": 90,
-   "seconds": 6.67,
+   "seconds": 6.19,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -5852,7 +5849,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:58Z"
+   "ran_at": "2026-11-29T19:53:02Z"
   }
  ]
 }
