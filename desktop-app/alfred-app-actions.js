@@ -340,6 +340,8 @@ const EXCLUDED = {
   'sd:form-report': 'internal: the 🎨 Images window tells AutoInjector what its form shows; Alfred reads it with sd_call images.form.get and changes it with images.form.set',
   'sd:capabilities': 'internal: Alfred reads sd-api capabilities() directly when he builds his sd_call method list and schemas (alfred-main.js sdMethodsOf)',
   'akowe-view:tab': 'internal: the tab tells main it is showing (Alfred uses ui.show_tab / open_akowe_page)',
+  'akowe-host:status': 'internal: only Akọwe\'s own page in the 📖 tab may ask (its 🎯 Reconnect buttons); Alfred reads the AIs\' state with his health tools',
+  'akowe-host:reconnect': 'internal: only Akọwe\'s own page in the 📖 tab may ask (🎯 Reconnect); Alfred starts the same 🔢 setup with the picker / self-repair actions',
   'video:capabilities': 'internal: Alfred reads video-api capabilities() directly when he builds his video_call method list and schemas',
   'video:trailer-pick-file': 'opens a file chooser for the person at the screen (music / a picture for a trailer shot) — Alfred passes the file path straight to trailer.make',
   'lockers:set-enabled': 'the ⚙ Advanced switch that brings back the hidden AI lockers (file commands for the web AIs) — only the person at the screen turns it on, never an AI',

@@ -80,6 +80,7 @@ function freePort() { return new Promise((resolve) => { const s = net.createServ
 const IPC_INVENTORY = [
   'akowe-server:get-python', 'akowe-server:open-log', 'akowe-server:retry', 'akowe-server:set-autostart', 'akowe-server:status',
   'akowe-view:dock', 'akowe-view:pop-out', 'akowe-view:reload', 'akowe-view:tab',
+  'akowe-host:status', 'akowe-host:reconnect', // 🎯 Reconnect from Akọwe's ⚡ window (akowe-reconnect.js)
   'akowe:connect', 'akowe:copy-diagnostics', 'akowe:copy-token', 'akowe:diagnostics', 'akowe:linktest-open-report', 'akowe:linktest-run',
   'akowe:linktest-stop', 'akowe:open-url', 'akowe:run-resume', 'akowe:regenerate-token', 'akowe:reveal-token', 'akowe:set-enabled', 'akowe:start-app', 'akowe:status',
   'alfred:ask', 'alfred:cancel', 'alfred:clear', 'alfred:confirm', 'alfred:models', 'alfred:open-path', 'alfred:reject', 'alfred:set-enabled',
@@ -135,7 +136,7 @@ const EVENTS = {
   'alfred': 'Alfred\'s own panel updates',
   'health': 'the 🩺 health watch tells Alfred itself (alfred.notice) — Alfred reads health.status',
   'akowe-activity': 'UI live update (Akọwe link feed) — book runs are watched by polling Akọwe', 'chatgpt-image': 'UI live update (ChatGPT is drawing / done — Alfred reads images.chatgptStatus)', 'akowe-linktest-progress': 'UI live update', 'akowe-server': 'UI live update',
-  'akowe-tab-show': 'UI live update', 'app-tab-show': 'UI live update (wizard:open-app-tab → the tab button)', 'brigade-progress': 'UI live update', 'capability-test-step': 'UI live update', 'capture': 'UI live update (replies → read_latest_reply)',
+  'akowe-tab-show': 'UI live update', 'akowe-reconnect': 'UI live update (🎯 Reconnect from Akọwe → the AI\'s 🎯 card)', 'app-tab-show': 'UI live update (wizard:open-app-tab → the tab button)', 'brigade-progress': 'UI live update', 'capability-test-step': 'UI live update', 'capture': 'UI live update (replies → read_latest_reply)',
   'featuretest-progress': 'UI live update', 'media-selftest': 'UI live update (the 🩺 pictures & video self-test steps — Alfred reads mediatest.status)', 'houserule-state': 'UI live update', 'ledger-entry': 'UI live update', 'locker-changed': 'UI live update', 'log': 'UI live update',
   'manager-ack': 'UI live update', 'manager-state': 'UI live update', 'ollama-progress': 'UI live update', 'llm': 'UI live update (setup / download progress — Alfred reads llm.status / llm.check)', 'pane-health': 'UI live update (→ ai_health)', 'picker': 'UI live update', 'selector-retired': 'UI live update (an out-of-date saved setting was retired; ↩ Put it back = picker.undo-retire)',
   'prompts-changed': 'UI live update', 'relay-paused': 'UI live update', 'sd-connected': 'UI live update', 'sd-install': 'UI live update', 'sd-runner': 'UI live update', 'sd-addons': 'UI live update (🧩 add-on install progress — Alfred reads sd.addons)', 'video-install': 'UI live update (model download progress — Alfred reads video.install.check / video.status)', 'video-done': 'UI live update (a video finished — Alfred gets the result from video_call)', 'video-framepack': 'UI live update (FramePack loading / loaded — Alfred reads video.framepack.status)',

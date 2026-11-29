@@ -25,6 +25,7 @@ import { viewStoryMap } from './storymap.js';  // 🗺 the story map (story_map.
 import { CODE_MAP, CODE_MAP_MD } from './code-map.js';  // 🔢 the Book Bible code map (code_map.py)
 import { needsBox } from './needs-list.js';
 import { viewGrowStart, viewGrow } from './grow-novel.js';  // 📖 Grow my start into a novel (grow_novel.py)
+import * as RC from './reconnect.js';  // 🎯 Reconnect an AI in AutoInjector from the ⚡ window (desktop-app/akowe-reconnect.js)
 import { checkNowBox } from './check-now.js';  // 🔎 PR #117: Check consistency now (check_now.py)  // 🧠 a chapter's needs list (needs_list.py)
 
 /* ======================================================================= constants */
@@ -8319,6 +8320,12 @@ function closeMakeBook() {
   if (o && o.focus) { try { o.focus(); } catch { /* ignore */ } }
   refreshRunChip();
 }
+/** 🎯 One Reconnect bar per ⚡ window (reconnect.js): kept across redraws so its message stays; fresh when shown again. */
+function mbReconnect() {
+  if (!MB.rc) MB.rc = RC.reconnectBar(s7c(), { testid: 'mb-reconnect' });
+  else if (!document.contains(MB.rc.el)) MB.rc.refresh();
+  return MB.rc;
+}
 function mbShell(title, ...body) {
   const d = MB.dialog;
   put(clear(d), h('div', { class: 'st-head' }, h('h2', { id: 'mab-title' }, title),
@@ -8544,7 +8551,7 @@ async function renderMakeSetup() {
       lengthBox,
       h('div', { class: 'field' }, h('label', { for: 'mb-idea' }, 'Your idea (optional)'), idea, ideaWarn, locksBox),
       h('div', { class: 'field' }, h('label', { for: 'mb-pen-name' }, 'Pen name (optional)'), penName, h('span', { class: 'hint' }, 'Printed on the title page and cover. The AI never invents one: empty = the pen name you typed last, or none.')), cf.el, pipe.el, s7.el, sdw.el, fb.el, hp.el, cpo.el, ipw.el, c1.el, wr.el, ck.el, pics.el, ccf.el),
-    later.el, err, modelTip(), h('div', { class: 'form-actions' }, startAll, startSet));
+    later.el, err, modelTip(), mbReconnect().el, h('div', { class: 'form-actions' }, startAll, startSet));
   form.insertBefore(h('div', { class: 'row mb-paste-row' }, paste, h('span', { class: 'small muted' }, 'Planned your book with an AI? Paste its starter sheet to fill these settings.')), form.querySelector('.mb-quick'));
   form.insertBefore(h('p', { class: 'small mb-grow-row' }, 'Already wrote the first chapters? ', h('a', { href: '#/grow', 'data-testid': 'mb-grow', onclick: () => closeMakeBook() }, '📖 Start from my own chapters'), ' — the AI writes on from where you stopped.'), form.querySelector('.mb-quick'));
   // ⏱ 3d: time, AI answers per AI and usage limits for exactly these settings; 📊 3e the usage meter per AI
@@ -8903,7 +8910,7 @@ function renderRun() {
     ? h('details', { class: 'mb-check-now', 'data-testid': 'mb-check-now-wrap', open: !!MB.cnOpen, ontoggle: ev => { MB.cnOpen = ev.currentTarget.open; } }, h('summary', null, '🔎 Check consistency now'),
       checkNowBox(s7c(), r.project_id, r.branch_id || 'main', { testid: 'mb-check-now', compact: true })) : null;
   if (!MB.meter || MB.meterRun !== r.id) { MB.meter = RP.meterBox(s7c(), { compact: true }); MB.meterRun = r.id; MB.meter.refresh(); }  // 📊 3e
-  mbShell('⚡ AI writes the whole book', head, runBibleLine(r), phase, ais, alerts, ['done', 'cancelled'].includes(r.status) ? null : MB.meter.el, indep, doneBox, doneBox ? null : edBox, runSaveLine(r), msg, ol, ctl, cnBox, consent,
+  mbShell('⚡ AI writes the whole book', head, runBibleLine(r), phase, ais, alerts, ['done', 'cancelled'].includes(r.status) ? null : mbReconnect().el, ['done', 'cancelled'].includes(r.status) ? null : MB.meter.el, indep, doneBox, doneBox ? null : edBox, runSaveLine(r), msg, ol, ctl, cnBox, consent,
     r.project_id && r.status !== 'done' ? h('p', { class: 'small' }, h('a', { href: link('p', r.project_id, r.branch_id || 'main', 'book'), onclick: () => closeMakeBook() }, 'Open the book being made')) : null);
   updateRunClocks();
 }

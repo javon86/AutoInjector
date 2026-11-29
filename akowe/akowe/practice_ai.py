@@ -420,6 +420,12 @@ class PracticeAI:
             return "plan_review", plan_review(ctx, scripted if isinstance(scripted, int) else 9)
         if "craft_cards" in props:  # 🔧 the trade card (trade_card.py, one web-AI request)
             return "trade_card", {"craft_cards": [trade_card_for(c) for c in (ctx.get("crafts") or [])[:2]]}
+        if "real_names" in props and "numbered" in ctx:  # 🔢 a character named by a number gets a real name
+            real = ["Juno Hale", "Bram Coyle", "Cass Merrow", "Pell Danby", "Rook Ashby", "Ottoline Venn"]
+            taken = {str(o).lower() for o in ctx.get("others") or []}
+            free = [r for r in real if r.lower() not in taken]
+            return "real_names", {"real_names": [{"old": n, "new": free[i % len(free)]}
+                                                 for i, n in enumerate(ctx.get("numbered") or [])]}
         if "fresh_names" in props and "repeats" in ctx:  # 🔁 kept fresh: rename what repeats the recent books
             rep = ctx["repeats"]
             fresh = ["Juno", "Bram", "Cass", "Ottoline", "Pell", "Rook"]

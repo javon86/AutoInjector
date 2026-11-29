@@ -743,7 +743,7 @@ class _Matter(GHandler):
         load_artifact(ctx, book_rec, ("G01",), "/payload/book_ref")
         prof_rec = ctx.field_record("publication_profile_ref")
         prof = aux_data(prof_rec, "OUTPUT_PROFILE", "/payload/publication_profile_ref")
-        md = prof["metadata"]
+        md = prof["metadata"]  # no pen name: the NO_AUTHOR line is left out when the book is built (build_book)
         wanted = p.get(self.items_field) or []
         for i, iid in enumerate(wanted):
             if wanted.index(iid) != i:
@@ -763,8 +763,9 @@ class _Matter(GHandler):
                                                                     "text": {"type": "string", "minLength": 1}}}}}}
             try:
                 out, resource = ctx.ai_generate(
-                    task=(f"Write the {self.side} matter items {creative} for the book '{md['title']}' by "
-                          f"{md['author']}. Return JSON {{items:[{{item_id,title,text}}]}} only."),
+                    task=(f"Write the {self.side} matter items {creative} for the book '{md['title']}'"
+                          + (f" by {md['author']}" if md["author"] != bookmod.NO_AUTHOR else "")
+                          + ". Return JSON {items:[{item_id,title,text}]} only."),
                     output_schema=schema, context={"metadata": md, "requested_items": creative})
             except AkoweError as exc:
                 if exc.code == "CAPABILITY_UNAVAILABLE":
@@ -818,7 +819,7 @@ class BackMatter(_Matter):
 
     def logic_item(self, iid, md):
         return {"item_id": iid, "title": "Colophon",
-                "text": f"{md['title']}\n{md['author']}\n{md['rights']}\n{md['identifier']}"}
+                "text": "\n".join(x for x in (md["title"], md["author"], md["rights"], md["identifier"]) if x)}
 
 
 # =========================================================================== G04
@@ -1150,7 +1151,7 @@ class PdfExport(_Export):
         prof_rec, prof = self.profile(ctx)
         appr_rec = ctx.field_record("approval_manifest_ref")
         appr = aux_data(appr_rec, "SOURCE_APPROVAL_MANIFEST", "/payload/approval_manifest_ref")
-        meta = dict(prof["metadata"], language=prof["language_tag"])
+        meta = bookmod.shown_meta(dict(prof["metadata"], language=prof["language_tag"]))
         page_rec = resolve(ctx, prof["page_profile_ref"], "/payload/pdf_profile_ref/page_profile_ref")
         page = aux_data(page_rec, "PAGE_PROFILE", "/payload/pdf_profile_ref/page_profile_ref")
         font_rec = resolve(ctx, prof["font_profile_ref"], "/payload/pdf_profile_ref/font_profile_ref")
@@ -1240,7 +1241,7 @@ class EpubExport(_Export):
         prof_rec, prof = self.profile(ctx)
         md_rec = ctx.field_record("metadata_ref")
         md = aux_data(md_rec, "PUBLICATION_METADATA", "/payload/metadata_ref")
-        meta = dict(md, language=prof["language_tag"])
+        meta = bookmod.shown_meta(dict(md, language=prof["language_tag"]))
         asm, pg, entries = self.book_context(ctx, meta, art=prof["artwork_selected"])
         images = asm.images
         findings = self.common_findings(ctx, asm)
@@ -1283,7 +1284,7 @@ class DocxExport(_Export):
         prof_rec, prof = self.profile(ctx)
         md_rec = ctx.field_record("metadata_ref")
         md = aux_data(md_rec, "PUBLICATION_METADATA", "/payload/metadata_ref")
-        meta = dict(md, language=prof["language_tag"])
+        meta = bookmod.shown_meta(dict(md, language=prof["language_tag"]))
         asm, pg, entries = self.book_context(ctx, meta, art=prof["artwork_selected"])
         findings = self.common_findings(ctx, asm)
         images = asm.images

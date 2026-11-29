@@ -1068,7 +1068,8 @@ const relayPolicy = require("./relay-policy");
 const autoHops = relayPolicy.createHopCounter({ max: Number(process.env.AUTOINJECTOR_MAX_AUTO_HOPS) || relayPolicy.DEFAULT_MAX_AUTO_HOPS });
 // TR-07 / TR-03: one honest status per AI pane, from proven sends + captures.
 const { createPaneHealth } = require("./pane-health");
-const paneHealth = createPaneHealth({ sites: SITE_IDS, stallMs: Number(process.env.AUTOINJECTOR_STALL_MS) || undefined });
+const paneHealth = createPaneHealth({ sites: SITE_IDS, stallMs: Number(process.env.AUTOINJECTOR_STALL_MS) || undefined, writingQuietMs: Number(process.env.AUTOINJECTOR_WRITING_QUIET_MS) || undefined });
+const captureStall = require("./capture-stall"); // FIX2 1.3: an unreadable reply hands the Akọwe request back at once
 let lastHealthJson = "";
 function broadcastHealth() {
   const snap = paneHealth.snapshot();
@@ -1255,8 +1256,9 @@ function healthTick() {
   for (const st of paneHealth.newStalls()) {
     // P18.10: never the reply text — length, flags and the reason only.
     logEvent("capture-stalled", { site: st.site, minutes: st.minutes, reason: st.reason, read: st.read ? { textLen: st.read.textLen, generating: st.read.generating, hasEndTag: st.read.hasEndTag, nodeInfo: st.read.nodeInfo || undefined } : null });
-    // P18.2: a stalled AI gets a check-in (and repairs) once it is free.
-    try { selfRepair.requestCheck(st.site, "stalled"); } catch (_) {}
+    // P18.2: a stalled AI gets a check-in (and repairs) once it is free. FIX2 1.3: when the reply cannot be read,
+    // the waiting Akọwe request is handed back now (CAPTURE_STALLED) and the AI shows as repairing in /v1/health.
+    captureStall.handleStall(st, { bridge: akoweBridge, selfRepair, log: (k, d) => logEvent(k, d) });
   }
   broadcastHealth();
 }
@@ -4550,13 +4552,20 @@ async function pollSite(site) {
     // 2026-11-09: a "part of the reply" fix with NO saved reply selector is the reader's own job (the page split one
     // reply over several blocks) — never blamed on a saved selector (the log's Gemini warning at every start).
     const savedReader = !!effectiveOverrides(site).assistant;
-    if (res && res.ok) lastReadFlags[site] = { ignored: !!res.overrideIgnored, fragment: !!res.fragmentFixed && savedReader, hit: typeof res.overrideHit === "boolean" ? res.overrideHit : undefined };
+    // RD-2 (fix 2.1): a "part of the reply" fix says the saved reader is out of date only when the BUILT-IN reader
+    // alone reads this reply (res.builtinReads). Otherwise (e.g. climbing from the saved reader's block to the whole
+    // turn while the built-in selectors match nothing) it is the saved reader working with help — that used to count
+    // as a failure, so a reader that read every reply was retired and left nothing that reads.
+    // "ignored" (the saved one found nothing) counts only when the built-in reader really read text.
+    const builtinFragment = !!res && !!res.fragmentFixed && savedReader && res.builtinReads === true;
+    const helpedFragment = !!res && !!res.fragmentFixed && savedReader && res.builtinReads !== true;
+    if (res && res.ok) lastReadFlags[site] = { ignored: !!res.overrideIgnored && !!String(res.text || "").trim(), fragment: builtinFragment, helped: helpedFragment, hit: typeof res.overrideHit === "boolean" ? res.overrideHit || helpedFragment : undefined };
     if (res && res.overrideIgnored && !overrideIgnoredWarned[site]) {
       overrideIgnoredWarned[site] = true;
       try { noteStaleThisStart(site, "assistant", "ignored"); } catch (_) {}
       logEvent("reply-selector-ignored", { site, selector: effectiveOverrides(site).assistant || null, severity: "warn", note: `the saved reply selector finds no reply of ${siteLabel(site)}'s (nothing, only your own messages, or the sidebar) — reading with the built-in reader instead; if this keeps happening AutoInjector stops using it by itself.` });
     } else if (res && res.ok && !res.overrideIgnored && overrideIgnoredWarned[site] && res.text) overrideIgnoredWarned[site] = false;
-    if (res && res.fragmentFixed && savedReader && !fragmentWarned[site]) {
+    if (builtinFragment && !fragmentWarned[site]) {
       fragmentWarned[site] = true;
       try { noteStaleThisStart(site, "assistant", "fragment"); } catch (_) {}
       logEvent("reply-selector-fragment", { site, selector: effectiveOverrides(site).assistant || null, severity: "warn", note: "the saved reply selector only reads part of each reply; using the whole reply instead — if this keeps happening AutoInjector stops using it by itself" });
@@ -9582,10 +9591,10 @@ function selfRepairBusy(site, level) {
 }
 // An Akọwe request is about to type into `site`: let a check-in there settle
 // first (withdrawn if not typed yet), for at most CHECKIN_YIELD_MAX_MS.
-async function selfRepairMakeWay(site, token) {
+async function selfRepairMakeWay(site, token, opts) {
   let how = "none";
-  try { how = selfRepair.makeWay(site); } catch (_) { return "none"; }
-  if (how === "none") return how;
+  try { how = selfRepair.makeWay(site, opts); } catch (_) { return "none"; }
+  if (how === "none" || how === "repairing") return how; // FIX2 1.4: "repairing" = a repair that does not make way for Akọwe
   const t0 = Date.now();
   logEvent("checkin-yield", { site, how, note: "an Akọwe request waits for this AI's check-in to settle" });
   while (Date.now() - t0 < CHECKIN_YIELD_MAX_MS && !(token && token.cancelled)) {
@@ -9596,13 +9605,23 @@ async function selfRepairMakeWay(site, token) {
   }
   return how;
 }
-function selfRepairSaveLearned(site, role, selector, how) {
+// RD-2 (fix 2.1): the page search learned THE SAME reader that had just been retired, and an hour later it was
+// retired again (a ~30 min outage per cycle). A reader retired in the last RELEARN_AVOID_MS is skipped by the page
+// search while anything else fits; when nothing else does it is learned again, and the log says so.
+const RELEARN_AVOID_MS = Number(process.env.AUTOINJECTOR_RELEARN_AVOID_MS) || 6 * 3600e3;
+function selfRepairAvoidSelectors(site, role) {
+  const b = (state.retiredSelectors[site] || {})[role];
+  return b && b.selector && Date.now() - (Number(b.retiredAt) || 0) < RELEARN_AVOID_MS ? [b.selector] : [];
+}
+function selfRepairSaveLearned(site, role, selector, how, extra) {
   if (!SITES[site] || !LEARNED_ROLES.has(role)) return false;
   const sel = String(selector || "").trim();
   if (!sel || sel.length > 300 || badRoleSelector(role, sel)) return false;
   state.learnedSelectors[site] = { ...(state.learnedSelectors[site] || {}), [role]: { selector: sel, how: String(how || "learned").slice(0, 20), learnedAt: Date.now(), version: selfRepairLib.LEARNED_VERSION } };
   saveStateDebounced();
-  logEvent("selector-learned", { site, role, how, selector: sel });
+  const again = selfRepairAvoidSelectors(site, role).includes(sel);
+  logEvent("selector-learned", { site, role, how, selector: sel, again: again || (extra && extra.again) ? true : undefined,
+    note: again ? `${siteLabel(site)}'s page search found only the ${ROLE_WORDS[role] || role} that was set aside a short while ago, so it is used again (nothing else on the page fits)` : undefined });
   return true;
 }
 const SELF_REPAIR_SAY = {
@@ -9721,6 +9740,7 @@ const selfRepair = selfRepairLib.createSelfRepair({
   // saved Send button that isn't on the page any more is dropped (PC test 2026-10-28)
   sendWorks: (s, how) => teachSendWorks(s, how),
   saveLearned: selfRepairSaveLearned,
+  avoidSelectors: selfRepairAvoidSelectors, // fix 2.1: a reader retired a short while ago is not learned again
   // P38 🔢: what the number teach learned is SAVED like a 🎯 Save (per site, versioned)
   savePick: (s, role, selector, how) => {
     if (!SITES[s] || !PICK_ROLES_ALL.includes(role)) return false;
@@ -9832,8 +9852,16 @@ ipcMain.handle("selfrepair:settings", (_evt, payload) => {
 // (unless the site said the chat is full — then it can't be used anyway).
 const FRESH_CHAT_CLICK_SETTLE_MS = Number(process.env.AUTOINJECTOR_FRESH_CHAT_SETTLE_MS) || 2500;
 const freshChatHeldSaid = {}; // site -> the hold already logged (said once per hold)
+// RD-4-c (fix 2.2): "a reply is owed" (state.waiting) holds the fresh chat only as long as it holds a check-in
+// (CHECKIN_OWED_MS, as in selfRepairBusy): a reply that was never read leaves state.waiting true for ever, and the
+// fresh chat was held "busy" while the chat grew to ~400 000 characters.
+function freshChatWaiting(site) {
+  if (!state.waiting[site]) return false;
+  const since = Number(state.waitingSince[site]) || 0;
+  return !since || Date.now() - since < CHECKIN_OWED_MS;
+}
 function freshChatBusy(site) {
-  return !!(state.generating[site] || state.stopShown[site] || state.waiting[site] || sendQueues[site] || chatImageHolds(site));
+  return !!(state.generating[site] || state.stopShown[site] || freshChatWaiting(site) || sendQueues[site] || chatImageHolds(site));
 }
 function freshChatUserAt(site) { return Math.max(lastUserInputAt[site] || 0, relayConvoAt[site] || 0); }
 function freshChatForget(site) {
@@ -9863,11 +9891,17 @@ async function startFreshChatNow(site) {
   const ov = effectiveOverrides(site);
   const assistant = [ov.assistant].concat(sel.ASSISTANT_CANDIDATES || []).filter(Boolean);
   const input = [ov.input].concat(sel.INPUT_CANDIDATES || []).filter(Boolean);
+  // RD-4-b (fix 2.3): "empty" is proven by a change — the user's rows and the [MSG #] stamps gone, or a new address
+  // with fewer stamps — not by reply selectors that may match nothing on this page.
+  let users = [];
+  try { users = Array.from(new Set([ov.user].concat(selfRepairLib.altsFor(site, "user")).filter(Boolean))); } catch (_) {}
+  let urlBefore = "";
+  try { urlBefore = String(view.webContents.getURL() || ""); } catch (_) {}
   const click = await selfRepairRunPage(site, freshChatMod.buildNewChatScript(site));
   if (click && click.ok && click.clicked) {
     await new Promise((r) => setTimeout(r, FRESH_CHAT_CLICK_SETTLE_MS));
-    const chk = await selfRepairRunPage(site, freshChatMod.buildFreshCheckScript(assistant, input));
-    if (chk && chk.ok && chk.replies === 0 && chk.input) { freshChatForget(site); return { ok: true, how: "button" }; }
+    const chk = await selfRepairRunPage(site, freshChatMod.buildFreshCheckScript(assistant, input, users));
+    if (freshChatMod.freshCheckPassed({ ok: true, url: urlBefore, markers: click.markers }, chk)) { freshChatForget(site); return { ok: true, how: "button" }; }
   }
   const r = await selfRepairReload(site, { home: true, why: "fresh-chat" });
   return { ok: !!(r && r.ok), how: "address" };
@@ -9930,11 +9964,14 @@ async function startAkoweBridgeNow() {
     chatKey: (s) => akoweChatKey(s),
     userActedSince: (s, t) => (lastUserInputAt[s] || 0) >= t, // same millisecond as the answer counts as "since" (never type a correction over the user)
     startProbe: (list) => selfRepair.probeMany(list, "akowe", "demand"),
+    // FIX2 1.4: while a repair that does not make way runs (or is queued), Akọwe hears "repairing"
+    repairBusy: (s) => selfRepair.firmRepair(s),
     sendToSite: async (site, text, meta) => {
       // P18.1: a check-in on this AI never interleaves with an Akọwe prompt — one
       // not typed yet is withdrawn, one typed is left to settle (bounded) first.
       const ct = meta && meta.cancelToken ? meta.cancelToken : null;
-      await selfRepairMakeWay(site, ct);
+      // FIX2 1.4: a repair started by a stall / an Akọwe timeout keeps the AI: nothing is typed, Akọwe hears "repairing"
+      if (await selfRepairMakeWay(site, ct, { akowe: true }) === "repairing") return { ok: false, error: "SITE_REPAIRING", seq: null };
       if (ct && ct.cancelled) return { ok: false, error: "CANCELLED", seq: null };
       if (meta && meta.followup) {
         // PR #123: a short correction belongs in the chat that holds the prompt: never a fresh chat first, and
@@ -10931,7 +10968,8 @@ function lockAkoweContents(wc) {
 }
 function ensureAkoweView() {
   if (akoweView && !akoweView.webContents.isDestroyed()) return akoweView;
-  akoweView = new WebContentsView({ webPreferences: { partition: "persist:akowe", contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false } }); // PR #123: keeps working while minimised
+  akoweView = new WebContentsView({ webPreferences: { partition: "persist:akowe", contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false, // PR #123: keeps working while minimised
+    preload: path.join(__dirname, "akowe-view-preload.js") } }); // 🎯 Reconnect only (akowe-reconnect.js)
   lockAkoweContents(akoweView.webContents);
   try { akoweView.setVisible(false); } catch (_) {}
   if (win) win.contentView.addChildView(akoweView); // added last: above the AI panes when its tab shows
@@ -11033,6 +11071,38 @@ ipcMain.handle("akowe-view:tab", (_evt, payload) => {
 ipcMain.handle("akowe-view:reload", () => { const ok = akoweLoadView(true); return Object.assign(akoweServerPublicStatus(), { ok }); });
 ipcMain.handle("akowe-view:pop-out", () => Object.assign(akowePopOut(), { status: akoweServerPublicStatus() }));
 ipcMain.handle("akowe-view:dock", () => Object.assign(akoweDock(), { status: akoweServerPublicStatus() }));
+
+// 🎯 Reconnect from Akọwe's ⚡ Make-a-book window (akowe-reconnect.js, akowe-view-preload.js): switch to the 🤖 tab,
+// open that AI's 🎯 card and start 🔢 Do it for me with a number. Only Akọwe's own page in the 📖 tab may ask.
+function akoweHostCaller(evt) {
+  try {
+    const wc = evt && evt.sender;
+    if (!wc || !akoweView || akoweView.webContents.isDestroyed() || wc !== akoweView.webContents) return false;
+    const frame = evt.senderFrame;
+    if (frame && frame.parent) return false; // the page itself, not a frame inside it
+    return akoweSameServer((frame && frame.url) || wc.getURL());
+  } catch (_) { return false; }
+}
+const akoweReconnect = require("./akowe-reconnect").createAkoweReconnect({
+  isAkowePage: akoweHostCaller,
+  label: (s) => siteLabel(s),
+  enabled: (s) => !!state.enabled[s],
+  health: (s) => selfRepair.health(s),
+  teachActive: (s) => selfRepair.teachActive(s),
+  akoweUsing: (s) => akoweUsingPane(s),
+  startTeach: async (s) => {
+    const r = await selfRepair.startTeach(s, null, { auto: false });
+    if (r && r.ok && !r.already) teachParkWaiting(s); // same as the pane's own 🔢 button: the setup owns the pane now
+    return r;
+  },
+  showPane: (s, info) => {
+    try { if (win && !win.isDestroyed()) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } } catch (_) {}
+    broadcast("akowe-reconnect", { site: s, number: info.number || null, already: !!info.already, error: info.error || null });
+  },
+  log: (kind, detail) => logEvent(kind, detail),
+});
+ipcMain.handle("akowe-host:status", (evt) => akoweReconnect.status(evt));
+ipcMain.handle("akowe-host:reconnect", (evt, payload) => akoweReconnect.reconnect(evt, payload));
 
 // ==== 🧰 TOOL SERVERS (MCP: mcp-client.js / mcp-manager.js) — nothing runs until the user adds one ====
 // Outside tool servers the user adds in ⚙ More settings → 🧰 Tools (a program started over stdio, or a web

@@ -33,6 +33,7 @@ import uuid
 from datetime import datetime, timedelta, timezone
 
 from .errors import AkoweError
+from .exporters.book import NO_AUTHOR
 from .requests import build_request, candidate_payload
 
 PROFILE_FIELDS = {"title": 200, "author": 200, "genre": 120, "audience": 120, "length": 20, "tone": 200,
@@ -482,7 +483,10 @@ class BookPath:
             return (cut if len(cut) >= n * 3 // 4 else v[:n]).rstrip(" ,;:-")
         title = fit(self.profile.get("title"), PROFILE_FIELDS["title"]) or fit(
             dict(self.store.project(self.pid) or {}).get("name"), PROFILE_FIELDS["title"]) or "Untitled book"
-        return title, fit(self.profile.get("author"), PROFILE_FIELDS["author"]) or "Unknown author"
+        # no pen name: the records carry NO_AUTHOR (the contracts want an author) and the files print no author at all
+        # (exporters/book.shown_meta: no title-page line, title-only running heads, no creator); the run says so
+        # (autobook ``_pen_name_note``)
+        return title, fit(self.profile.get("author"), PROFILE_FIELDS["author"]) or NO_AUTHOR
 
     def language_tag(self) -> str:
         """🔤 H18: the book's language from its profile (``language``), else English."""
@@ -494,7 +498,8 @@ class BookPath:
             self.remember(lambda m: m.setdefault("identifier", f"urn:uuid:{uuid.uuid4()}"))
         title, author = self.title_author()
         return {"title": title, "author": author, "identifier": self.mem["identifier"],
-                "rights": f"Copyright {datetime.now().year} {author}. All rights reserved."}
+                "rights": f"Copyright {datetime.now().year}{'' if author == NO_AUTHOR else ' ' + author}. All rights "
+                          "reserved."}
 
     @staticmethod
     def format_title_author(meta_rec) -> tuple | None:
@@ -1178,7 +1183,8 @@ class BookPath:
                 m["assembly"]["format_changed"] = True
         self.remember(put)
         if refresh:
-            return {"ok": True, "message": f"The book format now carries “{md['title']}” by {md['author']}. Approve "
+            return {"ok": True, "message": f"The book format now carries “{md['title']}”"
+                    + (f" by {md['author']}" if md["author"] != NO_AUTHOR else " (no pen name yet)") + ". Approve "
                     "it, then put the book together again (the title page shows the new title) and export it again."}
         return {"ok": True, "message": f"Book format settings made from your profile ({TRIMS[trim][2]} pages, 11 pt "
                 "type). Approve them to continue."}

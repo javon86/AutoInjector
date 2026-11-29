@@ -298,6 +298,11 @@ def apply_replacements(text: str, replacements: list, findings: list, keep: list
         orig = r.get("original") if isinstance(r.get("original"), str) else ""
         repl = r.get("replacement") if isinstance(r.get("replacement"), str) else None
         f = by_id.get(fid)
+        if orig and out.find(orig) < 0:  # 🔎 the writer typed ' for ’ or - for —: use the text's own words
+            from . import loose_match  # noqa: PLC0415
+            real, hits = loose_match.find(out, orig)
+            if hits == 1 and real:
+                orig = real
         reason = None
         if f is None:
             reason = "NOT_ASKED"
@@ -908,6 +913,10 @@ class EditorService:
             writer = rv.writer_of(pid, branch, rec)
             job.prefer_slots = [writer["slot"]] if writer.get("slot") else []
             job.avoid_slots = [craft["slot"]] if craft.get("slot") and craft.get("slot") != writer.get("slot") else []
+            other = [x for x in getattr(job, "other_than", None) or [] if x]
+            if other:  # ✅ a second try by another AI (the first one's changes did not work): it, unless none other works
+                job.prefer_slots = [x for x in job.prefer_slots if x not in other]
+                job.avoid_slots = list(dict.fromkeys(job.avoid_slots + other))
         approved, _d, protected = canon_context(self.engine, pid, branch, max_approved=40, max_drafts=0)
         ctx = {"chapter_text": text[:MAX_TEXT_CHARS], "book_profile": book_profile_brief(self.store, pid),
                "findings": [{k: f.get(k) for k in ("id", "dimension", "severity", "passage", "why", "suggestion",

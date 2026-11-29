@@ -1996,3 +1996,14 @@ table.s7-heat { width: auto; }
   .rs-text { white-space: normal; overflow-wrap: anywhere; }
   .rs-minor { display: none; }
 }
+
+/* 🎯 Reconnect an AI in AutoInjector (reconnect.js), in the ⚡ Make-a-book window */
+.ai-reconnect { margin: 6px 0 10px; }
+.ai-reconnect .rc-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.ai-reconnect .rc-btn { font-size: .9em; padding: 4px 10px; }
+.ai-reconnect .rc-btn .rc-state { opacity: .85; }
+.ai-reconnect .rc-ok { border-color: var(--ok); }
+.ai-reconnect .rc-bad { color: var(--bad); border: 2px solid var(--bad); background: var(--bad-soft); font-weight: 600; }
+.ai-reconnect .rc-msg { margin: 6px 0 0; }
+.ai-reconnect .rc-msg-bad { color: var(--bad); }
+.ai-reconnect .rc-msg-warn { color: var(--warn); }

@@ -41,7 +41,7 @@ import re
 from collections import Counter
 from datetime import datetime, timezone
 
-from . import dialogue
+from . import dialogue, loose_match
 from .errors import AkoweError
 
 log = logging.getLogger("akowe.cut_pass")
@@ -170,10 +170,12 @@ def _dialogue_fact(text: str, a: int, b: int, plot_words: set) -> bool:
     return False
 
 
-def validate(text: str, raw, *, keep=(), planned_items=(), plot_words=(), targets=()) -> tuple[list[dict], Counter]:
+def validate(text: str, raw, *, keep=(), planned_items=(), plot_words=(), targets=(),
+             protect_last: bool = True) -> tuple[list[dict], Counter]:
     """The editor's cuts → the usable ones [{id, quote, label, shorter, original, replacement, words, target}] (in the
     order given, not yet capped) and the refused ones by reason. ``planned_items``: the chapter's planned items
-    (planned.planned_items); an item that is on the page must still be on the page after the cut."""
+    (planned.planned_items); an item that is on the page must still be on the page after the cut. ``protect_last``
+    False: a cut may be in the last paragraph, as long as it is not that whole paragraph."""
     from . import planned as planned_mod  # noqa: PLC0415
     refused: Counter = Counter()
     out: list[dict] = []
@@ -205,16 +207,23 @@ def validate(text: str, raw, *, keep=(), planned_items=(), plot_words=(), target
         if len(q) > QUOTE_MAX:
             refused["TOO_LONG"] += 1
             continue
-        n = text.count(q)
+        real, n = loose_match.find(text, q)  # 🔎 ' vs ’, - vs —, spaces: matched, then cut in the REAL text
         if n == 0:
             refused["NOT_FOUND"] += 1
             continue
         if n > 1:
             refused["AMBIGUOUS"] += 1
             continue
+        retyped = real != q
+        if retyped:
+            q = real
+            if shorter:  # its trim, in the chapter's own typography where the words are the quote's
+                shorter = _retype(shorter, q)
         a = text.find(q)
         b = a + len(q)
-        if a < head_end or b > last:
+        if a < head_end or (b > last if protect_last else (a <= last and b >= len(text.rstrip()))):
+            # (without ``protect_last``, e.g. a sentence copied from an earlier chapter: only never the whole last
+            # paragraph)
             refused["PROTECTED_END"] += 1
             continue
         if any(x < b and a < y for x, y in taken):
@@ -241,8 +250,15 @@ def validate(text: str, raw, *, keep=(), planned_items=(), plot_words=(), target
         taken.append((a, b))
         out.append({"id": f"cut-{len(out) + 1}", "quote": q, "label": label, "shorter": shorter, "original": orig,
                     "replacement": repl, "words": max(0, words(q) - words(shorter)),
-                    "target": any(t in q or q in t for t in targets)})
+                    "target": any(t in q or q in t for t in targets), "retyped": retyped})
     return out, refused
+
+
+def _retype(shorter: str, quote: str) -> str:
+    """The editor's ``shorter`` trim with each word written as it is in the chapter's ``quote`` (a trim is made only of
+    the quote's own words; the AI may have typed them with straight quotes or hyphens)."""
+    real = {loose_match.normalise(w): w for w in quote.split()}
+    return " ".join(real.get(loose_match.normalise(w), w) for w in shorter.split())
 
 
 def apply_cuts(text: str, cuts: list[dict]) -> str:
@@ -431,18 +447,25 @@ def _work(svc, run, st, bp, head, rid, label, chapter_id, cp) -> dict:
     proposed = len((raw or {}).get("cuts") or []) if isinstance(raw, dict) and isinstance(raw.get("cuts"), list) else 0
     fat = raw.get("fat_percent") if isinstance(raw, dict) else None
     fat = fat if isinstance(fat, int) and not isinstance(fat, bool) and 0 <= fat <= 100 else None
+    retyped = sum(1 for c in cuts if c.get("retyped"))  # 🔎 matched only after normalising quotes / dashes / spaces
+    not_found = int(refused.get("NOT_FOUND") or 0)
     cuts = cap(text, cuts, refused, floor_words=floor_words, planned_items=items)
     total = sum(c["words"] for c in cuts)
     entry = {"chapter_id": chapter_id, "record_id": rid, "from_version": head["version"], "words_before": n,
              "proposed": proposed, "fat_percent": fat, "refused": dict(refused), "at": _now(),
-             "slot": getattr(job, "slot", None), "kept": False, "labels": {}, "cuts": 0, "cut_words": 0}
+             "slot": getattr(job, "slot", None), "kept": False, "labels": {}, "cuts": 0, "cut_words": 0,
+             "not_found": not_found, "retyped": retyped}
+    log.info("cut pass: proposed=%d usable=%d not_found=%d retyped=%d", proposed, len(cuts), not_found, retyped)
     if not cuts or total < MIN_WORDS:
         entry["outcome"] = "nothing"
         cp.update(done_version=head["version"], **{k: entry[k] for k in ("proposed", "refused")})
         _save(svc.store, pid, branch, chapter_id, entry)
         svc.event(run, "note", f"✂ The editor's cuts for the {label}: nothing usable to cut ({proposed} proposed, "
-                  f"{sum(refused.values())} refused by Akọwe's checks); the chapter stays as it was",
-                  code="CUT_PASS_NOTHING", record_id=rid, proposed=proposed, refused=dict(refused))
+                  f"{sum(refused.values())} refused by Akọwe's checks"
+                  + (f", {not_found} of them not in the chapter even after matching quotes, dashes and spaces"
+                     if not_found else "") + "); the chapter stays as it was",
+                  code="CUT_PASS_NOTHING", record_id=rid, proposed=proposed, refused=dict(refused),
+                  not_found=not_found)
         svc.save(run)
         return head
     labels = label_counts(cuts)
@@ -488,7 +511,7 @@ def _work(svc, run, st, bp, head, rid, label, chapter_id, cp) -> dict:
         svc.event(run, "cut", f"✂ {entry['cuts']} cut(s) kept in the {label}: {entry['cut_words']} words "
                   f"({round(100 * entry['share'])}%) — {labels_line(entry['labels'])}", code="CUT_PASS_KEPT",
                   record_id=rid, labels=entry["labels"], cut_words=entry["cut_words"], share=entry["share"],
-                  refused=dict(refused))
+                  refused=dict(refused), not_found=not_found, retyped=retyped)
         svc.save(run)
         return bp.rec(rid)
     _put_back(svc, run, rid, old)

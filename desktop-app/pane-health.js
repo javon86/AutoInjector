@@ -13,10 +13,15 @@
 // Pure: main.js feeds it events and a clock; it never touches Electron.
 
 const DEFAULT_STALL_MS = 3 * 60 * 1000;
+// RD-6-b (fix 2.4): a page that keeps saying "writing" (its Stop button stuck) while the reply text has not changed
+// for this long gets no more grace: it is a stall then (5 min instead of 12). A long reply that is still being written
+// keeps changing, so it still gets the full 4x grace; 5 min leaves room for a model that "thinks" before it writes.
+const DEFAULT_WRITING_QUIET_MS = 5 * 60 * 1000;
 
-function createPaneHealth({ sites, now = () => Date.now(), stallMs = DEFAULT_STALL_MS } = {}) {
+function createPaneHealth({ sites, now = () => Date.now(), stallMs = DEFAULT_STALL_MS, writingQuietMs } = {}) {
+  const quietMs = Number(writingQuietMs) > 0 ? Number(writingQuietMs) : Math.max(stallMs, Math.min(DEFAULT_WRITING_QUIET_MS, stallMs * 2));
   const s = {};
-  for (const site of sites || []) s[site] = { sentAt: 0, verified: null, sendError: null, capturedAt: 0, read: null, stallLogged: false, probe: null };
+  for (const site of sites || []) s[site] = { sentAt: 0, verified: null, sendError: null, capturedAt: 0, read: null, stallLogged: false, probe: null, textKey: null, textChangedAt: 0 };
 
   function onSendResult(site, res) {
     const p = s[site]; if (!p) return;
@@ -31,7 +36,14 @@ function createPaneHealth({ sites, now = () => Date.now(), stallMs = DEFAULT_STA
   // came in (the AI answered while the send was still being confirmed).
   function onAnsweredEarly(site) { const p = s[site]; if (p) { p.capturedAt = Math.max(now(), p.sentAt + 1); p.stallLogged = false; } }
   // What the read script saw on the last poll: { textLen, generating, hasEndTag, tail }
-  function onRead(site, info) { const p = s[site]; if (p) { p.read = info || null; p.readAt = now(); } }
+  // The text's length and tail are remembered (in memory only) to tell a reply still being written from a page stuck
+  // on "writing" whose text has stopped changing (RD-6-b).
+  function onRead(site, info) {
+    const p = s[site]; if (!p) return;
+    p.read = info || null; p.readAt = now();
+    const key = info ? `${Number(info.textLen) || 0}:${String(info.tail || "")}` : null;
+    if (key !== p.textKey) { p.textKey = key; p.textChangedAt = p.readAt; }
+  }
   // TR-08: result of the read-only page check (automation.buildProbeScript).
   function onProbe(site, probe) { const p = s[site]; if (p) { p.probe = probe || null; p.probeAt = now(); } }
   // Is the AI's message box on the page, by the NEWEST evidence (the last read
@@ -49,6 +61,7 @@ function createPaneHealth({ sites, now = () => Date.now(), stallMs = DEFAULT_STA
   function stallReason(p) {
     const r = p.read;
     if (!r) return "the page hasn't been read yet";
+    if (r.generating && p.stuckWriting) return `the page still says it is writing (a Stop button is showing), but ${r.textLen ? "its reply text has not changed" : "no reply text has appeared"} for ${Math.max(1, Math.round(p.stuckWriting / 60000))} min — it may be stuck`;
     if (!r.textLen) return "no reply found on the page — the reply selector matches nothing (use 🎯 to pick the reply text)";
     if (r.generating) return "the page still says it is generating (a Stop button is showing)";
     if (!r.hasEndTag && r.textLen <= 40 && /^\s*\[\s*TO\b/i.test(String(r.tail || ""))) return `the reader only sees the start of the reply ("${String(r.tail || "").trim().slice(0, 40)}") — the page may have split it; use 🎯 to pick the reply text`;
@@ -69,8 +82,14 @@ function createPaneHealth({ sites, now = () => Date.now(), stallMs = DEFAULT_STA
     }
     if (p.capturedAt > p.sentAt) return { level: "ok", text: "Working: last message delivered and its reply captured" };
     const age = now() - p.sentAt;
-    // A long reply still being written is not a stall (until it runs 4x as long).
-    if (age >= stallMs && p.read && p.read.generating && age < stallMs * 4) return { level: "waiting", text: `Still writing its reply (${Math.round(age / 60000)} min)` };
+    // A long reply still being written is not a stall (until it runs 4x as long) — unless its text has stopped changing
+    // (RD-6-b: a Stop button stuck for 40 min was "still writing" for 12 min).
+    p.stuckWriting = 0;
+    if (age >= stallMs && p.read && p.read.generating && age < stallMs * 4) {
+      const quiet = now() - (Math.max(p.textChangedAt || 0, p.sentAt) || now());
+      if (quiet < quietMs) return { level: "waiting", text: `Still writing its reply (${Math.round(age / 60000)} min)` };
+      p.stuckWriting = quiet;
+    }
     if (age >= stallMs) {
       const reason = stallReason(p);
       return { level: "stalled", text: `No reply for ${Math.round(age / 60000)} min: ${reason}`, reason, stalledMs: age };
@@ -96,4 +115,4 @@ function createPaneHealth({ sites, now = () => Date.now(), stallMs = DEFAULT_STA
   return { onSendResult, onCapture, onAnsweredEarly, onRead, onProbe, messageBox, evaluate, newStalls, snapshot };
 }
 
-module.exports = { createPaneHealth, DEFAULT_STALL_MS };
+module.exports = { createPaneHealth, DEFAULT_STALL_MS, DEFAULT_WRITING_QUIET_MS };
