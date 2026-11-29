@@ -591,7 +591,7 @@ class AssistService:
         """Automatic choice with the job's soft preferences. Returns (slot, wait): wait=True when the only fitting
         AIs other than the avoided one are just busy (wait for them rather than reuse the avoided one)."""
         elig_op = [x for x in prov.eligible(job.project_id, "text", needed, op_for_roles) if x["slot_id"] not in exclude]
-        avoid, fams = set(job.avoid_slots or []) | self._run_avoid(), set(job.avoid_families or set())
+        avoid, fams = set(getattr(job, "avoid_slots", None) or []) | self._run_avoid(), set(getattr(job, "avoid_families", None) or set())
         if not job.prefer_slots and not avoid and not fams:
             return (elig_op[0] if elig_op else None), False
         elig_all = [x for x in prov.eligible(job.project_id, "text", needed, None) if x["slot_id"] not in exclude]
@@ -775,8 +775,8 @@ class AssistService:
         avoids either (the writer of what is checked: writer != reviewer; an AI the run moved away from)."""
         out = [x for x in prov.eligible(job.project_id, "text", needed, None) if x["slot_id"] not in exclude]
         if strict and out:
-            avoid = set(job.avoid_slots or []) | set(getattr(job, "never_slots", None) or []) | self._run_avoid()
-            fams = set(job.avoid_families or set())
+            avoid = set(getattr(job, "avoid_slots", None) or []) | set(getattr(job, "never_slots", None) or []) | self._run_avoid()
+            fams = set(getattr(job, "avoid_families", None) or set())
             out = [x for x in out if x["slot_id"] not in avoid and providers_mod.slot_family(x) not in fams]
         return bool(out)
 
