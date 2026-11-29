@@ -84,6 +84,11 @@ def working(svc, run: dict, *, needed: int = 4000) -> list[dict]:
     except Exception:  # noqa: BLE001 - who checks is a choice; never break the book over it
         log.exception("could not list the working AIs")
         return []
+    # round 2 (1.5): an AI the run moved away from (🗳 / the automatic retry after a timeout) does not check while
+    # another AI works
+    avoid = set(((run or {}).get("settings") or {}).get("avoid_slots") or [])
+    if avoid and any(s["slot_id"] not in avoid for s in elig):
+        elig = [s for s in elig if s["slot_id"] not in avoid]
     out, fams = [], set()
     for s in elig:
         fam = providers_mod.slot_family(s) or s["slot_id"]

@@ -42,7 +42,7 @@ def test_clock_bridge_counts_a_real_timeout_and_its_late_window(section_r):
         res = R.author_loop(h)
         assert res["status"] == "done" and not res["hang"]
         assert b.outcomes("TIMEOUT") == 1 and b.outcomes("LATE_EXPIRED") == 1
-        assert b.clock > 15 * 60   # the whole timeout Akọwe asked for + the late window + the 60 s wait
+        assert b.clock > 15 * 60   # the whole timeout Akọwe asked for + the late window
 
 
 def test_generated_chapter_sentences_are_distinct():

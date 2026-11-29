@@ -1592,6 +1592,8 @@ class AutoBookService(_Runner):
         problem = dict(problem, where=where, step=sid, at=now_iso())
         if problem.get("code") == "TIMEOUT":
             problem.setdefault("options", ["retry"])
+            from . import timeout_retry  # noqa: PLC0415 - round 2 (1.5): the AIs known not to answer, for the retry
+            problem.setdefault("dead_slots", timeout_retry.dead_slots(self.app))
         if not problem.get("subject") and (problem.get("record_id") or problem.get("chapter_id")):
             try:  # what it is about, in plain words (the alert says it: "Ansel Marrant (character)", "Chapter 3")
                 head = self.bp(run).rec(problem["record_id"]) if problem.get("record_id") else None
