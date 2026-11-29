@@ -37,6 +37,7 @@ import zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from akowe import providers as prov_mod
+from akowe import slot_down
 from akowe.errors import AkoweError
 
 from autobook_fake import BookFakeAI
@@ -85,8 +86,17 @@ class ClockBridge:
 
     LATE_WINDOW_MS = 300000
 
-    def __init__(self, ai, token: str = BRIDGE_KEY, late: str = "expire", arrive_s: float = 120.0):
+    def __init__(self, ai, token: str = BRIDGE_KEY, late: str = "expire", arrive_s: float = 120.0,
+                 stall_s: float | None = None):
         self.ai, self.token, self.late, self.arrive_s = ai, token, late, arrive_s
+        # round 2 (b1d's desktop fix, the contract in akowe/slot_down.py): with ``stall_s`` a timed-out reply is a
+        # capture stall — the bridge hands the request back after ``stall_s`` seconds (504 typed, late_expired,
+        # capture_stalled) and /v1/health says the site is being repaired until the next check-in
+        self.stall_s = stall_s
+        # check-ins (POST /v1/probe): a site passes unless it is in ``probe_fails`` (its replies cannot be read at
+        # all); /v1/health's last_probe_ok_at is the time of the last check-in it passed (None before any)
+        self.probe_fails: set = set()
+        self.probe_ok: dict = {}
         ai._via_bridge = True
         self.lock = threading.Lock()
         self.clock = 0.0
@@ -124,7 +134,7 @@ class ClockBridge:
                 for s in SITE_SLOT:
                     st, prob = bridge.states.get(s, ("ok", None))
                     sites[s] = {"ready": st == "ok", "busy": False, "state": st, "problem": prob, "since": now,
-                                "last_probe_ok_at": now if st == "ok" else None}
+                                "last_probe_ok_at": bridge.probe_ok.get(s)}
                 self._send(200, {"ok": True, "bridge_version": "1.2", "sites": sites})
 
             def do_POST(self):
@@ -132,6 +142,7 @@ class ClockBridge:
                     return
                 body = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
                 if self.path == "/v1/probe":
+                    bridge.check_in(body.get("sites") or [])
                     return self._send(202, {"ok": True, "started": body.get("sites") or [], "skipped": {}})
                 if self.path != "/v1/complete":
                     return self._send(404, {"ok": False, "error": "NOT_FOUND"})
@@ -152,6 +163,25 @@ class ClockBridge:
 
     def outcomes(self, outcome: str) -> int:
         return sum(1 for x in self.log if x[3] == outcome)
+
+    def check_in(self, sites):
+        """A check-in (the bridge's tiny probe prompt): a site being repaired is fixed by it (stall mode), and it
+        passes unless the site's replies cannot be read at all (``probe_fails``)."""
+        now = int(time.time() * 1000)
+        for s in sites:
+            if s in self.probe_fails:
+                continue
+            st, prob = self.states.get(s, ("ok", None))
+            if st == "repairing" and prob == "CAPTURE_STALLED":
+                self.states.pop(s, None)
+                st = "ok"
+            if st == "ok":
+                self.probe_ok[s] = now
+
+    def known_at(self) -> float | None:
+        """The simulated time when Akọwe could first know that an AI cannot answer (its first LATE_EXPIRED or
+        capture-stalled hand-back); None when that never happened."""
+        return next((x[0] for x in self.log if x[3] in ("LATE_EXPIRED", "STALLED")), None)
 
     # ------------------------------------------------------------------ /v1/complete
     def _ok(self, body, site, data):
@@ -193,6 +223,12 @@ class ClockBridge:
         try:
             data, _ = self.ai.submit(slot, "", user, schema)
         except AkoweError as exc:
+            if exc.code == "TIMEOUT" and self.stall_s is not None:
+                self.tick(min(self.stall_s, tmo / 1000.0))
+                self.states[site] = ("repairing", "CAPTURE_STALLED")
+                self.note(site, rid, "STALLED")
+                return 504, {"ok": False, "error": "TIMEOUT", "typed": True, "late_expired": True, "released": True,
+                             "capture_stalled": True, "reason": "capture_stalled"}
             if exc.code == "TIMEOUT":
                 answer = None
                 if self.late == "arrive":
@@ -220,10 +256,10 @@ class ClockBridge:
             pass
 
 
-def real_app(h: Harness, late: str = "expire", arrive_s: float = 120.0) -> ClockBridge:
+def real_app(h: Harness, late: str = "expire", arrive_s: float = 120.0, stall_s: float | None = None) -> ClockBridge:
     """Three AutoInjector slots (Claude AI-1, ChatGPT AI-2, Gemini AI-3) through a ClockBridge, the real failed-slot
     hold, and Akọwe's own sleeps in providers.py counted on the simulated clock."""
-    b = ClockBridge(h.chaos, late=late, arrive_s=arrive_s)
+    b = ClockBridge(h.chaos, late=late, arrive_s=arrive_s, stall_s=stall_s)
     h.bridges.append(b)
     h.make_app(wire="bridge", slots=3)
     h.app.engine.providers.health.hold_s = prov_mod.FAIL_HOLD_S
@@ -239,8 +275,9 @@ def mins(s: float) -> str:
 def answered_by(h: Harness, kinds, step=None) -> list[str]:
     ks = {kinds} if isinstance(kinds, str) else set(kinds)
     out = []
+    steps = None if step is None else ({step} if isinstance(step, str) else set(step))
     for _n, kind, stp, slot, fault in h.chaos.trace:
-        if kind in ks and not fault and (step is None or stp == step) and NAME.get(slot, slot) not in out:
+        if kind in ks and not fault and (steps is None or stp in steps) and NAME.get(slot, slot) not in out:
             out.append(NAME.get(slot, slot))
     return out
 
@@ -332,9 +369,20 @@ def grade(h: Harness, o: Outcome, res: dict, *, others_worked: bool, kinds=None,
         o.risks.append(f"{len(stops)} stop(s) for the author ({', '.join(stops)}) although "
                        f"{' and '.join(sorted(set(NAME.values()) - set(faulted_slots(h))))} worked and could have "
                        "answered")
-    if waited > wait_limit and others_worked:
-        o.risks.append(f"the run waited ≈ {mins(waited)} on the AI that could not answer before anything moved "
-                       f"(limit {mins(wait_limit)} when another AI works)")
+    # Round 2 fixes: the wait that counts is the one after Akọwe could know the AI cannot answer (its first late
+    # window expired, or AutoInjector handed the request back as unreadable). The first timeout itself (~20 min with
+    # a 900 s deadline) cannot be cut on Akọwe's side: only AutoInjector's early capture-stalled hand-back can (R-10-c).
+    b = next((x for x in h.bridges if isinstance(x, ClockBridge)), None)
+    known = b.known_at() if b is not None else None
+    after = waited - known if known is not None else waited
+    if after > wait_limit and others_worked:
+        o.risks.append(f"the run waited ≈ {mins(after)} on the AI that could not answer after it was known not to "
+                       f"answer (≈ {mins(waited)} in all; limit {mins(wait_limit)} when another AI works)")
+    elif waited > wait_limit and others_worked and known is not None:
+        o.notes.append(f"Of the ≈ {mins(waited)} waited, ≈ {mins(known)} went on the first timeout before anything "
+                       "could know the AI would not answer (the whole timeout + the late window); after that ≈ "
+                       f"{mins(after)}. Only AutoInjector's early capture-stalled hand-back shortens the first one "
+                       "(R-10-c).")
     if kinds and h.chaos.faults_fired() and not answered_by(h, kinds, step) and others_worked:
         o.risks.append("that check was skipped (the step went on without it) — the working AIs were never asked")
     o.notes.append(measured(h, res, kinds, step))
@@ -451,8 +499,10 @@ def r3_a(h: Harness) -> Outcome:
                   f"≈ {mins(t)} of timeouts; asked before the stop: {', '.join(asked) or 'nobody'}. After the fault was "
                   f"removed, 🔁 Try again finished the book." if res["stops"] else "The run never stopped.")
     if len(asked) < 3:
+        missed = sorted({"ChatGPT", "Gemini"} - set(asked))
         o.notes.append(f"Only {', '.join(asked)} was/were asked before the stop (the writer Claude is never a "
-                       "reviewer of its own work while another AI works; Gemini was not tried) — still a safe stop "
+                       "reviewer of its own work while another AI works"
+                       + (f"; {', '.join(missed)} was not tried" if missed else "") + ") — still a safe stop "
                        "because no AI could have answered.")
     return grade(h, o, res, others_worked=False, kinds="review")
 
@@ -476,11 +526,17 @@ def r3_b(h: Harness) -> Outcome:
 # ================================================================================================ part 4
 def _away(h: Harness, *, stand_in_cfg: dict | None, chatgpt_votes: bool, vote: str = "other_ai") -> tuple[dict, list]:
     """ChatGPT times out on every review (and, unless ``chatgpt_votes``, on its stand-in vote too: the whole site
-    is unreadable). The run stops; the author is away; the stand-in clock ticks at +19 min, +21 min and +5 h."""
+    is unreadable). The run stops; the author is away; the stand-in clock ticks at +19 min, +21 min and +5 h.
+
+    Round 2: with ChatGPT timing out, the review moves to Gemini by itself (1.1), so there is no stop to wait on. To
+    still test a stop at night (1.5), Gemini's pane is being repaired by AutoInjector when the review comes (the writer
+    Claude never reviews its own work while another AI works): no other AI can review, the run stops on TIMEOUT. Then
+    AutoInjector finishes repairing Gemini while the author is away."""
     from datetime import datetime  # noqa: PLC0415
 
-    from akowe import stand_in  # noqa: PLC0415
-    real_app(h)
+    from akowe import stand_in, stand_in_errors  # noqa: PLC0415
+    b = real_app(h)
+    b.states["gemini"] = ("repairing", "NO_REPLY_FOUND")
     kinds = ("review",) if chatgpt_votes else ("review", "stand_in")
     h.chaos.add(Rule(timeout(), kinds=kinds, slots="AI-2"))
     h.chaos.stand_in_default = {"pick": vote, "confident": 0.9, "why": "The same AI keeps timing out."}
@@ -491,9 +547,14 @@ def _away(h: Harness, *, stand_in_cfg: dict | None, chatgpt_votes: bool, vote: s
     r = h.raw()
     seen = []
     if r.get("status") != "paused":
-        return {"status": r.get("status"), "stops": [], "first": {}, "final": h.run()}, seen
+        return {"status": r.get("status"), "stops": [], "first": {}, "final": h.run(), "voters": None}, seen
     prob = r.get("problem") or {}
+    b.states.pop("gemini", None)  # AutoInjector repaired Gemini during the night
+    b.check_in(["gemini"])
+    h.app.engine.providers.health.forget_bridges()
+    voters = [v.get("name") for v in stand_in_errors.error_voters(h.app, r, prob)]
     at = datetime.fromisoformat(prob["at"].replace("Z", "+00:00")).timestamp()
+    n_at_stop = h.chaos.n
     for label, dt in (("+19 min", 19 * 60), ("+21 min", 21 * 60), ("+5 h", 5 * 3600)):
         out = stand_in.tick(h.app, now=at + dt)
         if h.app.autobook.alive(h.run_id):
@@ -505,7 +566,8 @@ def _away(h: Harness, *, stand_in_cfg: dict | None, chatgpt_votes: bool, vote: s
         if rr.get("status") == "done":
             break
     res = {"status": h.raw().get("status"), "stops": [f"{prob.get('code')}@{prob.get('step')}"], "first": prob,
-           "first_alert": h.run().get("alert") or {}, "clock_at_stop": [_clock(h)]}
+           "first_alert": h.run().get("alert") or {}, "clock_at_stop": [_clock(h)], "voters": voters,
+           "after_stop": n_at_stop}
     if res["status"] != "done":  # the author comes back after 5 h: the fault is gone, 🔁 Try again
         h.fix()
         h.app.autobook.decide("author", h.run_id, {"action": "retry"})
@@ -516,24 +578,51 @@ def _away(h: Harness, *, stand_in_cfg: dict | None, chatgpt_votes: bool, vote: s
     return res, seen
 
 
+SEEN_WORDS = {"TIMEOUT_RETRIED": "tried again by itself with another AI", "DECIDED": "the AIs' vote decided"}
+
+
 def _seen_words(seen) -> str:
-    return "; ".join(f"{lbl}: {('stand-in ' + ','.join(c)) if c else 'nothing happened'} (run {st}"
-                     + (f", {pc}" if pc and st != "done" else "") + ")" for lbl, c, st, pc, _w in seen)
+    def what(c):
+        return ", ".join(SEEN_WORDS.get(x, "stand-in " + str(x)) for x in c) if c else "nothing happened"
+    return "; ".join(f"{lbl}: {what(c)} (run {st}" + (f", {pc}" if pc and st != "done" else "") + ")"
+                     for lbl, c, st, pc, _w in seen)
+
+
+def _by_itself(seen) -> bool:
+    return any(c and ("TIMEOUT_RETRIED" in c or "DECIDED" in c) for _l, c, *_ in seen)
+
+
+def _back_to_broken(h: Harness, res: dict) -> list:
+    """Review calls given to ChatGPT (the AI that cannot answer) after the stop."""
+    n0 = res.get("after_stop") or 0
+    return [n for n, k, _s, slot, f in h.chaos.trace if n > n0 and k == "review" and slot == "AI-2" and f]
+
+
+def _away_grade(h: Harness, o: Outcome, res: dict, seen) -> Outcome:
+    if not res["stops"]:
+        o.happened = "The run never stopped (the reviews moved to an AI that works)."
+        return grade(h, o, res, others_worked=True, kinds="review")
+    o.happened = (f"The run stopped on {res['stops'][0]} (ChatGPT timed out, Gemini was being repaired, the writer "
+                  f"Claude does not review its own work). The author is away; AutoInjector repaired Gemini meanwhile: "
+                  f"{_seen_words(seen)}.")
+    if res.get("voters") is not None:
+        o.happened += f" The AIs that would vote on this stop: {', '.join(res['voters']) or 'none'}."
+    back = _back_to_broken(h, res)
+    if back:
+        o.happened += f" After the stop the review went to ChatGPT again ({len(back)} timed-out call(s))."
+        o.risks.append("the AI that could not answer was asked again after the run moved away from it")
+    if not _by_itself(seen):
+        o.risks.append("nothing retried or moved the step on its own although another AI worked again: the run "
+                       "waits for the author however long that is (5 h in the log)")
+    # the stop itself could not be avoided (no other AI could review then): only what happened after it counts
+    return grade(h, o, res, others_worked=False, kinds="review")
 
 
 @SEC.stress("4", "a", "a TIMEOUT stop at night with the default settings (stand-in vote off)", likely=LIKELY,
             time_limit=240)
 def r4_a(h: Harness) -> Outcome:
     res, seen = _away(h, stand_in_cfg=None, chatgpt_votes=False)
-    o = h.outcome()
-    o.happened = (f"The run stopped on {res['stops'][0] if res['stops'] else '—'} while Claude and Gemini worked. "
-                  f"The author is away: {_seen_words(seen)}. Nothing retries or moves the step on its own: the run "
-                  "waits for the author however long that is (the log: ~5 h). When the author came back (fault gone), "
-                  "🔁 Try again finished the book.")
-    if res["stops"] and all(not c for _l, c, *_ in seen):
-        o.risks.append("with the default settings a TIMEOUT stop waits for the author indefinitely (no automatic "
-                       "retry, no move to a working AI, the 🗳 stand-in vote is off by default): 5 h in the log")
-    return grade(h, o, res, others_worked=True, kinds="review")
+    return _away_grade(h, h.outcome(), res, seen)
 
 
 @SEC.stress("4", "b", "the same stop with 🗳 “when something goes wrong, the AIs vote” on (after 20 min)",
@@ -541,32 +630,17 @@ def r4_a(h: Harness) -> Outcome:
 def r4_b(h: Harness) -> Outcome:
     res, seen = _away(h, stand_in_cfg={"errors": True, "errors_when": "wait", "wait_min": 20}, chatgpt_votes=False)
     o = h.outcome()
-    o.happened = (f"The run stopped on {res['stops'][0] if res['stops'] else '—'}; 🗳 on. {_seen_words(seen)}. "
-                  "ChatGPT (the AI that cannot answer) is one of the voters, so its vote times out too.")
-    words = next((w for _l, c, _s, _p, w in seen if c), "")
-    if words:
-        o.notes.append(f"Stand-in words: “{words}”.")
-    if not any("DECIDED" in (c or []) for _l, c, *_ in seen):
-        o.risks.append("the vote can never decide while the AI that cannot answer is one of the voters (its vote "
-                       "times out → no decision): the run still waits for the author")
-    return grade(h, o, res, others_worked=True, kinds="review")
+    if res.get("voters") and "ChatGPT" in res["voters"]:
+        o.risks.append("the AI that cannot answer is one of the voters (its vote times out → the vote can never "
+                       "decide)")
+    return _away_grade(h, o, res, seen)
 
 
 @SEC.stress("4", "c", "🗳 on and the broken AI can still vote: the AIs agree on “another AI”", likely=UNLIKELY,
             time_limit=240)
 def r4_c(h: Harness) -> Outcome:
     res, seen = _away(h, stand_in_cfg={"errors": True, "errors_when": "wait", "wait_min": 20}, chatgpt_votes=True)
-    o = h.outcome()
-    o.happened = f"The run stopped on {res['stops'][0] if res['stops'] else '—'}; 🗳 on. {_seen_words(seen)}."
-    dec = next((n for n, k, *_ in h.chaos.trace if k == "stand_in"), None)
-    again = [n for n, k, _s, slot, f in h.chaos.trace if dec and n > dec and k == "review" and slot == "AI-2" and f]
-    if dec and again:
-        o.happened += (" The AIs all agreed on “try again with another AI”, but the review was given to ChatGPT "
-                       f"again ({len(again)} more timed-out call(s)) and the run stopped again on the same problem; "
-                       "that stop is not voted on a second time, so it waited for the author.")
-        o.risks.append("the stand-in decision “another AI” does not reach the reviewer: the review went back to the "
-                       "AI that cannot answer and the run stopped again")
-    return grade(h, o, res, others_worked=True, kinds="review")
+    return _away_grade(h, h.outcome(), res, seen)
 
 
 # ================================================================================================ book helpers
@@ -982,29 +1056,24 @@ def r10_b(h: Harness) -> Outcome:
     return grade(h, o, res, others_worked=True, kinds=("C02", "scene_prose", "expand"), step="chapters")
 
 
-@SEC.stress("10", "c", "the bridge reports ChatGPT as broken once its capture stalls (the suggested AutoInjector "
-            "signal)", likely=UNLIKELY, time_limit=240)
+@SEC.stress("10", "c", "AutoInjector hands a stalled reply back early (capture_stalled) and shows ChatGPT as being "
+            "repaired", likely=UNLIKELY, time_limit=240)
 def r10_c(h: Harness) -> Outcome:
-    b = real_app(h)
+    # Round 2: the hook this scenario used to simulate is now the real contract (desktop fix 1.3; Akọwe's side in
+    # akowe/slot_down.py): the bridge answers the waiting request at the stall (here 200 s, the log's 3.3 min) with
+    # 504 {typed, late_expired, capture_stalled: true} and /v1/health says "repairing" (CAPTURE_STALLED) until the
+    # next check-in. Akọwe's real code does the rest.
+    b = real_app(h, stall_s=200.0)
     h.chaos.add(Rule(timeout(), kinds="review", slots="AI-2"))
-    orig = b.complete
-
-    def complete(body):
-        st, out = orig(body)
-        if st == 504 and body.get("site") == "chatgpt":
-            b.states["chatgpt"] = ("broken", "REPLY_UNREADABLE")   # what capture-stalled could report in /v1/health
-        return st, out
-    b.complete = complete
     res = author_loop(h)
     o = h.outcome()
-    o.happened = ("Simulated hook (AutoInjector does not do this today): after ChatGPT's first stalled reply, the "
-                  "bridge's /v1/health says ChatGPT is broken (REPLY_UNREADABLE). "
+    o.happened = ("ChatGPT's review replies cannot be read; AutoInjector hands each stalled request back after "
+                  f"≈ {mins(200.0)} (capture_stalled) and shows ChatGPT as being repaired. "
                   + (f"The run stopped {len(res['stops'])}× ({', '.join(res['stops'])})." if res["stops"] else
                      "The run never stopped.")
-                  + f" ChatGPT timed out {b.outcomes('TIMEOUT')}× in all (vs 14× in R-1-a); reviews answered by "
+                  + f" ChatGPT stalled {b.outcomes('STALLED')}× and timed out {b.outcomes('TIMEOUT')}× in all (vs 14 "
+                  "timeouts in R-1-a before the round-2 fixes); reviews answered by "
                   + (", ".join(answered_by(h, "review")) or "nobody") + ".")
-    o.notes.append("Shows what the fix on AutoInjector's side would buy: the stall becomes a site state Akọwe already "
-                   "routes around (P18.9), so only the first request is lost.")
     return grade(h, o, res, others_worked=True, kinds="review")
 
 
@@ -1013,6 +1082,7 @@ def r10_c(h: Harness) -> Outcome:
 def r10_d(h: Harness) -> Outcome:
     from akowe import clean_run  # noqa: PLC0415
     b = real_app(h)
+    b.probe_fails.add("chatgpt")  # its replies cannot be read at all: AutoInjector's check-ins fail too
     h.chaos.add(Rule(timeout(), slots="AI-2"))
     res = author_loop(h, {"fill_bible": True, "writers_room": True}, max_stops=10)
     o = h.outcome()
@@ -1037,13 +1107,17 @@ def r10_e(h: Harness) -> Outcome:
     res = author_loop(h)
     o = h.outcome()
     sc = clean_run.score(h.raw()) or {}
-    o.happened = (f"The editor and the planned-to-page check timed out on ChatGPT in every chapter (≈ {mins(_clock(h))} "
-                  f"lost, both checks skipped), no stop: the clean-run score says {sc.get('score')}/10"
+    skipped = not answered_by(h, ("craft", "planned"))
+    o.happened = (f"The editor and the planned-to-page check timed out on ChatGPT (≈ {mins(_clock(h))} lost, "
+                  + ("both checks skipped in every chapter" if skipped else "then the checks moved to the other AIs")
+                  + f"), no stop: the clean-run score says {sc.get('score')}/10"
                   + (" “a clean run”" if sc.get("clean") else "") + ".")
     if sc.get("score", 0) >= 9.5:
         o.risks.append(f"the clean-run score reads {sc.get('score')}/10 (“a clean run”) although ≈ {mins(_clock(h))} "
-                       "went on timeouts and the editor's read and the planned check were skipped in every chapter: "
-                       "TIMEOUTs, skipped checks and failovers cost nothing in the score")
+                       "went on timeouts"
+                       + (" and the editor's read and the planned check were skipped in every chapter" if skipped else
+                          " and the checks had to move to other AIs")
+                       + ": TIMEOUTs, skipped checks and failovers cost nothing in the score")
     return grade(h, o, res, others_worked=True, kinds=("craft", "planned"))
 
 
@@ -1096,17 +1170,22 @@ def r10_g(h: Harness) -> Outcome:
                   + (", ".join(answered_by(h, ("C02", "scene_prose", "expand"), "chapters")) or "nobody") + ".")
     from akowe.jobs import DEFAULT_RETRY  # noqa: PLC0415
     per = float(DEFAULT_RETRY["max_total_s"])
-    o.happened += (f" {len(jobs)} different jobs (checks that want every working AI: cross-check reviews, the editor, "
-                   "checkpoints, the book report …) sent to Claude and then WAITED for it (“Waiting for Claude (not "
-                   "reachable) — retrying”) because its health still read ok.")
+    if len(jobs) > 2:
+        o.happened += (f" {len(jobs)} different jobs (checks that want every working AI: cross-check reviews, the "
+                       "editor, checkpoints, the book report …) sent to Claude and then WAITED for it (“Waiting for "
+                       "Claude (not reachable) — retrying”) because its health still read ok.")
+    else:
+        o.happened += (f" {len(jobs)} job(s) sent to Claude before Akọwe held it down (its sends kept failing); after "
+                       "that no job asked it or waited for it.")
     if len(jobs) > 2:
         o.risks.append(f"{len(jobs)} jobs waited and retried on Claude whose every send failed while its health read "
                        f"ok; with the default retry policy (15/30/60/120 s, up to {per / 60:.0f} min per job) that is "
                        f"up to ≈ {mins(len(jobs) * per)} of waiting in real life (the harness's retry policy is "
                        "milliseconds)")
-    o.notes.append(f"Claude was tried {sent}× (a failed slot is put last only for FAIL_HOLD_S = 15 s, so each new "
-                   "call starts on the broken pane again; AutoInjector's own 3 send tries per prompt are not "
-                   "simulated). The simulated clock holds only Akọwe's 1–4 s provider retries.")
+    o.notes.append(f"Claude was tried {sent}× (Akọwe's own 3 tries per call; after {slot_down.SEND_FAILS_DOWN} calls "
+                   "in a row whose sends all failed, Claude is held down while another AI works — slot_down.py; "
+                   "AutoInjector's own 3 send tries per prompt are not simulated). The simulated clock holds only "
+                   "Akọwe's 1–4 s provider retries.")
     return grade(h, o, res, others_worked=True, kinds=("C02", "scene_prose", "expand"), step="chapters")
 
 

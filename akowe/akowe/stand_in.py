@@ -799,6 +799,8 @@ def tick(app, now: float | None = None) -> list[dict]:
     now = _now() if now is None else float(now)
     out = []
     try:
+        from . import timeout_retry  # noqa: PLC0415 - round 2 (1.5): a TIMEOUT stop retried on another AI, always on
+        out += timeout_retry.tick(app, now)
         st = settings(app.store)
         if not (st["enabled"] or st["errors"]):
             return out
@@ -1178,7 +1180,8 @@ def _undone(app, run: dict, run_id: str, d: dict, what: str, new_v, message: str
 
 
 class Ticker:
-    """The daemon thread: ``tick`` every ``TICK_S`` seconds (only does anything when the stand-in is switched on)."""
+    """The daemon thread: ``tick`` every ``TICK_S`` seconds (votes only when the stand-in is switched on; the automatic
+    retry of a TIMEOUT stop on another AI, timeout_retry.py, always)."""
 
     def __init__(self, app, interval: float = TICK_S):
         self.app, self.interval = app, interval

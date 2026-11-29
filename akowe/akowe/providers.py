@@ -34,7 +34,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
-from . import ai_activity, ai_text, legacy, ollama_adapter, practice_ai, stop_words, usage_limits
+from . import ai_activity, ai_text, legacy, ollama_adapter, practice_ai, slot_down, stop_words, usage_limits
 from .errors import AkoweError
 from .store import Store, new_id, utcnow, write_private
 
@@ -152,7 +152,11 @@ def normalize_site_info(info) -> dict:
     st = info.get("state")
     has_state = isinstance(st, str) and bool(st)
     state = st if has_state and st in SITE_STATES else "unknown"
-    return {"state": state, "problem": _clean_code(info.get("problem")), "since": info.get("since"),
+    problem = _clean_code(info.get("problem"))
+    if info.get("capture_stalled") is True and state in ("ok", "unknown"):
+        # round 2: AutoInjector says the reply on the page cannot be read right now (slot_down.py)
+        state, problem, has_state = "repairing", problem or slot_down.STALL_CODE, True
+    return {"state": state, "problem": problem, "since": info.get("since"),
             "last_probe_ok_at": info.get("last_probe_ok_at"),
             "reset_at": _epoch_s(info.get("limit_reset_at")),  # PR #122 (optional): when a usage limit resets
             "ready": info.get("ready") if isinstance(info.get("ready"), bool) else None,
@@ -175,6 +179,7 @@ class SlotHealth:
         self._bridge: dict = {}
         self._failed: dict[str, dict] = {}
         self._tl = threading.local()
+        self.downs = slot_down.DownBook()  # round 2: AIs that cannot answer, held down until they prove they work
 
     def bridge(self, key, fetch, fresh: bool = False) -> tuple[dict | None, str | None]:
         now = time.monotonic()
@@ -215,6 +220,19 @@ class SlotHealth:
     def clear(self, slot_id: str):
         with self._lock:
             self._failed.pop(slot_id, None)
+        self.downs.clear(slot_id)
+
+    def mark_down(self, slot_id: str, code: str, problem: str | None = None) -> None:
+        """Round 2 (slot_down.py): this AI cannot answer right now — not used while another AI works."""
+        if self.hold_s > 0:  # a hold of 0 (tests, most stress sections) retries a failed AI at once, as before
+            self.downs.mark(slot_id, code, problem)
+            with self._lock:
+                self._bridge.clear()
+
+    def down(self, slot_id: str, last_probe_ok_at=None) -> dict | None:
+        if self.hold_s <= 0:
+            return None
+        return self.downs.get(slot_id, _epoch_s(last_probe_ok_at))
 
     def set_listener(self, fn):
         self._tl.listener = fn
@@ -814,6 +832,16 @@ class AutoInjectorAdapter:
 
     @staticmethod
     def _classify_http(code: int, detail: str, body: dict, site: str) -> AkoweError:
+        if code >= 500 and slot_down.capture_stalled(body):
+            # round 2: AutoInjector handed the request back early because the reply on the page cannot be read: like an
+            # AI that is down — move to another working AI at once (no late-answer re-join, no same-AI retry)
+            err = AkoweError("UPSTREAM_UNAVAILABLE", "", f"{SITE_NAMES.get(site, site)}'s answer could not be read in "
+                                 "AutoInjector (it is fixing that); Akọwe uses another AI that works, or waits and "
+                                 "tries again")
+            err.site_state = "repairing"
+            err.site_problem = slot_down.STALL_CODE
+            err.capture_stalled = True
+            return err
         if code == 409:
             return AkoweError("RATE_LIMITED", "", "the web site is busy with another bridge request" + detail)
         if code == 401:
@@ -1098,7 +1126,7 @@ class AutoInjectorAdapter:
             return self._call("POST", "/v1/complete", body, tmo / 1000.0 + 30.0)
         except AkoweError as exc:
             bb = getattr(exc, "bridge_body", None) or {}
-            if not (bb.get("typed") is True and not bb.get("late_expired")):
+            if not (bb.get("typed") is True and not bb.get("late_expired")) or slot_down.capture_stalled(bb):
                 _late_drop(late_key)
                 raise
             window = float(bb.get("late_window_ms") or tmo) / 1000.0
@@ -1399,6 +1427,9 @@ class ProviderRegistry:
         problem = st.get("problem")
         if failed and state in ("ok", "unknown") and failed.get("state"):
             state, problem = failed["state"], failed.get("problem") or problem
+        held = self.held_down(slot) if state not in UNAVAILABLE_STATES else None
+        if held:  # round 2: it could not answer and another AI works (slot_down.py)
+            state, problem = "broken", held.get("problem") or held.get("code") or problem
         return {"slot_id": slot["slot_id"], "name": slot_name(slot), "site": slot.get("site"),
                 "adapter_id": slot.get("adapter_id"), "state": state, "problem": problem,
                 "word": STATE_WORDS.get(state, state), "working": state not in UNAVAILABLE_STATES,
@@ -1407,7 +1438,31 @@ class ProviderRegistry:
                 "reset_at": st.get("reset_at") or (failed or {}).get("reset_at")}
 
     def available(self, slot: dict) -> bool:
-        return self.site_state(slot)["state"] not in UNAVAILABLE_STATES
+        return self.site_state(slot)["state"] not in UNAVAILABLE_STATES and not self.held_down(slot)
+
+    def _down_record(self, slot: dict) -> dict | None:
+        rec = self.health.down(slot["slot_id"])
+        if rec is None:
+            return None
+        return self.health.down(slot["slot_id"], self.site_state(slot).get("last_probe_ok_at"))
+
+    def _down_peers(self) -> list[dict]:
+        """The slots that could take the work of a held-down one (a pinned view: only its pinned slot)."""
+        return self.ai_slots()
+
+    def held_down(self, slot: dict) -> dict | None:
+        """Round 2 (slot_down.py): the down record of a slot that could not answer, while another AI that is not held
+        down works; None otherwise (with one AI only, the work waits and retries on it as before)."""
+        rec = self._down_record(slot)
+        if rec is None:
+            return None
+        for o in self._down_peers():
+            if o["slot_id"] == slot["slot_id"] or not o.get("healthy", True):
+                continue
+            if self.site_state(o)["state"] in UNAVAILABLE_STATES or self._down_record(o) is not None:
+                continue
+            return rec
+        return None
 
     def ai_slots(self) -> list[dict]:
         """Slots that can do AI work (any adapter except none; manual only with a test adapter)."""
@@ -1421,8 +1476,13 @@ class ProviderRegistry:
             st = self.slot_status(s)
             word = st["word"] if not st["working"] else "not answering"
             parts.append(f"{st['name']} is {word}" + (f" ({st['problem']})" if st.get("problem") else ""))
-        return AkoweError("UPSTREAM_UNAVAILABLE", "", "no AI that can take this works right now: "
-                              + "; ".join(parts) + ". Akọwe waits and tries again when one works.")
+        err = AkoweError("UPSTREAM_UNAVAILABLE", "", "no AI that can take this works right now: "
+                             + "; ".join(parts) + ". Akọwe waits and tries again when one works.")
+        if slots and all(self.held_down(s) for s in slots):
+            # round 2: these AIs could not answer and another AI works: a job asking for exactly them goes on without
+            # them at once (its other AIs answer) instead of waiting minutes for an AI that cannot answer
+            err.no_wait = True
+        return err
 
     def probe_and_wait(self, timeout_s: float = PROBE_WAIT_S, poll_s: float = PROBE_POLL_S, on_progress=None,
                        check=None, sleep=None) -> list[dict]:
@@ -1477,6 +1537,8 @@ class ProviderRegistry:
                         pending = True
                     elif st["state"] == "ok" and not ((ok_at and ok_at >= t0 - 2) or (since and since >= t0 - 2)):
                         pending = True
+                    if ok_at and ok_at >= t0 - 2 and self.health.downs.lift(s["slot_id"]):
+                        st = self.slot_status(s)  # round 2: the check-in Akọwe asked for proved it works again
                 out.append(dict(st, pending=pending))
             elapsed = time.time() - t0
             if on_progress:
@@ -1633,8 +1695,11 @@ class ProviderRegistry:
             if i and self._active.get(slot["slot_id"], 0) >= int(slot["max_concurrent"]):
                 continue  # became busy meanwhile: never overfill a slot when moving work
             try:
-                data, resource = self._generate_timeout_safe(ctx, slot, system, user, output_schema, needed,
-                                                             others=slot_id is None and i + 1 < len(order))
+                # round 2 (1.1): the caller that picked this slot says whether another AI could take the call
+                # (assist._call_ai_once): then a timeout moves on at once, never the 60 s same-AI retry
+                data, resource = self._generate_timeout_safe(
+                    ctx, slot, system, user, output_schema, needed,
+                    others=(slot_id is None and i + 1 < len(order)) or bool(getattr(ctx, "others_can_answer", False)))
             except AkoweError as exc:
                 why = self._move_on_why(exc, slot)
                 if why is None:
@@ -1642,6 +1707,7 @@ class ProviderRegistry:
                 if why in ("busy", "timeout"):
                     self.health.mark_failed(slot["slot_id"], exc.code, getattr(exc, "site_state", None),
                                             getattr(exc, "site_problem", None), getattr(exc, "reset_at", None))
+                self._note_down(slot, exc)
                 if why == "timeout":
                     self._forget_late(slot)  # a late answer of that site is never used for this call
                 last = exc
@@ -1708,6 +1774,18 @@ class ProviderRegistry:
                 time.sleep(step)
                 left -= step
             return self._generate_on(ctx, slot, system, user, output_schema, needed)
+
+    def _note_down(self, slot: dict, exc: AkoweError) -> None:
+        """Round 2 (slot_down.py): hold down an AI that cannot answer — a timeout after which nothing more will come,
+        AutoInjector's capture-stalled hand-back, or SEND_FAILS_DOWN calls in a row whose sends all failed."""
+        sid = slot["slot_id"]
+        if getattr(exc, "capture_stalled", False):
+            self.health.mark_down(sid, exc.code, slot_down.STALL_CODE)
+        elif slot_down.dead_timeout(exc, slot):
+            self.health.mark_down(sid, "TIMEOUT", "TIMEOUT")
+        elif slot.get("adapter_id") == "autoinjector" and slot_down.send_failure(exc):
+            if self.health.downs.send_failed(sid) >= slot_down.SEND_FAILS_DOWN:
+                self.health.mark_down(sid, exc.code, "SEND_FAILED")
 
     def _forget_late(self, slot: dict) -> None:
         if slot.get("adapter_id") != "autoinjector" or self.test_adapter is not None:
@@ -1960,4 +2038,9 @@ class PinnedProviders(ProviderRegistry):
 
     def eligible(self, project_id, capability, needed_tokens, operation=None):
         out = super().eligible(project_id, capability, needed_tokens, operation if not self.pinned else None)
+        return [s for s in out if s["slot_id"] == self.pinned] if self.pinned else out
+
+    def _down_peers(self) -> list[dict]:
+        # the author's pick has no other AI to go to: it is never held down for one that the run does not use
+        out = super()._down_peers()
         return [s for s in out if s["slot_id"] == self.pinned] if self.pinned else out

@@ -45,7 +45,7 @@ from . import CONTRACT_VERSION, __version__, ai_activity
 from . import plan_rules as pr
 from . import characters as chars_mod
 from . import providers as providers_mod
-from . import stop_words, story_roles
+from . import slot_down, stop_words, story_roles
 from .canonical import json_pointer
 from .errors import AkoweError
 from .jobs import RetryPolicy, slot_word, wait_and_retry
@@ -591,7 +591,7 @@ class AssistService:
         """Automatic choice with the job's soft preferences. Returns (slot, wait): wait=True when the only fitting
         AIs other than the avoided one are just busy (wait for them rather than reuse the avoided one)."""
         elig_op = [x for x in prov.eligible(job.project_id, "text", needed, op_for_roles) if x["slot_id"] not in exclude]
-        avoid, fams = set(job.avoid_slots or []), set(job.avoid_families or set())
+        avoid, fams = set(job.avoid_slots or []) | self._run_avoid(), set(job.avoid_families or set())
         if not job.prefer_slots and not avoid and not fams:
             return (elig_op[0] if elig_op else None), False
         elig_all = [x for x in prov.eligible(job.project_id, "text", needed, None) if x["slot_id"] not in exclude]
@@ -714,6 +714,10 @@ class AssistService:
                 job.check()
                 job.calls += 1
                 ctx = _AICtx(job.project_id, job.branch_id, op_for_roles, f"{job.id}-{job.calls}")
+                # round 2 (1.1): another AI could take this call -> a timeout moves on, never the same-AI retry
+                ctx.others_can_answer = self._other_ai(job, prov, op_for_roles, needed, failed + [slot["slot_id"]],
+                                                       strict=True) if not job.slot_pref else \
+                    self._other_ai(job, prov, op_for_roles, needed, [slot["slot_id"]])
                 try:
                     data, resource = prov.generate(ctx, task=task, output_schema=schema, context=context,
                                                    capability="text", protected_facts=protected,
@@ -730,8 +734,13 @@ class AssistService:
                         reasked.add(slot["slot_id"])
                         log.warning("AI slot %s gave no usable answer; asking it once more", slot["slot_id"])
                         continue
-                    if (exc.code in ("UPSTREAM_UNAVAILABLE", "AI_DECLINED") or unusable) and not job.slot_pref and \
-                            self._other_ai(job, prov, op_for_roles, needed, failed + [slot["slot_id"]]):
+                    # round 2 (1.1): a web AI's timeout after which nothing more will come counts like an AI that is
+                    # down — it moves to another working AI (never the writer when it reviews: strict)
+                    dead = slot_down.dead_timeout(exc, slot)
+                    if ((exc.code in ("UPSTREAM_UNAVAILABLE", "AI_DECLINED") or unusable) and not job.slot_pref and
+                            self._other_ai(job, prov, op_for_roles, needed, failed + [slot["slot_id"]])) or \
+                            (dead and not job.slot_pref and
+                             self._other_ai(job, prov, op_for_roles, needed, failed + [slot["slot_id"]], strict=True)):
                         failed.append(slot["slot_id"])
                         job.failovers.append({"from": slot["slot_id"], "from_name": providers_mod.slot_name(slot),
                                               "code": exc.code, "state": "unusable" if unusable else
@@ -761,10 +770,23 @@ class AssistService:
             return False
         return stop_words.exc_unusable(exc) or bool(getattr(exc, "try_other_ai", False))
 
-    def _other_ai(self, job: Job, prov, op_for_roles: str, needed: int, exclude: list) -> bool:
-        """Is there another AI (not in ``exclude``) this call could move to right now?"""
-        return bool(prov.eligible(job.project_id, "text", needed, None) and
-                    [x for x in prov.eligible(job.project_id, "text", needed, None) if x["slot_id"] not in exclude])
+    def _other_ai(self, job: Job, prov, op_for_roles: str, needed: int, exclude: list, strict: bool = False) -> bool:
+        """Is there another AI (not in ``exclude``) this call could move to right now? ``strict``: not one the job
+        avoids either (the writer of what is checked: writer != reviewer; an AI the run moved away from)."""
+        out = [x for x in prov.eligible(job.project_id, "text", needed, None) if x["slot_id"] not in exclude]
+        if strict and out:
+            avoid = set(job.avoid_slots or []) | set(getattr(job, "never_slots", None) or []) | self._run_avoid()
+            fams = set(job.avoid_families or set())
+            out = [x for x in out if x["slot_id"] not in avoid and providers_mod.slot_family(x) not in fams]
+        return bool(out)
+
+    def _run_avoid(self) -> set:
+        """Round 2 (1.5): the AIs a ⚡ run moved away from (🗳 / the automatic retry after a timeout) are avoided by
+        every job of that run, the checkers too, while another AI works (autobook._TimedProviders.avoid)."""
+        try:
+            return set(getattr(self.engine.providers, "avoid", None) or ())
+        except Exception:  # noqa: BLE001
+            return set()
 
     def _slot_sem(self, slot) -> threading.Semaphore:
         with self._lock:
