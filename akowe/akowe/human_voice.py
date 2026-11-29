@@ -295,6 +295,7 @@ def _chapters(chapters) -> list[dict]:
 # ====================================================================== 2. the repeat check across chapters (no AI)
 LABELS = {"opening": "Chapters open the same way", "closing": "Chapters end the same way",
           "gesture": "The same gesture again and again", "phrase": "The same phrase in several chapters",
+          "sentence": "The same sentence in several chapters",
           "rhythm": "The same sentence rhythm chapter after chapter",
           "tell_trend": "AI-sounding spots are rising"}
 ADVICE = {"opening": "Open the next chapters differently: in the middle of an action, on an object, a sound, a line "
@@ -302,6 +303,8 @@ ADVICE = {"opening": "Open the next chapters differently: in the middle of an ac
           "closing": "End on an action or an image that turns the story, not the same kind of beat every time.",
           "gesture": "Cut most of them; give the moment a specific action only this character would do.",
           "phrase": "Keep it once (or make it a deliberate motif); say it new elsewhere.",
+          "sentence": "A whole sentence repeated word for word reads as a copy: keep it once and cut or rewrite the "
+                      "other.",
           "rhythm": "Mix very short sentences with long ones; break the steady beat.",
           "tell_trend": "Read the latest chapters for stock phrases and tidy patterns; keep the prose plain and "
                         "specific."}
@@ -310,6 +313,35 @@ ADVICE = {"opening": "Open the next chapters differently: in the middle of an ac
 def _narration(par: str) -> str:
     from .originality import _mask  # noqa: PLC0415
     return _mask(par)[0]
+
+
+SENTENCE_MIN_WORDS = 12   # a sentence this long, word for word in two chapters, is a copy (not a motif)
+
+
+def sentence_key(sent: str) -> str:
+    """The comparable form of a sentence: lower case, typography made plain, only its words (punctuation left out)."""
+    from .loose_match import normalise  # noqa: PLC0415
+    return " ".join(w.lower() for w in _WORD.findall(normalise(sent)))
+
+
+def sentence_repeats(texts_by_chapter: dict) -> dict:
+    """{key: [(chapter, the sentence as written), …]} for every sentence of at least ``SENTENCE_MIN_WORDS`` words found
+    in two or more chapters. ``texts_by_chapter``: {chapter number: [paragraph, …] or text}. No AI, never raises."""
+    seen: dict[str, list] = {}
+    try:
+        for num, pars in texts_by_chapter.items():
+            for par in ([pars] if isinstance(pars, str) else pars or []):
+                for sent in sentences(par):
+                    key = sentence_key(sent)
+                    if len(key.split()) < SENTENCE_MIN_WORDS:
+                        continue
+                    row = seen.setdefault(key, [])
+                    if num not in [x[0] for x in row]:
+                        row.append((num, sent.strip()))
+    except Exception:  # noqa: BLE001 - advice, never a reason to fail
+        log.exception("sentence repeat check failed")
+        return {}
+    return {k: v for k, v in seen.items() if len(v) >= 2}
 
 
 def repeats(chapters, *, focus=None, names=()) -> dict:
@@ -367,6 +399,19 @@ def _repeats(chs: list[dict], focus: set, names) -> dict:
                          "severity": "major" if len(hits) >= 6 else "minor", "chapters": chap,
                          "message": f"“{_show_one(g)}” {len(hits)}× in {_nums(chap)}.",
                          "examples": [{"chapter": a, "quote": _q(s)} for a, s in hits[-3:]]})
+    # -- a whole long sentence repeated word for word in several chapters: ONE major finding (its 5-word pieces are
+    #    then not reported again as phrases)
+    sent_rep = sentence_repeats({c["number"]: narr_of[c["number"]] for c in chs})
+    rep_keys = set(sent_rep)
+    text_of = {c["number"]: c["text"] for c in chs}
+    from .loose_match import find as loose_find  # noqa: PLC0415
+    for key, hits in sorted(sent_rep.items(), key=lambda kv: kv[1][0][0]):
+        hits = [(a, loose_find(text_of.get(a, ""), sx, ignore_case=True)[0] or sx) for a, sx in hits]  # the chapter's own words
+        chap = sorted({h_[0] for h_ in hits})
+        findings.append({"kind": "sentence", "what": _q(hits[0][1]), "label": LABELS["sentence"],
+                         "severity": "major", "chapters": chap,
+                         "message": f"“{_q(hits[0][1])}” word for word in {_nums(chap)}.",
+                         "examples": [{"chapter": a, "quote": _q(sx)} for a, sx in hits[:3]]})
     # -- distinctive phrases and similes reused in several chapters (narration; names left out)
     name_toks = {t.lower() for nm in names or [] for t in _WORD.findall(str(nm or ""))}
     grams: dict[tuple, dict] = {}
@@ -377,6 +422,8 @@ def _repeats(chs: list[dict], focus: set, names) -> dict:
         num = c["number"]
         for par, nar in zip(pars_of[num], narr_of[num]):
             for sent in sentences(nar):
+                if rep_keys and sentence_key(sent) in rep_keys:
+                    continue  # already one "same sentence" finding
                 raw = _WORD.findall(sent)
                 toks = [w.lower().replace("’", "'") for w in raw]
                 caps = [i > 0 and w[:1].isupper() and w not in ("I",) for i, w in enumerate(raw)]
@@ -527,6 +574,14 @@ def offenders(chapters, limit: int = MAX_OWN) -> list[str]:
             lines.append(f"Don't end on {CLOSE_WORDS.get(f['what'], f['what'])} again ({_nums(ns)} did).")
         elif f["kind"] == "gesture":
             lines.append(f"Avoid “{f['what']}”: already {f['message'].split('” ', 1)[-1].rstrip('.')}.")
+        elif f["kind"] == "sentence":  # one line for all of them (the brief has room for few lines)
+            if any(ln.startswith("Never repeat a sentence") for ln in lines):
+                continue
+            n_s = sum(1 for x in rep["findings"] if x["kind"] == "sentence")
+            w = _clip(f["what"], 400)
+            w = w if len(w) <= 90 else w[:90].rsplit(" ", 1)[0] + " …"
+            lines.append(f"Never repeat a sentence of an earlier chapter (“{w}” is in {_nums(ns)}"
+                         + (f"; {n_s} sentences copied so far" if n_s > 1 else "") + ").")
         elif f["kind"] == "phrase":
             lines.append(f"Don't reuse “{f['what']}” ({_nums(ns)}).")
         elif f["kind"] == "rhythm":

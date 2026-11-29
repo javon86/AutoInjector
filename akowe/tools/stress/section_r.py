@@ -659,11 +659,17 @@ UA = "Unknown author"
 
 
 def _ua_counts(h: Harness, run: dict) -> dict:
+    """Where a placeholder author is printed: the old “Unknown author” or the records' own “No pen name” (the
+    contracts want an author in the metadata records; the files must never print it)."""
+    from akowe.exporters.book import NO_AUTHOR  # noqa: PLC0415
     pages, meta = pdf_pages(file_bytes(h, run, "PDF"))
     epub, docx = zip_parts(file_bytes(h, run, "EPUB")), zip_parts(file_bytes(h, run, "DOCX"))
-    return {"pdf_pages": sum(1 for p in pages if UA in p), "pdf_total": len(pages),
-            "pdf_title_page": bool(pages and UA in pages[0]), "pdf_meta": UA in str(meta.get("/Author") or ""),
-            "epub": sorted(n for n, t in epub.items() if UA in t), "docx": sorted(n for n, t in docx.items() if UA in t)}
+
+    def ph(t) -> bool:
+        return UA in str(t or "") or NO_AUTHOR in str(t or "") or NO_AUTHOR.upper() in str(t or "")
+    return {"pdf_pages": sum(1 for p in pages if ph(p)), "pdf_total": len(pages),
+            "pdf_title_page": bool(pages and ph(pages[0])), "pdf_meta": ph(meta.get("/Author")),
+            "epub": sorted(n for n, t in epub.items() if ph(t)), "docx": sorted(n for n, t in docx.items() if ph(t))}
 
 
 @SEC.stress("5", "a", "no pen name typed: what the PDF / EPUB / DOCX print as the author", likely=LIKELY,
@@ -677,7 +683,7 @@ def r5_a(h: Harness) -> Outcome:
     c = _ua_counts(h, run) if run.get("status") == "done" else {}
     noted = [e.get("code") for e in (h.raw().get("events") or []) if str(e.get("code") or "").startswith("PEN_")]
     heads = [n for n in c.get("docx") or [] if "header" in n]
-    o.happened = (f"No pen name was typed. “{UA}” is printed on {c.get('pdf_pages')} of {c.get('pdf_total')} PDF "
+    o.happened = (f"No pen name was typed. A placeholder author (“{UA}” or “No pen name”) is printed on {c.get('pdf_pages')} of {c.get('pdf_total')} PDF "
                   f"page(s) (the title page: {'yes' if c.get('pdf_title_page') else 'no'}; this PDF's running heads "
                   f"carry the title and chapter, not the author), in the PDF's Author field "
                   f"({'yes' if c.get('pdf_meta') else 'no'}), in the EPUB ({', '.join(c.get('epub') or []) or 'nowhere'}"
@@ -686,9 +692,10 @@ def r5_a(h: Harness) -> Outcome:
                   + (f" — {', '.join(heads)} is the running head of every left-hand page" if heads else "") + "). "
                   + ("The run said nothing about the missing pen name." if not noted else
                      f"The run noted: {', '.join(noted)}."))
-    if c and (c["pdf_pages"] or c["epub"] or c["docx"]):
-        o.risks.append(f"the finished files print the placeholder “{UA}” as the author (title page, running heads, "
-                       "metadata) and the run never asked for or mentioned a pen name")
+    if c and (c["pdf_pages"] or c["epub"] or c["docx"] or c["pdf_meta"]):
+        o.risks.append("the finished files print a placeholder as the author (title page, running heads, metadata)")
+    if not noted:
+        o.risks.append("the run never asked for or mentioned a pen name")
     return grade(h, o, res, others_worked=False)
 
 
@@ -754,13 +761,21 @@ def r6_a(h: Harness) -> Outcome:
         walk(hp)
         frags = sorted({q for _s, q in found})
         sev = sorted({s_ for s_, _q in found if s_})
-        o.happened = (f"The finished book still has the sentence {left}× (chapters 1 and 3). "
-                      + (f"The cross-chapter repeat check reported it only as {len(frags)} separate "
-                         f"“same phrase in several chapters” finding(s) of 5-word pieces ({'/'.join(sev)}), e.g. "
-                         f"“{frags[0]}” — never as one whole sentence repeated word for word; the end pass offered "
-                         "rewrite suggestions; nothing was changed in the book." if frags else
-                         "No repeat finding quotes it." if not flagged else
-                         "It is quoted in the run's notes, but no repeat finding names it."))
+        cut = [e for e in h.raw().get("events") or [] if e.get("code") == "CHAPTER_TIDY_KEPT" and e.get("cut")]
+        if left < 2 and cut:
+            o.happened = (f"The finished book has the sentence {left}×: the copy in chapter 3 was cut before that "
+                          f"chapter was approved ({len(cut)} tidy-up line(s) in the journal: “a sentence copied word "
+                          "for word from an earlier chapter cut”); chapter 1, already approved, kept it. "
+                          + (f"Its 5-word pieces are still reported as {len(frags)} phrase finding(s)." if frags
+                             else "No phrase finding is left about it."))
+        else:
+            o.happened = (f"The finished book still has the sentence {left}× (chapters 1 and 3). "
+                          + (f"The cross-chapter repeat check reported it only as {len(frags)} separate "
+                             f"“same phrase in several chapters” finding(s) of 5-word pieces ({'/'.join(sev)}), e.g. "
+                             f"“{frags[0]}” — never as one whole sentence repeated word for word; the end pass "
+                             "offered rewrite suggestions; nothing was changed in the book." if frags else
+                             "No repeat finding quotes it." if not flagged else
+                             "It is quoted in the run's notes, but no repeat finding names it."))
         if left >= 2:
             o.risks.append("a long sentence repeated word for word in two chapters is still in the finished book; "
                            + (f"it is reported only as {len(frags)} minor 5-word phrase repeats" if frags else
@@ -791,6 +806,7 @@ def _cut_rows(h: Harness) -> list[dict]:
         if isinstance(cp, dict):
             out.append({"chapter": cp.get("chapter_id") or cid, "kept": bool(cp.get("kept")), "cuts": cp.get("cuts"),
                         "proposed": cp.get("proposed"), "outcome": cp.get("outcome"), "refused": cp.get("refused"),
+                        "retyped": cp.get("retyped"), "not_found": cp.get("not_found"),
                         "words": f"{cp.get('words_before')}→{cp.get('words_after')}"})
     return out
 
@@ -898,13 +914,28 @@ def r9_a(h: Harness) -> Outcome:
     res = finished(h)
     o = h.outcome()
     n, chs, told = _missing(h)
+    tries = []  # per chapter: (rounds, the different AIs that tried)
+    for v in (h.raw().get("planned") or {}).values():
+        hist = [x for x in v.get("history") or [] if x.get("round")]
+        if v.get("missing"):
+            tries.append((len(hist), len({x.get("slot") for x in hist if x.get("slot")})))
+    rounds = min((t[0] for t in tries), default=0)
+    ais = min((t[1] for t in tries), default=0)
     o.happened = (f"{n} planned detail(s) are not on the page in the finished book ({', '.join(chs) or 'none'}); "
-                  f"the writer's fixes never matched the text word for word (PLANNED_UNRESOLVED), one round each. "
+                  f"the Practice AI never works them in (its fixes change nothing). Each of those chapters got "
+                  f"{rounds} fix round(s), by {ais} different AI(s). "
                   + ("The journal and the report list them (PLANNED_MISSING); the book goes on." if told else
                      "Nothing told the author."))
-    if n:
-        o.risks.append(f"{n} planned detail(s) missing from the finished book after one failed fix round per chapter "
-                       "(no second try, no other AI asked to work them in)")
+    from akowe import providers as providers_mod  # noqa: PLC0415
+    working = [x for x in h.app.engine.providers.slots() if x["adapter_id"] in providers_mod.AI_ADAPTERS]
+    if n and (rounds < 2 or (ais < 2 and len(working) > 1)):
+        o.risks.append(f"{n} planned detail(s) missing from the finished book after {rounds} failed fix round(s) per "
+                       f"chapter by {ais} AI(s) (no second try" + (" by another AI)" if len(working) > 1 else ")"))
+    if n and not told:
+        o.risks.append("the missing planned details are not listed for the author")
+    o.notes.append(f"{len(working)} AI works here (the Practice AI), and it never works the details in (planned_fix "
+                   "off), so they stay missing whatever Akọwe does; what is measured is the second try (by another "
+                   "AI when one works) and the list for the author.")
     return grade(h, o, res, others_worked=False)
 
 
@@ -1040,6 +1071,9 @@ def r10_e(h: Harness) -> Outcome:
     o.happened = (f"The editor and the planned-to-page check timed out on ChatGPT in every chapter (≈ {mins(_clock(h))} "
                   f"lost, both checks skipped), no stop: the clean-run score says {sc.get('score')}/10"
                   + (" “a clean run”" if sc.get("clean") else "") + ".")
+    o.notes.append("The score's own line: " + str(sc.get("line") or "")
+                   + " (the harness's clock is simulated: the real seconds lost are near 0 here, so the score counts "
+                   "the timeouts and skipped checks, not hours)")
     if sc.get("score", 0) >= 9.5:
         o.risks.append(f"the clean-run score reads {sc.get('score')}/10 (“a clean run”) although ≈ {mins(_clock(h))} "
                        "went on timeouts and the editor's read and the planned check were skipped in every chapter: "
@@ -1064,11 +1098,19 @@ def r10_f(h: Harness) -> Outcome:
         book = epub_text(h, run)
         blob = json.dumps(h.raw().get("events") or [], ensure_ascii=False) + settings_blob(h, run)
         flagged = bool(re.search(r"(?i)(named by (a )?number|placeholder name|generic name)", blob))
-        o.happened = (f"A character the AI named “Crewman Two” is in the finished book {book.count('Crewman Two')}×; "
+        real = ((h.raw().get("fresh") or {}).get("real_names") or {}).get("Crewman Two")
+        fixed = [e for e in h.raw().get("events") or [] if e.get("code") in ("NUMBER_NAMES_FIXED", "CHAPTER_TIDY_KEPT")
+                 and e.get("renamed")]
+        flagged = flagged or bool(fixed)
+        o.happened = (f"A character the AI named “Crewman Two” is in the finished book {book.count('Crewman Two')}×"
+                      + (f"; the AI was asked for a real name (“{real}”, in the book {book.count(real)}×; "
+                         f"{len(fixed)} journal line(s) say what was renamed)" if real else "") + "; "
                       + ("a check flagged the name." if flagged else "no check flagged a name made of a role and a "
                          "number."))
         if book.count("Crewman Two") and not flagged:
             o.risks.append("a character named by number (“Crewman Two”) reaches the finished book unflagged")
+        elif book.count("Crewman Two"):
+            o.notes.append(f"“Crewman Two” is still in the book {book.count('Crewman Two')}× (flagged).")
     return grade(h, o, res, others_worked=False)
 
 

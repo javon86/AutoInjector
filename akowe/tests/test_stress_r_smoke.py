@@ -17,6 +17,13 @@ QUICK = {  # result ID -> the results it may have (✅ HANDLED / 🟡 SAFE STOP)
     "R-7-a": {core.HANDLED},   # valid exact cuts are kept
     "R-9-b": {core.HANDLED},   # matching planned-detail fixes put everything on the page
     "R-10-a": {core.HANDLED},  # Claude's pane broken all run: the work moves, no stop
+    # round-2 fixes, batch 4 (the finished book)
+    "R-5-a": {core.HANDLED},   # no pen name: no placeholder author in any file, and a ⚠️ note
+    "R-6-a": {core.HANDLED},   # a long sentence copied into a later chapter is cut there
+    "R-7-c": {core.HANDLED},   # cuts quoted with ' for ’ are matched and kept
+    "R-8-a": {core.HANDLED},   # the editor's notes are about the final version
+    "R-9-a": {core.HANDLED},   # planned details still missing: a second try, then listed
+    "R-10-f": {core.HANDLED},  # "Crewman Two" gets a real name
 }
 
 

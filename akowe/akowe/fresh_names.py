@@ -468,11 +468,17 @@ def _control(exc) -> None:
 
 class SketchHook:
     """🔁 Set on the run's BibleSession (``sess.fresh``): the world sketch that names the cast gets the avoid list, and
-    after it a sketched character whose first name repeats a recent book is renamed (ONE answer) before it is made."""
-    TASK = SKETCH_TASK
+    after it a sketched character whose first name repeats a recent book is renamed (ONE answer) before it is made.
+    🔢 Also, for any book the AI invents: a character named by a number (“Crewman Two”) gets a real name (ONE answer,
+    number_names.py)."""
 
-    def __init__(self, svc, run: dict, av: dict):
-        self.svc, self.run, self.av = svc, run, av
+    def __init__(self, svc, run: dict, av: dict | None):
+        self.svc, self.run, self.av = svc, run, av or {}
+
+    @property
+    def TASK(self) -> str:  # noqa: N802 - read by assist.BibleSession like the old class constant
+        from .number_names import RULE  # noqa: PLC0415
+        return (SKETCH_TASK if not is_empty(self.av) else "") + RULE
 
     def context(self) -> dict:
         v = prompt_view(self.av)
@@ -480,11 +486,55 @@ class SketchHook:
 
     def after(self, items: list) -> list:
         try:
+            items = self._real_names(items)
+        except Exception as exc:  # noqa: BLE001
+            _control(exc)
+            log.exception("fresh names: the numbered names of the cast")
+        try:
             return self._after(items)
         except Exception as exc:  # noqa: BLE001
             _control(exc)
             log.exception("fresh names: the cast")
             return items
+
+    def _real_names(self, items: list) -> list:
+        """🔢 A sketched character named by a number gets a real name (ONE AI answer), before it is made."""
+        from . import number_names as nn  # noqa: PLC0415
+        svc, run = self.svc, self.run
+        m = _mem(run)
+        people = [str(i.get("name") or "") for i in items if isinstance(i, dict) and i.get("section") == "A01"]
+        bad = [p for p in people if p and nn.numbered(p)]
+        if not bad or m.get("numbers_checked"):
+            return items
+        m["numbers_checked"] = True
+        try:
+            raw = nn.ask(svc, run, bad, people, step="canon")
+        except Exception as exc:  # noqa: BLE001
+            _control(exc)
+            nn.note(svc, run, bad, step="canon", why=f"; no real name could be asked for now "
+                    f"({getattr(exc, 'code', None) or type(exc).__name__})")
+            svc.save(run)
+            return items
+        pairs = nn.pairs_of(raw, bad, {p.lower() for p in people})
+        for it in items:
+            if not isinstance(it, dict):
+                continue
+            if it.get("section") == "A01" and it.get("name") in pairs:
+                it["name"] = pairs[it["name"]]
+            if it.get("role"):
+                it["role"] = nn.swap(str(it["role"]), pairs)
+            if it.get("links"):
+                it["links"] = [pairs.get(x, x) if isinstance(x, str) else x for x in it["links"]]
+        nn.mem(run).update(pairs)
+        if pairs:
+            _note(svc, run, f"🔢 {len(pairs)} character(s) the AI named by number got real names ("
+                  + ", ".join(f"{o} → {n}" for o, n in list(pairs.items())[:4]) + ")", "NUMBER_NAMES_FIXED",
+                  step="canon", renamed=len(pairs))
+        left = [b for b in bad if b not in pairs]
+        if left:
+            nn.note(svc, run, left, step="canon", why="; the AI gave no usable real name")
+        svc.save(run)
+        return items
 
     def _after(self, items: list) -> list:
         svc, run, av = self.svc, self.run, self.av
@@ -566,11 +616,18 @@ def summary(store, run: dict, items=None) -> str:
     return ("🔁 Kept fresh: avoided " + ", ".join(shown)) if shown else ""
 
 
+def numbers_checked(run: dict) -> bool:
+    """🔢 The numbered-name check runs for every book the AI invents (not a saved bible, variant, sequel or a book
+    being continued: their names are the book's own)."""
+    s = (run or {}).get("settings") or {}
+    return not (s.get("bible") or s.get("variant_of") or s.get("sequel") or s.get("continue"))
+
+
 def sketch_hook(svc, run: dict):
-    """The hook for this run's world sketch, or None (off / nothing to avoid). Never raises."""
+    """The hook for this run's world sketch, or None (nothing to avoid and nothing to check). Never raises."""
     try:
         av = prepare(svc, run)
-        return SketchHook(svc, run, av) if av else None
+        return SketchHook(svc, run, av) if av or numbers_checked(run) else None
     except Exception:  # noqa: BLE001
         log.exception("fresh names: the sketch hook")
         return None
