@@ -105,11 +105,13 @@ async function child() {
       const out = { ok: true, text, generating: false, sendReady: true, inputFound: true, count: 1 };
       if (cfg.OVERRIDE && flags.ignored) out.overrideIgnored = true;
       if (flags.fragment) out.fragmentFixed = flags.fragment;
+      // fix 2.1 (RD-2): a fix counts against the saved reader only when the built-in reader alone reads the reply
+      if (cfg.OVERRIDE && flags.fragment && flags.builtin) out.builtinReads = true;
       return out;
     };
   };
   reader("claude", { ignored: true }, `[TO: USER]\nClaude's answer at start ${n}.\n[FROM: CLAUDE]`);
-  reader("gemini", { fragment: "container" }, `[TO: USER]\nGemini's answer at start ${n}.\n[FROM: GEMINI]`);
+  reader("gemini", { fragment: "container", builtin: true }, `[TO: USER]\nGemini's answer at start ${n}.\n[FROM: GEMINI]`);
   reader("chatgpt", {}, `[TO: USER]\nChatGPT's answer at start ${n}.\n[FROM: CHATGPT]`);
   await waitUntil(() => logLines("selector-stale-seen").length >= 2 || logLines("selector-retired").length >= 2, 6000);
   await waitUntil(async () => (await call("state:get")).transcript.filter((t) => /answer at start/.test(t.text)).length >= 3, 4000);
@@ -133,7 +135,7 @@ async function child() {
     };
     const warnedBefore = logLines("reply-selector-ignored").length + logLines("reply-selector-fragment").filter((l) => l.detail.site !== "chatgpt").length;
     reader("claude", { ignored: true }, "[TO: USER]\nClaude, later.\n[FROM: CLAUDE]");
-    reader("gemini", { fragment: "container" }, "[TO: USER]\nGemini, later.\n[FROM: GEMINI]");
+    reader("gemini", { fragment: "container", builtin: true }, "[TO: USER]\nGemini, later.\n[FROM: GEMINI]");
     await sleep(500);
     out.warnedAfterRetire = logLines("reply-selector-ignored").length + logLines("reply-selector-fragment").filter((l) => l.detail.site !== "chatgpt").length - warnedBefore;
     const u = await call("picker:undo-retire", { site: "claude", role: "assistant" });

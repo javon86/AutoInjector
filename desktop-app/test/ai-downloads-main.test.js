@@ -146,7 +146,7 @@ async function main() {
   gses.emit("will-download", {}, git, gwc);
   git.progress(100);
   const fresh = [];
-  gwc.freshChatPage = (script) => { if (/new-chat/.test(script)) { fresh.push("click"); gwc.currentText = ""; return { ok: true, clicked: 'button[aria-label="New chat"]' }; } fresh.push("check"); return { ok: true, replies: 0, input: true }; };
+  gwc.freshChatPage = (script) => { if (/new-chat/.test(script)) { fresh.push("click"); gwc.currentText = ""; return { ok: true, clicked: 'button[aria-label="New chat"]' }; } fresh.push("check"); return { ok: true, replies: 0, input: true, markers: 0, users: 0 } /* fix 2.3: the empty chat has no [MSG #] stamps or user rows either */; };
   const sentBefore = gwc.sentLog.length;
   p1 = request("POST", "/v1/complete", token, { site: "gemini", prompt: "Plan chapter 2.", request_id: "dl-2", timeout_ms: 20000 });
   await sleep(400);

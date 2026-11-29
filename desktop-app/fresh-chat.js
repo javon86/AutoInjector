@@ -194,32 +194,64 @@ function buildNewChatScript(s, extra) {
   const CFG = { list, words: LABEL_WORDS };
   return `(function(){ // ${MARKER} new-chat
   const CFG = ${JSON.stringify(CFG)};
+  const markers = (${MARKER_COUNT_SRC})(); // before the click (fix 2.3: the check after it compares)
   const vis = (el) => { try { const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none'; } catch (_) { return false; } };
   for (const sel of CFG.list) {
     let el = null;
     try { el = Array.from(document.querySelectorAll(sel)).find(vis) || null; } catch (_) { el = null; }
-    if (el) { try { el.click(); return { ok: true, clicked: sel }; } catch (_) {} }
+    if (el) { try { el.click(); return { ok: true, clicked: sel, markers }; } catch (_) {} }
   }
   const all = Array.from(document.querySelectorAll('a, button, [role="button"]'));
   for (const el of all) {
     const t = ((el.getAttribute('aria-label') || '') + ' ' + (el.textContent || '')).replace(/\\s+/g, ' ').trim().toLowerCase();
     if (!t || t.length > 40) continue;
-    if (CFG.words.some((w) => t === w || t.startsWith(w + ' ') || t.endsWith(' ' + w)) && vis(el)) { try { el.click(); return { ok: true, clicked: 'label' }; } catch (_) {} }
+    if (CFG.words.some((w) => t === w || t.startsWith(w + ' ') || t.endsWith(' ' + w)) && vis(el)) { try { el.click(); return { ok: true, clicked: 'label', markers }; } catch (_) {} }
   }
-  return { ok: false, clicked: null };
+  return { ok: false, clicked: null, markers };
 })()`;
 }
 
-/** Page script: is the pane now an empty chat with its message box? -> { ok, replies, input, url } */
-function buildFreshCheckScript(assistantSelectors, inputSelectors) {
-  const CFG = { a: (assistantSelectors || []).filter((x) => typeof x === 'string'), i: (inputSelectors || []).filter((x) => typeof x === 'string') };
+// The app's [MSG #n] stamps in the conversation — never in the sidebar / navigation (a site may name a chat after its
+// first message) nor in the message box; -1 when they cannot be counted. Page-side source, used by both scripts.
+const MARKER_COUNT_SRC = `function(){ try {
+    const count = (el) => { const t = el ? String(el.textContent || '') : ''; const m = t.match(/\\[MSG #\\d+\\]/g); return m ? m.length : 0; };
+    const root = document.querySelector('main') || document.body;
+    let n = count(root);
+    const skip = Array.from(root.querySelectorAll('nav, aside, [role="navigation"], [contenteditable="true"], textarea'));
+    for (const el of skip) { if (!skip.some((o) => o !== el && o.contains(el))) n -= count(el); }
+    return n < 0 ? 0 : n;
+  } catch (_) { return -1; } }`;
+
+/** Page script: is the pane now an empty chat with its message box?
+ * -> { ok, replies, input, url, users, markers }
+ * RD-4-b (fix 2.3): "0 replies" alone proves nothing when the reply selectors match nothing on this page, so the
+ * check also counts what CHANGES with a new chat: the user's own message rows (userSelectors) and the app's [MSG #n]
+ * stamps in the conversation (MARKER_COUNT_SRC). The New chat script counts the stamps before its click; compare
+ * the two with freshCheckPassed(). */
+function buildFreshCheckScript(assistantSelectors, inputSelectors, userSelectors) {
+  const CFG = { a: (assistantSelectors || []).filter((x) => typeof x === 'string'), i: (inputSelectors || []).filter((x) => typeof x === 'string'), u: (userSelectors || []).filter((x) => typeof x === 'string') };
   return `(function(){ // ${MARKER} check
   const CFG = ${JSON.stringify(CFG)};
-  let replies = 0; let input = false;
+  let replies = 0; let input = false; let users = 0; let markers = 0;
   for (const sel of CFG.a) { try { const n = document.querySelectorAll(sel).length; if (n > replies) replies = n; } catch (_) {} }
   for (const sel of CFG.i) { try { if (document.querySelector(sel)) { input = true; break; } } catch (_) {} }
-  return { ok: true, replies, input, url: String(location.href || '') };
+  for (const sel of CFG.u) { try { const n = document.querySelectorAll(sel).length; if (n > users) users = n; } catch (_) {} }
+  markers = (${MARKER_COUNT_SRC})();
+  return { ok: true, replies, input, url: String(location.href || ''), users, markers };
 })()`;
 }
 
-module.exports = { createFreshChat, cleanBook, isNewBook, describe, describeHeld, buildNewChatScript, buildFreshCheckScript, NEW_CHAT_CANDIDATES, DEFAULTS, MARKER };
+/** RD-4-b (fix 2.3): did the New chat button really give an empty chat? "0 replies + a message box" must come with a
+ * positive sign that the chat changed: the user's rows and the [MSG #] stamps are gone, or the address changed and
+ * the stamps went down. before: { url, markers } from before the click. */
+function freshCheckPassed(before, after) {
+  if (!after || !after.ok || after.replies !== 0 || !after.input) return false;
+  const b = before && before.ok ? before : null;
+  const gone = after.markers === 0 && !(Number(after.users) > 0);
+  if (gone) return true;
+  // the address changed and the stamps went down (a sidebar the check cannot tell apart may keep a few)
+  const urlChanged = !!(b && b.url && after.url && b.url !== after.url);
+  return urlChanged && (after.markers <= 0 || (Number(b.markers) > 0 && after.markers < b.markers));
+}
+
+module.exports = { createFreshChat, cleanBook, isNewBook, describe, describeHeld, buildNewChatScript, buildFreshCheckScript, freshCheckPassed, NEW_CHAT_CANDIDATES, DEFAULTS, MARKER };
