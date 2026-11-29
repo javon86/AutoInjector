@@ -1624,6 +1624,7 @@ function createSelfRepair(deps) {
   async function runCheckNow(site, reason, o) {
     const x = S[site];
     x.running = true; x.step = 'check'; x.pending = null; x.yieldReq = false;
+    x.firm = isFirmReason(reason); // FIX2 1.4: a repair after a stall / an Akọwe timeout does not make way for Akọwe
     const prev = { state: x.state, problem: x.problem };
     x.checkPrev = prev.state; // PR #120: a late answer during a repair is "slow", not "fixed", only when the AI was fine before
     emit(site);
@@ -1684,16 +1685,20 @@ function createSelfRepair(deps) {
     } catch (e) {
       event('error', { site, outcome: 'EXCEPTION' });
       return broken(site, 'UNKNOWN');
-    } finally { x.running = false; x.step = null; x.yieldReq = false; emit(site); }
+    } finally { x.running = false; x.step = null; x.yieldReq = false; x.firm = false; emit(site); }
   }
 
   // An Akọwe request wants this AI (main.js calls this before typing the prompt).
   // A check-in that is not typed yet is withdrawn; one already typed is left to
   // settle (the caller waits, bounded, until busyWithSite() is false) and the
   // repair steps after it are put off. Returns 'none' | 'withdrawn' | 'wait'.
-  function makeWay(site) {
+  // FIX2 1.4: for an Akọwe request (o.akowe) a repair started by a stall or an
+  // Akọwe timeout does NOT make way — the next prompt would fail the same way —
+  // and 'repairing' is returned: the bridge answers 503 "repairing" meanwhile.
+  function makeWay(site, o) {
     const x = S[site];
     if (!x) return 'none';
+    if (o && o.akowe && firmRepair(site)) { event('yield', { site, outcome: 'REFUSED', reason: x.running ? x.lastCheckReason : x.pending && x.pending.reason }); return 'repairing'; }
     const a = awaiting[site];
     if (!x.running && !a) return 'none';
     x.yieldReq = true;
@@ -1707,6 +1712,14 @@ function createSelfRepair(deps) {
   }
   // A check-in (or its repair steps) is under way on this AI.
   function busyWithSite(site) { const x = S[site]; return !!(x && (x.running || awaiting[site])); }
+  // FIX2 1.4: a repair that does not make way for Akọwe is running on this AI, or
+  // is queued to start as soon as the AI is free (for at most FIRM_PENDING_MAX_MS).
+  function firmRepair(site) {
+    const x = S[site];
+    if (!x || teachActive(site)) return false;
+    if (x.running) return !!x.firm;
+    return !!(x.pending && isFirmReason(x.pending.reason) && opt.autoChecks && now() - (x.pending.at || 0) < FIRM_PENDING_MAX_MS);
+  }
 
   // ---- P38 🔢 number teach (replaces the P18.7 "Repeat this number" box) ----------------
   // 1. the user types the shown 4 digits into the AI's box and presses Send — the
@@ -1891,6 +1904,10 @@ function createSelfRepair(deps) {
   // While an AI is "not working" (P37.3) only the user's own actions check it at
   // once; automatic reasons (a stall, an Akọwe timeout) wait for the back-off.
   const USER_REASON = /^(?:after-|you-asked|user|picked|saved|number)/;
+  // FIX2 1.4: reasons whose check-in (and repairs) do not make way for the next Akọwe request
+  const FIRM_REASON = /^(?:stalled|akowe-(?:timeout|late_expired|capture_stalled))$/;
+  const FIRM_PENDING_MAX_MS = 5 * 60000;
+  function isFirmReason(r) { return FIRM_REASON.test(String(r || '')); }
   function requestCheck(site, reason) {
     const x = S[site];
     if (!opt.autoChecks || !x || x.running || teachActive(site)) return false;
@@ -1966,7 +1983,7 @@ function createSelfRepair(deps) {
 
   return {
     runCheck, probeMany, requestCheck, startup, tick, onPageChanged, noteWorking,
-    onCaptured, noteProbeAnswer, noteReplyMs, probeWaitMs, expects, probeReplyKind, noteForeignReply, awaitingReply, teachActive, startTeach, cancelTeach, makeWay, busyWithSite, userActed,
+    onCaptured, noteProbeAnswer, noteReplyMs, probeWaitMs, expects, probeReplyKind, noteForeignReply, awaitingReply, teachActive, startTeach, cancelTeach, makeWay, busyWithSite, firmRepair, userActed,
     noteContinueSeq, isContinueSeq, isProbeSeq,
     state: snap, snapshot: () => Object.fromEntries(sites.map((s) => [s, snap(s)])), health, isUsable,
     events: () => events.map((e) => Object.assign({}, e)), setIntervalMs, options: opt, lastTick: () => lastTick
