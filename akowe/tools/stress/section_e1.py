@@ -1086,8 +1086,11 @@ def e126_n(h: Harness) -> Outcome:
             cs = codes(hh)
             if "SUBTEXT_FIX_REJECTED" not in cs:
                 iss.append("the rejected subtext rewrite was not reported (SUBTEXT_FIX_REJECTED missing)")
+            tidied = "CHAPTER_TIDY_KEPT" in cs  # round 2 (4.3): the repeated line is cut from the later chapters
             for cid, (_a, t) in chapters_now(hh).items():
-                if NOSE[0].split(",")[0] not in t:
+                if '"The fog again," Mara said' in t:
+                    iss.append(f"the rejected subtext rewrite is still in {cid}")
+                elif NOSE[0].split(",")[0] not in t and not (tidied and cid != "ch1"):
                     iss.append(f"the earlier line did not come back in {cid}")
             return iss, []
         o = h.standard(label="Subtext rewrite rejected: ", check=check)

@@ -2,7 +2,7 @@
  "section": "C",
  "name": "Planning the story",
  "slug": "planning-the-story",
- "generated_at": "2026-11-26T01:16:33Z",
+ "generated_at": "2026-11-29T19:34:15Z",
  "legend": {
   "✅": "HANDLED",
   "🟡": "SAFE STOP",
@@ -83,8 +83,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 2,
-   "ai_calls": 148,
-   "seconds": 3.36,
+   "ai_calls": 154,
+   "seconds": 3.75,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -112,6 +112,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {
@@ -124,7 +125,7 @@
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-8-b",
@@ -143,8 +144,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 3,
-   "ai_calls": 76,
-   "seconds": 1.66,
+   "ai_calls": 79,
+   "seconds": 1.76,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -172,13 +173,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-8-c",
@@ -197,8 +199,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 6,
-   "ai_calls": 79,
-   "seconds": 1.45,
+   "ai_calls": 82,
+   "seconds": 1.79,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -226,13 +228,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-8-d",
@@ -253,8 +256,8 @@
     "Sent through an in-process AutoInjector bridge, so the real adapter reads the bad text."
    ],
    "faults_fired": 27,
-   "ai_calls": 282,
-   "seconds": 8.32,
+   "ai_calls": 291,
+   "seconds": 9.66,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -282,6 +285,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {
@@ -302,7 +306,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-8-e",
@@ -321,8 +325,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 18,
-   "ai_calls": 188,
-   "seconds": 5.57,
+   "ai_calls": 194,
+   "seconds": 6.4,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -350,6 +354,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {
@@ -370,7 +375,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-8-f",
@@ -389,8 +394,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 302,
-   "ai_calls": 375,
-   "seconds": 5.48,
+   "ai_calls": 378,
+   "seconds": 5.92,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -418,6 +423,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {
@@ -438,7 +444,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-8-g",
@@ -457,8 +463,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 1.48,
+   "ai_calls": 76,
+   "seconds": 1.73,
    "likely": "",
    "log_errors": 1,
    "log_tracebacks": 1,
@@ -486,6 +492,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {
@@ -506,7 +513,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-8-h",
@@ -525,8 +532,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 74,
-   "seconds": 1.54,
+   "ai_calls": 77,
+   "seconds": 1.75,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -553,13 +560,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-8-i",
@@ -578,8 +586,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 73,
-   "seconds": 3.06,
+   "ai_calls": 76,
+   "seconds": 3.9,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -606,13 +614,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-8-j",
@@ -631,8 +640,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 2,
-   "ai_calls": 76,
-   "seconds": 1.6,
+   "ai_calls": 79,
+   "seconds": 1.93,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -661,6 +670,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {
@@ -673,7 +683,7 @@
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-8-k",
@@ -692,8 +702,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 73,
-   "seconds": 1.33,
+   "ai_calls": 76,
+   "seconds": 1.86,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -721,13 +731,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-8-l",
@@ -746,8 +757,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 10,
-   "ai_calls": 180,
-   "seconds": 5.42,
+   "ai_calls": 186,
+   "seconds": 6.46,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -775,6 +786,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {
@@ -795,7 +807,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-8-m",
@@ -814,8 +826,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 4,
-   "ai_calls": 150,
-   "seconds": 40.86,
+   "ai_calls": 156,
+   "seconds": 46.68,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -843,6 +855,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND",
     "INTERNAL_ERROR"
    ],
@@ -864,7 +877,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-8-n",
@@ -883,8 +896,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 85,
-   "seconds": 2.66,
+   "ai_calls": 88,
+   "seconds": 3.4,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -911,13 +924,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-8-o",
@@ -936,8 +950,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 1.36,
+   "ai_calls": 76,
+   "seconds": 1.79,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -965,6 +979,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -979,7 +994,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-8-p",
@@ -998,8 +1013,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 60,
-   "seconds": 1.43,
+   "ai_calls": 63,
+   "seconds": 1.65,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1027,13 +1042,14 @@
     "OPENING_SKIPPED",
     "IMPROVE_SKIPPED",
     "CLEAN_RUN_SCORE",
-    "BOOK_TOO_SHORT"
+    "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-9-a",
@@ -1052,8 +1068,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 2,
-   "ai_calls": 148,
-   "seconds": 2.93,
+   "ai_calls": 154,
+   "seconds": 3.83,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1081,6 +1097,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {
@@ -1093,7 +1110,7 @@
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-9-b",
@@ -1112,8 +1129,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 3,
-   "ai_calls": 76,
-   "seconds": 1.53,
+   "ai_calls": 79,
+   "seconds": 1.78,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1141,13 +1158,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-9-c",
@@ -1166,8 +1184,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 6,
-   "ai_calls": 79,
-   "seconds": 1.66,
+   "ai_calls": 82,
+   "seconds": 1.87,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1195,13 +1213,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-9-d",
@@ -1222,8 +1241,8 @@
     "Sent through an in-process AutoInjector bridge, so the real adapter reads the bad text."
    ],
    "faults_fired": 27,
-   "ai_calls": 282,
-   "seconds": 8.29,
+   "ai_calls": 291,
+   "seconds": 9.92,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1251,6 +1270,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {
@@ -1271,7 +1291,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-9-e",
@@ -1290,8 +1310,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 18,
-   "ai_calls": 188,
-   "seconds": 5.35,
+   "ai_calls": 194,
+   "seconds": 6.41,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1319,6 +1339,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {
@@ -1339,7 +1360,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-9-f",
@@ -1358,8 +1379,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 302,
-   "ai_calls": 375,
-   "seconds": 5.66,
+   "ai_calls": 378,
+   "seconds": 6.23,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1387,6 +1408,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {
@@ -1407,7 +1429,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-9-g",
@@ -1426,8 +1448,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 1.55,
+   "ai_calls": 76,
+   "seconds": 1.96,
    "likely": "",
    "log_errors": 1,
    "log_tracebacks": 1,
@@ -1455,6 +1477,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {
@@ -1475,7 +1498,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-9-h",
@@ -1494,8 +1517,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 74,
-   "seconds": 1.55,
+   "ai_calls": 77,
+   "seconds": 1.82,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1522,13 +1545,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-9-i",
@@ -1547,8 +1571,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 73,
-   "seconds": 3.0,
+   "ai_calls": 76,
+   "seconds": 3.91,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1575,13 +1599,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-9-j",
@@ -1600,8 +1625,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 10,
-   "ai_calls": 180,
-   "seconds": 5.29,
+   "ai_calls": 186,
+   "seconds": 6.39,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1628,6 +1653,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND",
     "AI_UNUSABLE"
    ],
@@ -1649,7 +1675,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-9-k",
@@ -1668,8 +1694,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 2,
-   "ai_calls": 83,
-   "seconds": 1.54,
+   "ai_calls": 86,
+   "seconds": 1.82,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1698,6 +1724,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -1712,7 +1739,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-9-l",
@@ -1731,8 +1758,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 3,
-   "ai_calls": 76,
-   "seconds": 3.89,
+   "ai_calls": 79,
+   "seconds": 5.05,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1760,6 +1787,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {
@@ -1780,7 +1808,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-9-m",
@@ -1799,8 +1827,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 2,
-   "ai_calls": 86,
-   "seconds": 2.65,
+   "ai_calls": 89,
+   "seconds": 3.34,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1827,13 +1855,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-9-n",
@@ -1852,8 +1881,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 2,
-   "ai_calls": 87,
-   "seconds": 2.73,
+   "ai_calls": 90,
+   "seconds": 3.3,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1880,13 +1909,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-9-o",
@@ -1905,8 +1935,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 73,
-   "seconds": 1.66,
+   "ai_calls": 76,
+   "seconds": 1.95,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1933,13 +1963,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10-a",
@@ -1958,8 +1989,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 2,
-   "ai_calls": 148,
-   "seconds": 3.28,
+   "ai_calls": 154,
+   "seconds": 3.81,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1987,6 +2018,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {
@@ -1999,7 +2031,7 @@
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10-b",
@@ -2018,8 +2050,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 3,
-   "ai_calls": 76,
-   "seconds": 1.34,
+   "ai_calls": 79,
+   "seconds": 1.71,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2047,13 +2079,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10-c",
@@ -2072,8 +2105,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 6,
-   "ai_calls": 79,
-   "seconds": 1.65,
+   "ai_calls": 82,
+   "seconds": 1.82,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2101,13 +2134,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10-d",
@@ -2128,8 +2162,8 @@
     "Sent through an in-process AutoInjector bridge, so the real adapter reads the bad text."
    ],
    "faults_fired": 27,
-   "ai_calls": 282,
-   "seconds": 8.44,
+   "ai_calls": 291,
+   "seconds": 9.71,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2157,6 +2191,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {
@@ -2177,7 +2212,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10-e",
@@ -2196,8 +2231,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 18,
-   "ai_calls": 188,
-   "seconds": 5.44,
+   "ai_calls": 194,
+   "seconds": 6.36,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2225,6 +2260,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {
@@ -2245,7 +2281,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10-f",
@@ -2264,8 +2300,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 302,
-   "ai_calls": 375,
-   "seconds": 5.52,
+   "ai_calls": 378,
+   "seconds": 5.86,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2293,6 +2329,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {
@@ -2313,7 +2350,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10-g",
@@ -2332,8 +2369,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 1.44,
+   "ai_calls": 76,
+   "seconds": 1.73,
    "likely": "",
    "log_errors": 1,
    "log_tracebacks": 1,
@@ -2361,6 +2398,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {
@@ -2381,7 +2419,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10-h",
@@ -2400,8 +2438,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 74,
-   "seconds": 1.6,
+   "ai_calls": 77,
+   "seconds": 1.73,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2428,13 +2466,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10-i",
@@ -2453,8 +2492,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 73,
-   "seconds": 3.13,
+   "ai_calls": 76,
+   "seconds": 3.64,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2481,13 +2520,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10-j",
@@ -2508,8 +2548,8 @@
     "The stop offers ✏️ Edit and 🔁 Try again (not ▶ Resume): the harness pressed 🔁 Try again. A plain ▶ Resume re-pauses on the same CHECKS_REFUSED problem without asking the AI again."
    ],
    "faults_fired": 3,
-   "ai_calls": 82,
-   "seconds": 1.65,
+   "ai_calls": 85,
+   "seconds": 2.03,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2538,6 +2578,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {
@@ -2550,7 +2591,7 @@
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10-k",
@@ -2569,8 +2610,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 74,
-   "seconds": 1.68,
+   "ai_calls": 77,
+   "seconds": 2.21,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2598,13 +2639,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10-l",
@@ -2623,8 +2665,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 6,
-   "ai_calls": 164,
-   "seconds": 3.69,
+   "ai_calls": 170,
+   "seconds": 3.96,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2653,6 +2695,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {
@@ -2673,7 +2716,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10-m",
@@ -2692,8 +2735,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 2,
-   "ai_calls": 80,
-   "seconds": 1.68,
+   "ai_calls": 83,
+   "seconds": 1.95,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2724,13 +2767,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10-n",
@@ -2749,8 +2793,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 3,
-   "ai_calls": 82,
-   "seconds": 1.7,
+   "ai_calls": 85,
+   "seconds": 2.18,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2780,6 +2824,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {
@@ -2792,7 +2837,7 @@
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10-o",
@@ -2813,8 +2858,8 @@
     "The author's premise edit: DRAFT."
    ],
    "faults_fired": 1,
-   "ai_calls": 73,
-   "seconds": 1.48,
+   "ai_calls": 76,
+   "seconds": 1.68,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2841,13 +2886,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.1-a",
@@ -2866,8 +2912,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 3,
-   "ai_calls": 146,
-   "seconds": 2.63,
+   "ai_calls": 152,
+   "seconds": 3.48,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2895,6 +2941,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND",
     "DOCTOR_NO_REVIEWER"
    ],
@@ -2902,7 +2949,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.1-b",
@@ -2921,8 +2968,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 3,
-   "ai_calls": 75,
-   "seconds": 1.45,
+   "ai_calls": 78,
+   "seconds": 1.69,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2950,13 +2997,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.1-c",
@@ -2975,8 +3023,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 6,
-   "ai_calls": 77,
-   "seconds": 1.53,
+   "ai_calls": 80,
+   "seconds": 1.66,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3004,13 +3052,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.1-d",
@@ -3031,8 +3080,8 @@
     "Sent through an in-process AutoInjector bridge, so the real adapter reads the bad text."
    ],
    "faults_fired": 18,
-   "ai_calls": 267,
-   "seconds": 8.39,
+   "ai_calls": 276,
+   "seconds": 9.1,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3060,13 +3109,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.1-e",
@@ -3085,8 +3135,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 12,
-   "ai_calls": 178,
-   "seconds": 5.43,
+   "ai_calls": 184,
+   "seconds": 6.01,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3114,13 +3164,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.1-f",
@@ -3139,8 +3190,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 2,
-   "ai_calls": 73,
-   "seconds": 1.51,
+   "ai_calls": 76,
+   "seconds": 1.8,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3168,13 +3219,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.1-g",
@@ -3193,8 +3245,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 0,
-   "ai_calls": 71,
-   "seconds": 1.37,
+   "ai_calls": 74,
+   "seconds": 1.68,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3221,13 +3273,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.1-h",
@@ -3246,8 +3299,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 74,
-   "seconds": 1.25,
+   "ai_calls": 77,
+   "seconds": 1.74,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3274,13 +3327,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.1-i",
@@ -3299,8 +3353,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 74,
-   "seconds": 3.02,
+   "ai_calls": 77,
+   "seconds": 3.63,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3327,13 +3381,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.1-j",
@@ -3354,8 +3409,8 @@
     "Doctor line: 🩺 Plan scored 4.0/10; 2 revisions did not score higher, so the first plan is kept (target 8.5)."
    ],
    "faults_fired": 6,
-   "ai_calls": 83,
-   "seconds": 1.64,
+   "ai_calls": 86,
+   "seconds": 1.93,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3384,13 +3439,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.1-k",
@@ -3412,8 +3468,8 @@
     "Scores as words: doctor line: “🩺 The plan could not be scored (no AI could score the plan now); the book was written from the plan as it was.”; codes: DOCTOR_NO_REVIEWER, DOCTOR_DONE"
    ],
    "faults_fired": 4,
-   "ai_calls": 146,
-   "seconds": 2.88,
+   "ai_calls": 152,
+   "seconds": 3.59,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3440,13 +3496,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.1-l",
@@ -3467,8 +3524,8 @@
     "Doctor line: 🩺 Plan scored 5.2/10; 2 revisions did not score higher, so the first plan is kept (target 8.5)."
    ],
    "faults_fired": 6,
-   "ai_calls": 83,
-   "seconds": 1.72,
+   "ai_calls": 86,
+   "seconds": 1.9,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3497,13 +3554,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.1-m",
@@ -3524,8 +3582,8 @@
     "Doctor line: 🩺 Plan scored 4.0/10 (target 8.5); the revised outline did not pass its review, so the plan stays as it was."
    ],
    "faults_fired": 3,
-   "ai_calls": 76,
-   "seconds": 1.52,
+   "ai_calls": 79,
+   "seconds": 1.86,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3557,13 +3615,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.1-n",
@@ -3582,8 +3641,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 6,
-   "ai_calls": 83,
-   "seconds": 1.68,
+   "ai_calls": 86,
+   "seconds": 2.11,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3612,13 +3671,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.1-o",
@@ -3639,8 +3699,8 @@
     "3 revision(s); 23 AI calls in the outline step; line: “🩺 Plan scored 9.0/10; 3 revisions did not score higher, so the first plan is kept (target 9.5).”"
    ],
    "faults_fired": 8,
-   "ai_calls": 87,
-   "seconds": 1.62,
+   "ai_calls": 90,
+   "seconds": 1.96,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3669,13 +3729,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.2-a",
@@ -3694,8 +3755,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 2,
-   "ai_calls": 148,
-   "seconds": 3.29,
+   "ai_calls": 154,
+   "seconds": 3.65,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3723,6 +3784,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -3737,7 +3799,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.2-b",
@@ -3756,8 +3818,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 3,
-   "ai_calls": 76,
-   "seconds": 1.56,
+   "ai_calls": 79,
+   "seconds": 1.83,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3785,13 +3847,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.2-c",
@@ -3810,8 +3873,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 6,
-   "ai_calls": 79,
-   "seconds": 1.64,
+   "ai_calls": 82,
+   "seconds": 1.76,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3839,13 +3902,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.2-d",
@@ -3866,8 +3930,8 @@
     "Sent through an in-process AutoInjector bridge, so the real adapter reads the bad text."
    ],
    "faults_fired": 27,
-   "ai_calls": 282,
-   "seconds": 7.58,
+   "ai_calls": 291,
+   "seconds": 9.95,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3895,6 +3959,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -3909,7 +3974,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.2-e",
@@ -3928,8 +3993,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 18,
-   "ai_calls": 188,
-   "seconds": 5.45,
+   "ai_calls": 194,
+   "seconds": 6.26,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3957,6 +4022,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -3971,7 +4037,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.2-f",
@@ -3990,8 +4056,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 302,
-   "ai_calls": 375,
-   "seconds": 4.86,
+   "ai_calls": 378,
+   "seconds": 5.25,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4020,6 +4086,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -4034,7 +4101,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.2-g",
@@ -4053,8 +4120,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 0,
-   "ai_calls": 74,
-   "seconds": 1.37,
+   "ai_calls": 77,
+   "seconds": 1.74,
    "likely": "",
    "log_errors": 2,
    "log_tracebacks": 2,
@@ -4081,13 +4148,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.2-h",
@@ -4106,8 +4174,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 74,
-   "seconds": 1.33,
+   "ai_calls": 77,
+   "seconds": 1.97,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4134,13 +4202,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.2-i",
@@ -4159,8 +4228,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 73,
-   "seconds": 2.9,
+   "ai_calls": 76,
+   "seconds": 3.83,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4187,13 +4256,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.2-j",
@@ -4212,8 +4282,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 73,
-   "seconds": 1.55,
+   "ai_calls": 76,
+   "seconds": 1.75,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4240,6 +4310,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -4254,7 +4325,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.2-k",
@@ -4273,8 +4344,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 73,
-   "seconds": 1.48,
+   "ai_calls": 76,
+   "seconds": 1.85,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4301,13 +4372,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.2-l",
@@ -4329,8 +4401,8 @@
     "20 identical: 1 kept."
    ],
    "faults_fired": 2,
-   "ai_calls": 146,
-   "seconds": 2.98,
+   "ai_calls": 152,
+   "seconds": 3.53,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4357,13 +4429,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.2-m",
@@ -4382,8 +4455,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 73,
-   "seconds": 1.52,
+   "ai_calls": 76,
+   "seconds": 1.97,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4410,13 +4483,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.2-n",
@@ -4437,8 +4511,8 @@
     "Akọwe's length check (TARGET_LENGTH) refuses a 1-chapter outline for a short story before the ledger runs; after 🔁 Try again the book was planned with 3 chapters, so the ledger never saw a 1-chapter book (promise_ledger.build returns None for fewer than 2 chapters)."
    ],
    "faults_fired": 3,
-   "ai_calls": 82,
-   "seconds": 1.52,
+   "ai_calls": 85,
+   "seconds": 1.91,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4467,6 +4541,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {
@@ -4479,7 +4554,7 @@
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.2-o",
@@ -4498,8 +4573,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 73,
-   "seconds": 1.56,
+   "ai_calls": 76,
+   "seconds": 1.9,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4526,6 +4601,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -4540,7 +4616,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.3-a",
@@ -4559,8 +4635,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 2,
-   "ai_calls": 146,
-   "seconds": 2.92,
+   "ai_calls": 152,
+   "seconds": 3.71,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4587,13 +4663,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.3-b",
@@ -4612,8 +4689,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 3,
-   "ai_calls": 75,
-   "seconds": 1.39,
+   "ai_calls": 78,
+   "seconds": 1.73,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4640,13 +4717,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.3-c",
@@ -4665,8 +4743,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 3,
-   "ai_calls": 75,
-   "seconds": 1.57,
+   "ai_calls": 78,
+   "seconds": 1.8,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4693,13 +4771,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.3-d",
@@ -4720,8 +4799,8 @@
     "Sent through an in-process AutoInjector bridge, so the real adapter reads the bad text."
    ],
    "faults_fired": 9,
-   "ai_calls": 261,
-   "seconds": 7.81,
+   "ai_calls": 270,
+   "seconds": 9.71,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4748,13 +4827,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.3-e",
@@ -4773,8 +4853,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 6,
-   "ai_calls": 174,
-   "seconds": 5.22,
+   "ai_calls": 180,
+   "seconds": 6.92,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4801,13 +4881,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.3-f",
@@ -4826,8 +4907,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 73,
-   "seconds": 1.3,
+   "ai_calls": 76,
+   "seconds": 2.02,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4854,13 +4935,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.3-g",
@@ -4879,8 +4961,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 1.59,
+   "ai_calls": 76,
+   "seconds": 1.74,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4907,13 +4989,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.3-h",
@@ -4932,8 +5015,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 74,
-   "seconds": 1.57,
+   "ai_calls": 77,
+   "seconds": 1.92,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4960,13 +5043,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.3-i",
@@ -4985,8 +5069,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 73,
-   "seconds": 3.26,
+   "ai_calls": 76,
+   "seconds": 4.13,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -5013,6 +5097,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -5027,7 +5112,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.3-j",
@@ -5048,8 +5133,8 @@
     "Probe line: 🔮 Predictability probe: an AI guessed 2 of 2 turning points; a revision was tried (guessed after: 2 of 2) but the first plan was better, so it is kept."
    ],
    "faults_fired": 2,
-   "ai_calls": 78,
-   "seconds": 1.56,
+   "ai_calls": 81,
+   "seconds": 1.97,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -5079,13 +5164,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.3-k",
@@ -5106,8 +5192,8 @@
     "Probe line: 🔮 The plan's turning points could not be probed now (no usable answer); the plan stays as it was."
    ],
    "faults_fired": 1,
-   "ai_calls": 73,
-   "seconds": 1.59,
+   "ai_calls": 76,
+   "seconds": 1.7,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -5134,13 +5220,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.3-l",
@@ -5161,8 +5248,8 @@
     "Probe line: 🔮 Predictability probe: an AI guessed 2 of 2 turning points from the story before them; the revision could not be made (the revised outline did not pass its review), so the plan stays as it was."
    ],
    "faults_fired": 2,
-   "ai_calls": 76,
-   "seconds": 1.64,
+   "ai_calls": 79,
+   "seconds": 1.97,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -5193,13 +5280,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.3-m",
@@ -5218,8 +5306,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 73,
-   "seconds": 1.59,
+   "ai_calls": 76,
+   "seconds": 1.89,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -5246,13 +5334,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.4-a",
@@ -5271,8 +5360,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 2,
-   "ai_calls": 146,
-   "seconds": 2.59,
+   "ai_calls": 152,
+   "seconds": 3.5,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -5299,13 +5388,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.4-b",
@@ -5324,8 +5414,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 3,
-   "ai_calls": 76,
-   "seconds": 1.75,
+   "ai_calls": 79,
+   "seconds": 1.86,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -5353,13 +5443,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.4-c",
@@ -5378,8 +5469,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 6,
-   "ai_calls": 79,
-   "seconds": 1.5,
+   "ai_calls": 82,
+   "seconds": 1.82,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -5407,13 +5498,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.4-d",
@@ -5434,8 +5526,8 @@
     "Sent through an in-process AutoInjector bridge, so the real adapter reads the bad text."
    ],
    "faults_fired": 27,
-   "ai_calls": 279,
-   "seconds": 8.3,
+   "ai_calls": 288,
+   "seconds": 9.74,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -5462,13 +5554,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.4-e",
@@ -5487,8 +5580,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 18,
-   "ai_calls": 186,
-   "seconds": 5.31,
+   "ai_calls": 192,
+   "seconds": 7.02,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -5515,13 +5608,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.4-f",
@@ -5540,8 +5634,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 302,
-   "ai_calls": 374,
-   "seconds": 5.14,
+   "ai_calls": 377,
+   "seconds": 5.47,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -5569,13 +5663,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.4-g",
@@ -5594,8 +5689,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 1.6,
+   "ai_calls": 76,
+   "seconds": 1.83,
    "likely": "",
    "log_errors": 1,
    "log_tracebacks": 1,
@@ -5622,13 +5717,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.4-h",
@@ -5647,8 +5743,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 74,
-   "seconds": 1.61,
+   "ai_calls": 77,
+   "seconds": 1.81,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -5675,13 +5771,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.4-i",
@@ -5700,8 +5797,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 73,
-   "seconds": 3.29,
+   "ai_calls": 76,
+   "seconds": 3.85,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -5728,13 +5825,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.4-j",
@@ -5755,8 +5853,8 @@
     "Stored facts: 1."
    ],
    "faults_fired": 1,
-   "ai_calls": 73,
-   "seconds": 1.48,
+   "ai_calls": 76,
+   "seconds": 1.92,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -5783,13 +5881,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.4-k",
@@ -5808,8 +5907,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 73,
-   "seconds": 1.7,
+   "ai_calls": 76,
+   "seconds": 1.91,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -5836,13 +5935,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.4-l",
@@ -5861,8 +5961,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 73,
-   "seconds": 1.5,
+   "ai_calls": 76,
+   "seconds": 1.93,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -5889,6 +5989,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -5903,7 +6004,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.4-m",
@@ -5924,8 +6025,8 @@
     "Stored facts: 10."
    ],
    "faults_fired": 1,
-   "ai_calls": 73,
-   "seconds": 1.7,
+   "ai_calls": 76,
+   "seconds": 2.0,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -5952,13 +6053,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.5-a",
@@ -5977,8 +6079,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 3,
-   "ai_calls": 150,
-   "seconds": 3.44,
+   "ai_calls": 156,
+   "seconds": 3.76,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -6009,13 +6111,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.5-b",
@@ -6034,8 +6137,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 3,
-   "ai_calls": 78,
-   "seconds": 1.73,
+   "ai_calls": 81,
+   "seconds": 2.02,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -6067,13 +6170,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.5-c",
@@ -6092,8 +6196,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 6,
-   "ai_calls": 81,
-   "seconds": 1.79,
+   "ai_calls": 84,
+   "seconds": 1.99,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -6125,13 +6229,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.5-d",
@@ -6152,8 +6257,8 @@
     "Sent through an in-process AutoInjector bridge, so the real adapter reads the bad text."
    ],
    "faults_fired": 54,
-   "ai_calls": 309,
-   "seconds": 9.09,
+   "ai_calls": 318,
+   "seconds": 10.47,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -6184,13 +6289,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.5-e",
@@ -6209,8 +6315,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 36,
-   "ai_calls": 206,
-   "seconds": 6.07,
+   "ai_calls": 212,
+   "seconds": 6.95,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -6241,13 +6347,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.5-f",
@@ -6266,8 +6373,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 604,
-   "ai_calls": 677,
-   "seconds": 8.67,
+   "ai_calls": 680,
+   "seconds": 9.42,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -6295,13 +6402,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.5-g",
@@ -6320,8 +6428,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 0,
-   "ai_calls": 75,
-   "seconds": 1.84,
+   "ai_calls": 78,
+   "seconds": 2.04,
    "likely": "",
    "log_errors": 127,
    "log_tracebacks": 129,
@@ -6350,6 +6458,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -6364,7 +6473,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.5-h",
@@ -6383,8 +6492,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 76,
-   "seconds": 1.63,
+   "ai_calls": 79,
+   "seconds": 2.28,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -6415,13 +6524,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.5-i",
@@ -6440,8 +6550,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 75,
-   "seconds": 3.52,
+   "ai_calls": 78,
+   "seconds": 4.85,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -6472,13 +6582,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.5-j",
@@ -6499,8 +6610,8 @@
     "Journal: 📐 Three acts: Ch 1 · The setup; Ch 1 · Something happens; Ch 1 · No going back; Ch 1 · The middle turn; Ch 3 · Everything falls apart; Ch 3 · The big showdown;  | 📚 Overcoming the Monster: Ch 1 · The threat and the call; Ch 1 · Getting ready; Ch 1 · First clash; Ch 2 · The nightmare; Ch 3 · Victory over the monster (⚠️ 2 "
    ],
    "faults_fired": 2,
-   "ai_calls": 74,
-   "seconds": 1.79,
+   "ai_calls": 77,
+   "seconds": 2.01,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -6530,13 +6641,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.5-k",
@@ -6557,8 +6669,8 @@
     "Journal: 📐 Three acts: Ch 1 · The setup; Ch 1 · Something happens; Ch 1 · No going back; Ch 2 · The middle turn; Ch 3 · Everything falls apart; Ch 3 · The big showdown;  | 📚 Overcoming the Monster: Ch 1 · The threat and the call; Ch 1 · Getting ready; Ch 2 · First clash; Ch 2 · The nightmare; Ch 3 · Victory over the monster (⚠️ 8 "
    ],
    "faults_fired": 2,
-   "ai_calls": 75,
-   "seconds": 1.59,
+   "ai_calls": 78,
+   "seconds": 2.09,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -6589,13 +6701,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.5-l",
@@ -6616,8 +6729,8 @@
     "Shape/kind calls: 0; the invalid choice is ignored without a word to the author."
    ],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 1.52,
+   "ai_calls": 76,
+   "seconds": 1.98,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -6644,13 +6757,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.5-m",
@@ -6669,8 +6783,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 76,
-   "seconds": 1.65,
+   "ai_calls": 79,
+   "seconds": 2.33,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -6701,6 +6815,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -6715,7 +6830,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.6-a",
@@ -6734,8 +6849,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 2,
-   "ai_calls": 146,
-   "seconds": 3.04,
+   "ai_calls": 152,
+   "seconds": 4.23,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -6762,13 +6877,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.6-b",
@@ -6787,8 +6903,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 3,
-   "ai_calls": 76,
-   "seconds": 1.46,
+   "ai_calls": 79,
+   "seconds": 1.91,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -6816,13 +6932,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.6-c",
@@ -6841,8 +6958,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 6,
-   "ai_calls": 79,
-   "seconds": 1.49,
+   "ai_calls": 82,
+   "seconds": 1.86,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -6870,13 +6987,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.6-d",
@@ -6897,8 +7015,8 @@
     "Sent through an in-process AutoInjector bridge, so the real adapter reads the bad text."
    ],
    "faults_fired": 27,
-   "ai_calls": 279,
-   "seconds": 8.21,
+   "ai_calls": 288,
+   "seconds": 10.08,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -6925,13 +7043,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.6-e",
@@ -6950,8 +7069,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 18,
-   "ai_calls": 186,
-   "seconds": 5.77,
+   "ai_calls": 192,
+   "seconds": 6.33,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -6978,13 +7097,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.6-f",
@@ -7003,8 +7123,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 302,
-   "ai_calls": 374,
-   "seconds": 5.15,
+   "ai_calls": 377,
+   "seconds": 5.62,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -7032,13 +7152,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.6-g",
@@ -7057,8 +7178,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 1.37,
+   "ai_calls": 76,
+   "seconds": 2.26,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -7085,13 +7206,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.6-h",
@@ -7110,8 +7232,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 74,
-   "seconds": 1.44,
+   "ai_calls": 77,
+   "seconds": 1.99,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -7138,13 +7260,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.6-i",
@@ -7163,8 +7286,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 73,
-   "seconds": 3.37,
+   "ai_calls": 76,
+   "seconds": 4.46,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -7191,13 +7314,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.6-j",
@@ -7216,8 +7340,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 73,
-   "seconds": 1.64,
+   "ai_calls": 76,
+   "seconds": 1.9,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -7244,13 +7368,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.6-k",
@@ -7269,8 +7394,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 73,
-   "seconds": 1.53,
+   "ai_calls": 76,
+   "seconds": 1.86,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -7297,13 +7422,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.6-l",
@@ -7322,8 +7448,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 73,
-   "seconds": 1.61,
+   "ai_calls": 76,
+   "seconds": 1.91,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -7350,6 +7476,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -7364,7 +7491,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   },
   {
    "id": "C-10.6-m",
@@ -7383,8 +7510,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 1.41,
+   "ai_calls": 76,
+   "seconds": 2.05,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -7411,6 +7538,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -7425,7 +7553,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:16:33Z"
+   "ran_at": "2026-11-29T19:34:15Z"
   }
  ]
 }

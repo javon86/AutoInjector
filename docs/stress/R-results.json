@@ -2,7 +2,7 @@
  "section": "R",
  "name": "Real-world run (the “What the Ice Kept” log)",
  "slug": "real-world-run",
- "generated_at": "2026-11-28T10:35:28Z",
+ "generated_at": "2026-11-29T19:38:47Z",
  "legend": {
   "✅": "HANDLED",
   "🟡": "SAFE STOP",
@@ -78,30 +78,29 @@
    "part": "1",
    "stress": "a",
    "title": "ChatGPT times out on every review call while the two other AIs work",
-   "result": "⚠️",
-   "happened": "ChatGPT timed out on every review call (typed, no answer, late window expired); the two other AIs worked. The run stopped 4× (TIMEOUT@canon, TIMEOUT@chapters, TIMEOUT@chapters, TIMEOUT@chapters); the author pressed 🔁 Try again each time, then the fault was removed. In the end the review calls were answered by Gemini.",
-   "status": "paused",
+   "result": "✅",
+   "happened": "ChatGPT timed out on every review call (typed, no answer, late window expired); the two other AIs worked. The run never stopped. In the end the review calls were answered by Gemini.",
+   "status": "done",
    "final_status": "done",
-   "problem_code": "TIMEOUT",
-   "problem_message": "The AI did not answer in time while reviewing the entry “‹book text› Harbor”.",
-   "problem_fix": "The AI did not answer in time. Akọwe already waited for a late answer and asked another AI (or the same one again), so it stopped here instead of guessing. What to do: open AutoInjector and look at that AI's window — if it says the chat is too long, press the site's New chat; if it asks you to log in or to confirm you are human, do that. Then press 🔁 Try again.",
+   "problem_code": "",
+   "problem_message": "",
+   "problem_fix": "",
    "issues": [],
-   "risks": [
-    "4 stop(s) for the author (TIMEOUT@canon, TIMEOUT@chapters, TIMEOUT@chapters, TIMEOUT@chapters) although Claude and Gemini worked and could have answered",
-    "the run waited ≈ 4.8 h on the AI that could not answer before anything moved (limit 5.0 min when another AI works)"
-   ],
+   "risks": [],
    "notes": [
-    "Measured: status done; 4 stop(s) (TIMEOUT@canon, TIMEOUT@chapters, TIMEOUT@chapters, TIMEOUT@chapters); time waited ≈ 4.8 h (simulated clock); 14 TIMEOUT / 14 LATE_EXPIRED / 0 late answer(s) used; answered in the end by Gemini."
+    "Of the ≈ 19.9 min waited, ≈ 19.9 min went on the first timeout before anything could know the AI would not answer (the whole timeout + the late window); after that ≈ -0.0 min. Only AutoInjector's early capture-stalled hand-back shortens the first one (R-10-c).",
+    "Measured: status done; 0 stop(s); time waited ≈ 19.9 min (simulated clock); 1 TIMEOUT / 1 LATE_EXPIRED / 0 late answer(s) used; answered in the end by Gemini."
    ],
-   "faults_fired": 14,
-   "ai_calls": 96,
-   "seconds": 4.03,
+   "faults_fired": 1,
+   "ai_calls": 77,
+   "seconds": 3.43,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
    "event_codes": [
     "VOICE_SET",
-    "TIMEOUT",
+    "AI_MOVED",
+    "AI_STOPPED",
     "VOICES_DISTINCT",
     "DOCTOR_SCORED",
     "DOCTOR_DONE",
@@ -112,7 +111,7 @@
     "TRADE_CARD_MADE",
     "PROTAGONIST_OK",
     "FIRST_PAGE_PICKED",
-    "SECOND_REVIEW_FAILED",
+    "ONE_REVIEWER",
     "PLANNED_UNRESOLVED",
     "PLANNED_MISSING",
     "CHECKPOINT",
@@ -123,15 +122,10 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
-   "alert": {
-    "category": "ai",
-    "label": "AI problem",
-    "wrong": "The AI did not answer in time while reviewing the entry “‹book text› Harbor”.",
-    "why": "The AI did not answer in time, so Akọwe stopped instead of guessing.",
-    "next": "Press 🔁 Try again (connect or switch an AI first if it says so). Nothing written so far is lost."
-   },
+   "alert": {},
    "finding": {
     "where": "akowe/akowe/assist.py `_call_ai_once` (~line 695–745): the checker jobs (review, scenes_check, editor, planned_check, writers' room …) pick a slot themselves and call `prov.generate(..., slot_id=slot[\"slot_id\"])` (line ~720); in akowe/akowe/providers.py `_generate` (~1590–1660) an explicit slot_id means `others=False` (line ~1637), so `_generate_timeout_safe` (~1688) asks the SAME web AI once more after TIMEOUT_RETRY_WAIT_S (60 s) instead of moving; back in assist the failover branch (line ~733) moves only on UPSTREAM_UNAVAILABLE / AI_DECLINED / unusable — `_unusable` explicitly excludes TIMEOUT — so the TIMEOUT is raised",
     "cause": "TIMEOUT is treated as “ambiguous, the author decides” (contract rule from the paid-API days), but a web AI whose prompt was typed and whose late window expired (`late_expired` / `late_collect_tried`) is not ambiguous any more: nothing more will come. Each such call costs the full timeout (~895 s: `AutoInjectorAdapter.timeout_ms` caps at 900 s) + the late window (300 s) + 60 s + the same again on the -c1- try ≈ 41 min, then the checker stops the book or is skipped. The failed-slot hold (FAIL_HOLD_S = 15 s) is long over by the next call, so the next call of the same kind goes to the same AI again",
@@ -141,9 +135,9 @@
     "what": "review: 4 stops while Claude and Gemini worked, ≈ 4.8 h lost (the log's review ×4)",
     "repro": ""
    },
-   "result_word": "WORKED BUT RISKY",
+   "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-28T10:35:06Z"
+   "ran_at": "2026-11-29T19:38:47Z"
   },
   {
    "id": "R-1-b",
@@ -151,24 +145,22 @@
    "part": "1",
    "stress": "b",
    "title": "ChatGPT times out on every scenes_check call while the two other AIs work",
-   "result": "⚠️",
-   "happened": "ChatGPT timed out on every scenes_check call (typed, no answer, late window expired); the two other AIs worked. The run stopped 3× (TIMEOUT@chapters, TIMEOUT@chapters, TIMEOUT@chapters); the author pressed 🔁 Try again each time, then the fault was removed. In the end the scenes_check calls were answered by Gemini.",
-   "status": "paused",
+   "result": "✅",
+   "happened": "ChatGPT timed out on every scenes_check call (typed, no answer, late window expired); the two other AIs worked. The run never stopped. In the end the scenes_check calls were answered by Gemini.",
+   "status": "done",
    "final_status": "done",
-   "problem_code": "TIMEOUT",
-   "problem_message": "The AI did not answer in time while planning the scenes of chapter ch1.",
-   "problem_fix": "The AI did not answer in time. Akọwe already waited for a late answer and asked another AI (or the same one again), so it stopped here instead of guessing. What to do: open AutoInjector and look at that AI's window — if it says the chat is too long, press the site's New chat; if it asks you to log in or to confirm you are human, do that. Then press 🔁 Try again.",
+   "problem_code": "",
+   "problem_message": "",
+   "problem_fix": "",
    "issues": [],
-   "risks": [
-    "3 stop(s) for the author (TIMEOUT@chapters, TIMEOUT@chapters, TIMEOUT@chapters) although Claude and Gemini worked and could have answered",
-    "the run waited ≈ 2.0 h on the AI that could not answer before anything moved (limit 5.0 min when another AI works)"
-   ],
+   "risks": [],
    "notes": [
-    "Measured: status done; 3 stop(s) (TIMEOUT@chapters, TIMEOUT@chapters, TIMEOUT@chapters); time waited ≈ 2.0 h (simulated clock); 6 TIMEOUT / 6 LATE_EXPIRED / 0 late answer(s) used; answered in the end by Gemini."
+    "Of the ≈ 19.9 min waited, ≈ 19.9 min went on the first timeout before anything could know the AI would not answer (the whole timeout + the late window); after that ≈ 0.0 min. Only AutoInjector's early capture-stalled hand-back shortens the first one (R-10-c).",
+    "Measured: status done; 0 stop(s); time waited ≈ 19.9 min (simulated clock); 1 TIMEOUT / 1 LATE_EXPIRED / 0 late answer(s) used; answered in the end by Gemini."
    ],
-   "faults_fired": 6,
-   "ai_calls": 91,
-   "seconds": 3.69,
+   "faults_fired": 1,
+   "ai_calls": 77,
+   "seconds": 3.72,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -183,9 +175,10 @@
     "GRID_EMPTY",
     "TRADE_CARD_MADE",
     "PROTAGONIST_OK",
-    "TIMEOUT",
+    "AI_MOVED",
+    "AI_STOPPED",
     "FIRST_PAGE_PICKED",
-    "SECOND_REVIEW",
+    "ONE_REVIEWER",
     "PLANNED_UNRESOLVED",
     "PLANNED_MISSING",
     "CHECKPOINT",
@@ -196,15 +189,10 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
-   "alert": {
-    "category": "ai",
-    "label": "AI problem",
-    "wrong": "The AI did not answer in time while planning the scenes of chapter ch1.",
-    "why": "The AI did not answer in time, so Akọwe stopped instead of guessing.",
-    "next": "Press 🔁 Try again (connect or switch an AI first if it says so). Nothing written so far is lost."
-   },
+   "alert": {},
    "finding": {
     "where": "akowe/akowe/assist.py `_call_ai_once` (~line 695–745): the checker jobs (review, scenes_check, editor, planned_check, writers' room …) pick a slot themselves and call `prov.generate(..., slot_id=slot[\"slot_id\"])` (line ~720); in akowe/akowe/providers.py `_generate` (~1590–1660) an explicit slot_id means `others=False` (line ~1637), so `_generate_timeout_safe` (~1688) asks the SAME web AI once more after TIMEOUT_RETRY_WAIT_S (60 s) instead of moving; back in assist the failover branch (line ~733) moves only on UPSTREAM_UNAVAILABLE / AI_DECLINED / unusable — `_unusable` explicitly excludes TIMEOUT — so the TIMEOUT is raised",
     "cause": "TIMEOUT is treated as “ambiguous, the author decides” (contract rule from the paid-API days), but a web AI whose prompt was typed and whose late window expired (`late_expired` / `late_collect_tried`) is not ambiguous any more: nothing more will come. Each such call costs the full timeout (~895 s: `AutoInjectorAdapter.timeout_ms` caps at 900 s) + the late window (300 s) + 60 s + the same again on the -c1- try ≈ 41 min, then the checker stops the book or is skipped. The failed-slot hold (FAIL_HOLD_S = 15 s) is long over by the next call, so the next call of the same kind goes to the same AI again",
@@ -214,9 +202,9 @@
     "what": "scenes_check: 3 stops, ≈ 2 h lost (the log's scenes_check stop)",
     "repro": ""
    },
-   "result_word": "WORKED BUT RISKY",
+   "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-28T10:35:06Z"
+   "ran_at": "2026-11-29T19:38:47Z"
   },
   {
    "id": "R-1-c",
@@ -224,24 +212,22 @@
    "part": "1",
    "stress": "c",
    "title": "ChatGPT times out on every editor call while the two other AIs work",
-   "result": "⚠️",
-   "happened": "ChatGPT timed out on every editor call (typed, no answer, late window expired); the two other AIs worked. The run never stopped. In the end the editor calls were answered by nobody.",
+   "result": "✅",
+   "happened": "ChatGPT timed out on every editor call (typed, no answer, late window expired); the two other AIs worked. The run never stopped. In the end the editor calls were answered by Gemini.",
    "status": "done",
    "final_status": "done",
    "problem_code": "",
    "problem_message": "",
    "problem_fix": "",
    "issues": [],
-   "risks": [
-    "the run waited ≈ 2.0 h on the AI that could not answer before anything moved (limit 5.0 min when another AI works)",
-    "that check was skipped (the step went on without it) — the working AIs were never asked"
-   ],
+   "risks": [],
    "notes": [
-    "Measured: status done; 0 stop(s); time waited ≈ 2.0 h (simulated clock); 6 TIMEOUT / 6 LATE_EXPIRED / 0 late answer(s) used; answered in the end by nobody."
+    "Of the ≈ 19.9 min waited, ≈ 19.9 min went on the first timeout before anything could know the AI would not answer (the whole timeout + the late window); after that ≈ 0.0 min. Only AutoInjector's early capture-stalled hand-back shortens the first one (R-10-c).",
+    "Measured: status done; 0 stop(s); time waited ≈ 19.9 min (simulated clock); 1 TIMEOUT / 1 LATE_EXPIRED / 0 late answer(s) used; answered in the end by Gemini."
    ],
-   "faults_fired": 6,
-   "ai_calls": 85,
-   "seconds": 3.18,
+   "faults_fired": 1,
+   "ai_calls": 78,
+   "seconds": 3.4,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -258,11 +244,12 @@
     "PROTAGONIST_OK",
     "FIRST_PAGE_PICKED",
     "SECOND_REVIEW",
-    "EDITOR_FAILED",
-    "EDITOR_NOTES",
+    "AI_MOVED",
+    "AI_STOPPED",
     "PLANNED_UNRESOLVED",
     "PLANNED_MISSING",
     "CHECKPOINT",
+    "ONE_REVIEWER",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
     "HUMAN_PASS",
@@ -270,6 +257,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -282,9 +270,9 @@
     "what": "editor: never stops but each chapter waits ≈ 41 min and then goes on WITHOUT the editor",
     "repro": ""
    },
-   "result_word": "WORKED BUT RISKY",
+   "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-28T10:35:06Z"
+   "ran_at": "2026-11-29T19:38:47Z"
   },
   {
    "id": "R-1-d",
@@ -292,24 +280,22 @@
    "part": "1",
    "stress": "d",
    "title": "ChatGPT times out on every planned_check call while the two other AIs work",
-   "result": "⚠️",
-   "happened": "ChatGPT timed out on every planned_check call (typed, no answer, late window expired); the two other AIs worked. The run never stopped. In the end the planned_check calls were answered by nobody.",
+   "result": "✅",
+   "happened": "ChatGPT timed out on every planned_check call (typed, no answer, late window expired); the two other AIs worked. The run never stopped. In the end the planned_check calls were answered by Gemini.",
    "status": "done",
    "final_status": "done",
    "problem_code": "",
    "problem_message": "",
    "problem_fix": "",
    "issues": [],
-   "risks": [
-    "the run waited ≈ 2.0 h on the AI that could not answer before anything moved (limit 5.0 min when another AI works)",
-    "that check was skipped (the step went on without it) — the working AIs were never asked"
-   ],
+   "risks": [],
    "notes": [
-    "Measured: status done; 0 stop(s); time waited ≈ 2.0 h (simulated clock); 6 TIMEOUT / 6 LATE_EXPIRED / 0 late answer(s) used; answered in the end by nobody."
+    "Of the ≈ 19.9 min waited, ≈ 19.9 min went on the first timeout before anything could know the AI would not answer (the whole timeout + the late window); after that ≈ 0.0 min. Only AutoInjector's early capture-stalled hand-back shortens the first one (R-10-c).",
+    "Measured: status done; 0 stop(s); time waited ≈ 19.9 min (simulated clock); 1 TIMEOUT / 1 LATE_EXPIRED / 0 late answer(s) used; answered in the end by Gemini."
    ],
-   "faults_fired": 6,
-   "ai_calls": 85,
-   "seconds": 3.1,
+   "faults_fired": 1,
+   "ai_calls": 79,
+   "seconds": 3.23,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -326,16 +312,20 @@
     "PROTAGONIST_OK",
     "FIRST_PAGE_PICKED",
     "SECOND_REVIEW",
-    "PLANNED_CHECK_FAILED",
+    "AI_MOVED",
+    "AI_STOPPED",
+    "PLANNED_UNRESOLVED",
+    "PLANNED_MISSING",
     "CHECKPOINT",
+    "ONE_REVIEWER",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
-    "PLANNED_MISSING",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -348,9 +338,9 @@
     "what": "planned_check: ≈ 41 min per chapter, then skipped (PLANNED_CHECK_FAILED)",
     "repro": ""
    },
-   "result_word": "WORKED BUT RISKY",
+   "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-28T10:35:06Z"
+   "ran_at": "2026-11-29T19:38:47Z"
   },
   {
    "id": "R-1-e",
@@ -358,24 +348,22 @@
    "part": "1",
    "stress": "e",
    "title": "ChatGPT times out on every writers_room call while the two other AIs work",
-   "result": "⚠️",
-   "happened": "ChatGPT timed out on every writers_room call (typed, no answer, late window expired); the two other AIs worked. The run never stopped. In the end the writers_room calls were answered by nobody.",
+   "result": "✅",
+   "happened": "ChatGPT timed out on every writers_room call (typed, no answer, late window expired); the two other AIs worked. The run never stopped. In the end the writers_room calls were answered by Claude, Gemini.",
    "status": "done",
    "final_status": "done",
    "problem_code": "",
    "problem_message": "",
    "problem_fix": "",
    "issues": [],
-   "risks": [
-    "the run waited ≈ 2.0 h on the AI that could not answer before anything moved (limit 5.0 min when another AI works)",
-    "that check was skipped (the step went on without it) — the working AIs were never asked"
-   ],
+   "risks": [],
    "notes": [
-    "Measured: status done; 0 stop(s); time waited ≈ 2.0 h (simulated clock); 6 TIMEOUT / 6 LATE_EXPIRED / 0 late answer(s) used; answered in the end by nobody."
+    "Of the ≈ 19.9 min waited, ≈ 19.9 min went on the first timeout before anything could know the AI would not answer (the whole timeout + the late window); after that ≈ 0.0 min. Only AutoInjector's early capture-stalled hand-back shortens the first one (R-10-c).",
+    "Measured: status done; 0 stop(s); time waited ≈ 19.9 min (simulated clock); 1 TIMEOUT / 1 LATE_EXPIRED / 0 late answer(s) used; answered in the end by Claude, Gemini."
    ],
-   "faults_fired": 6,
-   "ai_calls": 103,
-   "seconds": 3.37,
+   "faults_fired": 1,
+   "ai_calls": 89,
+   "seconds": 3.69,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -383,6 +371,7 @@
     "VOICE_SET",
     "VOICES_DISTINCT",
     "WRITERS_ROOM",
+    "AI_STOPPED",
     "DOCTOR_SCORED",
     "DOCTOR_DONE",
     "PREDICT_PROBED",
@@ -392,7 +381,7 @@
     "TRADE_CARD_MADE",
     "PROTAGONIST_OK",
     "FIRST_PAGE_PICKED",
-    "SECOND_REVIEW",
+    "ONE_REVIEWER",
     "PLANNED_UNRESOLVED",
     "PLANNED_MISSING",
     "CHECKPOINT",
@@ -403,6 +392,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -415,9 +405,9 @@
     "what": "writers' room: ≈ 41 min per room, ChatGPT's pitch/vote missing",
     "repro": ""
    },
-   "result_word": "WORKED BUT RISKY",
+   "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-28T10:35:06Z"
+   "ran_at": "2026-11-29T19:38:47Z"
   },
   {
    "id": "R-1-f",
@@ -425,7 +415,7 @@
    "part": "1",
    "stress": "f",
    "title": "Claude times out on every bible-fill call while the two other AIs work",
-   "result": "⚠️",
+   "result": "✅",
    "happened": "Claude timed out on every bible-fill call (typed, no answer, late window expired); the two other AIs worked. The run never stopped. In the end the bible-fill calls were answered by ChatGPT.",
    "status": "done",
    "final_status": "done",
@@ -433,15 +423,14 @@
    "problem_message": "",
    "problem_fix": "",
    "issues": [],
-   "risks": [
-    "the run waited ≈ 40.8 min on the AI that could not answer before anything moved (limit 5.0 min when another AI works)"
-   ],
+   "risks": [],
    "notes": [
-    "Measured: status done; 0 stop(s); time waited ≈ 40.8 min (simulated clock); 2 TIMEOUT / 2 LATE_EXPIRED / 0 late answer(s) used; answered in the end by ChatGPT."
+    "Of the ≈ 19.9 min waited, ≈ 19.9 min went on the first timeout before anything could know the AI would not answer (the whole timeout + the late window); after that ≈ 0.0 min. Only AutoInjector's early capture-stalled hand-back shortens the first one (R-10-c).",
+    "Measured: status done; 0 stop(s); time waited ≈ 19.9 min (simulated clock); 1 TIMEOUT / 1 LATE_EXPIRED / 0 late answer(s) used; answered in the end by ChatGPT."
    ],
-   "faults_fired": 2,
-   "ai_calls": 105,
-   "seconds": 4.15,
+   "faults_fired": 1,
+   "ai_calls": 95,
+   "seconds": 4.49,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -455,11 +444,12 @@
     "SCOPE_SET",
     "GRID_EMPTY",
     "TRADE_CARD_MADE",
-    "BIBLE_FILL_LATER",
+    "AI_MOVED",
+    "AI_STOPPED",
     "PROTAGONIST_OK",
     "FIRST_PAGE_PICKED",
     "INSTRUCTIONS_CUT",
-    "SECOND_REVIEW",
+    "ONE_REVIEWER",
     "PLANNED_UNRESOLVED",
     "PLANNED_MISSING",
     "CHECKPOINT",
@@ -470,6 +460,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -482,9 +473,9 @@
     "what": "bible fill: ≈ 41 min on the same AI, then a batch left for later",
     "repro": ""
    },
-   "result_word": "WORKED BUT RISKY",
+   "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-28T10:35:28Z"
+   "ran_at": "2026-11-29T19:38:47Z"
   },
   {
    "id": "R-1-g",
@@ -492,7 +483,7 @@
    "part": "1",
    "stress": "g",
    "title": "Claude times out on every chapter-writer call while the two other AIs work",
-   "result": "⚠️",
+   "result": "✅",
    "happened": "Claude timed out on every chapter-writer call (typed, no answer, late window expired); the two other AIs worked. The run never stopped. In the end the chapter-writer calls were answered by ChatGPT.",
    "status": "done",
    "final_status": "done",
@@ -500,15 +491,14 @@
    "problem_message": "",
    "problem_fix": "",
    "issues": [],
-   "risks": [
-    "the run waited ≈ 32.7 min on the AI that could not answer before anything moved (limit 5.0 min when another AI works)"
-   ],
+   "risks": [],
    "notes": [
-    "Measured: status done; 0 stop(s); time waited ≈ 32.7 min (simulated clock); 3 TIMEOUT / 3 LATE_EXPIRED / 0 late answer(s) used; answered in the end by ChatGPT."
+    "Of the ≈ 10.9 min waited, ≈ 10.9 min went on the first timeout before anything could know the AI would not answer (the whole timeout + the late window); after that ≈ -0.0 min. Only AutoInjector's early capture-stalled hand-back shortens the first one (R-10-c).",
+    "Measured: status done; 0 stop(s); time waited ≈ 10.9 min (simulated clock); 1 TIMEOUT / 1 LATE_EXPIRED / 0 late answer(s) used; answered in the end by ChatGPT."
    ],
-   "faults_fired": 3,
-   "ai_calls": 88,
-   "seconds": 3.24,
+   "faults_fired": 1,
+   "ai_calls": 77,
+   "seconds": 3.72,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -525,7 +515,8 @@
     "PROTAGONIST_OK",
     "FIRST_PAGE_PICKED",
     "AI_MOVED",
-    "SECOND_REVIEW",
+    "AI_STOPPED",
+    "ONE_REVIEWER",
     "PLANNED_UNRESOLVED",
     "PLANNED_MISSING",
     "CHECKPOINT",
@@ -536,6 +527,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -548,9 +540,9 @@
     "what": "chapter writer: moves to another AI, but only after ≈ 11 min per chapter, every chapter",
     "repro": ""
    },
-   "result_word": "WORKED BUT RISKY",
+   "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-28T10:35:28Z"
+   "ran_at": "2026-11-29T19:38:47Z"
   },
   {
    "id": "R-2-a",
@@ -571,8 +563,8 @@
     "Measured: status done; 0 stop(s); time waited ≈ 16.9 min (simulated clock); 1 TIMEOUT / 0 LATE_EXPIRED / 1 late answer(s) used; answered in the end by ChatGPT, Gemini."
    ],
    "faults_fired": 1,
-   "ai_calls": 85,
-   "seconds": 2.94,
+   "ai_calls": 88,
+   "seconds": 3.62,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -599,13 +591,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-28T10:35:06Z"
+   "ran_at": "2026-11-29T19:38:47Z"
   },
   {
    "id": "R-2-b",
@@ -613,29 +606,29 @@
    "part": "2",
    "stress": "b",
    "title": "the reviewer's answer arrives only after LATE_EXPIRED (too late)",
-   "result": "⚠️",
-   "happened": "ChatGPT's first review answer came only after the late window had closed (LATE_EXPIRED): it was thrown away (Akọwe forgets the late request; AutoInjector drops a reply after LATE_EXPIRED), and the same prompt was typed AGAIN into ChatGPT's chat (the -c1- try) 20.9 min after the first send; that answer was used; the run never stopped.",
+   "result": "✅",
+   "happened": "ChatGPT's first review answer came only after the late window had closed (LATE_EXPIRED): it was thrown away (Akọwe forgets the late request; AutoInjector drops a reply after LATE_EXPIRED), and the review went elsewhere; the run never stopped.",
    "status": "done",
    "final_status": "done",
    "problem_code": "",
    "problem_message": "",
    "problem_fix": "",
    "issues": [],
-   "risks": [
-    "the second try went to the SAME AI (ChatGPT, -c1-) after a 60 s wait, typing the whole prompt again into a chat that already holds the late answer, while Gemini and Claude were free",
-    "the run waited ≈ 20.9 min on the AI that could not answer before anything moved (limit 5.0 min when another AI works)"
-   ],
+   "risks": [],
    "notes": [
-    "Measured: status done; 0 stop(s); time waited ≈ 20.9 min (simulated clock); 1 TIMEOUT / 1 LATE_EXPIRED / 0 late answer(s) used; answered in the end by ChatGPT, Gemini."
+    "Of the ≈ 19.9 min waited, ≈ 19.9 min went on the first timeout before anything could know the AI would not answer (the whole timeout + the late window); after that ≈ -0.0 min. Only AutoInjector's early capture-stalled hand-back shortens the first one (R-10-c).",
+    "Measured: status done; 0 stop(s); time waited ≈ 19.9 min (simulated clock); 1 TIMEOUT / 1 LATE_EXPIRED / 0 late answer(s) used; answered in the end by Gemini."
    ],
    "faults_fired": 1,
-   "ai_calls": 86,
-   "seconds": 3.04,
+   "ai_calls": 77,
+   "seconds": 3.45,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
    "event_codes": [
     "VOICE_SET",
+    "AI_MOVED",
+    "AI_STOPPED",
     "VOICES_DISTINCT",
     "DOCTOR_SCORED",
     "DOCTOR_DONE",
@@ -646,7 +639,7 @@
     "TRADE_CARD_MADE",
     "PROTAGONIST_OK",
     "FIRST_PAGE_PICKED",
-    "SECOND_REVIEW",
+    "ONE_REVIEWER",
     "PLANNED_UNRESOLVED",
     "PLANNED_MISSING",
     "CHECKPOINT",
@@ -657,6 +650,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -669,9 +663,9 @@
     "what": "a late answer after LATE_EXPIRED is thrown away and the same AI is asked again: ≈ 21 min",
     "repro": ""
    },
-   "result_word": "WORKED BUT RISKY",
+   "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-28T10:35:06Z"
+   "ran_at": "2026-11-29T19:38:47Z"
   },
   {
    "id": "R-2-c",
@@ -692,8 +686,8 @@
     "Measured: status done; 0 stop(s); time waited ≈ 7.9 min (simulated clock); 1 TIMEOUT / 0 LATE_EXPIRED / 1 late answer(s) used; answered in the end by Claude."
    ],
    "faults_fired": 1,
-   "ai_calls": 85,
-   "seconds": 3.15,
+   "ai_calls": 88,
+   "seconds": 4.15,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -720,13 +714,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-28T10:35:06Z"
+   "ran_at": "2026-11-29T19:38:47Z"
   },
   {
    "id": "R-3-a",
@@ -735,7 +730,7 @@
    "stress": "a",
    "title": "every AI times out on every review call (no AI can review)",
    "result": "🟡",
-   "happened": "No AI could review. The run stopped 1× (TIMEOUT@canon) after ≈ 40.8 min of timeouts; asked before the stop: ChatGPT. After the fault was removed, 🔁 Try again finished the book.",
+   "happened": "No AI could review. The run stopped 1× (TIMEOUT@canon) after ≈ 60.7 min of timeouts; asked before the stop: ChatGPT, Gemini. After the fault was removed, 🔁 Try again finished the book.",
    "status": "paused",
    "final_status": "done",
    "problem_code": "TIMEOUT",
@@ -744,12 +739,12 @@
    "issues": [],
    "risks": [],
    "notes": [
-    "Only ChatGPT was/were asked before the stop (the writer Claude is never a reviewer of its own work while another AI works; Gemini was not tried) — still a safe stop because no AI could have answered.",
-    "Measured: status done; 1 stop(s) (TIMEOUT@canon); time waited ≈ 40.8 min (simulated clock); 2 TIMEOUT / 2 LATE_EXPIRED / 0 late answer(s) used; answered in the end by Gemini, ChatGPT."
+    "Only ChatGPT, Gemini was/were asked before the stop (the writer Claude is never a reviewer of its own work while another AI works) — still a safe stop because no AI could have answered.",
+    "Measured: status done; 1 stop(s) (TIMEOUT@canon); time waited ≈ 60.7 min (simulated clock); 3 TIMEOUT / 3 LATE_EXPIRED / 0 late answer(s) used; answered in the end by ChatGPT, Gemini."
    ],
-   "faults_fired": 2,
-   "ai_calls": 87,
-   "seconds": 3.12,
+   "faults_fired": 3,
+   "ai_calls": 91,
+   "seconds": 3.56,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -777,6 +772,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {
@@ -789,7 +785,7 @@
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-28T10:35:06Z"
+   "ran_at": "2026-11-29T19:38:47Z"
   },
   {
    "id": "R-3-b",
@@ -798,7 +794,7 @@
    "stress": "b",
    "title": "every AI times out on the chapter writer",
    "result": "🟡",
-   "happened": "No AI could write the chapter. The run stopped (TIMEOUT@chapters) after ≈ 44.6 min of timeouts; asked before the stop: ChatGPT, Claude, Gemini. After the fault was removed, 🔁 Try again finished the book.",
+   "happened": "No AI could write the chapter. The run stopped (TIMEOUT@chapters) after ≈ 44.7 min of timeouts; asked before the stop: ChatGPT, Claude, Gemini. After the fault was removed, 🔁 Try again finished the book.",
    "status": "paused",
    "final_status": "done",
    "problem_code": "TIMEOUT",
@@ -807,11 +803,11 @@
    "issues": [],
    "risks": [],
    "notes": [
-    "Measured: status done; 1 stop(s) (TIMEOUT@chapters); time waited ≈ 44.6 min (simulated clock); 4 TIMEOUT / 4 LATE_EXPIRED / 0 late answer(s) used; answered in the end by Claude."
+    "Measured: status done; 1 stop(s) (TIMEOUT@chapters); time waited ≈ 44.7 min (simulated clock); 4 TIMEOUT / 4 LATE_EXPIRED / 0 late answer(s) used; answered in the end by Claude."
    ],
    "faults_fired": 4,
-   "ai_calls": 89,
-   "seconds": 3.37,
+   "ai_calls": 92,
+   "seconds": 3.39,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -839,6 +835,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {
@@ -851,7 +848,7 @@
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-28T10:35:06Z"
+   "ran_at": "2026-11-29T19:38:47Z"
   },
   {
    "id": "R-4-a",
@@ -859,31 +856,30 @@
    "part": "4",
    "stress": "a",
    "title": "a TIMEOUT stop at night with the default settings (stand-in vote off)",
-   "result": "⚠️",
-   "happened": "The run stopped on TIMEOUT@canon while Claude and Gemini worked. The author is away: +19 min: nothing happened (run paused, TIMEOUT); +21 min: nothing happened (run paused, TIMEOUT); +5 h: nothing happened (run paused, TIMEOUT). Nothing retries or moves the step on its own: the run waits for the author however long that is (the log: ~5 h). When the author came back (fault gone), 🔁 Try again finished the book.",
+   "result": "🟡",
+   "happened": "The run stopped on TIMEOUT@canon (ChatGPT timed out, Gemini was being repaired, the writer Claude does not review its own work). The author is away; AutoInjector repaired Gemini meanwhile: +19 min: tried again by itself with another AI (run done). The AIs that would vote on this stop: Claude, Gemini.",
    "status": "paused",
    "final_status": "done",
    "problem_code": "TIMEOUT",
    "problem_message": "The AI did not answer in time while reviewing the entry “‹book text› Harbor”.",
    "problem_fix": "The AI did not answer in time. Akọwe already waited for a late answer and asked another AI (or the same one again), so it stopped here instead of guessing. What to do: open AutoInjector and look at that AI's window — if it says the chat is too long, press the site's New chat; if it asks you to log in or to confirm you are human, do that. Then press 🔁 Try again.",
    "issues": [],
-   "risks": [
-    "with the default settings a TIMEOUT stop waits for the author indefinitely (no automatic retry, no move to a working AI, the 🗳 stand-in vote is off by default): 5 h in the log",
-    "1 stop(s) for the author (TIMEOUT@canon) although Claude and Gemini worked and could have answered",
-    "the run waited ≈ 40.8 min on the AI that could not answer before anything moved (limit 5.0 min when another AI works)"
-   ],
+   "risks": [],
    "notes": [
-    "Measured: status done; 1 stop(s) (TIMEOUT@canon); time waited ≈ 40.8 min (simulated clock); 2 TIMEOUT / 2 LATE_EXPIRED / 0 late answer(s) used; answered in the end by Gemini, ChatGPT."
+    "Measured: status done; 1 stop(s) (TIMEOUT@canon); time waited ≈ 40.8 min (simulated clock); 2 TIMEOUT / 2 LATE_EXPIRED / 0 late answer(s) used; answered in the end by Gemini."
    ],
    "faults_fired": 2,
-   "ai_calls": 87,
-   "seconds": 3.12,
+   "ai_calls": 82,
+   "seconds": 6.6,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
    "event_codes": [
+    "AI_NOT_READY",
     "VOICE_SET",
     "TIMEOUT",
+    "TIMEOUT_RETRIED",
+    "AI_BACK",
     "VOICES_DISTINCT",
     "DOCTOR_SCORED",
     "DOCTOR_DONE",
@@ -894,7 +890,7 @@
     "TRADE_CARD_MADE",
     "PROTAGONIST_OK",
     "FIRST_PAGE_PICKED",
-    "SECOND_REVIEW",
+    "ONE_REVIEWER",
     "PLANNED_UNRESOLVED",
     "PLANNED_MISSING",
     "CHECKPOINT",
@@ -905,15 +901,10 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
-   "alert": {
-    "category": "ai",
-    "label": "AI problem",
-    "wrong": "The AI did not answer in time while reviewing the entry “‹book text› Harbor”.",
-    "why": "The AI did not answer in time, so Akọwe stopped instead of guessing.",
-    "next": "Press 🔁 Try again (connect or switch an AI first if it says so). Nothing written so far is lost."
-   },
+   "alert": {},
    "finding": {
     "where": "akowe/akowe/autobook.py `_pause_problem` (~1588): a TIMEOUT stop is a plain pause (options [retry]); akowe/akowe/stand_in.py DEFAULTS (`errors`: False) — nothing else ever resumes it",
     "cause": "no automatic retry or failover for an error stop unless the author switched 🗳 on in Settings › AI",
@@ -923,9 +914,9 @@
     "what": "a TIMEOUT stop at night waits for the author indefinitely (5 h in the log) while two AIs work",
     "repro": ""
    },
-   "result_word": "WORKED BUT RISKY",
+   "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-28T10:35:06Z"
+   "ran_at": "2026-11-29T19:38:47Z"
   },
   {
    "id": "R-4-b",
@@ -933,33 +924,30 @@
    "part": "4",
    "stress": "b",
    "title": "the same stop with 🗳 “when something goes wrong, the AIs vote” on (after 20 min)",
-   "result": "⚠️",
-   "happened": "The run stopped on TIMEOUT@canon; 🗳 on. +19 min: nothing happened (run paused, TIMEOUT); +21 min: stand-in VOTE_MISSING (run paused, TIMEOUT); +5 h: nothing happened (run paused, TIMEOUT). ChatGPT (the AI that cannot answer) is one of the voters, so its vote times out too.",
+   "result": "🟡",
+   "happened": "The run stopped on TIMEOUT@canon (ChatGPT timed out, Gemini was being repaired, the writer Claude does not review its own work). The author is away; AutoInjector repaired Gemini meanwhile: +19 min: tried again by itself with another AI (run done). The AIs that would vote on this stop: Claude, Gemini.",
    "status": "paused",
    "final_status": "done",
    "problem_code": "TIMEOUT",
    "problem_message": "The AI did not answer in time while reviewing the entry “‹book text› Harbor”.",
    "problem_fix": "The AI did not answer in time. Akọwe already waited for a late answer and asked another AI (or the same one again), so it stopped here instead of guessing. What to do: open AutoInjector and look at that AI's window — if it says the chat is too long, press the site's New chat; if it asks you to log in or to confirm you are human, do that. Then press 🔁 Try again.",
    "issues": [],
-   "risks": [
-    "the vote can never decide while the AI that cannot answer is one of the voters (its vote times out → no decision): the run still waits for the author",
-    "1 stop(s) for the author (TIMEOUT@canon) although Claude and Gemini worked and could have answered",
-    "the run waited ≈ 81.6 min on the AI that could not answer before anything moved (limit 5.0 min when another AI works)"
-   ],
+   "risks": [],
    "notes": [
-    "Stand-in words: “Not every AI could vote (Claude: another AI, Gemini: another AI, ChatGPT: no answer) — Claude, Gemini and ChatGPT were asked and all 3 must agree, so it waits f”.",
-    "Measured: status done; 1 stop(s) (TIMEOUT@canon); time waited ≈ 81.6 min (simulated clock); 4 TIMEOUT / 4 LATE_EXPIRED / 0 late answer(s) used; answered in the end by Gemini, ChatGPT."
+    "Measured: status done; 1 stop(s) (TIMEOUT@canon); time waited ≈ 40.9 min (simulated clock); 2 TIMEOUT / 2 LATE_EXPIRED / 0 late answer(s) used; answered in the end by Gemini."
    ],
-   "faults_fired": 4,
-   "ai_calls": 91,
-   "seconds": 3.19,
+   "faults_fired": 2,
+   "ai_calls": 82,
+   "seconds": 6.61,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
    "event_codes": [
+    "AI_NOT_READY",
     "VOICE_SET",
     "TIMEOUT",
-    "STAND_IN_WAITS",
+    "TIMEOUT_RETRIED",
+    "AI_BACK",
     "VOICES_DISTINCT",
     "DOCTOR_SCORED",
     "DOCTOR_DONE",
@@ -970,7 +958,7 @@
     "TRADE_CARD_MADE",
     "PROTAGONIST_OK",
     "FIRST_PAGE_PICKED",
-    "SECOND_REVIEW",
+    "ONE_REVIEWER",
     "PLANNED_UNRESOLVED",
     "PLANNED_MISSING",
     "CHECKPOINT",
@@ -981,15 +969,10 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
-   "alert": {
-    "category": "ai",
-    "label": "AI problem",
-    "wrong": "The AI did not answer in time while reviewing the entry “‹book text› Harbor”.",
-    "why": "The AI did not answer in time, so Akọwe stopped instead of guessing.",
-    "next": "Press 🔁 Try again (connect or switch an AI first if it says so). Nothing written so far is lost. Not every AI could vote (Claude: another AI, Gemini: another AI, ChatGPT: no answer) — Claude, Gemini and ChatGPT were asked and all 3 must agree, so it waits for you."
-   },
+   "alert": {},
    "finding": {
     "where": "akowe/akowe/stand_in.py `voters` / `tally` and stand_in_errors.decide: every connected working AI votes, all must agree; a missing vote = VOTE_MISSING",
     "cause": "the AI that cannot answer (its replies are unreadable) is itself a voter, so its vote times out (another ≈ 20–40 min) and the vote can never decide",
@@ -999,9 +982,9 @@
     "what": "with 🗳 on, the vote fails (VOTE_MISSING) because the broken AI must vote too",
     "repro": ""
    },
-   "result_word": "WORKED BUT RISKY",
+   "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-28T10:35:06Z"
+   "ran_at": "2026-11-29T19:38:47Z"
   },
   {
    "id": "R-4-c",
@@ -1009,32 +992,30 @@
    "part": "4",
    "stress": "c",
    "title": "🗳 on and the broken AI can still vote: the AIs agree on “another AI”",
-   "result": "⚠️",
-   "happened": "The run stopped on TIMEOUT@canon; 🗳 on. +19 min: nothing happened (run paused, TIMEOUT); +21 min: stand-in DECIDED (run paused, TIMEOUT); +5 h: nothing happened (run paused, TIMEOUT). The AIs all agreed on “try again with another AI”, but the review was given to ChatGPT again (2 more timed-out call(s)) and the run stopped again on the same problem; that stop is not voted on a second time, so it waited for the author.",
+   "result": "🟡",
+   "happened": "The run stopped on TIMEOUT@canon (ChatGPT timed out, Gemini was being repaired, the writer Claude does not review its own work). The author is away; AutoInjector repaired Gemini meanwhile: +19 min: tried again by itself with another AI (run done). The AIs that would vote on this stop: Claude, Gemini.",
    "status": "paused",
    "final_status": "done",
    "problem_code": "TIMEOUT",
    "problem_message": "The AI did not answer in time while reviewing the entry “‹book text› Harbor”.",
    "problem_fix": "The AI did not answer in time. Akọwe already waited for a late answer and asked another AI (or the same one again), so it stopped here instead of guessing. What to do: open AutoInjector and look at that AI's window — if it says the chat is too long, press the site's New chat; if it asks you to log in or to confirm you are human, do that. Then press 🔁 Try again.",
    "issues": [],
-   "risks": [
-    "the stand-in decision “another AI” does not reach the reviewer: the review went back to the AI that cannot answer and the run stopped again",
-    "1 stop(s) for the author (TIMEOUT@canon) although Claude and Gemini worked and could have answered",
-    "the run waited ≈ 81.6 min on the AI that could not answer before anything moved (limit 5.0 min when another AI works)"
-   ],
+   "risks": [],
    "notes": [
-    "Measured: status done; 1 stop(s) (TIMEOUT@canon); time waited ≈ 81.6 min (simulated clock); 4 TIMEOUT / 4 LATE_EXPIRED / 0 late answer(s) used; answered in the end by Gemini, ChatGPT."
+    "Measured: status done; 1 stop(s) (TIMEOUT@canon); time waited ≈ 40.9 min (simulated clock); 2 TIMEOUT / 2 LATE_EXPIRED / 0 late answer(s) used; answered in the end by Gemini."
    ],
-   "faults_fired": 4,
-   "ai_calls": 92,
-   "seconds": 3.22,
+   "faults_fired": 2,
+   "ai_calls": 82,
+   "seconds": 6.83,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
    "event_codes": [
+    "AI_NOT_READY",
     "VOICE_SET",
     "TIMEOUT",
-    "STAND_IN_DECIDED",
+    "TIMEOUT_RETRIED",
+    "AI_BACK",
     "VOICES_DISTINCT",
     "DOCTOR_SCORED",
     "DOCTOR_DONE",
@@ -1045,7 +1026,7 @@
     "TRADE_CARD_MADE",
     "PROTAGONIST_OK",
     "FIRST_PAGE_PICKED",
-    "SECOND_REVIEW",
+    "ONE_REVIEWER",
     "PLANNED_UNRESOLVED",
     "PLANNED_MISSING",
     "CHECKPOINT",
@@ -1056,15 +1037,10 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
-   "alert": {
-    "category": "ai",
-    "label": "AI problem",
-    "wrong": "The AI did not answer in time while reviewing the entry “‹book text› Harbor”.",
-    "why": "The AI did not answer in time, so Akọwe stopped instead of guessing.",
-    "next": "Press 🔁 Try again (connect or switch an AI first if it says so). Nothing written so far is lost. It waits for you."
-   },
+   "alert": {},
    "finding": {
     "where": "akowe/akowe/stand_in_errors.py `apply` (pick other_ai, ~240–250) → autobook `_TimedProviders.avoid` (~632): only the run's writer pin / avoid set changes; the reviewer job (review.py `plan_reviewer`, assist `_choose_slot`) never reads it",
     "cause": "“try again with another AI” is applied to the run's provider view, not to the checker jobs, so the review goes back to the AI that timed out and the run stops again; the same stop key is not voted twice",
@@ -1074,9 +1050,9 @@
     "what": "the AIs agree on “another AI”, but the review goes to the broken AI again and the run stops again",
     "repro": ""
    },
-   "result_word": "WORKED BUT RISKY",
+   "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-28T10:35:06Z"
+   "ran_at": "2026-11-29T19:38:47Z"
   },
   {
    "id": "R-5-a",
@@ -1084,23 +1060,21 @@
    "part": "5",
    "stress": "a",
    "title": "no pen name typed: what the PDF / EPUB / DOCX print as the author",
-   "result": "⚠️",
-   "happened": "No pen name was typed. “Unknown author” is printed on 1 of 14 PDF page(s) (the title page: yes; this PDF's running heads carry the title and chapter, not the author), in the PDF's Author field (yes), in the EPUB (OEBPS/content.opf, OEBPS/text/s001.xhtml: the title page and the dc:creator metadata) and in the DOCX (docProps/core.xml, word/document.xml, word/header2.xml — word/header2.xml is the running head of every left-hand page). The run said nothing about the missing pen name.",
+   "result": "✅",
+   "happened": "No pen name was typed. A placeholder author (“Unknown author” or “No pen name”) is printed on 0 of 14 PDF page(s) (the title page: no; this PDF's running heads carry the title and chapter, not the author), in the PDF's Author field (no), in the EPUB (nowhere: the title page and the dc:creator metadata) and in the DOCX (nowhere). The run noted: PEN_NAME_MISSING.",
    "status": "done",
    "final_status": "done",
    "problem_code": "",
    "problem_message": "",
    "problem_fix": "",
    "issues": [],
-   "risks": [
-    "the finished files print the placeholder “Unknown author” as the author (title page, running heads, metadata) and the run never asked for or mentioned a pen name"
-   ],
+   "risks": [],
    "notes": [
     "Measured: status done; 0 stop(s); time waited ≈ 0.0 min (simulated clock)."
    ],
    "faults_fired": 0,
-   "ai_calls": 80,
-   "seconds": 5.61,
+   "ai_calls": 83,
+   "seconds": 6.39,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1133,6 +1107,7 @@
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -1145,9 +1120,9 @@
     "what": "“Unknown author” on the title page, metadata and DOCX running heads when no pen name was typed",
     "repro": ""
    },
-   "result_word": "WORKED BUT RISKY",
+   "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-28T10:35:06Z"
+   "ran_at": "2026-11-29T19:38:47Z"
   },
   {
    "id": "R-5-b",
@@ -1168,8 +1143,8 @@
     "Measured: status done; 0 stop(s); time waited ≈ 0.0 min (simulated clock)."
    ],
    "faults_fired": 0,
-   "ai_calls": 80,
-   "seconds": 4.77,
+   "ai_calls": 83,
+   "seconds": 6.01,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1208,7 +1183,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-28T10:35:06Z"
+   "ran_at": "2026-11-29T19:38:47Z"
   },
   {
    "id": "R-6-a",
@@ -1216,23 +1191,21 @@
    "part": "6",
    "stress": "a",
    "title": "the same long sentence word for word in chapters 1 and 3",
-   "result": "⚠️",
-   "happened": "The finished book still has the sentence 2× (chapters 1 and 3). The cross-chapter repeat check reported it only as 5 separate “same phrase in several chapters” finding(s) of 5-word pieces (minor), e.g. “a bell kept time with” — never as one whole sentence repeated word for word; the end pass offered rewrite suggestions; nothing was changed in the book.",
+   "result": "✅",
+   "happened": "The finished book has the sentence 1×: the copy in chapter 3 was cut before that chapter was approved (1 tidy-up line(s) in the journal: “a sentence copied word for word from an earlier chapter cut”); chapter 1, already approved, kept it. No phrase finding is left about it.",
    "status": "done",
    "final_status": "done",
    "problem_code": "",
    "problem_message": "",
    "problem_fix": "",
    "issues": [],
-   "risks": [
-    "a long sentence repeated word for word in two chapters is still in the finished book; it is reported only as 5 minor 5-word phrase repeats"
-   ],
+   "risks": [],
    "notes": [
     "Measured: status done; 0 stop(s); time waited ≈ 0.0 min (simulated clock)."
    ],
    "faults_fired": 0,
-   "ai_calls": 76,
-   "seconds": 1.88,
+   "ai_calls": 78,
+   "seconds": 2.36,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1252,15 +1225,15 @@
     "PLANNED_UNRESOLVED",
     "PLANNED_MISSING",
     "CHECKPOINT",
-    "CHAPTER_POLISH_NOT_KEPT",
+    "CHAPTER_TIDY_KEPT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
-    "CHAPTER_POLISH",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -1273,9 +1246,9 @@
     "what": "a long sentence repeated word for word in chapters 1 and 3 stays in the book",
     "repro": ""
    },
-   "result_word": "WORKED BUT RISKY",
+   "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-28T10:35:06Z"
+   "ran_at": "2026-11-29T19:38:47Z"
   },
   {
    "id": "R-7-a",
@@ -1293,12 +1266,12 @@
    "issues": [],
    "risks": [],
    "notes": [
-    "Cut pass per chapter: [{\"chapter\": \"ch1\", \"kept\": true, \"cuts\": 15, \"proposed\": 15, \"outcome\": \"kept\", \"refused\": {}, \"words\": \"1701→1528\"}, {\"chapter\": \"ch2\", \"kept\": true, \"cuts\": 15, \"proposed\": 15, \"outcome\": \"kept\", \"refused\": {}, \"words\": \"1707→1535\"}, {\"chapter\": \"ch3\", \"kept\": true, \"cuts\": 15, \"proposed\": 15, \"outcome\": \"kept\", \"refused\": {}, \"words\": \"1700→1526\"}]",
+    "Cut pass per chapter: [{\"chapter\": \"ch1\", \"kept\": true, \"cuts\": 15, \"proposed\": 15, \"outcome\": \"kept\", \"refused\": {}, \"retyped\": 0, \"not_found\": 0, \"words\": \"1701→1528\"}, {\"chapter\": \"ch2\", \"kept\": true, \"cuts\": 15, \"proposed\": 15, \"outcome\": \"kept\", \"refused\": {}, \"retyped\": 0, \"not_found\": 0, \"words\": \"1707→1535\"}, {\"chapter\": \"ch3\", \"kept\": true, \"cuts\": 15, \"proposed\": 15, \"outcome\": \"kept\", \"refused\": {}, \"retyped\": 0, \"not_found\": 0, \"words\": \"1700→1526\"}]",
     "Measured: status done; 0 stop(s); time waited ≈ 0.0 min (simulated clock)."
    ],
    "faults_fired": 3,
-   "ai_calls": 83,
-   "seconds": 5.48,
+   "ai_calls": 89,
+   "seconds": 8.43,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1330,13 +1303,14 @@
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-28T10:35:06Z"
+   "ran_at": "2026-11-29T19:38:47Z"
   },
   {
    "id": "R-7-b",
@@ -1358,8 +1332,8 @@
     "Measured: status done; 0 stop(s); time waited ≈ 0.0 min (simulated clock)."
    ],
    "faults_fired": 0,
-   "ai_calls": 80,
-   "seconds": 5.5,
+   "ai_calls": 83,
+   "seconds": 7.42,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1391,13 +1365,14 @@
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-28T10:35:06Z"
+   "ran_at": "2026-11-29T19:38:47Z"
   },
   {
    "id": "R-7-c",
@@ -1405,24 +1380,22 @@
    "part": "7",
    "stress": "c",
    "title": "the editor's cuts quote the chapter with straight apostrophes where the text has curly ones",
-   "result": "⚠️",
-   "happened": "The editor proposed 42 cut(s), each the exact sentence except a straight apostrophe for the chapter's curly one; the cut pass kept cuts in 0 of 3 chapter(s); refused: {'NOT_FOUND': 42}.",
+   "result": "✅",
+   "happened": "The editor proposed 42 cut(s), each the exact sentence except a straight apostrophe for the chapter's curly one; the cut pass kept cuts in 3 of 3 chapter(s).",
    "status": "done",
    "final_status": "done",
    "problem_code": "",
    "problem_message": "",
    "problem_fix": "",
    "issues": [],
-   "risks": [
-    "every cut was refused because its quote differs from the chapter only in typography (’ vs '): the book stays over its target with 0 cuts kept — the log's “0 cuts in all 3 chapters”"
-   ],
+   "risks": [],
    "notes": [
-    "Cut pass per chapter: [{\"chapter\": \"ch1\", \"kept\": false, \"cuts\": 0, \"proposed\": 14, \"outcome\": \"nothing\", \"refused\": {\"NOT_FOUND\": 14}, \"words\": \"1705→None\"}, {\"chapter\": \"ch2\", \"kept\": false, \"cuts\": 0, \"proposed\": 14, \"outcome\": \"nothing\", \"refused\": {\"NOT_FOUND\": 14}, \"words\": \"1708→None\"}, {\"chapter\": \"ch3\", \"kept\": false, \"cuts\": 0, \"proposed\": 14, \"outcome\": \"nothing\", \"refused\": {\"NOT_FOUND\": 14}, \"words\": \"1700→None\"}]",
+    "Cut pass per chapter: [{\"chapter\": \"ch1\", \"kept\": true, \"cuts\": 14, \"proposed\": 14, \"outcome\": \"kept\", \"refused\": {}, \"retyped\": 14, \"not_found\": 0, \"words\": \"1705→1530\"}, {\"chapter\": \"ch2\", \"kept\": true, \"cuts\": 14, \"proposed\": 14, \"outcome\": \"kept\", \"refused\": {}, \"retyped\": 14, \"not_found\": 0, \"words\": \"1708→1533\"}, {\"chapter\": \"ch3\", \"kept\": true, \"cuts\": 14, \"proposed\": 14, \"outcome\": \"kept\", \"refused\": {}, \"retyped\": 14, \"not_found\": 0, \"words\": \"1700→1525\"}]",
     "Measured: status done; 0 stop(s); time waited ≈ 0.0 min (simulated clock)."
    ],
    "faults_fired": 3,
-   "ai_calls": 80,
-   "seconds": 5.8,
+   "ai_calls": 89,
+   "seconds": 8.59,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1442,7 +1415,7 @@
     "ONE_REVIEWER",
     "PLANNED_UNRESOLVED",
     "PLANNED_MISSING",
-    "CUT_PASS_NOTHING",
+    "CUT_PASS_KEPT",
     "CHECKPOINT",
     "INSTRUCTIONS_CUT",
     "KEY_SCENE_NOT_USED",
@@ -1454,6 +1427,7 @@
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -1466,9 +1440,9 @@
     "what": "all cuts refused (NOT_FOUND) for a ’ vs ' difference: 0 cuts kept, the book stays over its target",
     "repro": ""
    },
-   "result_word": "WORKED BUT RISKY",
+   "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-28T10:35:06Z"
+   "ran_at": "2026-11-29T19:38:47Z"
   },
   {
    "id": "R-8-a",
@@ -1476,23 +1450,21 @@
    "part": "8",
    "stress": "a",
    "title": "the chapter changes after the editor's read (planned details worked in, cuts kept)",
-   "result": "⚠️",
-   "happened": "Editor's read vs the final version: ch1: editor read v2, final v4; ch2: editor read v1, final v3; ch3: editor read v1, final v3.",
+   "result": "✅",
+   "happened": "Editor's read vs the final version: ch1: editor read v4, final v4; ch2: editor read v3, final v3; ch3: editor read v3, final v3.",
    "status": "done",
    "final_status": "done",
    "problem_code": "",
    "problem_message": "",
    "problem_fix": "",
    "issues": [],
-   "risks": [
-    "the editor's notes (and the report's editor lines) describe an earlier version in 3 chapter(s) (ch1, ch2, ch3): the final text was changed after the editor read it and was not read again"
-   ],
+   "risks": [],
    "notes": [
     "Measured: status done; 0 stop(s); time waited ≈ 0.0 min (simulated clock)."
    ],
    "faults_fired": 3,
-   "ai_calls": 86,
-   "seconds": 6.92,
+   "ai_calls": 89,
+   "seconds": 9.13,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1526,7 +1498,7 @@
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
-    "QUALITY_TREND"
+    "PEN_NAME_MISSING"
    ],
    "alert": {},
    "finding": {
@@ -1538,9 +1510,9 @@
     "what": "the editor's notes describe v1–v2, the final chapters are v3–v4",
     "repro": ""
    },
-   "result_word": "WORKED BUT RISKY",
+   "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-28T10:35:06Z"
+   "ran_at": "2026-11-29T19:38:47Z"
   },
   {
    "id": "R-9-a",
@@ -1548,23 +1520,22 @@
    "part": "9",
    "stress": "a",
    "title": "the writer's planned-detail fixes do not match the text (the default Practice AI writer)",
-   "result": "⚠️",
-   "happened": "10 planned detail(s) are not on the page in the finished book (ch1, ch2, ch3); the writer's fixes never matched the text word for word (PLANNED_UNRESOLVED), one round each. The journal and the report list them (PLANNED_MISSING); the book goes on.",
+   "result": "✅",
+   "happened": "10 planned detail(s) are not on the page in the finished book (ch1, ch2, ch3); the Practice AI never works them in (its fixes change nothing). Each of those chapters got 2 fix round(s), by 1 different AI(s). The journal and the report list them (PLANNED_MISSING); the book goes on.",
    "status": "done",
    "final_status": "done",
    "problem_code": "",
    "problem_message": "",
    "problem_fix": "",
    "issues": [],
-   "risks": [
-    "10 planned detail(s) missing from the finished book after one failed fix round per chapter (no second try, no other AI asked to work them in)"
-   ],
+   "risks": [],
    "notes": [
+    "1 AI works here (the Practice AI), and it never works the details in (planned_fix off), so they stay missing whatever Akọwe does; what is measured is the second try (by another AI when one works) and the list for the author.",
     "Measured: status done; 0 stop(s); time waited ≈ 0.0 min (simulated clock)."
    ],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 1.79,
+   "ai_calls": 76,
+   "seconds": 1.84,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1591,6 +1562,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -1603,9 +1575,9 @@
     "what": "planned details stay off the page after one failed fix round (listed as PLANNED_MISSING)",
     "repro": ""
    },
-   "result_word": "WORKED BUT RISKY",
+   "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-28T10:35:06Z"
+   "ran_at": "2026-11-29T19:38:47Z"
   },
   {
    "id": "R-9-b",
@@ -1626,8 +1598,8 @@
     "Measured: status done; 0 stop(s); time waited ≈ 0.0 min (simulated clock)."
    ],
    "faults_fired": 0,
-   "ai_calls": 80,
-   "seconds": 1.79,
+   "ai_calls": 83,
+   "seconds": 2.42,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1653,13 +1625,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-28T10:35:06Z"
+   "ran_at": "2026-11-29T19:38:47Z"
   },
   {
    "id": "R-10-a",
@@ -1680,8 +1653,8 @@
     "Measured: status done; 0 stop(s); time waited ≈ 0.0 min (simulated clock); 0 TIMEOUT / 0 LATE_EXPIRED / 0 late answer(s) used; answered in the end by ChatGPT."
    ],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 2.77,
+   "ai_calls": 76,
+   "seconds": 3.36,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1709,13 +1682,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-28T10:35:06Z"
+   "ran_at": "2026-11-29T19:38:47Z"
   },
   {
    "id": "R-10-b",
@@ -1736,8 +1710,8 @@
     "Measured: status done; 0 stop(s); time waited ≈ 0.0 min (simulated clock); 0 TIMEOUT / 0 LATE_EXPIRED / 0 late answer(s) used; answered in the end by ChatGPT."
    ],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 2.89,
+   "ai_calls": 76,
+   "seconds": 3.65,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1766,38 +1740,36 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-28T10:35:06Z"
+   "ran_at": "2026-11-29T19:38:47Z"
   },
   {
    "id": "R-10-c",
    "section": "R",
    "part": "10",
    "stress": "c",
-   "title": "the bridge reports ChatGPT as broken once its capture stalls (the suggested AutoInjector signal)",
-   "result": "⚠️",
-   "happened": "Simulated hook (AutoInjector does not do this today): after ChatGPT's first stalled reply, the bridge's /v1/health says ChatGPT is broken (REPLY_UNREADABLE). The run never stopped. ChatGPT timed out 1× in all (vs 14× in R-1-a); reviews answered by Gemini.",
+   "title": "AutoInjector hands a stalled reply back early (capture_stalled) and shows ChatGPT as being repaired",
+   "result": "✅",
+   "happened": "ChatGPT's review replies cannot be read; AutoInjector hands each stalled request back after ≈ 3.3 min (capture_stalled) and shows ChatGPT as being repaired. The run never stopped. ChatGPT stalled 1× and timed out 0× in all (vs 14 timeouts in R-1-a before the round-2 fixes); reviews answered by Gemini.",
    "status": "done",
    "final_status": "done",
    "problem_code": "",
    "problem_message": "",
    "problem_fix": "",
    "issues": [],
-   "risks": [
-    "the run waited ≈ 14.9 min on the AI that could not answer before anything moved (limit 5.0 min when another AI works)"
-   ],
+   "risks": [],
    "notes": [
-    "Shows what the fix on AutoInjector's side would buy: the stall becomes a site state Akọwe already routes around (P18.9), so only the first request is lost.",
-    "Measured: status done; 0 stop(s); time waited ≈ 14.9 min (simulated clock); 1 TIMEOUT / 0 LATE_EXPIRED / 0 late answer(s) used; answered in the end by Gemini."
+    "Measured: status done; 0 stop(s); time waited ≈ 3.3 min (simulated clock); 0 TIMEOUT / 0 LATE_EXPIRED / 0 late answer(s) used; answered in the end by Gemini."
    ],
    "faults_fired": 1,
-   "ai_calls": 74,
-   "seconds": 2.72,
+   "ai_calls": 77,
+   "seconds": 3.24,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1826,6 +1798,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -1838,9 +1811,9 @@
     "what": "with the hook: 1 TIMEOUT instead of 14 and no stop — the remaining 15 min is the first timeout",
     "repro": ""
    },
-   "result_word": "WORKED BUT RISKY",
+   "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-28T10:35:06Z"
+   "ran_at": "2026-11-29T19:38:47Z"
   },
   {
    "id": "R-10-d",
@@ -1848,33 +1821,31 @@
    "part": "10",
    "stress": "d",
    "title": "the log's night: ChatGPT cannot be read on ANY call; the author presses Try again on every stop",
-   "result": "⚠️",
-   "happened": "ChatGPT timed out on every call of every kind (Claude and Gemini fine). 38 TIMEOUTs (review ×8, checkpoint ×8, generic ×6, craft ×6, book_review ×4, plan_review ×2, ending ×2, originality ×2); 1 stop(s) for the author (TIMEOUT@canon); clean-run score 8.0/10.",
-   "status": "paused",
+   "result": "✅",
+   "happened": "ChatGPT timed out on every call of every kind (Claude and Gemini fine). 1 TIMEOUTs (review ×1); 0 stop(s) for the author (); clean-run score 9.2/10.",
+   "status": "done",
    "final_status": "done",
-   "problem_code": "TIMEOUT",
-   "problem_message": "The AI did not answer in time while reviewing the entry “‹book text› Harbor”.",
-   "problem_fix": "The AI did not answer in time. Akọwe already waited for a late answer and asked another AI (or the same one again), so it stopped here instead of guessing. What to do: open AutoInjector and look at that AI's window — if it says the chat is too long, press the site's New chat; if it asks you to log in or to confirm you are human, do that. Then press 🔁 Try again.",
+   "problem_code": "",
+   "problem_message": "",
+   "problem_fix": "",
    "issues": [],
-   "risks": [
-    "1 stop(s) for the author (TIMEOUT@canon) although Claude and Gemini worked and could have answered",
-    "the run waited ≈ 12.9 h on the AI that could not answer before anything moved (limit 5.0 min when another AI works)"
-   ],
+   "risks": [],
    "notes": [
-    "Measured: status done; 1 stop(s) (TIMEOUT@canon); time waited ≈ 12.9 h (simulated clock); 38 TIMEOUT / 38 LATE_EXPIRED / 0 late answer(s) used."
+    "Of the ≈ 19.9 min waited, ≈ 19.9 min went on the first timeout before anything could know the AI would not answer (the whole timeout + the late window); after that ≈ 0.0 min. Only AutoInjector's early capture-stalled hand-back shortens the first one (R-10-c).",
+    "Measured: status done; 0 stop(s); time waited ≈ 19.9 min (simulated clock); 1 TIMEOUT / 1 LATE_EXPIRED / 0 late answer(s) used."
    ],
-   "faults_fired": 38,
-   "ai_calls": 140,
-   "seconds": 4.76,
+   "faults_fired": 1,
+   "ai_calls": 107,
+   "seconds": 5.07,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
    "event_codes": [
     "VOICE_SET",
-    "TIMEOUT",
+    "AI_MOVED",
+    "AI_STOPPED",
     "VOICES_DISTINCT",
     "WRITERS_ROOM",
-    "DOCTOR_AI_SKIPPED",
     "DOCTOR_SCORED",
     "DOCTOR_DONE",
     "PREDICT_PROBED",
@@ -1885,10 +1856,9 @@
     "PROTAGONIST_OK",
     "FIRST_PAGE_PICKED",
     "INSTRUCTIONS_CUT",
-    "SECOND_REVIEW_FAILED",
+    "ONE_REVIEWER",
     "PLANNED_UNRESOLVED",
     "PLANNED_MISSING",
-    "CHECKPOINT_AI_SKIPPED",
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
@@ -1897,15 +1867,10 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
-   "alert": {
-    "category": "ai",
-    "label": "AI problem",
-    "wrong": "The AI did not answer in time while reviewing the entry “‹book text› Harbor”.",
-    "why": "The AI did not answer in time, so Akọwe stopped instead of guessing.",
-    "next": "Press 🔁 Try again (connect or switch an AI first if it says so). Nothing written so far is lost."
-   },
+   "alert": {},
    "finding": {
     "where": "see R-1 (assist `_call_ai_once`, providers `_generate_timeout_safe`)",
     "cause": "every ChatGPT call of every kind waits the whole timeout + late window; checks that want every AI (checkpoints, book review, cross-check reviews) wait on it again in each chapter",
@@ -1915,9 +1880,9 @@
     "what": "the log's night: ≈ 13 h of timeouts (38 TIMEOUTs), a stop while two AIs worked",
     "repro": ""
    },
-   "result_word": "WORKED BUT RISKY",
+   "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-28T10:35:06Z"
+   "ran_at": "2026-11-29T19:38:47Z"
   },
   {
    "id": "R-10-e",
@@ -1925,24 +1890,23 @@
    "part": "10",
    "stress": "e",
    "title": "the clean-run score after hours lost to a timed-out AI but no stop",
-   "result": "⚠️",
-   "happened": "The editor and the planned-to-page check timed out on ChatGPT in every chapter (≈ 2.0 h lost, both checks skipped), no stop: the clean-run score says 10.0/10 “a clean run”.",
+   "result": "✅",
+   "happened": "The editor and the planned-to-page check timed out on ChatGPT (≈ 19.9 min lost, then the checks moved to the other AIs), no stop: the clean-run score says 9.2/10.",
    "status": "done",
    "final_status": "done",
    "problem_code": "",
    "problem_message": "",
    "problem_fix": "",
    "issues": [],
-   "risks": [
-    "the clean-run score reads 10.0/10 (“a clean run”) although ≈ 2.0 h went on timeouts and the editor's read and the planned check were skipped in every chapter: TIMEOUTs, skipped checks and failovers cost nothing in the score",
-    "the run waited ≈ 2.0 h on the AI that could not answer before anything moved (limit 5.0 min when another AI works)"
-   ],
+   "risks": [],
    "notes": [
-    "Measured: status done; 0 stop(s); time waited ≈ 2.0 h (simulated clock); 6 TIMEOUT / 6 LATE_EXPIRED / 0 late answer(s) used; answered in the end by Gemini."
+    "The score's own line: 🧼 Clean-run score: 9.2/10 — 0 stops for you, 0 AI fixes, 1 AI answer that never came (timed out), 1 job moved to another AI. (the harness's clock is simulated: the real seconds lost are near 0 here, so the score counts the timeouts and skipped checks, not hours)",
+    "Of the ≈ 19.9 min waited, ≈ 19.9 min went on the first timeout before anything could know the AI would not answer (the whole timeout + the late window); after that ≈ 0.0 min. Only AutoInjector's early capture-stalled hand-back shortens the first one (R-10-c).",
+    "Measured: status done; 0 stop(s); time waited ≈ 19.9 min (simulated clock); 1 TIMEOUT / 1 LATE_EXPIRED / 0 late answer(s) used; answered in the end by Gemini."
    ],
-   "faults_fired": 6,
-   "ai_calls": 85,
-   "seconds": 3.13,
+   "faults_fired": 1,
+   "ai_calls": 78,
+   "seconds": 3.64,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1959,11 +1923,12 @@
     "PROTAGONIST_OK",
     "FIRST_PAGE_PICKED",
     "SECOND_REVIEW",
-    "EDITOR_FAILED",
-    "EDITOR_NOTES",
+    "AI_MOVED",
+    "AI_STOPPED",
     "PLANNED_UNRESOLVED",
     "PLANNED_MISSING",
     "CHECKPOINT",
+    "ONE_REVIEWER",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
     "HUMAN_PASS",
@@ -1971,6 +1936,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -1983,9 +1949,9 @@
     "what": "10/10 “a clean run” after ≈ 2 h of timeouts and two checks skipped in every chapter",
     "repro": ""
    },
-   "result_word": "WORKED BUT RISKY",
+   "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-28T10:35:06Z"
+   "ran_at": "2026-11-29T19:38:47Z"
   },
   {
    "id": "R-10-f",
@@ -1993,28 +1959,27 @@
    "part": "10",
    "stress": "f",
    "title": "crew members named by number (“Crewman Two”)",
-   "result": "⚠️",
-   "happened": "A character the AI named “Crewman Two” is in the finished book 4×; no check flagged a name made of a role and a number.",
+   "result": "✅",
+   "happened": "A character the AI named “Crewman Two” is in the finished book 0×; the AI was asked for a real name (“Juno Hale”, in the book 4×; 4 journal line(s) say what was renamed); a check flagged the name.",
    "status": "done",
    "final_status": "done",
    "problem_code": "",
    "problem_message": "",
    "problem_fix": "",
    "issues": [],
-   "risks": [
-    "a character named by number (“Crewman Two”) reaches the finished book unflagged"
-   ],
+   "risks": [],
    "notes": [
     "Measured: status done; 0 stop(s); time waited ≈ 0.0 min (simulated clock)."
    ],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 1.69,
+   "ai_calls": 83,
+   "seconds": 2.66,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
    "event_codes": [
     "VOICE_SET",
+    "NUMBER_NAMES_FIXED",
     "VOICES_DISTINCT",
     "DOCTOR_SCORED",
     "DOCTOR_DONE",
@@ -2028,6 +1993,7 @@
     "ONE_REVIEWER",
     "PLANNED_UNRESOLVED",
     "PLANNED_MISSING",
+    "CHAPTER_TIDY_KEPT",
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
@@ -2036,6 +2002,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -2048,9 +2015,9 @@
     "what": "“Crewman Two” reaches the finished book unflagged (the log: two crew members named by number)",
     "repro": ""
    },
-   "result_word": "WORKED BUT RISKY",
+   "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-28T10:35:06Z"
+   "ran_at": "2026-11-29T19:38:47Z"
   },
   {
    "id": "R-10-g",
@@ -2058,25 +2025,22 @@
    "part": "10",
    "stress": "g",
    "title": "Claude's health reads ok but every send fails (SEND_NOT_CONFIRMED on each request)",
-   "result": "⚠️",
-   "happened": "AutoInjector's health said Claude was fine, but every prompt sent to Claude failed (SEND_NOT_CONFIRMED). Claude was tried 945× during the run; the run never stopped; chapters written by ChatGPT. 15 different jobs (checks that want every working AI: cross-check reviews, the editor, checkpoints, the book report …) sent to Claude and then WAITED for it (“Waiting for Claude (not reachable) — retrying”) because its health still read ok.",
+   "result": "✅",
+   "happened": "AutoInjector's health said Claude was fine, but every prompt sent to Claude failed (SEND_NOT_CONFIRMED). Claude was tried 6× during the run; the run never stopped; chapters written by ChatGPT. 2 job(s) sent to Claude before Akọwe held it down (its sends kept failing); after that no job asked it or waited for it.",
    "status": "done",
    "final_status": "done",
    "problem_code": "",
    "problem_message": "",
    "problem_fix": "",
    "issues": [],
-   "risks": [
-    "15 jobs waited and retried on Claude whose every send failed while its health read ok; with the default retry policy (15/30/60/120 s, up to 10 min per job) that is up to ≈ 2.5 h of waiting in real life (the harness's retry policy is milliseconds)",
-    "the run waited ≈ 23.7 min on the AI that could not answer before anything moved (limit 5.0 min when another AI works)"
-   ],
+   "risks": [],
    "notes": [
-    "Claude was tried 945× (a failed slot is put last only for FAIL_HOLD_S = 15 s, so each new call starts on the broken pane again; AutoInjector's own 3 send tries per prompt are not simulated). The simulated clock holds only Akọwe's 1–4 s provider retries.",
-    "Measured: status done; 0 stop(s); time waited ≈ 23.7 min (simulated clock); 0 TIMEOUT / 0 LATE_EXPIRED / 0 late answer(s) used; answered in the end by ChatGPT."
+    "Claude was tried 6× (Akọwe's own 3 tries per call; after 2 calls in a row whose sends all failed, Claude is held down while another AI works — slot_down.py; AutoInjector's own 3 send tries per prompt are not simulated). The simulated clock holds only Akọwe's 1–4 s provider retries.",
+    "Measured: status done; 0 stop(s); time waited ≈ 0.1 min (simulated clock); 0 TIMEOUT / 0 LATE_EXPIRED / 0 late answer(s) used; answered in the end by ChatGPT."
    ],
    "faults_fired": 0,
-   "ai_calls": 72,
-   "seconds": 21.46,
+   "ai_calls": 75,
+   "seconds": 3.54,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2092,21 +2056,21 @@
     "SCOPE_SET",
     "GRID_EMPTY",
     "TRADE_CARD_MADE",
+    "AI_STOPPED",
     "PROTAGONIST_OK",
     "FIRST_PAGE_PICKED",
-    "SECOND_REVIEW_FAILED",
+    "ONE_REVIEWER",
     "PLANNED_UNRESOLVED",
     "PLANNED_MISSING",
-    "CHECKPOINT_AI_SKIPPED",
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
-    "UPSTREAM_UNAVAILABLE",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -2119,9 +2083,9 @@
     "what": "a pane whose every send fails but whose health reads ok: 15 jobs wait on it (up to ≈ 2.5 h with the real retry policy)",
     "repro": ""
    },
-   "result_word": "WORKED BUT RISKY",
+   "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-28T10:35:06Z"
+   "ran_at": "2026-11-29T19:38:47Z"
   }
  ]
 }

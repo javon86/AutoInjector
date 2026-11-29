@@ -2,7 +2,7 @@
  "section": "D",
  "name": "Optional",
  "slug": "optional",
- "generated_at": "2026-11-26T01:18:21Z",
+ "generated_at": "2026-11-29T19:36:25Z",
  "legend": {
   "✅": "HANDLED",
   "🟡": "SAFE STOP",
@@ -35,8 +35,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 7,
-   "ai_calls": 244,
-   "seconds": 5.18,
+   "ai_calls": 253,
+   "seconds": 6.46,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -65,6 +65,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -79,7 +80,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:18:21Z"
+   "ran_at": "2026-11-29T19:36:25Z"
   },
   {
    "id": "D-11-b",
@@ -98,8 +99,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 3,
-   "ai_calls": 94,
-   "seconds": 1.84,
+   "ai_calls": 97,
+   "seconds": 2.21,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -128,13 +129,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:18:21Z"
+   "ran_at": "2026-11-29T19:36:25Z"
   },
   {
    "id": "D-11-c",
@@ -153,8 +155,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 2418,
-   "ai_calls": 2582,
-   "seconds": 27.37,
+   "ai_calls": 2588,
+   "seconds": 29.35,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -182,6 +184,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND",
     "USAGE_LIMIT_WAIT",
     "BIBLE_FILL_LATER"
@@ -198,7 +201,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:18:21Z"
+   "ran_at": "2026-11-29T19:36:25Z"
   },
   {
    "id": "D-11-d",
@@ -219,8 +222,8 @@
     "Sent through an in-process AutoInjector bridge, so the real adapter reads the bad text."
    ],
    "faults_fired": 810,
-   "ai_calls": 1065,
-   "seconds": 14.45,
+   "ai_calls": 1074,
+   "seconds": 17.52,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -248,13 +251,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:18:21Z"
+   "ran_at": "2026-11-29T19:36:25Z"
   },
   {
    "id": "D-11-e",
@@ -273,8 +277,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 285,
-   "ai_calls": 455,
-   "seconds": 7.39,
+   "ai_calls": 461,
+   "seconds": 9.37,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -302,13 +306,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:18:21Z"
+   "ran_at": "2026-11-29T19:36:25Z"
   },
   {
    "id": "D-11-f",
@@ -327,8 +332,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 60,
-   "ai_calls": 133,
-   "seconds": 1.5,
+   "ai_calls": 136,
+   "seconds": 1.99,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -356,13 +361,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:18:21Z"
+   "ran_at": "2026-11-29T19:36:25Z"
   },
   {
    "id": "D-11-g",
@@ -381,8 +387,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 0,
-   "ai_calls": 176,
-   "seconds": 3.09,
+   "ai_calls": 182,
+   "seconds": 4.19,
    "likely": "",
    "log_errors": 2,
    "log_tracebacks": 2,
@@ -410,6 +416,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -424,7 +431,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:18:21Z"
+   "ran_at": "2026-11-29T19:36:25Z"
   },
   {
    "id": "D-11-h",
@@ -443,8 +450,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 92,
-   "seconds": 2.13,
+   "ai_calls": 95,
+   "seconds": 2.41,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -472,13 +479,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:18:21Z"
+   "ran_at": "2026-11-29T19:36:25Z"
   },
   {
    "id": "D-11-i",
@@ -497,8 +505,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 91,
-   "seconds": 4.27,
+   "ai_calls": 94,
+   "seconds": 5.47,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -526,13 +534,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:18:21Z"
+   "ran_at": "2026-11-29T19:36:25Z"
   },
   {
    "id": "D-11-j",
@@ -551,8 +560,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 18,
-   "ai_calls": 103,
-   "seconds": 3.14,
+   "ai_calls": 106,
+   "seconds": 4.5,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -580,6 +589,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -594,7 +604,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:18:21Z"
+   "ran_at": "2026-11-29T19:36:25Z"
   },
   {
    "id": "D-11-k",
@@ -613,8 +623,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 0,
-   "ai_calls": 93,
-   "seconds": 2.05,
+   "ai_calls": 96,
+   "seconds": 2.78,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -642,13 +652,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:18:21Z"
+   "ran_at": "2026-11-29T19:36:25Z"
   },
   {
    "id": "D-11-l",
@@ -667,8 +678,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 26,
-   "ai_calls": 202,
-   "seconds": 5.14,
+   "ai_calls": 208,
+   "seconds": 6.78,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -696,6 +707,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND",
     "AI_MOVED",
     "SECOND_REVIEW"
@@ -712,7 +724,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:18:21Z"
+   "ran_at": "2026-11-29T19:36:25Z"
   },
   {
    "id": "D-11-m",
@@ -721,7 +733,7 @@
    "stress": "m",
    "title": "a huge Book Bible: 120 extra places and 60 extra items before the step, and every answer field a 2 MB string",
    "result": "✅",
-   "happened": "180 extra records + 2 MB answers: The book finished with nothing lost. Bible step: “256 sections filled, 1225 still empty (2: the AI had nothing to add yet; 1223: left for later: this step asks at most 100 AI calls); the AI left 5 fields empty”; 100 bible call(s), 3 faulted; 0 BIBLE_FILL_LATER note(s). 100 bible calls; longest stored field 600 characters; 14 s in all.",
+   "happened": "180 extra records + 2 MB answers: The book finished with nothing lost. Bible step: “256 sections filled, 1225 still empty (2: the AI had nothing to add yet; 1223: left for later: this step asks at most 100 AI calls); the AI left 5 fields empty”; 100 bible call(s), 3 faulted; 0 BIBLE_FILL_LATER note(s). 100 bible calls; longest stored field 600 characters; 17 s in all.",
    "status": "done",
    "final_status": "done",
    "problem_code": "",
@@ -731,8 +743,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 3,
-   "ai_calls": 173,
-   "seconds": 14.43,
+   "ai_calls": 176,
+   "seconds": 17.29,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -761,6 +773,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -775,7 +788,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:18:21Z"
+   "ran_at": "2026-11-29T19:36:25Z"
   },
   {
    "id": "D-11-n",
@@ -794,8 +807,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 0,
-   "ai_calls": 61,
-   "seconds": 1.23,
+   "ai_calls": 62,
+   "seconds": 1.52,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -820,13 +833,14 @@
     "IMPROVE_NOTHING",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:18:21Z"
+   "ran_at": "2026-11-29T19:36:25Z"
   },
   {
    "id": "D-11-o",
@@ -845,8 +859,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 17,
-   "ai_calls": 90,
-   "seconds": 2.07,
+   "ai_calls": 93,
+   "seconds": 2.9,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -873,6 +887,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -887,7 +902,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:18:21Z"
+   "ran_at": "2026-11-29T19:36:25Z"
   },
   {
    "id": "D-11-p",
@@ -906,8 +921,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 90,
-   "seconds": 2.13,
+   "ai_calls": 93,
+   "seconds": 2.73,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -935,13 +950,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:18:21Z"
+   "ran_at": "2026-11-29T19:36:25Z"
   },
   {
    "id": "D-11-q",
@@ -960,8 +976,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 90,
-   "seconds": 2.21,
+   "ai_calls": 93,
+   "seconds": 2.42,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -989,13 +1005,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:18:21Z"
+   "ran_at": "2026-11-29T19:36:25Z"
   },
   {
    "id": "D-11-r",
@@ -1014,8 +1031,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 2,
-   "ai_calls": 93,
-   "seconds": 2.19,
+   "ai_calls": 96,
+   "seconds": 2.9,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1044,6 +1061,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -1058,7 +1076,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:18:21Z"
+   "ran_at": "2026-11-29T19:36:25Z"
   },
   {
    "id": "D-11-s",
@@ -1067,7 +1085,7 @@
    "stress": "s",
    "title": "two fills of the same book at once: the author presses 📖 “Fill in the whole Book Bible” while the run's step is filling",
    "result": "✅",
-   "happened": "📖 button pressed as the step starts: The book finished with nothing lost. Bible step: “4 sections filled, 0 still empty; the AI left 292 fields empty”; 32 bible call(s), 0 faulted; 0 BIBLE_FILL_LATER note(s). The 📖 job ended “done”: 37 sections filled, 0 still empty; the AI left 23 fields empty. The new details wait for your OK: ✔ approve or ✏ edit them on their pages. Character fields by status: {'supplied': 70, 'proposed': 183, 'approved': 43}.",
+   "happened": "📖 button pressed as the step starts: The book finished with nothing lost. Bible step: “6 sections filled, 1 still empty (1: the AI had nothing to add yet); the AI left 272 fields empty”; 32 bible call(s), 0 faulted; 0 BIBLE_FILL_LATER note(s). The 📖 job ended “done”: 34 sections filled, 1 still empty (1: the AI had nothing to add yet); the AI left 39 fields empty. The new details wait for your OK: ✔ approve or ✏ edit them on their pages. Character fields by status: {'supplied': 74, 'proposed': 163, 'approved': 59}.",
    "status": "done",
    "final_status": "done",
    "problem_code": "",
@@ -1077,8 +1095,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 0,
-   "ai_calls": 105,
-   "seconds": 2.03,
+   "ai_calls": 108,
+   "seconds": 2.63,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1094,6 +1112,7 @@
     "TRADE_CARD_MADE",
     "PROTAGONIST_OK",
     "FIRST_PAGE_PICKED",
+    "INSTRUCTIONS_CUT",
     "ONE_REVIEWER",
     "PLANNED_UNRESOLVED",
     "PLANNED_MISSING",
@@ -1105,13 +1124,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:18:21Z"
+   "ran_at": "2026-11-29T19:36:25Z"
   },
   {
    "id": "D-11-t",
@@ -1130,8 +1150,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 35,
-   "ai_calls": 120,
-   "seconds": 3.74,
+   "ai_calls": 123,
+   "seconds": 4.74,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1159,13 +1179,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:18:21Z"
+   "ran_at": "2026-11-29T19:36:25Z"
   }
  ]
 }
