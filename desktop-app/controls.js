@@ -357,6 +357,22 @@ async function pickerNumber(site) {
   else pickerSay(site, r && r.error === "INACTIVE" ? `${SITE_LABELS[site]} isn't Active — tick it first.` : r && r.error === "CHECKING" ? `AutoInjector is checking ${SITE_LABELS[site]} right now — try again in a moment.` : `Couldn't start (${(r && r.error) || "error"}).`, "err");
   await refreshPicker(site);
 }
+// 🎯 Reconnect from Akọwe: the 🤖 AutoInjector tab, that AI's pane open and its 🎯 card forward (an open card is
+// just brought forward), with one plain line on it saying what to do next.
+function akoweReconnectShow(p, setTab) {
+  const site = p && p.site;
+  if (!SITE_LABELS[site]) return false;
+  const L = SITE_LABELS[site];
+  if (typeof setTab === "function") setTab("main");
+  if (!openPicker(site)) { setStatus(`Couldn't open ${L}'s 🎯 card — press 🎯 on ${L}'s pane.`); return false; }
+  if (p.error === "INACTIVE") pickerSay(site, `${L} isn't Active — tick it first, then press 🔢 Do it for me with a number.`, "warn");
+  else if (p.error === "CHECKING") pickerSay(site, `AutoInjector is checking ${L} right now — press 🔢 Do it for me with a number in a moment.`, "warn");
+  else if (p.error) pickerSay(site, `Press 🔢 Do it for me with a number to set ${L} up.`, "warn");
+  else if (p.number) pickerSay(site, `🔢 Type ${p.number} into ${L}'s message box and press Send.`);
+  else pickerSay(site, `🔢 Follow the steps below for ${L}.`);
+  setStatus(`Setting ${L} up again (from Akọwe): see ${L}'s 🎯 card.`);
+  return true;
+}
 // Old entry point kept for the Akọwe panel's buttons and older callers.
 async function clearPickOverrides(site) {
   for (const role of PICK_ROLES) await window.api.clearSelectorOverride(site, role);
@@ -5565,6 +5581,9 @@ function wireAkoweTab() {
   el("akowe-autostart").onchange = async (e) => { render(await api.akoweServerSetAutostart(!!e.target.checked)); };
   if (api.onAkoweServer) api.onAkoweServer((st) => render(st));
   if (api.onAkoweTabShow) api.onAkoweTabShow(() => setTab("akowe"));
+  // 🎯 Reconnect pressed in Akọwe's ⚡ Make-a-book window (akowe-reconnect.js): show the 🤖 tab and that AI's 🎯
+  // card; main already started 🔢 Do it for me with a number (its progress shows on the card).
+  if (api.onAkoweReconnect) api.onAkoweReconnect((p) => { try { akoweReconnectShow(p, setTab); } catch (e) { console.error("akowe reconnect failed", e); } });
   // Arrow keys move between the two tabs (tablist pattern).
   el("app-tabs").addEventListener("keydown", (e) => {
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;

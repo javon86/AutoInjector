@@ -10931,7 +10931,8 @@ function lockAkoweContents(wc) {
 }
 function ensureAkoweView() {
   if (akoweView && !akoweView.webContents.isDestroyed()) return akoweView;
-  akoweView = new WebContentsView({ webPreferences: { partition: "persist:akowe", contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false } }); // PR #123: keeps working while minimised
+  akoweView = new WebContentsView({ webPreferences: { partition: "persist:akowe", contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false, // PR #123: keeps working while minimised
+    preload: path.join(__dirname, "akowe-view-preload.js") } }); // 🎯 Reconnect only (akowe-reconnect.js)
   lockAkoweContents(akoweView.webContents);
   try { akoweView.setVisible(false); } catch (_) {}
   if (win) win.contentView.addChildView(akoweView); // added last: above the AI panes when its tab shows
@@ -11033,6 +11034,38 @@ ipcMain.handle("akowe-view:tab", (_evt, payload) => {
 ipcMain.handle("akowe-view:reload", () => { const ok = akoweLoadView(true); return Object.assign(akoweServerPublicStatus(), { ok }); });
 ipcMain.handle("akowe-view:pop-out", () => Object.assign(akowePopOut(), { status: akoweServerPublicStatus() }));
 ipcMain.handle("akowe-view:dock", () => Object.assign(akoweDock(), { status: akoweServerPublicStatus() }));
+
+// 🎯 Reconnect from Akọwe's ⚡ Make-a-book window (akowe-reconnect.js, akowe-view-preload.js): switch to the 🤖 tab,
+// open that AI's 🎯 card and start 🔢 Do it for me with a number. Only Akọwe's own page in the 📖 tab may ask.
+function akoweHostCaller(evt) {
+  try {
+    const wc = evt && evt.sender;
+    if (!wc || !akoweView || akoweView.webContents.isDestroyed() || wc !== akoweView.webContents) return false;
+    const frame = evt.senderFrame;
+    if (frame && frame.parent) return false; // the page itself, not a frame inside it
+    return akoweSameServer((frame && frame.url) || wc.getURL());
+  } catch (_) { return false; }
+}
+const akoweReconnect = require("./akowe-reconnect").createAkoweReconnect({
+  isAkowePage: akoweHostCaller,
+  label: (s) => siteLabel(s),
+  enabled: (s) => !!state.enabled[s],
+  health: (s) => selfRepair.health(s),
+  teachActive: (s) => selfRepair.teachActive(s),
+  akoweUsing: (s) => akoweUsingPane(s),
+  startTeach: async (s) => {
+    const r = await selfRepair.startTeach(s, null, { auto: false });
+    if (r && r.ok && !r.already) teachParkWaiting(s); // same as the pane's own 🔢 button: the setup owns the pane now
+    return r;
+  },
+  showPane: (s, info) => {
+    try { if (win && !win.isDestroyed()) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } } catch (_) {}
+    broadcast("akowe-reconnect", { site: s, number: info.number || null, already: !!info.already, error: info.error || null });
+  },
+  log: (kind, detail) => logEvent(kind, detail),
+});
+ipcMain.handle("akowe-host:status", (evt) => akoweReconnect.status(evt));
+ipcMain.handle("akowe-host:reconnect", (evt, payload) => akoweReconnect.reconnect(evt, payload));
 
 // ==== 🧰 TOOL SERVERS (MCP: mcp-client.js / mcp-manager.js) — nothing runs until the user adds one ====
 // Outside tool servers the user adds in ⚙ More settings → 🧰 Tools (a program started over stdio, or a web

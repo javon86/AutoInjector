@@ -424,6 +424,7 @@ contextBridge.exposeInMainWorld("api", {
   akoweDock: () => ipcRenderer.invoke("akowe-view:dock"),
   onAkoweServer: (cb) => ipcRenderer.on("akowe-server", (_e, payload) => cb(payload)),
   onAkoweTabShow: (cb) => ipcRenderer.on("akowe-tab-show", (_e, payload) => cb(payload)),
+  onAkoweReconnect: (cb) => ipcRenderer.on("akowe-reconnect", (_e, payload) => cb(payload)), // 🎯 from Akọwe's ⚡ window
   akoweSetEnabled: (enabled) => ipcRenderer.invoke("akowe:set-enabled", { enabled }),
   akoweCopyToken: () => ipcRenderer.invoke("akowe:copy-token"),
   akoweRevealToken: () => ipcRenderer.invoke("akowe:reveal-token"),
