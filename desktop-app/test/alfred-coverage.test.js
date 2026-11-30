@@ -139,6 +139,8 @@ YT_CHANNELS.push('yt:facts', 'yt:series', 'yt:pronounce', 'yt:story', 'yt:debate
 YT_CHANNELS.push('yt:shorts', 'yt:brand', 'yt:host', 'yt:cards'); // ✂ 🎨 🧑 💬 the media extras (yt-media-extras.js)
 YT_CHANNELS.push('yt:book', 'yt:book-make', 'yt:lang', 'yt:lang-run'); // 📖 Book → channel (yt-book.js), 🌍 languages (yt-lang.js)
 YT_CHANNELS.push('yt:comments', 'yt:comment-draft', 'yt:comment-post', 'yt:comment-update', 'yt:engage-settings'); // 💬 yt-engage.js (feature 7)
+YT_CHANNELS.push('yt:profile', 'yt:profile-save', 'yt:profile-fact', 'yt:profile-sister', 'yt:profile-image', 'yt:profile-copy'); // 🪪 the channel profile (yt-profile.js)
+YT_CHANNELS.push('yt:workflows', 'yt:workflows-rebuild', 'yt:workflow-set', 'yt:workflow-export'); // 🧩 ComfyUI workflows per channel (yt-comfy.js)
 const YT_IN_APP = fs.readdirSync(ROOT).filter((x) => x.endsWith('.js')).some((f) => /ipcMain\.handle\(\s*['"]yt:/.test(fs.readFileSync(path.join(ROOT, f), 'utf8'))); // (main.js or yt-main.js)
 if (YT_IN_APP) IPC_INVENTORY.push(...YT_CHANNELS);
 // Live updates the window listens to (not actions). The ones that matter to the user feed Alfred's watcher.

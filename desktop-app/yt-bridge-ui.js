@@ -100,18 +100,23 @@
     const s = ch.languages || { targets: [], localize: true, captions: true, original_captions: true, auto: false, sisters: {} };
     const targets = h('input', { type: 'text', id: 'yt-lg-targets', value: (s.targets || []).join(', '), placeholder: 'e.g. es, fr, pt-BR' });
     const others = channels.filter((x) => x.id !== ch.id);
-    const sisters = h('div', { id: 'yt-lg-sisters' }, (s.targets || []).map((l) => h('div', { class: 'sd-row' }, h('span', { style: 'width:70px;' }, l),
-      h('select', { 'data-lang': l, 'aria-label': `Sister channel for ${l}` }, h('option', { value: '' }, '— none —'), others.map((o) => h('option', { value: o.id, selected: (s.sisters || {})[l] === o.id }, `${o.name} (${o.language})`))))));
+    // 🪪 with the channel profile (yt-profile-ui.js) the sister channels are linked in one place — the Profile; shown here
+    const viaProfile = !!(window.ytProfileUI && window.ytOpenProfile);
+    const sisters = viaProfile
+      ? h('div', { id: 'yt-lg-sisters' }, (s.targets || []).map((l) => { const o = others.find((x) => x.id === (s.sisters || {})[l]); return h('div', { class: 'sd-row', 'data-lang': l }, h('span', { style: 'width:70px;' }, l), h('span', {}, o ? `${o.name} (${o.language})` : '— none —')); }),
+        h('button', { type: 'button', id: 'btn-yt-lg-profile', onclick: () => window.ytOpenProfile(ch.id) }, '🪪 Link sister channels in the Profile'))
+      : h('div', { id: 'yt-lg-sisters' }, (s.targets || []).map((l) => h('div', { class: 'sd-row' }, h('span', { style: 'width:70px;' }, l),
+        h('select', { 'data-lang': l, 'aria-label': `Sister channel for ${l}` }, h('option', { value: '' }, '— none —'), others.map((o) => h('option', { value: o.id, selected: (s.sisters || {})[l] === o.id }, `${o.name} (${o.language})`))))));
     const read = () => {
-      const sis = {};
-      for (const sel of sisters.querySelectorAll('select')) if (sel.value) sis[sel.dataset.lang] = sel.value;
-      return { id: ch.id, languages: { targets: targets.value.split(/[\s,]+/).filter(Boolean), localize: box.querySelector('#yt-lg-localize').checked, captions: box.querySelector('#yt-lg-captions').checked, original_captions: box.querySelector('#yt-lg-orig').checked, auto: box.querySelector('#yt-lg-auto').checked, sisters: sis } };
+      const out = { targets: targets.value.split(/[\s,]+/).filter(Boolean), localize: box.querySelector('#yt-lg-localize').checked, captions: box.querySelector('#yt-lg-captions').checked, original_captions: box.querySelector('#yt-lg-orig').checked, auto: box.querySelector('#yt-lg-auto').checked };
+      if (!viaProfile) { const sis = {}; for (const sel of sisters.querySelectorAll('select')) if (sel.value) sis[sel.dataset.lang] = sel.value; out.sisters = sis; }
+      return { id: ch.id, languages: out };
     };
     const card = h('div', { class: 'sd-card', id: 'yt-lang-card' }, h('h3', { style: 'margin:0 0 6px;' }, '🌍 Languages'),
       h('div', { class: 'yt-form' }, field(`Translate into (this channel speaks ${ch.language})`, targets, true),
         check('yt-lg-localize', 'Translated titles & descriptions', s.localize !== false), check('yt-lg-captions', 'Subtitles in each language', s.captions !== false),
         check('yt-lg-orig', `Subtitles in ${ch.language} too`, s.original_captions !== false), check('yt-lg-auto', 'Do it for me (translate at review, send after the upload, start the sister copies when I approve)', s.auto),
-        h('div', { class: 'yt-wide' }, h('span', { class: 'sd-l' }, 'Sister channel per language (a re-voiced copy — save the languages first)'), sisters)),
+        h('div', { class: 'yt-wide' }, h('span', { class: 'sd-l' }, viaProfile ? 'Sister channel per language (a re-voiced copy goes there — linked in 🪪 Profile → 👯 Sister channels)' : 'Sister channel per language (a re-voiced copy — save the languages first)'), sisters)),
       h('div', { class: 'sd-row', style: 'margin-top:8px;' }, btn('💾 Save', 'btn-yt-lg-save', async () => {
         const r = await call('channelSave', read());
         say(r, 'Saved.');

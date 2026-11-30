@@ -164,13 +164,15 @@ const PROMPTS = {
       'Answer with ONLY a JSON object: {"title": "a short working title", "scenes": [{"narration": "...", "visual": "...", "onscreen": "..."}]}',
     ].filter(Boolean).join('\n\n');
   },
-  review(ch, topic, scenes) {
+  review(ch, topic, scenes, extra) {
     const b = budget(ch);
+    const more = Array.isArray(extra) ? extra.filter(Boolean) : []; // 🪪 the channel's key facts (continuity) — yt-profile.js
     return [
       'You are the second reviewer of a script for a faceless YouTube video. Be strict and short.', channelBrief(ch), formatLine(ch), `Topic: ${topic}`,
       `Check: (1) facts — list every claim that may be wrong or needs a source; (2) the hook — does the first sentence make a viewer stay?; (3) the length — does it fit ${b.secs} seconds (about ${b.words} words)?; (4) anything misleading, harmful or against YouTube's rules.`,
+      ...more,
       'If anything must change, give the corrected scenes (same shape). If it is fine, give "scenes": [].',
-      'Answer with ONLY a JSON object: {"ok": true|false, "hook_ok": true|false, "length_ok": true|false, "flagged_facts": ["..."], "issues": ["..."], "scenes": []}',
+      `Answer with ONLY a JSON object: {"ok": true|false, "hook_ok": true|false, "length_ok": true|false, "flagged_facts": ["..."], "issues": ["..."], "scenes": []${more.length ? ', "contradictions": [{"fact": 1, "says": "..."}]' : ''}}`,
       `The script:\n${JSON.stringify({ scenes })}`,
     ].join('\n\n');
   },
@@ -203,7 +205,7 @@ function createYtPipeline(deps) {
   const progress = new Map(); // id -> { step, done, total, note }
 
   // the content extensions (yt-content.js: facts, series, pronunciation, story, debate, remix) — each hook optional:
-  // idea · scriptPrompt · writeScript · afterScript · voiceScene · metadata · preflight · holdAuto · channelFor
+  // idea · scriptPrompt · reviewPrompt · writeScript · afterScript · voiceScene · metadata · preflight · holdAuto · channelFor
   const exts = () => (Array.isArray(deps.extensions) ? deps.extensions : []);
   async function hookLines(name, ...a) { const out = []; for (const x of exts()) if (typeof x[name] === 'function') out.push(...[].concat((await x[name](...a)) || [])); return out.filter(Boolean); }
   function setProgress(id, p) { progress.set(id, Object.assign({ at: now() }, p)); try { deps.onProgress && deps.onProgress(id, progress.get(id)); } catch (_) {} }
@@ -275,7 +277,7 @@ function createYtPipeline(deps) {
         local = checkScript(draft.scenes, ch);
       }
       setProgress(ep.id, { step: 'script', note: 'second AI is reviewing' });
-      const rv = await ask('reviewer', ch.reviewer, PROMPTS.review(ch, ep.topic, draft.scenes), ctx.signal, draft.who);
+      const rv = await ask('reviewer', ch.reviewer, PROMPTS.review(ch, ep.topic, draft.scenes, await hookLines('reviewPrompt', ep, ch, ctx)), ctx.signal, draft.who);
       const obj = parseJson(rv.text) || {};
       const fixed = Array.isArray(obj.scenes) ? obj.scenes.map(storeLib.normScene).filter((s) => s.narration) : [];
       let scenes = draft.scenes, revised = false;
@@ -290,6 +292,8 @@ function createYtPipeline(deps) {
         flagged_facts: (Array.isArray(obj.flagged_facts) ? obj.flagged_facts : []).map((x) => String(x).slice(0, 300)).slice(0, 12),
         issues: (Array.isArray(obj.issues) ? obj.issues : []).map((x) => String(x).slice(0, 300)).slice(0, 12),
         rules: checkScript(scenes, ch), parsed: !!parseJson(rv.text), at: new Date(now()).toISOString(),
+        // 🪪 where the script goes against a key fact of the channel (the fact's number in the list, the words)
+        contradictions: (Array.isArray(obj.contradictions) ? obj.contradictions : []).filter((x) => x && typeof x === 'object').map((x) => ({ fact: Number.isInteger(Number(x.fact)) ? Number(x.fact) : null, says: String(x.says || '').slice(0, 300) })).slice(0, 20),
       };
       let script = { title: draft.title, writer: draft.who || null, scenes, review };
       const extra = {};

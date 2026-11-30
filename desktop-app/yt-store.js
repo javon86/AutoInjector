@@ -93,6 +93,10 @@ function normCadence(c) {
 // registerChannelField(name, normalize(value, previous) → clean value) — saved with the profile, merged on edit.
 const CHANNEL_FIELDS = new Map();
 function registerChannelField(name, normalize) { if (typeof name === 'string' && /^[a-z_]{2,40}$/.test(name) && typeof normalize === 'function') CHANNEL_FIELDS.set(name, normalize); }
+// registerChannelSync(fn(out, input, prev)) — runs after every field, to keep two fields that hold the same thing in step
+// (🪪 yt-profile.js: the profile's sister links ↔ 🌍 languages.sisters). fn changes `out` in place; a throw is ignored.
+const CHANNEL_SYNCS = new Set();
+function registerChannelSync(fn) { if (typeof fn === 'function') CHANNEL_SYNCS.add(fn); }
 function normChannel(input, prev, now) {
   const p = prev || {};
   const c = Object.assign({}, p, isObj(input) ? input : {});
@@ -143,6 +147,7 @@ function normChannel(input, prev, now) {
     updated_at: nowIso(now),
   };
   for (const [k, fn] of CHANNEL_FIELDS) { try { out[k] = fn(isObj(input) && input[k] !== undefined ? input[k] : p[k], p[k]); } catch (_) { if (p[k] !== undefined) out[k] = p[k]; } }
+  for (const fn of CHANNEL_SYNCS) { try { fn(out, isObj(input) ? input : {}, p); } catch (_) {} }
   return out;
 }
 function normScene(s) {
@@ -310,4 +315,4 @@ function createYtStore({ root, now = Date.now, log = () => {} } = {}) {
   };
 }
 
-module.exports = { createYtStore, registerChannelField, STATES, STEPS, STATE_AFTER, FINAL_STATES, APPROVAL, WRITERS, FORMATS, CATEGORIES, sameTopic, scriptOverlap, scriptText, topicKey, normChannel, normScene, writeJson, readJson };
+module.exports = { createYtStore, registerChannelField, registerChannelSync, STATES, STEPS, STATE_AFTER, FINAL_STATES, APPROVAL, WRITERS, FORMATS, CATEGORIES, sameTopic, scriptOverlap, scriptText, topicKey, normChannel, normScene, writeJson, readJson };

@@ -20,6 +20,8 @@ const contentLib = require('./yt-content'); // 🔎 facts · 🧩 series · 🗣
 const bookLib = require('./yt-book'); // 📖 Book → channel (Akọwe's books become episodes)
 const langLib = require('./yt-lang'); // 🌍 more languages (translated titles, caption tracks, sister channels)
 const engageLib = require('./yt-engage'); // 💬 pinned comment & reply drafts (feature 7)
+const profileLib = require('./yt-profile'); // 🪪 a profile per channel: about, the host, key facts (continuity), sister channels
+const comfyLib = require('./yt-comfy'); // 🧩 pictures / clips through ComfyUI workflows built per channel
 
 const SITES = ['chatgpt', 'claude', 'gemini'];
 const AUTO_ORDER = { writer: ['local', 'claude', 'chatgpt', 'gemini'], reviewer: ['claude', 'gemini', 'chatgpt', 'local'] };
@@ -131,10 +133,14 @@ function installYouTube(h) {
     store, ai, log, fetch: h.fetch || ((...a) => fetch(...a)), akoweApi: h.akoweApi,
     stats: async (ids) => { const c = ytClient(); if (!c || typeof c.videoStats !== 'function') return null; const st = await uploader.status(); return st.connected ? c.videoStats(ids) : null; },
   });
+  // 🧩 the channel's own ComfyUI workflows (yt-comfy.js): yt-media asks deps.ytComfy first; its ⚠️ notes go to the review
+  const comfy = comfyLib.createYtComfy({ store, log, base: typeof h.comfyBase === 'function' ? () => h.comfyBase() : null, images: () => { try { return (typeof h.mediaDeps === 'function' && h.mediaDeps().images) || null; } catch (_) { return null; } } });
+  const mediaDeps = () => Object.assign({}, typeof h.mediaDeps === 'function' ? h.mediaDeps() : {}, { ytComfy: comfy });
+  const pipelineHooks = [...content.extensions, comfy.extension]; // + 🧩 the ComfyUI review notes; the content hooks, then 🪪 yt-profile.js adds its own (installed below)
   let insight = null;
   let book = null; // 📖 (made just below; the pipeline asks it for a book episode's script)
   const pipeline = pipelineLib.createYtPipeline({
-    store, ai, media, uploader, log, notify, extensions: content.extensions, // (yt-media judges the thumbnails itself with deps.images)
+    store, ai, media, uploader, log, notify, extensions: pipelineHooks, // (yt-media judges the thumbnails itself with deps.images)
     insight: () => insight, // 📈 lessons + topic research go into the prompts
     writeScript: (ep, ch, ctx) => (book ? book.writeScript(ep, ch, ctx) : null), // 📖 a book episode's own script first
     // the three moments Alfred tells the user about (his wording: yt-notices.js) and the tab shows live
@@ -142,7 +148,7 @@ function installYouTube(h) {
       const ch = store.getChannel(ep.channel_id);
       try { h.broadcast('yt-episode', { type, episode: decorate(ep, true), channel: { id: ep.channel_id, name: ch ? ch.name : '' }, error: error || undefined }); } catch (_) {}
     },
-    mediaDeps: () => (typeof h.mediaDeps === 'function' ? h.mediaDeps() : {}),
+    mediaDeps,
     onProgress: (id, p) => { try { h.broadcast('yt', { type: 'progress', id, progress: p }); } catch (_) {} },
     onDone: (id, r) => { try { h.broadcast('yt', { type: 'done', id, ok: !!(r && r.ok), error: r && r.error }); } catch (_) {} },
   });
@@ -153,6 +159,7 @@ function installYouTube(h) {
   book = bookLib.createYtBook({ store, ai, akowe: h.akowe || null, trailer: () => (typeof h.trailer === 'function' ? h.trailer() : null), ffmpeg: ffmpegPath, log, notify });
   const lang = langLib.createYtLang({ store, pipeline, ai, client: () => ytClient(), log, notify });
   store.subscribe((what, data) => { book.onStoreEvent(what, data); lang.onStoreEvent(what, data); });
+  let profile = null; // 🪪 (installed with the IPC below; its pipeline hooks join content.extensions)
   const engage = engageLib.createYtEngage({ store, ai, client: () => ytClient(), log, notify, broadcast: h.broadcast, autoDraft: process.env.AUTOINJECTOR_YT_SCHEDULER !== '0' && process.env.AUTOINJECTOR_YT_ENGAGE !== '0' }); // (the background parts run with the scheduler)
 
   // ---------------- what the channels answer with
@@ -173,6 +180,7 @@ function installYouTube(h) {
         script: ep.script, meta: ep.meta, checks: ep.checks || null, steps: ep.steps || {}, upload_warnings: ep.upload_warnings || [],
         files: f, dir: ep.dir, format: ep.format || null, derived_from: ep.derived_from || null, shorts_cut: ep.shorts_cut || null, // ✂ (yt-shorts.js)
         ...content.decorate(ep),
+        continuity: profile ? profile.decorate(ep, store.getChannel(ep.channel_id)).continuity : (ep.continuity || null), // 🪪 key facts the script goes against
         urls: { video: fileUrl(f.video, v), thumbnail: fileUrl(f.thumbnail, v), thumbnails: (f.thumbnails || []).map((p) => fileUrl(p, v)), visuals: (f.visuals || []).map((p) => fileUrl(p, v)), voice: (f.voice || []).map((p) => fileUrl(p, v)) },
       });
     }
@@ -304,7 +312,8 @@ function installYouTube(h) {
   content.register(ipcMain, { pipeline, scheduler, safe });
   // ✂ Shorts from long videos · 🎨 brand kit · 🧑 recurring host · 💬 key-moment cards: yt:shorts / yt:brand / yt:host / yt:cards
   const extras = tryRequire('./yt-media-extras');
-  if (extras) extras.installMediaExtras({ ipcMain, store, pipeline, ai, media, mediaDeps: () => (typeof h.mediaDeps === 'function' ? h.mediaDeps() : {}), log, broadcast: h.broadcast, safe });
+  if (extras) extras.installMediaExtras({ ipcMain, store, pipeline, ai, media, mediaDeps, log, broadcast: h.broadcast, safe });
+  comfy.register(ipcMain, { safe, openPath: h.openPath }); // yt:workflows, yt:workflows-rebuild, yt:workflow-set, yt:workflow-export
   // ---------------- 📖 Book → channel (yt-book.js) and 🌍 languages (yt-lang.js); YOUTUBE.md has the payloads
   const coded = (fn) => async (p) => {
     try { return await fn(p); } catch (e) { if (e && typeof e.code === 'string' && /^[A-Z][A-Z0-9_]{1,40}$/.test(e.code)) return { ok: false, error: e.code, message: String(e.message || e.code).slice(0, 400), needs: e.needs }; throw e; }
@@ -345,6 +354,8 @@ function installYouTube(h) {
   })));
 
   engageLib.installEngage({ ipcMain, safe, engage, store }); // yt:comments, yt:comment-*, yt:engage-settings
+  // 🪪 yt:profile, yt:profile-save, yt:profile-fact, yt:profile-sister, yt:profile-image, yt:profile-copy (older channels are brought up to date here)
+  profile = profileLib.installProfile({ ipcMain, store, safe, log, mediaDeps: () => (typeof h.mediaDeps === 'function' ? h.mediaDeps() : {}), broadcast: h.broadcast, extensions: pipelineHooks });
 
   if (process.env.AUTOINJECTOR_YT_SCHEDULER !== '0') {
     scheduler.start();
@@ -353,7 +364,7 @@ function installYouTube(h) {
     const first = setTimeout(() => { scheduler.tick().catch(() => {}); }, Number(process.env.AUTOINJECTOR_YT_FIRST_TICK_MS) || 90000);
     if (first.unref) first.unref();
   }
-  return { store, pipeline, scheduler, uploader, ai, insight, content, book, lang, engage, stop: () => { scheduler.stop(); insight.stop(); engage.stop(); } };
+  return { store, pipeline, scheduler, uploader, ai, insight, content, book, lang, engage, profile, comfy, stop: () => { scheduler.stop(); insight.stop(); engage.stop(); } };
 }
 
 module.exports = { installYouTube, fallbackExport, sealedSecrets, AUTO_ORDER };
