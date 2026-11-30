@@ -95,17 +95,20 @@ SKIPPED_WORDS = {"approve_anyway": "you approved it anyway (the AI reviewer had 
                  # 🧑‍⚖️ stand_in.py: you did not answer in time and every working AI agreed (the stand-in you switched
                  # on; undo it on the run window or Book home)
                  "stand_in": "your stand-in decided it (every working AI agreed) because you didn't answer in time "
-                             "— you can undo it"}
+                             "— you can undo it",
+                 # ⚖️ run_decides.py: the AI reviewers did not approve it; the run decided (run setting review_decide)
+                 "run_decided": "the run decided (the AI reviewers had not approved it) — the notes are kept for you"}
 
 
 def note(store, pid: str, branch: str, rec: dict, *, how: str, label: str | None = None,
-         chapter_id: str | None = None, by: str | None = None) -> dict:
-    """Write down that this exact revision was approved without (all) checks. Never raises."""
+         chapter_id: str | None = None, by: str | None = None, why: str | None = None) -> dict:
+    """Write down that this exact revision was approved without (all) checks (``why``: the reason in plain words,
+    else the usual words for ``how``). Never raises."""
     try:
         cur = store.get_setting(_key(pid, branch)) or {}
         cur = copy.deepcopy(cur) if isinstance(cur, dict) else {}
         e = {"record_id": rec.get("record_id"), "version": rec.get("version"), "module_id": rec.get("module_id"),
-             "label": label, "chapter_id": chapter_id, "how": how, "why": SKIPPED_WORDS.get(how, how), "by": by,
+             "label": label, "chapter_id": chapter_id, "how": how, "why": why or SKIPPED_WORDS.get(how, how), "by": by,
              "at": _now(), "notes": {}, "notes_done": False}
         cur[str(rec.get("record_id"))] = e
         store.set_setting(_key(pid, branch), cur)
@@ -153,7 +156,10 @@ def entries(store, pid: str, branch: str, *, current_only: bool = True) -> list[
 
 def line(e: dict) -> str:
     what = e.get("label") or e.get("module_id") or "draft"
-    s = f"{what}: approved without checks — {e.get('why') or e.get('how')}"
+    if e.get("how") == "run_decided":  # ⚖️ approved by the run's decision rather than by the AI reviewers
+        s = f"{what}: approved by the run's decision, not by the AI reviewers — {e.get('why') or e.get('how')}"
+    else:
+        s = f"{what}: approved without checks — {e.get('why') or e.get('how')}"
     n = e.get("notes") or {}
     bits = []
     if n.get("editor"):

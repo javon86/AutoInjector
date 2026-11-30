@@ -70,6 +70,10 @@ SEC.part("9", "planned details missing from the page at the end", "The planned-t
 SEC.part("10", "out of the box: more from the log", "The writer's AI pane broken for hours, the bridge reporting the "
          "stalled AI, ChatGPT failing every kind for the whole night with the author pressing Try again, and the "
          "clean-run score.")
+SEC.part("11", "the AI reviewers will not approve a record (the “Scionwood” log)", "Round 3: the reviewers keep saying "
+         "REVISE on a character sheet / on chapter 3 after the review and fix rounds, with three AIs working (the log "
+         "waited ≈ 2¼ h and ≈ 4 h for the author, who then approved both without checks). Does the run decide by "
+         "itself, under its consent, and keep the quality notes for the author?")
 
 FIVE_MIN = 300.0
 NAME = {"AI-1": "Claude", "AI-2": "ChatGPT", "AI-3": "Gemini"}
@@ -1229,6 +1233,135 @@ def r10_g(h: Harness) -> Outcome:
                    "AutoInjector's own 3 send tries per prompt are not simulated). The simulated clock holds only "
                    "Akọwe's 1–4 s provider retries.")
     return grade(h, o, res, others_worked=True, kinds=("C02", "scene_prose", "expand"), step="chapters")
+
+
+# ================================================================================================ part 11
+R11_MAJOR = ("The count of cuttings does not add up with the earlier chapters.", "Make the counts agree.")
+R11_MINOR = ("The middle could be a touch tighter.", "Trim one sentence.")
+
+
+def _draft(c) -> tuple[str, dict]:
+    d = c.ctx.get("draft") or {}
+    try:
+        data = json.loads(d.get("data_json") or "{}")
+    except (TypeError, ValueError):
+        data = {}
+    return str(d.get("module_id") or ""), data if isinstance(data, dict) else {}
+
+
+def _is_chapter(h: Harness, num: int | None = None):
+    """A chapter's review (the chapter the run is reviewing now: its step message names it, e.g. "chapter ch3")."""
+    def when(c) -> bool:
+        mod, _data = _draft(c)
+        if mod != "C02":
+            return False
+        if num is None:
+            return True
+        return re.search(rf"\bchapter ch0*{num}\b", str((h.raw() or {}).get("phase") or "")) is not None
+    return when
+
+
+def _is_sheet(name: str):
+    def when(c) -> bool:
+        mod, data = _draft(c)
+        return mod == "A01" and data.get("concept") == name
+    return when
+
+
+def _revise_with(note: tuple[str, str]):
+    return replace(lambda c: dict(c.out if isinstance(c.out, dict) else {}, verdict="REVISE", reasons=[note[0]],
+                                  suggested_changes=[note[1]], confidence=0.8))
+
+
+def _r11(h: Harness, when, note, body: dict | None = None) -> tuple[Outcome, dict, list]:
+    real_app(h)
+    h.chaos.add(Rule(_revise_with(note), kinds="review", when=when))
+    res = author_loop(h, body)
+    o = h.outcome()
+    raw = h.raw() or {}
+    dec = list(raw.get("run_decided") or [])
+    return o, res, dec
+
+
+def _r11_grade(h: Harness, o: Outcome, res: dict, dec: list, *, what: str) -> Outcome:
+    from akowe import approval_trust  # noqa: PLC0415
+    raw = h.raw() or {}
+    codes = [e.get("code") for e in raw.get("events") or []]
+    listed = [e for e in approval_trust.entries(h.app.store, raw.get("project_id"), raw.get("branch_id") or "main")
+              if e.get("how") == "run_decided"] if raw.get("project_id") else []
+    o.happened = (f"The reviewers kept saying REVISE on {what}. "
+                  + (f"The run stopped {len(res['stops'])}× ({', '.join(res['stops'])})." if res["stops"] else
+                     "The run never stopped for the author.")
+                  + (f" It decided {len(dec)} record(s) itself: "
+                     + "; ".join(f"{d.get('subject')} ({d.get('how')}, {len(d.get('notes') or [])} note(s) kept)"
+                                 for d in dec[:4]) if dec else " It decided nothing itself.")
+                  + f" Extra fix rounds by another AI: {codes.count('RUN_DECIDES_FIX')}; votes: "
+                  f"{codes.count('RUN_DECIDES_VOTE')}.")
+    if not res["stops"]:
+        if not dec:
+            o.issues.append("the book finished but nothing says the run approved records the reviewers had not")
+        elif any(not d.get("notes") for d in dec if d.get("how") != "checkpoint"):
+            o.issues.append("a record approved by the run's decision lost the reviewer's notes")
+        if dec and not listed:
+            o.issues.append("the run's decisions are not listed for the book report / Book home")
+    o.notes.append(f"approvals by the run's decision listed for the report: {len(listed)}")
+    return grade(h, o, res, others_worked=True)
+
+
+@SEC.stress("11", "a", "the reviewers keep saying REVISE on chapter 3 (a big note: a count that does not add up)",
+            likely=LIKELY, time_limit=300)
+def r11_a(h: Harness) -> Outcome:
+    o, res, dec = _r11(h, _is_chapter(h, 3), R11_MAJOR)
+    return _r11_grade(h, o, res, dec, what="chapter 3 (the last chapter)")
+
+
+@SEC.stress("11", "b", "the reviewers keep saying REVISE on a character sheet", likely=LIKELY, time_limit=300)
+def r11_b(h: Harness) -> Outcome:
+    o, res, dec = _r11(h, _is_sheet("Tom Reed"), ("His age contradicts the timeline in the plan.",
+                                                  "Make his age agree with the timeline."))
+    return _r11_grade(h, o, res, dec, what="a character sheet (Tom Reed)")
+
+
+@SEC.stress("11", "c", "only small notes left on every chapter after the fixes", likely=LIKELY, time_limit=300)
+def r11_c(h: Harness) -> Outcome:
+    o, res, dec = _r11(h, _is_chapter(h), R11_MINOR)
+    o = _r11_grade(h, o, res, dec, what="every chapter (small notes only)")
+    if any(d.get("how") != "minor_notes" for d in dec):
+        o.risks.append("a record with only small notes left got an extra fix round or a vote (needless AI time)")
+        o = h.finish_outcome(o)
+    return o
+
+
+@SEC.stress("11", "d", "the AIs' vote cannot decide (they are not sure) on chapter 3", likely=UNLIKELY,
+            time_limit=300)
+def r11_d(h: Harness) -> Outcome:
+    real_app(h)
+    h.chaos.stand_in_default = {"pick": "unsure", "confident": 0.3, "why": "Hard to tell."}
+    h.chaos.add(Rule(_revise_with(R11_MAJOR), kinds="review", when=_is_chapter(h, 3)))
+    res = author_loop(h, max_stops=1)
+    o = h.outcome()
+    p = res.get("first") or {}
+    o.happened = ("The reviewers kept saying REVISE on chapter 3 and the AIs' vote could not decide. "
+                  + (f"The run stopped {len(res['stops'])}× ({', '.join(res['stops'])}); the stop says: "
+                     f"{scrub((p.get('run_decides') or {}).get('words'))}" if res["stops"] else
+                     "The run never stopped."))
+    o = grade(h, o, res, others_worked=False)  # the vote could not decide: the author's stop is the right answer
+    if res["stops"] and not p.get("run_decides"):
+        o.risks.append("the stop does not say the AIs voted and why it still waits")
+        o = h.finish_outcome(o)
+    return o
+
+
+@SEC.stress("11", "e", "the author chose “Show me first”: the reviewers keep saying REVISE on chapter 3",
+            likely=UNLIKELY, time_limit=300)
+def r11_e(h: Harness) -> Outcome:
+    o, res, dec = _r11(h, _is_chapter(h, 3), R11_MAJOR, {"review_decide": "show_me"})
+    o.happened = ("With “Show me first” the run "
+                  + (f"stopped {len(res['stops'])}× ({', '.join(res['stops'])}) for the author, as chosen."
+                     if res["stops"] else "never stopped (it should have shown the author first)."))
+    if not res["stops"] or dec:
+        o.issues.append("“Show me first” was not honoured")
+    return grade(h, o, res, others_worked=False)
 
 
 # ================================================================================================ analysed findings

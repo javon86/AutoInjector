@@ -817,7 +817,8 @@ def _run_one(svc, run: dict, st: dict, cp: dict, chapters: list[dict]) -> None:
     # 5. done (or waiting for the author once)
     c = cp["counts"] = _counts(cp)
     incomplete = any(not p.get("done") for p in cp["parts"])
-    if c["waiting"] and not cp.get("paused_once"):
+    from . import run_decides  # noqa: PLC0415 - ⚖️ problems left as they are when that is safe (run setting)
+    if c["waiting"] and not cp.get("paused_once") and not run_decides.checkpoint_goes_on(svc, run, cp, title):
         cp["status"] = "waiting"
         cp["paused_once"] = True
         _put(store, pid, branch, cp)

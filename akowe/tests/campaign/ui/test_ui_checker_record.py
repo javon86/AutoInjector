@@ -201,7 +201,8 @@ def test_stand_in_note_with_undo(make_context, tmp_path, size):
             fake.gate = threading.Event()
         return {"pick": "accept", "confident": 0.9, "why": "The correction answers the finding."}
     try:
-        r = app.autobook.start("author", {"author_confirms": True, "pictures": False})
+        r = app.autobook.start("author", {"author_confirms": True, "pictures": False,
+                                          "review_decide": "show_me"})  # ⚖️ the stand-in after the wait
         app.autobook.wait_for(r["id"], 120)
         run = app.autobook.get(r["id"])
         assert run["problem"]["code"] == "REVIEW_DECISION", run["phase"]

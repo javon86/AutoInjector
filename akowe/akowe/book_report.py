@@ -1142,6 +1142,8 @@ class ReportService:
         from . import approval_trust  # noqa: PLC0415 - H14: chapters approved without (all) checks
         base["unchecked"] = [{k: e.get(k) for k in ("label", "chapter_id", "how", "why", "notes", "line", "at")}
                              for e in approval_trust.entries(self.store, pid, branch)]
+        # ⚖️ which records the run approved by its own decision rather than the AI reviewers, and why (run_decides.py)
+        base["run_decided"] = [e for e in base["unchecked"] if e.get("how") == "run_decided"]
         base["warnings"] = notes + self._warnings(base)
         base["trend"] = self.trend(principal, pid, base)  # 📈 against the author's earlier books
         base["updated_at"] = _now()
