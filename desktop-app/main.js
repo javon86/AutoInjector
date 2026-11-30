@@ -7791,6 +7791,8 @@ function sdRunner() {
   let lastPhase = null;
   _sdRunner = sdRunnerMod.createSdRunner({
     logFile: sdLogFile(),
+    // What each install refused on its command line (argparse), so the next start leaves it out (sd-launch-guard.js).
+    launchMemoryFile: path.join(userDataDir(), "sd-launch-memory.json"),
     logger: (k, d) => logEvent(k, d),
     // The crash tail hides the home folder / secrets the same way the log extract does.
     redaction: () => extractRedaction(),
