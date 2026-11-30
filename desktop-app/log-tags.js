@@ -91,6 +91,7 @@ const PREFIX = [
   ['selfcheck-', () => 'setup'],
   ['ollama-', () => 'models'],
   ['voice-', () => 'voice'],
+  ['yt-', () => 'media'], // 📺 YouTube (yt-*.js): steps, ids, codes, numbers — never a script or a title
   ['interpreter-', () => 'code'],
   ['terminal-', () => 'code'],
   ['locker-', () => 'files'],
