@@ -13,6 +13,7 @@ import { maybeStartTour, replayTour } from './tour.js';  // 🧭 the short guide
 import * as RS from './run-strip.js';  // ⏳ the always-visible run progress strip (run_clock.py)
 import * as RP from './run-plan.js';  // ⏱ 3d estimate · 📊 3e usage meter + ⏰ start later · 📋 6c paste starter sheet
 import { originalityCard } from './originality.js';  // ✨ #20 originality and "sounds like AI" check
+import { proofCard } from './quality-proof.js';  // 📏 prove quality: the blind benchmark (quality_proof.py)
 import { magicCard, magicFields, magicSummary } from './magic.js';  // ✨ magic rules that are kept (magic_rules.py)
 import { forgeRoute } from './forge.js';  // 🗂 B5 Character Forge dossiers (characters, items, places, magic)
 import { viewPictures } from './pictures.js';  // 🖼 B3 chapter/scene pictures and the map
@@ -8486,6 +8487,15 @@ function singleAiField(prefix) {
     h('p', { class: 'hint', id: `${id}-hint` }, 'Normally a different AI checks every draft. If the others are logged out or at their usage limits, the one AI left can only check its own writing. Keep going (recommended): the book goes on and each such chapter is listed as “needs your check later” on the book’s home page and in the book report — nothing is published without you. Wait: Akọwe waits (up to the usage-limit time in Settings) for a second AI to check it. Stop and ask me: the run pauses at each such draft.'));
   return { el, sel, apply(body) { if (sel.value && sel.value !== 'continue') body.single_ai = sel.value; } };
 }
+/** ⚖️ "When the AI reviewers won't approve something" (run setting review_decide, run_decides.py): decide (default) / show_me */
+function reviewDecideField(prefix) {
+  const id = `${prefix}-review-decide`;
+  const sel = h('select', { id, 'data-testid': id, 'aria-describedby': `${id}-hint` },
+    [['decide', 'Decide for me, keep the notes (recommended)'], ['show_me', 'Show me first']].map(([v, l]) => h('option', { value: v, selected: v === 'decide' }, l)));
+  const el = h('div', { class: 'field' }, h('label', { for: id }, 'When the AI reviewers won’t approve something'), sel,
+    h('p', { class: 'hint', id: `${id}-hint` }, 'Sometimes the AI reviewers still have notes on a chapter or a character after the fixes. Decide for me (recommended): if only small notes are left, it is approved and the notes are kept for you; if a big note is left, another AI writes one more fix and a different AI checks it; if it is still not approved, the AIs vote — all of them must agree. The plot, approved facts, point of view, your content limits and your lock list are always left to you. Everything the run decided is listed in the book report and on the book’s home page. Show me first: the run stops and waits for you, as before.'));
+  return { el, sel, apply(body) { body.review_decide = sel.value || 'decide'; } };
+}
 async function renderMakeSetup() {
   const fields = {};
   const err = h('div', { 'aria-live': 'polite' });
@@ -8519,6 +8529,9 @@ async function renderMakeSetup() {
   const cko = CK.makeSetupField(s7c());  // 🔢 which AI checks first / never checks, for this book (compact)
   ck.el.appendChild(cko.el);
   fields.single_ai = one.sel;
+  const rd = reviewDecideField('mb');  // ⚖️ when the AI reviewers won't approve something (decide for me by default)
+  ck.el.appendChild(rd.el);
+  fields.review_decide = rd.sel;
   const ccf = CC.makeSetupField(s7c());  // 🤖 Claude Code helpers for this run (ticked when ready)
   const pics = await picturesSwitch('mb');  // 🖼 3d/6c: character pictures for this run (default: Settings › Pictures)
   fields.length = lengthBox.querySelector('input');
@@ -8543,7 +8556,7 @@ async function renderMakeSetup() {
   const form = h('form', { novalidate: true, class: 'mb-setup', onsubmit: ev => { ev.preventDefault(); go(false); } },
     h('p', { class: 'lead' }, 'Akọwe makes a whole new book for you with your AI — characters, plot, every chapter — and gives you a PDF, EPUB and Word file at the end. You can watch every step, pause or cancel any time.'),
     h('div', { class: 'consent-box', role: 'note' }, h('strong', null, '✋ Your consent for this run: '),
-      'pressing Start lets the AI reviewer approve the drafts it checks and passes — for this one new book, in this run only. Drafts it does not pass are fixed by the AI (up to twice) or wait for your decision. Your other books are never touched. A backup is made first.'),
+      'pressing Start lets the AI reviewer approve the drafts it checks and passes — for this one new book, in this run only. Drafts it does not pass are fixed by the AI (up to twice); then, unless you chose “Show me first”, the run decides as set below (notes kept for you) or waits for your decision. Your other books are never touched. A backup is made first.'),
     h('details', { class: 'mb-quick', open: true }, h('summary', null, 'Quick settings (all optional)'),
       h('div', { class: 'grid-2' },
         h('div', { class: 'field' }, h('label', { for: 'mb-genre' }, 'Genre'), genre, h('datalist', { id: 'mb-genres' }, GENRES.map(g => h('option', { value: g }))), h('span', { class: 'hint' }, 'Empty = the AI chooses.')),
@@ -8588,6 +8601,7 @@ async function renderMakeSetup() {
     wr.apply(body);  // 🗳 the writers' room for the big twists (only when switched on)
     ck.apply(body);  // 🔎 how many AIs check for mistakes (sent only when not the default)
     one.apply(body);  // PR #122: when only one AI works (sent only when not the default)
+    rd.apply(body);  // ⚖️ when the AI reviewers won't approve something (decide / show_me)
     cko.apply(body);  // 🔢 the checker order for this book (sent only when changed here)
     ccf.apply(body);  // 🤖 Claude Code helpers (sent only when switched off for this run)
     pics.apply(body);  // 🖼 character pictures (sent only when not the Settings › Pictures default)
@@ -8616,6 +8630,7 @@ async function renderMakeSetup() {
       if (n && run.beta_readers > 0) n.value = String(run.beta_readers);
     }
     if (run.single_ai) setSel(one.sel, run.single_ai);
+    if (run.review_decide) setSel(rd.sel, run.review_decide);
     if ((f.locks || []).length) { locks = f.locks.slice(0, 20); drawLocks(); }
     form.dispatchEvent(new Event('change', { bubbles: true }));
     toast(`Filled ${res.filled.length} setting(s) from your starter sheet — check them, then press Start`);
@@ -9444,7 +9459,7 @@ async function viewReport(main) {
     holder.appendChild(h('div', { class: 'rp-progress' }));
     if (ov.job) { const prog = holder.querySelector('.rp-progress'); pollQualityJob(bpath(`/report/job/${encodeURIComponent(ov.job.id)}`), prog).then(load).catch(() => {}); }
     if (!ov.written) { holder.appendChild(stateBox('empty', 'No chapter is written yet', h('p', null, 'Write the chapters first (🏠 Book home), then make the report.'))); return; }
-    if (!rep) { holder.appendChild(stateBox('empty', 'No report yet', h('p', null, 'Press 📊 Make the report: Akọwe counts and checks the book and asks the AIs that did not write it to read it.'))); holder.appendChild(askBox(null)); holder.appendChild(originalityCard(s7c())); return; }
+    if (!rep) { holder.appendChild(stateBox('empty', 'No report yet', h('p', null, 'Press 📊 Make the report: Akọwe counts and checks the book and asks the AIs that did not write it to read it.'))); holder.appendChild(askBox(null)); holder.appendChild(originalityCard(s7c())); holder.appendChild(proofCard(s7c())); return; }
     if (ov.stale) holder.appendChild(h('p', { class: 'words-warn', role: 'note', 'data-testid': 'rp-stale' }, hazard({ code: 'REPORT_STALE' }, { retry: () => run({ ai: true }), retryLabel: '📊 Make a new report' }, { small: true }), ' This report is for an earlier version of the book: a chapter changed since.'));
     for (const w of rep.warnings || []) holder.appendChild(h('p', { class: /⚠️|📖 Sampled/.test(w) ? 'words-warn' : 'small muted', role: 'note', 'data-testid': /^📖 Sampled/.test(w) ? 'rp-sampled' : null }, w));
     if (rep.book_mode === 'digest' && ov.written) {  // H17: a long book was only sampled: offer the full read in parts
@@ -9530,6 +9545,7 @@ async function viewReport(main) {
     holder.appendChild(askBox(rep));
     holder.appendChild(S7C.betaCard(s7c()));  // 📖 P23 beta reader (Section 7c)
     holder.appendChild(originalityCard(s7c()));  // ✨ #20 originality and "sounds like AI" check
+    holder.appendChild(proofCard(s7c()));  // 📏 prove quality: the blind benchmark
     if ((ov.reports || []).length > 1) holder.appendChild(h('details', { class: 'card' }, h('summary', null, `Earlier reports (${ov.reports.length - 1})`),
       h('ul', { class: 'small' }, ov.reports.slice(1).map(r => h('li', null, `${fmtTime(r.at)} · overall ${r.overall ?? '–'} · ${r.reviewers || 0} reviewer(s)`)))));
   }

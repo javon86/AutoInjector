@@ -37,6 +37,13 @@
  * ComfyUI it restarts ONCE with --disable-cuda-malloc; if that crashes too it stops and
  * offers "Start on the processor" / "Use the other ComfyUI build" (never run by itself).
  * The overall cap stays maxRestarts + 1 starts.
+ * Start options the app does not accept (Python argparse, exit code 2 — sd-launch-guard.js): the "error:" line is
+ * read, that option is left out and it starts again at once (each rejected option once); what an install rejected is
+ * remembered (launchMemoryFile) so the next start leaves it out from the beginning. ComfyUI's own option list
+ * (comfy/cli_args.py) is read first, so an option it doesn't list is never passed. The same rejection again, or one
+ * of an option it can't do without (--port), stops with ARGS_REJECTED, a plain message naming the option and what
+ * to do; later starts with the same options and the same install don't spawn again. The same deterministic crash
+ * (a Python error, a missing module, the wrong build …) twice in a row stops the restarts too.
  */
 const fs = require('fs');
 const os = require('os');
@@ -48,8 +55,11 @@ const sdLibrary = require('./sd-library');
 const sdInstaller = require('./sd-installer');
 const sdErrors = require('./sd-errors');
 const logExtract = require('./log-extract');
+const guard = require('./sd-launch-guard');
 
-const DEFAULTS = { healthTimeoutMs: 15 * 60 * 1000, healthPollMs: 1500, maxRestarts: 3, backoffMs: [3000, 10000, 30000], stableMs: 120000, stopGraceMs: 6000, logMaxBytes: 2 * 1024 * 1024 };
+const DEFAULTS = { healthTimeoutMs: 15 * 60 * 1000, healthPollMs: 1500, maxRestarts: 3, backoffMs: [3000, 10000, 30000], stableMs: 120000, stopGraceMs: 6000, logMaxBytes: 2 * 1024 * 1024, exitDrainMs: 400, argRetryMs: 300, maxArgRetries: 4 };
+// Crashes that come back the same on every start (restarting can't help): the 2nd identical one stops the restarts.
+const DETERMINISTIC = new Set(['PYTHON_ERROR', 'MISSING_MODULE', 'WRONG_BUILD', 'DRIVER_OLD', 'DLL_NOT_FOUND', 'DLL_INIT_FAILED', 'ILLEGAL_INSTRUCTION', 'ARGS_REJECTED']);
 
 // ------------------------------------------------------------ helpers
 function redact(line) {
@@ -87,11 +97,15 @@ function smArgs(list) {
   const out = [];
   for (const o of Array.isArray(list) ? list : []) {
     if (!o || !o.Name) continue;
-    const name = String(o.Name).trim().split(/\s+/)[0];
+    // A choice is saved as one Bool option whose name holds the flag AND its value ("--preview-method auto"):
+    // all its words are passed (only the first would leave the flag without its value — argparse exit 2).
+    const words = String(o.Name).trim().split(/\s+/);
+    const name = words[0];
+    if (!/^-/.test(name)) continue; // a display title, not an option
     if (/^--(port|api|listen|nowebui)$/.test(name)) continue;
     const v = o.OptionValue;
-    if (v === true || v === 'True' || v === 'true') out.push(name);
-    else if (v !== false && v != null && v !== '' && v !== 'False' && v !== 'false' && typeof v !== 'object') out.push(name, String(v));
+    if (v === true || v === 'True' || v === 'true') out.push(...words);
+    else if (v !== false && v != null && v !== '' && v !== 'False' && v !== 'false' && typeof v !== 'object') out.push(...words, String(v));
   }
   return out;
 }
@@ -246,15 +260,35 @@ function launchSpec(t, port, opts = {}) {
     const accepted = t.acceptedArgs !== undefined ? t.acceptedArgs : acceptedArgs(t.dir);
     extra.push(...modelDirArgs(t.kind, dirs, accepted, user));
   }
-  if (t.portable) {
-    const args = ['-s', t.launchCommand, '--windows-standalone-build', '--port', String(port), ...user, ...extra];
-    return { cmd: t.python, args, cwd: t.dir, env };
+  let args;
+  if (t.portable) args = ['-s', t.launchCommand, '--windows-standalone-build', '--port', String(port), ...user, ...extra];
+  else {
+    args = [t.launchCommand, ...user, ...extra];
+    if (t.kind !== 'comfy') args.push('--api');
+    args.push('--port', String(port));
   }
-  const args = [t.launchCommand, ...user, ...extra];
-  if (t.kind !== 'comfy') args.push('--api');
-  args.push('--port', String(port));
-  return { cmd: t.python, args, cwd: t.dir, env };
+  return _checkedArgs({ cmd: t.python, args, cwd: t.dir, env, argStart: t.portable ? 2 : 1 }, t, opts);
 }
+// The options this install is known not to accept are left out: what it rejected before (opts.drops) and,
+// for ComfyUI, what its own comfy/cli_args.py doesn't list. spec.leftOut: [{ arg, withValue, why }].
+function _checkedArgs(spec, t, opts) {
+  const leftOut = [];
+  let args = spec.args;
+  if (Array.isArray(opts.drops) && opts.drops.length) {
+    const next = guard.applyDrops(args, opts.drops, { start: spec.argStart });
+    for (const d of opts.drops) if (args.some((a, i) => i >= spec.argStart && String(a).split('=')[0] === d.arg) && !next.some((a, i) => i >= spec.argStart && String(a).split('=')[0] === d.arg)) leftOut.push({ arg: d.arg, withValue: !!d.withValue, why: 'rejected before' });
+    args = next;
+  }
+  if (t.kind === 'comfy') {
+    const accepted = t.comfyAccepted !== undefined ? t.comfyAccepted : guard.comfyAcceptedArgs(t);
+    const f = guard.filterToAccepted(args, accepted, { start: spec.argStart });
+    for (const d of f.dropped) leftOut.push(Object.assign({}, d, { why: 'not in its option list' }));
+    args = f.argv;
+  }
+  return Object.assign(spec, { args, leftOut });
+}
+// The options of a start, without the port number (it can differ between starts).
+function argsKeyOf(args) { const a = (args || []).slice(); const i = a.indexOf('--port'); if (i >= 0 && i + 1 < a.length) a[i + 1] = 'N'; return guard.argsKey(a); }
 
 function portFree(port) {
   return new Promise((resolve) => {
@@ -327,6 +361,11 @@ function createSdRunner(opts = {}) {
   let inflight = null;                       // the start sequence running now (pressing Start again returns it)
   let pending = null;                        // { target, so } waiting for the install to finish
   let settleWaiters = [];
+  let crashSigs = [];                        // this start sequence's crash signatures (cause + line), in order
+  let argSeen = new Set();                   // this start sequence's argparse error lines (the same one twice → stop)
+  let argRetries = 0;
+  // What each install rejected, remembered across app starts (main.js gives a file in the app's data folder).
+  const memory = opts.launchMemory || guard.createLaunchMemory({ file: opts.launchMemoryFile || null });
 
   function set(p) {
     st = Object.assign({}, st, p);
@@ -385,8 +424,8 @@ function createSdRunner(opts = {}) {
     if (!t.supported) return fail('UNSUPPORTED', `${t.label || 'This package'} can't be driven by AutoInjector. Add “SD WebUI Forge” or “ComfyUI” in Stability Matrix.`);
     current = t; stopping = false; gen++;
     const myGen = gen;
-    mode = { cpu: !!(so.cpu || opts.cpu), safe: false, ckptDir: so.ckptDir ? String(so.ckptDir) : '', modelDirs: so.modelDirs && typeof so.modelDirs === 'object' ? Object.assign({}, so.modelDirs) : null };
-    crashes = [];
+    mode = { cpu: !!(so.cpu || opts.cpu), safe: false, ckptDir: so.ckptDir ? String(so.ckptDir) : '', modelDirs: so.modelDirs && typeof so.modelDirs === 'object' ? Object.assign({}, so.modelDirs) : null, drops: [] };
+    crashes = []; crashSigs = []; argSeen = new Set(); argRetries = 0;
     set({ phase: 'starting', error: null, cause: null, fix: '', actions: [], crash: null, tried: [], message: `Starting ${t.label}${mode.cpu ? ' on the processor' : ''}…`, restarts: so.keepRestarts ? st.restarts : 0, kind: t.kind === 'comfy' ? 'comfy' : 'a1111', mode: mode.cpu ? 'cpu' : null });
     // Already running (started by hand / by Stability Matrix)? Use it.
     const want = so.port || defaultPort(t.kind);
@@ -399,6 +438,18 @@ function createSdRunner(opts = {}) {
     }
     let port = want;
     if (!(await portFree(port))) { for (let p = want + 1; p < want + 20; p++) if (await portFree(p)) { port = p; break; } }
+    // What this install rejected before is left out from the start; the same options it already refused
+    // (same install, nothing changed) are not tried again — no crash loop across starts.
+    const mem = call(memory.get, t) || { drops: [], blocked: null };
+    mode.drops = mem.drops || [];
+    if (mem.blocked && pythonOk(t)) {
+      const spec = launchSpec(t, port, { cpu: mode.cpu, safe: false, ckptDir: mode.ckptDir, modelDirs: mode.modelDirs, env: opts.env, drops: mode.drops });
+      if (spec && argsKeyOf(spec.args) === mem.blocked.argsKey) {
+        logger('sd-runner-args-blocked', { kind: t.kind, arg: mem.blocked.arg || null, reason: mem.blocked.reason || null });
+        const w = guard.rejectedMessage(t.label, { reason: mem.blocked.reason, option: mem.blocked.arg, value: mem.blocked.value, with: mem.blocked.with }, { source: t.source, kept: !!mem.blocked.kept, repeated: !!mem.blocked.repeated });
+        return fail('ARGS_REJECTED', `${w.message} Nothing has changed since, so it was not started again.`, { cause: 'ARGS_REJECTED', fix: w.fix, actions: [sdErrors.OPEN_LOG_ACTION], crash: { exitCode: 2, cause: 'ARGS_REJECTED', line: mem.blocked.line || '', tail: '', at: now() }, lastOutput: '' });
+      }
+    }
     return spawnIt(t, port, myGen);
   }
 
@@ -419,11 +470,15 @@ function createSdRunner(opts = {}) {
       if (t.portable) return fail('NO_PYTHON', `${t.label}'s install is not finished (its Python is missing). Press ⬇ Install Stable Diffusion to finish it — or, if it is installing now, wait: it starts by itself when the install finishes.`);
       return fail('NO_PYTHON', `${t.label}'s Python was not found (${t.python || 'no venv folder'}). Start it once from Stability Matrix so it finishes installing, then try again.`);
     }
-    const spec = launchSpec(t, port, { cpu: mode.cpu, safe: mode.safe, ckptDir: mode.ckptDir, modelDirs: mode.modelDirs, env: opts.env });
+    const spec = launchSpec(t, port, { cpu: mode.cpu, safe: mode.safe, ckptDir: mode.ckptDir, modelDirs: mode.modelDirs, env: opts.env, drops: mode.drops });
+    if (spec.leftOut && spec.leftOut.length) {
+      logger('sd-runner-args-left-out', { kind: t.kind, args: spec.leftOut.map((d) => d.arg).slice(0, 10), why: [...new Set(spec.leftOut.map((d) => d.why))] });
+      writeLog(`[AutoInjector] left out start options ${t.label} does not accept: ${spec.leftOut.map((d) => d.arg).join(' ')}`);
+    }
     let c;
     try { c = spawnFn(spec.cmd, spec.args, { cwd: spec.cwd, env: spec.env, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] }); }
     catch (e) { return fail('SPAWN_FAILED', `${t.label} could not be started (${(e && e.code) || 'error'}). Details are in the log.`); }
-    child = c; c.__gen = myGen; c.__startedAt = now(); c.__tail = []; c.__mode = Object.assign({}, mode);
+    child = c; c.__gen = myGen; c.__startedAt = now(); c.__tail = []; c.__mode = Object.assign({}, mode); c.__args = spec.args.slice(); c.__argStart = spec.argStart || 0; c.__leftOut = spec.leftOut || [];
     const flags = [mode.cpu ? '--cpu' : null, ...(mode.safe ? safeFlagsFor(t) : [])].filter(Boolean);
     logger('sd-runner-start', Object.assign({ kind: t.kind, port, pid: c.pid || null, attempt: st.restarts + 1, source: t.source }, flags.length ? { flags } : {}));
     writeLog(`[AutoInjector] starting ${t.label} on 127.0.0.1:${port}: ${path.basename(spec.cmd)} ${spec.args.join(' ')}`);
@@ -433,7 +488,14 @@ function createSdRunner(opts = {}) {
     if (c.stdout && c.stdout.on) c.stdout.on('data', onData);
     if (c.stderr && c.stderr.on) c.stderr.on('data', onData);
     c.on('error', (e) => { c.__spawnError = (e && e.code) || 'error'; writeLog(`[AutoInjector] could not run: ${c.__spawnError}`); setT(() => { if (!c.__exited) onExit(c, null, null); }, 30); });
-    c.on('exit', (code, sig) => onExit(c, code, sig));
+    // 'exit' can come before the last output is read (argparse prints its "error:" line last): wait for
+    // 'close' (all output read), at most exitDrainMs.
+    c.on('exit', (code, sig) => {
+      if (c.__exitSeen) return; c.__exitSeen = { code, sig };
+      if (!c.stdout && !c.stderr) { onExit(c, code, sig); return; }
+      c.__drainTimer = setT(() => onExit(c, code, sig), o.exitDrainMs);
+    });
+    c.on('close', (code, sig) => { if (c.__drainTimer) { clearT(c.__drainTimer); c.__drainTimer = null; } const e = c.__exitSeen || { code, sig }; onExit(c, e.code, e.sig); });
     // Health wait.
     const t0 = now();
     while (now() - t0 < o.healthTimeoutMs) {
@@ -441,11 +503,13 @@ function createSdRunner(opts = {}) {
       const r = await identify(`http://127.0.0.1:${port}`).catch(() => null);
       if (c !== child || c.__exited || myGen !== gen) return status();
       if (r && r.usable) {
+        c.__ready = true;
         logger('sd-runner-ready', Object.assign({ port, ms: now() - c.__startedAt, kind: r.kind }, flags.length ? { flags } : {}));
         writeLog(`[AutoInjector] ${t.label} is ready on port ${port}`);
-        set({ phase: 'running', readyAt: now(), message: '', error: null });
+        set({ phase: 'running', readyAt: now(), message: c.__leftOut.length ? `✔ ${t.label} running on :${port} (managed) — started without ${c.__leftOut.map((d) => d.arg).join(' ')} (this ${t.label} doesn't accept ${c.__leftOut.length > 1 ? 'them' : 'it'}).` : '', error: null });
+        call(memory.unblock, t);
         if (stableTimer) clearT(stableTimer);
-        stableTimer = setT(() => { stableTimer = null; if (c === child && st.phase === 'running') { crashes = []; set({ restarts: 0 }); } }, o.stableMs);
+        stableTimer = setT(() => { stableTimer = null; if (c === child && st.phase === 'running') { crashes = []; crashSigs = []; set({ restarts: 0 }); } }, o.stableMs);
         return status();
       }
       await sleep(o.healthPollMs);
@@ -469,14 +533,32 @@ function createSdRunner(opts = {}) {
       // Why: the exit code (Windows NTSTATUS) + the last lines it printed.
       const tail = usefulTail(c.__tail || [], (l) => redactOutput(l, opts.redaction));
       const other = t && t.portable ? call(opts.otherBuild, t) : null;
-      const ex = sdErrors.explainExit(code, { tail, label: t ? t.label : 'Stable Diffusion', kind: t ? t.kind : undefined, canCpu: !!(t && t.kind === 'comfy' && !c.__mode.cpu), gpu: call(opts.gpu) || undefined, otherBuild: other || null });
-      const crash = { exitCode: code == null ? null : code, hex: ex.hex || null, signal: sig || null, cause: ex.code, line: ex.line || '', tail, mode: c.__mode.cpu ? 'cpu' : c.__mode.safe ? 'safe' : 'normal', at: now() };
+      const ex = sdErrors.explainExit(code, { tail, label: t ? t.label : 'Stable Diffusion', kind: t ? t.kind : undefined, source: t ? t.source : undefined, canCpu: !!(t && t.kind === 'comfy' && !c.__mode.cpu), gpu: call(opts.gpu) || undefined, otherBuild: other || null });
+      // A start option it does not accept (argparse, exit code 2): read the "error:" line itself (unredacted
+      // for matching the option; the redacted one is shown / logged).
+      const raw = (c.__tail || []).concat(c.__tail && c.__tail.__partial && c.__tail.__partial.trim() ? [c.__tail.__partial] : []).join('\n');
+      const rej = Number(code) === 2 ? guard.parseArgparseError(raw) : null;
+      const argLine = rej ? redactOutput(rej.line, opts.redaction).slice(0, 300) : '';
+      const crash = { exitCode: code == null ? null : code, hex: ex.hex || null, signal: sig || null, cause: ex.code, line: argLine || ex.line || '', tail, mode: c.__mode.cpu ? 'cpu' : c.__mode.safe ? 'safe' : 'normal', at: now() };
+      if (rej) Object.assign(crash, { argError: argLine, rejected: rej.args.slice(0, 6) });
       crashes.push(ex.code);
-      logger('sd-runner-crash', Object.assign({ code: code == null ? null : code }, ex.hex ? { hex: ex.hex } : {}, { signal: sig || null, crashes: n, cause: ex.code }, c.__mode.safe ? { flags: SAFE_FLAGS } : {}, c.__mode.cpu ? { cpu: true } : {}, tail ? { tail } : {}, { severity: 'error' }));
+      const sigOf = `${ex.code}|${crash.line}`;
+      const sameAgain = crashSigs.length > 0 && crashSigs[crashSigs.length - 1] === sigOf;
+      crashSigs.push(sigOf);
+      logger('sd-runner-crash', Object.assign({ code: code == null ? null : code }, ex.hex ? { hex: ex.hex } : {}, { signal: sig || null, crashes: n, cause: ex.code }, rej ? { argError: argLine, rejected: rej.args.slice(0, 6), reason: rej.reason } : {}, c.__mode.safe ? { flags: SAFE_FLAGS } : {}, c.__mode.cpu ? { cpu: true } : {}, tail ? { tail } : {}, { severity: 'error' }));
       writeLog(`[AutoInjector] stopped unexpectedly (exit ${code == null ? sig || c.__spawnError || '?' : `${code}${ex.hex ? ` = ${ex.hex}` : ''}`}) — ${ex.code}`);
       const info = { cause: ex.code, fix: ex.fix || '', actions: ex.actions || [], crash, lastOutput: tail };
       const label = t ? t.label : 'Stable Diffusion';
       if (c.__spawnError === 'ENOENT') { set({ restarts: n }); fail('NO_PYTHON', 'Its Python could not be started. Start the package once from Stability Matrix (or reinstall), then try again.'); return; }
+      if (rej) { onArgsRejected(c, t, rej, argLine, info); return; }
+      // The same deterministic crash twice in a row: restarting would only repeat it.
+      // (Only crashes while starting: one after it was ready may be something it did, not how it starts.)
+      if (sameAgain && !c.__ready && DETERMINISTIC.has(ex.code) && (ex.code !== 'PYTHON_ERROR' || /\b\w*(Error|Exception)\b/.test(crash.line))) {
+        logger('sd-runner-crash-repeated', { cause: ex.code, crashes: n });
+        set({ restarts: n });
+        fail('CRASHED', `${label} stopped the same way ${crashSigs.length} times in a row, so AutoInjector stopped restarting it (another restart would only repeat it). ${ex.message}`, info);
+        return;
+      }
       const av = ex.code === 'ACCESS_VIOLATION';
       // The safer flags crashed the same way too: don't keep trying — offer the processor / the other build.
       if (c.__mode.safe && av) {
@@ -500,6 +582,33 @@ function createSdRunner(opts = {}) {
       set(Object.assign({ phase: 'restarting', restarts: n, pid: null, readyAt: null, message: `${label} stopped unexpectedly${ex.hex ? ` (${ex.hex})` : ''}. Restarting in ${Math.round(wait / 1000)} s (try ${n + 1} of ${o.maxRestarts + 1}).${note}` }, info));
       restartTimer = setT(() => { restartTimer = null; spawnIt(t, port, myGen).catch(() => {}); }, wait);
     } finally { for (const w of waiters) { try { w(); } catch {} } }
+  }
+  // The app refused a start option: leave it out and start again at once (each rejected option once); the same
+  // refusal again, an option it can't do without, or too many → stop with a plain message, remembered.
+  function onArgsRejected(c, t, rej, argLine, info) {
+    const label = t ? t.label : 'Stable Diffusion';
+    const repeated = argSeen.has(rej.line);
+    argSeen.add(rej.line);
+    const plan = repeated ? { ok: false, blocked: 'repeated' } : guard.planDrop(c.__args, rej, { start: c.__argStart, keep: t && t.kind !== 'comfy' ? ['--api'] : [] });
+    const arg = (plan.dropped && plan.dropped[0] && plan.dropped[0].arg) || plan.protectedArg || rej.option || (rej.args && rej.args[0]) || '';
+    if (plan.ok && argRetries < o.maxArgRetries && t) {
+      argRetries++;
+      const drops = call(memory.addDrops, t, plan.dropped) || (mode.drops || []).concat(plan.dropped);
+      mode = Object.assign({}, mode, { drops });
+      const names = plan.dropped.map((d) => d.arg).join(' ');
+      logger('sd-runner-args-rejected', { kind: t.kind, reason: rej.reason, dropped: plan.dropped.map((d) => d.arg).slice(0, 6), retry: argRetries });
+      writeLog(`[AutoInjector] ${label} did not accept ${names} (${rej.reason}): starting again without it`);
+      const myGen = gen; const port = st.port;
+      set(Object.assign({ phase: 'restarting', pid: null, readyAt: null, tried: st.tried.concat([`start without ${names}`]), message: `${label} did not accept the start option ${names}. Starting it again without it…` }, info, { cause: 'ARGS_REJECTED' }));
+      restartTimer = setT(() => { restartTimer = null; spawnIt(t, port, myGen).catch(() => {}); }, o.argRetryMs);
+      return;
+    }
+    const kept = plan.blocked === 'protected';
+    const w = guard.rejectedMessage(label, rej, { arg, source: t && t.source, repeated, kept });
+    logger('sd-runner-args-stopped', { kind: t ? t.kind : null, reason: rej.reason, arg: arg || null, why: plan.blocked || 'too_many' });
+    if (t) call(memory.block, t, { argsKey: argsKeyOf(c.__args), line: argLine, arg, reason: rej.reason, value: rej.value, with: rej.with, kept, repeated });
+    set({ restarts: st.restarts + 1 });
+    fail('ARGS_REJECTED', `${w.message}${argLine ? ` It said: “${argLine.slice(0, 220)}”.` : ''}`, Object.assign({}, info, { cause: 'ARGS_REJECTED', fix: w.fix, actions: [sdErrors.OPEN_LOG_ACTION] }));
   }
   function killChild(c, sig) {
     try {
@@ -526,4 +635,4 @@ function createSdRunner(opts = {}) {
   return { start, stop, status, killNow, installFinished, isBusy: () => !!inflight || BUSY.has(st.phase) || st.phase === 'waiting', isOwnedAlive: () => !!(child && !child.__exited), logFile: o.logFile };
 }
 
-module.exports = { acceptedArgs, modelDirArgs, MODEL_ARGS, FALLBACK_ARGS, createSdRunner, findSmPackages, targets, launchSpec, safeFlagsFor, SAFE_FLAGS, smArgs, kindOfPackage, redact, redactOutput, pushTail, usefulTail, venvPythonOf, defaultPort, portFree, DEFAULTS, INSTALLING_MSG };
+module.exports = { argsKeyOf, DETERMINISTIC, acceptedArgs, modelDirArgs, MODEL_ARGS, FALLBACK_ARGS, createSdRunner, findSmPackages, targets, launchSpec, safeFlagsFor, SAFE_FLAGS, smArgs, kindOfPackage, redact, redactOutput, pushTail, usefulTail, venvPythonOf, defaultPort, portFree, DEFAULTS, INSTALLING_MSG };

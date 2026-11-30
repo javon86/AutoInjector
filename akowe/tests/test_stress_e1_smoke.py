@@ -13,7 +13,7 @@ QUICK = {  # result ID -> the results it may have (✅ HANDLED / 🟡 SAFE STOP)
     "E-12.1-b": {core.HANDLED},
     "E-12.1-k": {core.HANDLED},
     "E-12.2-h": {core.SAFE},
-    "E-12.3-j": {core.SAFE},
+    "E-12.3-j": {core.HANDLED},  # ⚖️ round 3: the run decides (notes kept) instead of stopping
     "E-12.3-q": {core.HANDLED},
     "E-12.5-p": {core.HANDLED},
     "E-12.6-o": {core.HANDLED},

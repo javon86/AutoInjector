@@ -61,6 +61,7 @@ from . import planned as planned_mod
 from . import alerts as alerts_mod
 from . import protagonist
 from . import review_loop
+from . import run_decides  # ⚖️ the run decides when the AI reviewers will not approve (run_decides.py)
 from . import run_clock
 from . import scenes as scenes_mod
 from . import story_choices
@@ -1201,7 +1202,8 @@ class AutoBookService(_Runner):
         out["improve_mode"] = im
         for k in ("opening_pass", "first_page", "chapter_polish", "length_guard", "chapter_trim",  # ✍ / 📏 on
                   "scene_cut_retry",  # 📏 weak_scenes.py: one "cut it to N words" request before a scene is refused
-                  "reread_after_rewrites", "beta_reread"):  # 🔁 final_reads.py
+                  "reread_after_rewrites", "beta_reread",  # 🔁 final_reads.py
+                  "fit_prompts"):  # 📏 prompt_budget.py: checker prompts cut to size, a shorter wait on a silent AI
             v = body.get(k, True)
             if not isinstance(v, bool):
                 raise AkoweError("INVALID_INPUT", f"/{k}", f"{k} must be true or false", status="REJECTED")
@@ -1254,6 +1256,9 @@ class AutoBookService(_Runner):
         out.update(ending_writer.clean_run_option(body))
         from . import story_guards  # noqa: PLC0415 - 🧭 scope guard / 🤫 who knows what (both on)
         out.update(story_guards.clean_run_option(body))
+        out.update(run_decides.clean_run_option(body))  # ⚖️ when the AI reviewers won't approve something
+        from . import craft_check  # noqa: PLC0415 - 🔢 counts / 🔧 technical realism / 📜 payoffs still owed (on)
+        out.update(craft_check.clean_run_option(body))
         n = body.get("beta_readers", 1)  # 👥 idea #14: how many beta readers (1 = one AI; 2-3 = a panel)
         if isinstance(n, bool) or not isinstance(n, int) or not 1 <= n <= 3:
             raise AkoweError("INVALID_INPUT", "/beta_readers", "beta_readers: 1, 2 or 3", status="REJECTED")
@@ -1885,6 +1890,8 @@ class AutoBookService(_Runner):
                     if took is not None:
                         return took
                 else:
+                    if run_decides.after_stop(self, run, st, head, label, res["review"], chapter_id, loop):
+                        continue  # ⚖️ the run decided (approved with the notes kept, or one more fix by another AI)
                     raise loop
             n = int(counts.get(rid, 0))
             if n >= MAX_FIXES and head["module_id"] in ("B03", "B11"):
@@ -1893,7 +1900,10 @@ class AutoBookService(_Runner):
                     return took
             if n >= MAX_FIXES:
                 self._loop_log(run, head, "fixes_used_up", verdict=verdict)
-                raise self._not_passed(head, label, verdict, res["review"], chapter_id)
+                stop = self._not_passed(head, label, verdict, res["review"], chapter_id)
+                if run_decides.after_stop(self, run, st, head, label, res["review"], chapter_id, stop):
+                    continue  # ⚖️ the run decided (approved with the notes kept, or one more fix by another AI)
+                raise stop
             counts[rid] = n + 1
             st["message"] = f"AI is fixing the {label} (fix {n + 1} of {MAX_FIXES})"
             run["phase"] = st["message"]
@@ -2045,7 +2055,10 @@ class AutoBookService(_Runner):
             took = story_doctor.take_objections(self, run, st, back, label, review, None)
             if took is not None:
                 return True  # approved for the doctor's revision: the loop returns it
-        raise self._not_passed(back, label, review.get("verdict") or "REVISE", review, chapter_id)
+        stop = self._not_passed(back, label, review.get("verdict") or "REVISE", review, chapter_id)
+        if run_decides.after_stop(self, run, st, back, label, review, chapter_id, stop):
+            return True  # ⚖️ the run decided: the loop goes on
+        raise stop
 
     def _loop_decision(self, run, head, label: str, review: dict, chapter_id: str | None) -> StepProblem | None:
         """🔁 Loop detection (review_loop.py). Remembers each record's last review; when the same finding comes back
@@ -4407,6 +4420,8 @@ class AutoBookService(_Runner):
                 if appr:
                     from . import story_guards  # noqa: PLC0415 - 🧭 a guard fix paused before its review: review it now
                     appr = story_guards.resume(self, run, st, cid, appr) or appr
+                    from . import craft_check  # noqa: PLC0415 - 🔢🔧 a craft fix paused before its review
+                    appr = craft_check.resume(self, run, st, cid, appr) or appr
                     from . import continuity  # noqa: PLC0415
                     if not continuity.tracked(self.store, run["project_id"], run["branch_id"], cid, appr):
                         # approved, but a Pause / Cancel came before its continuity was tracked, or the author changed
@@ -4527,6 +4542,8 @@ class AutoBookService(_Runner):
                     first_page.after_first_chapter(self, run, cid, rec)
                 from . import story_guards  # noqa: PLC0415 - 🧭🤫 scope creep / knowing too early: ≤ 1 check, ≤ 1 fix
                 rec = story_guards.after_chapter(self, run, st, outline, chapters, idx, rec)
+                from . import craft_check  # noqa: PLC0415 - 🔢🔧 counts / technical claims: ≤ 1 check, ≤ 1 fix
+                rec = craft_check.after_chapter(self, run, st, outline, chapters, idx, rec)
                 if rec:
                     continuity.note_written(self.store, run["project_id"], run["branch_id"], cid, rec, idx + 1)
                     continuity.recheck_done(self.store, run["project_id"], run["branch_id"], cid)
@@ -4571,6 +4588,8 @@ class AutoBookService(_Runner):
         self._ending_pass(run, st, outline, chapters)
         from . import voice_test  # noqa: PLC0415 - 🗣 the finished book's voices: on the page + one blind test
         voice_test.end_pass(self, run, st, outline, chapters)
+        from . import craft_check  # noqa: PLC0415 - 📜 payoffs still owed, ✂ every long chapter cut (before assembly)
+        craft_check.before_book(self, run, st)
         from . import chapter_polish  # noqa: PLC0415 - 📏 both numbers in the run window
         pl = chapter_polish.to_report(self, run)
         if pl:
@@ -4921,7 +4940,8 @@ class AutoBookService(_Runner):
     def _s_improve(self, run, st):
         """🔁 Improve until better (improve_pass.py): targeted rewrites, the same reviewers re-read, kept only when the
         score went up and nothing dropped."""
-        from . import improve_pass  # noqa: PLC0415
+        from . import improve_pass, realism  # noqa: PLC0415 - 🔧 the reviewers' realism notes join the pass first
+        realism.route_report(self, run)
         improve_pass.run_step(self, run, st)
 
     def _s_reread(self, run, st):

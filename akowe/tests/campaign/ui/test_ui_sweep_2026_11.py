@@ -62,7 +62,8 @@ def test_compare_needs_two_finished_books(make_context, server):
 def test_a_paused_runs_clock_stands_still(make_context, ai_server, bridge, book):
     bridge.ai.verdicts = ["REVISE", "REVISE", "REJECT"]
     try:
-        r = ai_server.api("POST", "/autobook", {"author_confirms": True, "pictures": False})
+        r = ai_server.api("POST", "/autobook", {"author_confirms": True, "pictures": False,
+                                                "review_decide": "show_me"})  # ⚖️ a run that stops for the author
         for _ in range(300):
             s = ai_server.api("GET", "/autobook/" + r["id"])
             if s["status"] not in ("queued", "running", "pausing") and not s.get("alive"):

@@ -21,7 +21,7 @@ QUICK = {  # result ID -> the results it may have (✅ HANDLED / 🟡 SAFE STOP)
     "E-12.10-l": {core.HANDLED},
     "E-12.11-k": {core.HANDLED},
     "E-12.12-g": {core.HANDLED},
-    "E-12.12-j": {core.SAFE},
+    "E-12.12-j": {core.HANDLED},  # ⚖️ round 3: a problem left as it is (listed for the author), no stop
     "E-13-k": {core.HANDLED},
 }
 

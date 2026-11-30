@@ -1137,11 +1137,22 @@ class ReportService:
                 base.pop("story_guards", None)
         except Exception:  # noqa: BLE001 - never break the report
             log.exception("could not add the story guards to the report")
+        try:  # 🔢🔧 counts that did not add up and technical claims, per chapter (craft_check.py)
+            from . import craft_check  # noqa: PLC0415
+            cr = craft_check.report_info(self.store, pid, branch)
+            if cr:
+                base["craft"] = cr
+            else:
+                base.pop("craft", None)
+        except Exception:  # noqa: BLE001 - never break the report
+            log.exception("could not add the craft check to the report")
         base["aggregate"] = aggregate(base["reviews"])
         base["try_next"] = self.try_next(base)
         from . import approval_trust  # noqa: PLC0415 - H14: chapters approved without (all) checks
         base["unchecked"] = [{k: e.get(k) for k in ("label", "chapter_id", "how", "why", "notes", "line", "at")}
                              for e in approval_trust.entries(self.store, pid, branch)]
+        # ⚖️ which records the run approved by its own decision rather than the AI reviewers, and why (run_decides.py)
+        base["run_decided"] = [e for e in base["unchecked"] if e.get("how") == "run_decided"]
         base["warnings"] = notes + self._warnings(base)
         base["trend"] = self.trend(principal, pid, base)  # 📈 against the author's earlier books
         base["updated_at"] = _now()
@@ -1576,6 +1587,9 @@ def render_markdown(rep: dict) -> str:
     if (rep.get("story_guards") or {}).get("lines"):  # 🧭🤫 scope and who knows what
         from . import story_guards  # noqa: PLC0415
         L += story_guards.report_md(rep["story_guards"])
+    if (rep.get("craft") or {}).get("line"):  # 🔢🔧 counts and technical details
+        from . import craft_check  # noqa: PLC0415
+        L += craft_check.report_md(rep["craft"])
     ck = rep.get("checks") or {}
     cc = ck.get("chapter_checks") or {}
     if cc.get("chapters") or ck.get("stretch") or ck.get("checkpoints"):

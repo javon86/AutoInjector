@@ -2,7 +2,7 @@
  "section": "D",
  "name": "Optional",
  "slug": "optional",
- "generated_at": "2026-11-29T19:36:25Z",
+ "generated_at": "2026-11-30T10:18:38Z",
  "legend": {
   "✅": "HANDLED",
   "🟡": "SAFE STOP",
@@ -35,8 +35,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 7,
-   "ai_calls": 253,
-   "seconds": 6.46,
+   "ai_calls": 271,
+   "seconds": 5.71,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -60,6 +60,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -80,7 +81,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:25Z"
+   "ran_at": "2026-11-30T10:18:38Z"
   },
   {
    "id": "D-11-b",
@@ -99,8 +100,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 3,
-   "ai_calls": 97,
-   "seconds": 2.21,
+   "ai_calls": 103,
+   "seconds": 2.22,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -124,6 +125,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -136,7 +138,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:25Z"
+   "ran_at": "2026-11-30T10:18:38Z"
   },
   {
    "id": "D-11-c",
@@ -155,8 +157,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 2418,
-   "ai_calls": 2588,
-   "seconds": 29.35,
+   "ai_calls": 2600,
+   "seconds": 28.81,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -179,6 +181,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -201,7 +204,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:25Z"
+   "ran_at": "2026-11-30T10:18:38Z"
   },
   {
    "id": "D-11-d",
@@ -222,8 +225,8 @@
     "Sent through an in-process AutoInjector bridge, so the real adapter reads the bad text."
    ],
    "faults_fired": 810,
-   "ai_calls": 1074,
-   "seconds": 17.52,
+   "ai_calls": 1092,
+   "seconds": 14.32,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -246,6 +249,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -258,7 +262,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:25Z"
+   "ran_at": "2026-11-30T10:18:38Z"
   },
   {
    "id": "D-11-e",
@@ -277,8 +281,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 285,
-   "ai_calls": 461,
-   "seconds": 9.37,
+   "ai_calls": 473,
+   "seconds": 7.55,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -301,6 +305,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -313,7 +318,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:25Z"
+   "ran_at": "2026-11-30T10:18:38Z"
   },
   {
    "id": "D-11-f",
@@ -332,8 +337,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 60,
-   "ai_calls": 136,
-   "seconds": 1.99,
+   "ai_calls": 142,
+   "seconds": 1.67,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -356,6 +361,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -368,7 +374,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:25Z"
+   "ran_at": "2026-11-30T10:18:38Z"
   },
   {
    "id": "D-11-g",
@@ -387,8 +393,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 0,
-   "ai_calls": 182,
-   "seconds": 4.19,
+   "ai_calls": 194,
+   "seconds": 3.35,
    "likely": "",
    "log_errors": 2,
    "log_tracebacks": 2,
@@ -411,6 +417,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -431,7 +438,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:25Z"
+   "ran_at": "2026-11-30T10:18:38Z"
   },
   {
    "id": "D-11-h",
@@ -450,8 +457,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 95,
-   "seconds": 2.41,
+   "ai_calls": 101,
+   "seconds": 2.09,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -474,6 +481,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -486,7 +494,7 @@
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:25Z"
+   "ran_at": "2026-11-30T10:18:38Z"
   },
   {
    "id": "D-11-i",
@@ -505,8 +513,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 94,
-   "seconds": 5.47,
+   "ai_calls": 100,
+   "seconds": 4.5,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -529,6 +537,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -541,7 +550,7 @@
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:25Z"
+   "ran_at": "2026-11-30T10:18:38Z"
   },
   {
    "id": "D-11-j",
@@ -560,8 +569,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 18,
-   "ai_calls": 106,
-   "seconds": 4.5,
+   "ai_calls": 112,
+   "seconds": 3.29,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -584,6 +593,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -604,7 +614,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:25Z"
+   "ran_at": "2026-11-30T10:18:38Z"
   },
   {
    "id": "D-11-k",
@@ -623,8 +633,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 0,
-   "ai_calls": 96,
-   "seconds": 2.78,
+   "ai_calls": 102,
+   "seconds": 2.22,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -647,6 +657,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -659,7 +670,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:25Z"
+   "ran_at": "2026-11-30T10:18:38Z"
   },
   {
    "id": "D-11-l",
@@ -678,8 +689,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 26,
-   "ai_calls": 208,
-   "seconds": 6.78,
+   "ai_calls": 220,
+   "seconds": 5.14,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -702,6 +713,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -724,7 +736,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:25Z"
+   "ran_at": "2026-11-30T10:18:38Z"
   },
   {
    "id": "D-11-m",
@@ -733,7 +745,7 @@
    "stress": "m",
    "title": "a huge Book Bible: 120 extra places and 60 extra items before the step, and every answer field a 2 MB string",
    "result": "✅",
-   "happened": "180 extra records + 2 MB answers: The book finished with nothing lost. Bible step: “256 sections filled, 1225 still empty (2: the AI had nothing to add yet; 1223: left for later: this step asks at most 100 AI calls); the AI left 5 fields empty”; 100 bible call(s), 3 faulted; 0 BIBLE_FILL_LATER note(s). 100 bible calls; longest stored field 600 characters; 17 s in all.",
+   "happened": "180 extra records + 2 MB answers: The book finished with nothing lost. Bible step: “256 sections filled, 1225 still empty (2: the AI had nothing to add yet; 1223: left for later: this step asks at most 100 AI calls); the AI left 5 fields empty”; 100 bible call(s), 3 faulted; 0 BIBLE_FILL_LATER note(s). 100 bible calls; longest stored field 600 characters; 15 s in all.",
    "status": "done",
    "final_status": "done",
    "problem_code": "",
@@ -743,8 +755,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 3,
-   "ai_calls": 176,
-   "seconds": 17.29,
+   "ai_calls": 182,
+   "seconds": 14.52,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -768,6 +780,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -788,7 +801,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:25Z"
+   "ran_at": "2026-11-30T10:18:38Z"
   },
   {
    "id": "D-11-n",
@@ -807,8 +820,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 0,
-   "ai_calls": 62,
-   "seconds": 1.52,
+   "ai_calls": 64,
+   "seconds": 1.31,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -827,6 +840,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "REPEATS_TO_TRIM",
     "HUMAN_PASS",
     "OPENING_SKIPPED",
@@ -840,7 +854,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:25Z"
+   "ran_at": "2026-11-30T10:18:38Z"
   },
   {
    "id": "D-11-o",
@@ -859,8 +873,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 17,
-   "ai_calls": 93,
-   "seconds": 2.9,
+   "ai_calls": 99,
+   "seconds": 2.42,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -882,6 +896,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -902,7 +917,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:25Z"
+   "ran_at": "2026-11-30T10:18:38Z"
   },
   {
    "id": "D-11-p",
@@ -921,8 +936,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 93,
-   "seconds": 2.73,
+   "ai_calls": 99,
+   "seconds": 2.04,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -945,6 +960,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -957,7 +973,7 @@
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:25Z"
+   "ran_at": "2026-11-30T10:18:38Z"
   },
   {
    "id": "D-11-q",
@@ -976,8 +992,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 93,
-   "seconds": 2.42,
+   "ai_calls": 99,
+   "seconds": 1.81,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1000,6 +1016,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -1012,7 +1029,7 @@
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:25Z"
+   "ran_at": "2026-11-30T10:18:38Z"
   },
   {
    "id": "D-11-r",
@@ -1031,8 +1048,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 2,
-   "ai_calls": 96,
-   "seconds": 2.9,
+   "ai_calls": 102,
+   "seconds": 2.22,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1056,6 +1073,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -1076,7 +1094,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:25Z"
+   "ran_at": "2026-11-30T10:18:38Z"
   },
   {
    "id": "D-11-s",
@@ -1085,7 +1103,7 @@
    "stress": "s",
    "title": "two fills of the same book at once: the author presses 📖 “Fill in the whole Book Bible” while the run's step is filling",
    "result": "✅",
-   "happened": "📖 button pressed as the step starts: The book finished with nothing lost. Bible step: “6 sections filled, 1 still empty (1: the AI had nothing to add yet); the AI left 272 fields empty”; 32 bible call(s), 0 faulted; 0 BIBLE_FILL_LATER note(s). The 📖 job ended “done”: 34 sections filled, 1 still empty (1: the AI had nothing to add yet); the AI left 39 fields empty. The new details wait for your OK: ✔ approve or ✏ edit them on their pages. Character fields by status: {'supplied': 74, 'proposed': 163, 'approved': 59}.",
+   "happened": "📖 button pressed as the step starts: The book finished with nothing lost. Bible step: “10 sections filled, 0 still empty; the AI left 242 fields empty”; 32 bible call(s), 0 faulted; 0 BIBLE_FILL_LATER note(s). The 📖 job ended “done”: 34 sections filled, 0 still empty; the AI left 69 fields empty. The new details wait for your OK: ✔ approve or ✏ edit them on their pages. Character fields by status: {'supplied': 70, 'approved': 83, 'proposed': 143}.",
    "status": "done",
    "final_status": "done",
    "problem_code": "",
@@ -1095,8 +1113,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 0,
-   "ai_calls": 108,
-   "seconds": 2.63,
+   "ai_calls": 114,
+   "seconds": 2.28,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1112,13 +1130,13 @@
     "TRADE_CARD_MADE",
     "PROTAGONIST_OK",
     "FIRST_PAGE_PICKED",
-    "INSTRUCTIONS_CUT",
     "ONE_REVIEWER",
     "PLANNED_UNRESOLVED",
     "PLANNED_MISSING",
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -1131,7 +1149,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:25Z"
+   "ran_at": "2026-11-30T10:18:38Z"
   },
   {
    "id": "D-11-t",
@@ -1150,8 +1168,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 35,
-   "ai_calls": 123,
-   "seconds": 4.74,
+   "ai_calls": 129,
+   "seconds": 4.76,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1174,6 +1192,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -1186,7 +1205,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:36:25Z"
+   "ran_at": "2026-11-30T10:18:38Z"
   }
  ]
 }

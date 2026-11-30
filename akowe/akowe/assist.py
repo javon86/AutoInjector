@@ -45,7 +45,7 @@ from . import CONTRACT_VERSION, __version__, ai_activity
 from . import plan_rules as pr
 from . import characters as chars_mod
 from . import providers as providers_mod
-from . import slot_down, stop_words, story_roles
+from . import prompt_budget, slot_down, stop_words, story_roles
 from .canonical import json_pointer
 from .errors import AkoweError
 from .jobs import RetryPolicy, slot_word, wait_and_retry
@@ -658,11 +658,27 @@ class AssistService:
                  protected: list) -> dict:
         """One AI answer for a job; busy/unreachable answers wait and retry (S10) when retry is on. The ⚡ AI activity
         strip shows it under what the caller said it is doing, else under the job's plain words (#116)."""
+        original = context
+        fit = prompt_budget.fit(getattr(job, "kind", None), task, schema, context, protected) if prompt_budget.enabled(job) else None
+        if fit is not None and fit.step is not None:  # 📏 a checker / optional step: its own size budget
+            prompt_budget.log_size(fit, op_for_roles)
+            context, protected = fit.context, fit.protected
+        else:
+            fit = None
         with ai_activity.doing_if_unsaid(ai_activity.job_words(job.kind, op_for_roles if job.kind == "assist"
                                                                else job.op_id),
                                          book_id=job.project_id, branch_id=job.branch_id):
-            return self._call_ai_retrying(job, op_for_roles=op_for_roles, task=task, schema=schema, context=context,
-                                          protected=protected)
+            try:
+                return self._call_ai_retrying(job, op_for_roles=op_for_roles, task=task, schema=schema,
+                                              context=context, protected=protected)
+            except AkoweError as exc:
+                # 📏 a refusal / short error on a very long prompt: asked once more with a tighter budget
+                again = prompt_budget.smaller(fit, exc, task, schema, original) if fit is not None else None
+                if again is None:
+                    raise
+                prompt_budget.log_size(again, op_for_roles, why=f"retry_after={exc.code}")
+                return self._call_ai_retrying(job, op_for_roles=op_for_roles, task=task, schema=schema,
+                                              context=again.context, protected=again.protected)
 
     def _call_ai_retrying(self, job: Job, *, op_for_roles: str, task: str, schema: dict, context: dict,
                           protected: list) -> dict:
@@ -718,10 +734,16 @@ class AssistService:
                 ctx.others_can_answer = self._other_ai(job, prov, op_for_roles, needed, failed + [slot["slot_id"]],
                                                        strict=True) if not job.slot_pref else \
                     self._other_ai(job, prov, op_for_roles, needed, [slot["slot_id"]])
+                # 📏 a checker / optional step another AI could take: a deadline that fits it (≈ 4½–6 min)
+                quick = prompt_budget.deadline_s(prompt_budget.prompt_chars(task, schema, context, protected)) \
+                    if ctx.others_can_answer and prompt_budget.quick(getattr(job, "kind", None)) and prompt_budget.enabled(job) else None
+                if quick:
+                    ctx.request["deadline"] = _iso(_now() + timedelta(seconds=quick))
                 try:
-                    data, resource = prov.generate(ctx, task=task, output_schema=schema, context=context,
-                                                   capability="text", protected_facts=protected,
-                                                   slot_id=slot["slot_id"])
+                    with prompt_budget.quick_call(quick):
+                        data, resource = prov.generate(ctx, task=task, output_schema=schema, context=context,
+                                                       capability="text", protected_facts=protected,
+                                                       slot_id=slot["slot_id"])
                 except AkoweError as exc:
                     s = next(x for x in prov.slots() if x["slot_id"] == slot["slot_id"])
                     if exc.code == "CAPABILITY_UNAVAILABLE" and s["active_jobs"] >= s["max_concurrent"]:

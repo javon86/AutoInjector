@@ -190,7 +190,8 @@ function annotate(result, ctx) {
 // → { known, code, exitCode, hex, message, fix, actions:[{id,label}], line }
 //   code: ACCESS_VIOLATION | STACK_BUFFER_OVERRUN | DLL_NOT_FOUND | DLL_INIT_FAILED |
 //         ILLEGAL_INSTRUCTION | NO_MEMORY | CLOSED | WRONG_BUILD | DRIVER_OLD |
-//         OOM | MISSING_MODULE | PORT_IN_USE | PYTHON_ERROR | EXITED
+//         OOM | MISSING_MODULE | PORT_IN_USE | ARGS_REJECTED | PYTHON_ERROR | EXITED
+//   ARGS_REJECTED: exit code 2 with Python argparse's "prog: error: …" line (a start option it doesn't accept)
 const START_CPU_ACTION = { id: 'sd-start-cpu', label: 'Start on the processor (slow, but works on any PC)' };
 const OTHER_BUILD_ACTION = { id: 'sd-other-build', label: 'Use the other ComfyUI build' };
 const OPEN_LOG_ACTION = { id: 'sd-open-log', label: 'Open the log' };
@@ -230,13 +231,19 @@ const TAIL_RULES = [
   { code: 'PORT_IN_USE', re: /address already in use|WinError 10048|Errno 98|only one usage of each socket address/i },
   { code: 'MISSING_MODULE', re: /ModuleNotFoundError|No module named/i },
 ];
+let _g = null;
+function _guard() { if (!_g) _g = require('./sd-launch-guard'); return _g; }
 function explainExit(code, ctx = {}) {
   try { return _explainExit(code, ctx || {}); }
   catch { return { known: false, code: 'EXITED', exitCode: code, hex: hexOf(code), message: 'It stopped unexpectedly.', fix: '', actions: [OPEN_LOG_ACTION], line: '' }; }
 }
 // The line of a crash's output worth showing: the Python exception, else the last real line.
 function importantLine(tail) {
-  const lines = String(tail || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean)
+  const all = String(tail || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  // argparse: "usage: main.py [-h] [--listen …] …" then "main.py: error: unrecognized arguments: --x" — the error line, not the usage.
+  const argErr = [...all].reverse().find((l) => /(?:^|\s)\S+: error: \S/.test(l));
+  if (argErr && all.some((l) => /^usage: /i.test(l) || /^\[--/.test(l) || / \[--[A-Za-z]/.test(l))) return argErr.slice(0, 220);
+  const lines = all
     .filter((l) => !/Traceback \(most recent call last\)/.test(l) && !/^File "/.test(l) && !/^\^+$/.test(l) && !/^\[AutoInjector\]/.test(l));
   const exc = [...lines].reverse().find((l) => /\b\w*(Error|Exception)\b\s*:|^Error\b|\bfailed\b/i.test(l));
   return String(exc || lines[lines.length - 1] || '').slice(0, 220);
@@ -251,6 +258,14 @@ function _explainExit(exitCode, ctx) {
   const app = ctx.label || 'Stable Diffusion';
   const said = line ? ` It last said: “${line}”.` : '';
   const out = (code, message, fix, gpuRelated) => ({ known: true, code, exitCode: exitCode == null ? null : exitCode, hex, message, fix, actions: _actions(ctx, gpuRelated), line });
+  // A start option it does not accept (argparse exits with 2): say which one, plainly.
+  if (u === 2 && tail) {
+    const rej = _guard().parseArgparseError(tail);
+    if (rej) {
+      const w = _guard().rejectedMessage(app, rej, { source: ctx.source });
+      return { known: true, code: 'ARGS_REJECTED', exitCode, hex, message: `${w.message} It said: “${rej.line.slice(0, 220)}”.`, fix: w.fix, actions: [OPEN_LOG_ACTION], line: rej.line.slice(0, 220), rejected: rej };
+    }
+  }
   const rule = tail ? TAIL_RULES.find((r) => r.re.test(tail)) : null;
   // A Windows crash code says more than a stray line, except for the "wrong build" family.
   if (rule && (!nt || rule.code === 'WRONG_BUILD' || rule.code === 'DRIVER_OLD')) {
