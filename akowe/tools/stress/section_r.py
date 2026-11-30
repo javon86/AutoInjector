@@ -67,6 +67,10 @@ SEC.part("8", "the editor reads a version that is not the final one", "After the
 SEC.part("9", "planned details missing from the page at the end", "The planned-to-page check keeps finding the "
          "same planned details missing and the rewrites do not add them: what does the finished book / the author "
          "get?")
+SEC.part("13", "book craft: the “Scionwood” book (2026-11-29)", "A running count that does not add up across "
+         "chapters, food eaten after it was lost, chapters over their share that the cut pass did not tighten (one "
+         "“cuts not kept”, one never cut because the author approved it), a payoff overdue at the end, a trade "
+         "detail that is not how the job is done: what reaches the finished book, and what is the author told?")
 SEC.part("10", "out of the box: more from the log", "The writer's AI pane broken for hours, the bridge reporting the "
          "stalled AI, ChatGPT failing every kind for the whole night with the author pressing Try again, and the "
          "clean-run score.")
@@ -1058,6 +1062,256 @@ def r7_c(h: Harness) -> Outcome:
         o.risks.append("every cut was refused because its quote differs from the chapter only in typography (’ vs "
                        "'): the book stays over its target with 0 cuts kept — the log's “0 cuts in all 3 chapters”")
     o.notes.append("Cut pass per chapter: " + json.dumps(rows, ensure_ascii=False)[:600])
+    return grade(h, o, res, others_worked=False)
+
+
+# ================================================================================================ part 13
+SUM13 = ("Of the sixteen cuttings she had carried up the hill, eight were lost to the frost, five burned in the shed, "
+         "and two are left in the window.")
+LOST13 = "The oats were swept away when the cart went into the river at the ford."
+EATEN13 = "That night she cooked the oats into a thin porridge for the children."
+CRANK13 = "She wound the great lens round with a brass crank until her arms ached."
+
+
+def _ch13(n: int, extra: str) -> str:
+    return gen_chapter(n, 300) + "\n\n" + extra + "\n\n" + gen_chapter(n + 10, 120)
+
+
+def _craft_rows(h: Harness) -> dict:
+    raw = h.raw() or {}
+    from akowe import craft_check  # noqa: PLC0415
+    return craft_check.report_info(h.app.store, raw.get("project_id"), raw.get("branch_id") or "main") or {}
+
+
+def _texts(h: Harness) -> dict:
+    raw = h.raw()
+    bp = h.app.autobook.bp(raw)
+    outline = bp.outline()
+    out = {}
+    for ch in bp.outline_chapters(outline):
+        _c, latest, appr = bp.chapter_prose(outline, ch["chapter_id"])
+        out[ch["chapter_id"]] = str(((appr or latest or {}).get("data") or {}).get("text") or "")
+    return out
+
+
+def _confirm13(ctx):
+    out = []
+    for ex in ctx.get("excerpts") or []:
+        if SUM13 in ex:
+            out.append({"kind": "count", "quote": SUM13, "problem": "16 cuttings are not 8 lost + 5 burned + 2 left",
+                        "fix": "three are left"})
+        if EATEN13 in ex:
+            out.append({"kind": "count", "quote": EATEN13, "problem": "the oats were lost at the ford in chapter 2",
+                        "fix": "she cooks the last of the barley instead"})
+        if CRANK13 in ex:
+            out.append({"kind": "realism", "quote": CRANK13, "problem": "the lens is turned by clockwork, not a "
+                        "crank", "fix": "she winds the clockwork that turns the lens"})
+    return {"craft_problems": out}
+
+
+@SEC.stress("13", "a", "a running count that does not add up (16 ≠ 8 + 5 + 2) and oats eaten after they were lost",
+            likely=LIKELY, time_limit=240)
+def r13_a(h: Harness) -> Outcome:
+    h.make_app()
+    h.chaos.chapter_texts = {"ch2": _ch13(2, SUM13 + " " + LOST13), "ch3": _ch13(3, EATEN13)}
+    h.chaos.craft_check_script = [_confirm13] * 6
+    h.chaos.craft_fixes = {"two are left": "three are left", "the oats": "the last of the barley"}
+    res = finished(h)
+    o = h.outcome()
+    info = _craft_rows(h)
+    tx = _texts(h) if res["final"].get("status") == "done" else {}
+    still = [w for w, c in (("16 ≠ 8 + 5 + 2", "two are left" in tx.get("ch2", "")),
+                            ("the lost oats eaten", "cooked the oats" in tx.get("ch3", ""))) if c]
+    briefs = [((c.get("writing_brief") or (c.get("request_payload") or {}).get("writing_brief")) or {})
+              for _s, c in h.chaos.prompts.get("C02") or []]
+    told = any(b.get("running_tallies") for b in briefs)
+    o.happened = (f"Craft check: {(info.get('counts') or {}).get('fixed', 0)} problem(s) fixed, "
+                  f"{(info.get('counts') or {}).get('listed', 0)} listed; in the finished book: "
+                  + (", ".join(still) if still else "both put right") + "; chapter 3's writer "
+                  + ("got" if told else "did NOT get") + " the running tallies.")
+    if still:
+        o.risks.append(f"still in the finished book: {', '.join(still)}")
+    if not told:
+        o.risks.append("the later chapter's writer was not told the running tallies")
+    return grade(h, o, res, others_worked=False)
+
+
+@SEC.stress("13", "b", "the counts check times out on every call", likely=UNLIKELY, time_limit=240)
+def r13_b(h: Harness) -> Outcome:
+    h.make_app()
+    h.chaos.chapter_texts = {"ch2": _ch13(2, SUM13 + " " + LOST13), "ch3": _ch13(3, EATEN13)}
+    h.chaos.add(Rule(timeout(), kinds="craft_check"))
+    res = finished(h)
+    o = h.outcome()
+    info = _craft_rows(h)
+    possible = (info.get("counts") or {}).get("possible", 0)
+    o.happened = ("Every check timed out; the book " + ("finished" if res["final"].get("status") == "done" else
+                  "did NOT finish") + f", {possible} possible problem(s) from Akọwe's own reading listed for the "
+                  "author in the book report.")
+    if not possible:
+        o.risks.append("the problems Akọwe's own reading found were not listed for the author")
+    return grade(h, o, res, others_worked=False)
+
+
+def _sweep_info(h: Harness) -> dict:
+    return ((h.raw() or {}).get("cut_sweep") or {}).get("info") or {}
+
+
+@SEC.stress("13", "c", "every chapter over its share; the chapter rounds find nothing usable to cut", likely=LIKELY,
+            time_limit=300)
+def r13_c(h: Harness) -> Outcome:
+    h.make_app()
+    h.chaos.chapter_texts = {f"ch{n}": gen_chapter(n, 1700) for n in (1, 2, 3)}
+    cuts = [lambda ctx: _cuts_for(types.SimpleNamespace(ctx=ctx))] * 6   # the length check's editor: valid cuts
+    h.chaos.cut_script = [{"cuts": [], "fat_percent": 0}] * 3 + cuts
+    res = finished(h)
+    o = h.outcome()
+    sw = _sweep_info(h)
+    rows = list((sw.get("rows") or {}).values())
+    kept = [r for r in rows if r.get("kept")]
+    ws = {}
+    try:
+        ws = h.app.autobook.bp(h.raw()).word_stats()
+    except Exception:  # noqa: BLE001
+        pass
+    tot, tgt = ws.get("words") or 0, ws.get("target_words") or 0
+    o.happened = (f"Length check before the book was put together: {len(rows)} chapter(s) over their share, "
+                  f"{sum(1 for r in rows if r.get('status') == 'done')} got a cut round, {len(kept)} kept cuts; the "
+                  f"book is {tot} words of a {tgt}-word target ({round(100 * tot / tgt) if tgt else '?'} %).")
+    if len(kept) < 3:
+        o.risks.append(f"{3 - len(kept)} chapter(s) over their share were never tightened")
+    return grade(h, o, res, others_worked=False)
+
+
+@SEC.stress("13", "d", "the reviewer does not pass the shorter chapter (“cuts not kept”)", likely=LIKELY,
+            time_limit=300)
+def r13_d(h: Harness) -> Outcome:
+    h.make_app()
+    h.chaos.chapter_texts = {f"ch{n}": gen_chapter(n, 1700) for n in (1, 2, 3)}
+    h.chaos.add(Rule(replace(_cuts_for), kinds="cuts"))
+    seen = {"n": 0}
+
+    def verdict(ctx):  # every chapter's first cut version: REVISE (the log's chapter 1 "cuts not kept")
+        if ctx.get("revision") and seen["n"] < 3:
+            seen["n"] += 1
+            return "REVISE"
+        return "APPROVE"
+    h.chaos.verdicts = [verdict] * 600
+    res = finished(h)
+    o = h.outcome()
+    rows = _cut_rows(h)
+    cuts = h.app.store.get_setting(f"cut_pass:{h.raw().get('project_id')}:main") or {}
+    smaller = [c for c, e in cuts.items() if isinstance(e, dict) and "kept_smaller" in
+               (e.get("outcome"), (e.get("earlier") or {}).get("outcome"))]
+    said = [e for e in (h.raw().get("events") or []) if e.get("code") == "CUT_PASS_KEPT" and e.get("tries") == 2]
+    o.happened = (f"The reviewer said REVISE to {seen['n']} cut version(s); the smaller, safer set was kept in "
+                  f"{len(smaller)} chapter(s)" + ("; the run said why the full set was not kept" if said else "")
+                  + ". Per chapter: " + json.dumps(rows, ensure_ascii=False)[:300])
+    if not smaller:
+        o.risks.append("one REVISE of the shorter text still threw every cut away")
+    return grade(h, o, res, others_worked=False)
+
+
+@SEC.stress("13", "e", "a chapter the author approved while its review waited (never cut in its own round)",
+            likely=LIKELY, time_limit=300)
+def r13_e(h: Harness) -> Outcome:
+    h.make_app()
+    h.chaos.chapter_texts = {f"ch{n}": gen_chapter(n, 1700) for n in (1, 2, 3)}
+    h.chaos.add(Rule(replace(_cuts_for), kinds="cuts"))
+    first3 = re.split(r"(?<=[.!?])\s+", h.chaos.chapter_texts["ch3"].split("\n\n")[0])[0]
+    state = {"approved": False}
+
+    def verdict(ctx):  # chapter 3 never passes its review: the author approves it anyway (the log: ~4 h later)
+        if not state["approved"] and first3 in json.dumps(ctx.get("draft") or {}, ensure_ascii=False):
+            return "REVISE"
+        return "APPROVE"
+    h.chaos.verdicts = [verdict] * 600
+    h.start(dict(SOLO_BODY))
+    stops = []
+    for _ in range(6):
+        if not h.wait():
+            break
+        h.settle()
+        r = h.raw()
+        if r.get("status") != "paused":
+            break
+        prob = r.get("problem") or {}
+        stops.append(str(prob.get("code")))
+        state["approved"] = True
+        try:
+            h.app.autobook.decide("author", h.run_id, {"action": "approve_anyway", "author_confirms": True})
+        except AkoweError:
+            h.app.autobook.resume("author", h.run_id)
+    res = {"status": (h.raw() or {}).get("status"), "stops": stops, "first": {}, "hang": False, "final": h.run()}
+    o = h.outcome()
+    sw = _sweep_info(h)
+    row3 = (sw.get("rows") or {}).get("ch3") or {}
+    o.happened = (f"Chapter 3 approved by the author after {len(stops)} stop(s) ({', '.join(stops) or 'none'}); the "
+                  f"length check before the book was put together: chapter 3 "
+                  + ("kept cuts" if row3.get("kept") else f"not cut ({row3.get('status') or 'no round'})") + ".")
+    if not row3.get("kept"):
+        o.risks.append("chapter 3, over its share and approved without the cut round, was never tightened")
+    o.notes.append("The stop itself (the author's decision) is what the log shows; agent rev's change may avoid it.")
+    o = grade(h, o, dict(res, stops=[]), others_worked=False)
+    return o
+
+
+PAYOFF13 = "the silver whistle summons the drowned sailors"
+
+
+@SEC.stress("13", "f", "a promise-ledger payoff still overdue at the last chapter", likely=LIKELY, time_limit=240)
+def r13_f(h: Harness) -> Outcome:
+    h.make_app()
+
+    def ledger(ctx):
+        n = len(ctx["chapters"])
+        return {"promises": [{"promise": "Mara keeps a silver whistle from the wreck", "plant": 1, "payoff": PAYOFF13,
+                              "payoff_from": n, "payoff_by": n}]}
+    h.chaos.ledger_script = [ledger]
+    h.chaos.planned_fix = False
+    orig = {}
+    from akowe import payoff_fix  # noqa: PLC0415
+    orig["f"] = payoff_fix.run_pass
+
+    def run_pass(svc, run, st):  # the writer works it in at the end (its own chapter rounds did not)
+        h.chaos.planned_fix = True
+        return orig["f"](svc, run, st)
+    payoff_fix.run_pass = run_pass
+    try:
+        res = finished(h)
+    finally:
+        payoff_fix.run_pass = orig["f"]
+    o = h.outcome()
+    from akowe import promise_ledger  # noqa: PLC0415
+    raw = h.raw()
+    bp = h.app.autobook.bp(raw)
+    outline = bp.outline()
+    st = promise_ledger.status(h.app.store, raw["project_id"], "main", outline, len(bp.outline_chapters(outline)))
+    pf = ((raw.get("payoff_fix") or {}).get("info") or {})
+    o.happened = (f"{pf.get('line') or 'Nothing was owed before the book was put together'}. The ledger now says: "
+                  + ", ".join(r["status"] for r in st) + ".")
+    if any(r["status"] == "overdue" for r in st):
+        o.risks.append("a payoff is still overdue in the finished book")
+    return grade(h, o, res, others_worked=False)
+
+
+@SEC.stress("13", "g", "a trade detail on the page that the trade card lists as a mistake", likely=LIKELY,
+            time_limit=240)
+def r13_g(h: Harness) -> Outcome:
+    h.make_app()
+    h.chaos.chapter_texts = {"ch2": _ch13(2, CRANK13)}
+    h.chaos.craft_check_script = [_confirm13] * 6
+    h.chaos.craft_fixes = {"with a brass crank": "by its clockwork"}
+    res = finished(h)
+    o = h.outcome()
+    tx = _texts(h) if res["final"].get("status") == "done" else {}
+    ctxs = [c for _s, c in h.chaos.prompts.get("craft_check") or []]
+    carded = any(c.get("trade_card") for c in ctxs)
+    left = "brass crank" in tx.get("ch2", "")
+    o.happened = ("The check " + ("read the chapter against the trade card" if carded else "had NO trade card")
+                  + "; the mistake is " + ("still in the finished book" if left else "put right") + ".")
+    if left:
+        o.risks.append("a procedure the trade card lists as wrong is still in the finished book")
     return grade(h, o, res, others_worked=False)
 
 

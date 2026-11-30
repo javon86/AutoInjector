@@ -271,6 +271,11 @@ class PracticeAI:
         self.grid_script: list = []
         self.guard_script: list = []
         self.guard_fix = True
+        # 🔢🔧 the craft check (craft_check.py): scripted answers (dicts or callables(ctx)); default: nothing found.
+        # craft_fixes: the writer's fix of a confirmed problem ({quoted phrase: replacement}; default: none, so a fix
+        # changes nothing and the problem is listed)
+        self.craft_check_script: list = []
+        self.craft_fixes: dict = {}
         self.kind_pick = None                    # 📚 the kind of story the invent step picks (when asked), e.g. "quest"
         self.alongside_script: list = []         # ✍ Write alongside me: scripted answers (dicts or callables(ctx))
         # 🧑‍⚖️ the stand-in vote (stand_in.py): answers per slot ({slot: answer or [answers]}) or one per call (in
@@ -509,6 +514,12 @@ class PracticeAI:
             if scripted is not None:
                 return "grid", scripted(ctx) if callable(scripted) else copy.deepcopy(scripted)
             return "grid", {"who_knows": []}
+        if "craft_problems" in props and "excerpts" in ctx:  # 🔢🔧 counts and technical details (default: none)
+            with self.lock:
+                scripted = self.craft_check_script.pop(0) if self.craft_check_script else None
+            if scripted is not None:
+                return "craft_check", scripted(ctx) if callable(scripted) else copy.deepcopy(scripted)
+            return "craft_check", {"craft_problems": []}
         if "guard_checks" in props and "candidates" in ctx:  # 🧭🤫 confirm the possible scope / knowledge problems
             with self.lock:
                 scripted = self.guard_script.pop(0) if self.guard_script else None
@@ -631,6 +642,16 @@ class PracticeAI:
             return "guard_rewrite", {"replacements": [
                 {"finding_id": f["id"], "original": f["passage"], "replacement": GUARD_FIX(f["passage"])}
                 for f in ctx["findings"] if self.guard_fix and f.get("passage")]}
+        if "replacements" in props and ctx.get("findings") and all(
+                f.get("dimension") in ("running_counts", "technical_realism") for f in ctx["findings"]):  # 🔢🔧
+            out = []
+            for f in ctx["findings"]:
+                p = f.get("passage") or ""
+                ph = next((k for k in self.craft_fixes if k in p), None)
+                if ph:
+                    out.append({"finding_id": f["id"], "original": p,
+                                "replacement": p.replace(ph, self.craft_fixes[ph])})
+            return "craft_rewrite", {"replacements": out}
         if "replacements" in props and ctx.get("findings") and all(
                 f.get("dimension") == "planned_to_page" for f in ctx["findings"]):  # ✅ P11: work planned items in
             return "planned_rewrite", self._rewrite(ctx)

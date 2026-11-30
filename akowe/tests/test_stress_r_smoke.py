@@ -30,6 +30,14 @@ QUICK = {  # result ID -> the results it may have (✅ HANDLED / 🟡 SAFE STOP)
     "R-11-c": {core.HANDLED},  # small notes only: approved with the notes, no extra AI calls
     "R-11-d": {core.SAFE},     # the vote cannot decide: the author's stop, saying why
     "R-11-e": {core.SAFE},     # "Show me first": the author's stop, as chosen
+    # Q3 craft (the "Scionwood" book): counts, cuts, payoffs, technical realism
+    "R-13-a": {core.HANDLED},  # 16 ≠ 8 + 5 + 2 and lost oats eaten: confirmed, fixed, later writers told
+    "R-13-b": {core.HANDLED},  # the counts check times out: the book goes on, Akọwe's candidates listed
+    "R-13-c": {core.HANDLED},  # chapters over their share the chapter rounds did not cut: cut before assembly
+    "R-13-d": {core.HANDLED},  # the reviewer does not pass the shorter text: the smaller, safer set is kept
+    "R-13-e": {core.HANDLED},  # a chapter the author approved anyway still gets its cut round
+    "R-13-f": {core.HANDLED},  # an overdue payoff is worked into its chapter and checked again
+    "R-13-g": {core.HANDLED},  # a trade detail the trade card lists as wrong is put right
 }
 
 

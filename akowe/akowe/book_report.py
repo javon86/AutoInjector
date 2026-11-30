@@ -1137,6 +1137,15 @@ class ReportService:
                 base.pop("story_guards", None)
         except Exception:  # noqa: BLE001 - never break the report
             log.exception("could not add the story guards to the report")
+        try:  # 🔢🔧 counts that did not add up and technical claims, per chapter (craft_check.py)
+            from . import craft_check  # noqa: PLC0415
+            cr = craft_check.report_info(self.store, pid, branch)
+            if cr:
+                base["craft"] = cr
+            else:
+                base.pop("craft", None)
+        except Exception:  # noqa: BLE001 - never break the report
+            log.exception("could not add the craft check to the report")
         base["aggregate"] = aggregate(base["reviews"])
         base["try_next"] = self.try_next(base)
         from . import approval_trust  # noqa: PLC0415 - H14: chapters approved without (all) checks
@@ -1578,6 +1587,9 @@ def render_markdown(rep: dict) -> str:
     if (rep.get("story_guards") or {}).get("lines"):  # 🧭🤫 scope and who knows what
         from . import story_guards  # noqa: PLC0415
         L += story_guards.report_md(rep["story_guards"])
+    if (rep.get("craft") or {}).get("line"):  # 🔢🔧 counts and technical details
+        from . import craft_check  # noqa: PLC0415
+        L += craft_check.report_md(rep["craft"])
     ck = rep.get("checks") or {}
     cc = ck.get("chapter_checks") or {}
     if cc.get("chapters") or ck.get("stretch") or ck.get("checkpoints"):

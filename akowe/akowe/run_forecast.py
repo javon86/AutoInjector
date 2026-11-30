@@ -57,9 +57,15 @@ PREDICT_SHARE = 0.3           # 🔮 share of plans whose turns are too easy to 
 DOCTOR_REVISED_SHARE = 0.5    # ⚖ share of plans the story doctor revises (then first vs revised meet head to head)
 FIT_RETRY_SHARE = 0.3         # 📏 refused very long checker prompts asked once more, shorter, per run (estimate)
 DECIDE_SHARE = 0.1            # ⚖️ share of records the reviewers still do not approve after the fixes (an estimate)
+# 🔢🔧 craft_check.py: share of chapters with something to check (a count the book already counted, a candidate, the
+# trade on the page, a reviewer's realism note) and share with a confirmed problem (one fix + its review); 📜
+# payoff_fix.py: share of books with a payoff or planned detail still owed at the end (≤ 3 chapters: fix, review,
+# check again); ✂ cut_pass.sweep: share of chapters still over their share before assembly (editor + ≤ 2 reviews)
+CRAFT_SHARE, CRAFT_FIX_SHARE, PAYOFF_SHARE, SWEEP_SHARE = 0.6, 0.15, 0.4, 0.3
 FRESH_SHARE = 0.5             # 🔁 share of books where a repeated title word or name is renamed (one answer each)
 INSIDE_MEASURED = ("checkers", "writers_room", "human_pass", "first_page", "chapter_polish", "story_doctor",
                    "voice_contrast", "trade_card", "fresh_names", "voice_test", "subtext_check", "story_guards",
+                   "craft_checks",
                    "predictability_probe", "key_scene_versions", "key_scene_picks",
                    "pairwise", "fit_prompts", "review_decide")   # their answers are inside costs' measured steps
 OWN_STEP = {"beta": "beta", "bible": "bible", "improve": "improve", "opening": "opening", "reread": "reread"}   # option -> its own run step (measured when made)
@@ -112,6 +118,8 @@ def options_of(app, body: dict | None) -> dict:
             "trade_card": b.get("trade_card") is not False, "fresh_names": b.get("fresh_names") is not False,
             "voice_test": b.get("voice_test") is not False, "subtext_check": b.get("subtext_check") is not False,
             "scope_guard": b.get("scope_guard") is not False, "knowledge_grid": b.get("knowledge_grid") is not False,
+            "tally_check": b.get("tally_check") is not False, "realism_check": b.get("realism_check") is not False,
+            "payoff_fix": b.get("payoff_fix") is not False, "cut_pass": b.get("cut_pass") is not False,
             "predictability_probe": b.get("predictability_probe") is not False,
             "key_scene_versions": b.get("key_scene_versions") is not False, "pairwise": b.get("pairwise") is not False,
             "doctor_rounds": b.get("doctor_rounds") if isinstance(b.get("doctor_rounds"), int)
@@ -222,6 +230,7 @@ def option_calls(opts: dict, n: int, ais: int) -> dict:
     out["story_guards"] = {"calls": ((1 if kg else 0) + (GUARD_SHARE + 2 * GUARD_FIX_SHARE) * n) if (sg or kg) else 0,
                            "to": "all", "label": "🧭 Scope guard and 🤫 who knows what (checked after each chapter; "
                                                  "fixed once when needed)"}
+    out["craft_checks"] = craft_calls(opts, n)
     # 🔮 the predictability probe (predictability.py): one probe answer; a plan whose turns are too easy to guess
     # (counted as its expected share) gets one revision (1 fix + its review), a second probe and the head-to-head pick
     judges = min(2, ais - 1) if ais > 1 else 0
@@ -275,6 +284,23 @@ def option_calls(opts: dict, n: int, ais: int) -> dict:
     return out
 
 
+def craft_calls(opts: dict, n: int) -> dict:
+    """🔢🔧 the counts / technical-details check after each chapter, 📜 the payoffs still owed and ✂ the length check
+    before the book is put together — counted as expected shares (each part has its own off switch)."""
+    from . import payoff_fix  # noqa: PLC0415
+    tc, rc = opts.get("tally_check", True), opts.get("realism_check", True)
+    calls = (CRAFT_SHARE + 2 * CRAFT_FIX_SHARE) * n if (tc or rc) else 0
+    if opts.get("payoff_fix", True):
+        calls += PAYOFF_SHARE * min(n, payoff_fix.MAX_CHAPTERS) * 3
+    if opts.get("cut_pass", True):
+        calls += SWEEP_SHARE * n * 3
+    # the checks, the length check's editor and the reviews go to an AI that did not write the chapter
+    return {"calls": round(calls, 1), "to": "others",
+            "label": "🔢 Counts that add up and 🔧 technical details checked after each chapter; 📜 payoffs still "
+                     "owed and ✂ chapters over their length fixed once before the book is put together (only when "
+                     "needed)"}
+
+
 # ====================================================================== calibration from this computer's runs
 def _measured_runs(app) -> list[dict]:
     try:
@@ -313,6 +339,8 @@ def _run_opts(j: dict) -> dict:
             # measured chapters already)
             "voice_test": s.get("voice_test") is not False, "subtext_check": s.get("subtext_check") is not False,
             "scope_guard": s.get("scope_guard") is True, "knowledge_grid": s.get("knowledge_grid") is True,
+            "tally_check": s.get("tally_check") is True, "realism_check": s.get("realism_check") is True,
+            "payoff_fix": s.get("payoff_fix") is True, "cut_pass": s.get("cut_pass") is not False,
             "predictability_probe": s.get("predictability_probe") is True,
             "key_scene_versions": s.get("key_scene_versions") is True, "pairwise": s.get("pairwise") is True,
             "doctor_rounds": s.get("doctor_rounds") or 2}

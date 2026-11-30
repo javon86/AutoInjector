@@ -142,7 +142,8 @@ def _measured_job(app, per_call_s=12.0, checkers="one", chapters=3, calls=40):
 
 
 def test_calibrated_from_this_pcs_runs(app):
-    new = {"predictability_probe": False, "key_scene_versions": False, "pairwise": False}  # 🔮 🎭 ⚖ not measured here
+    new = {"predictability_probe": False, "key_scene_versions": False, "pairwise": False,  # 🔮 🎭 ⚖ not measured here
+           "tally_check": False, "realism_check": False, "payoff_fix": False}  # 🔢 🔧 📜 (Q3) neither
     first = est(app, length="short_story", chapters=3, **new)
     _measured_job(app, per_call_s=12.0, checkers="one")
     e = est(app, length="short_story", chapters=3, checkers="one", **new)
