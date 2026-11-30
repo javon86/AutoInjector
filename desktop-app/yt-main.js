@@ -151,7 +151,7 @@ function installYouTube(h) {
     if (full) {
       Object.assign(out, {
         script: ep.script, meta: ep.meta, checks: ep.checks || null, steps: ep.steps || {}, upload_warnings: ep.upload_warnings || [],
-        files: f, dir: ep.dir,
+        files: f, dir: ep.dir, format: ep.format || null, derived_from: ep.derived_from || null, shorts_cut: ep.shorts_cut || null, // ✂ (yt-shorts.js)
         urls: { video: fileUrl(f.video, v), thumbnail: fileUrl(f.thumbnail, v), thumbnails: (f.thumbnails || []).map((p) => fileUrl(p, v)), visuals: (f.visuals || []).map((p) => fileUrl(p, v)), voice: (f.voice || []).map((p) => fileUrl(p, v)) },
       });
     }
@@ -278,6 +278,10 @@ function installYouTube(h) {
     try { h.broadcast('yt', { type: 'connect', connected: false }); } catch (_) {}
     return r;
   }));
+
+  // ✂ Shorts from long videos · 🎨 brand kit · 🧑 recurring host · 💬 key-moment cards: yt:shorts / yt:brand / yt:host / yt:cards
+  const extras = tryRequire('./yt-media-extras');
+  if (extras) extras.installMediaExtras({ ipcMain, store, pipeline, ai, media, mediaDeps: () => (typeof h.mediaDeps === 'function' ? h.mediaDeps() : {}), log, broadcast: h.broadcast, safe });
 
   if (process.env.AUTOINJECTOR_YT_SCHEDULER !== '0') {
     scheduler.start();

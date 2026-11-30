@@ -18,7 +18,8 @@ let passed = 0, failed = 0;
 function assert(c, m) { if (c) { passed++; console.log(`  ok   - ${m}`); } else { failed++; console.log(`  FAIL - ${m}`); } return c; }
 const TMP = fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'yt-alfred-'));
 // the channels agreed in reports/YT_BRIEF.md (core defines them in main.js)
-const BRIEF = ['yt:channels', 'yt:channel-save', 'yt:episodes', 'yt:episode-make', 'yt:episode-step', 'yt:review', 'yt:approve', 'yt:remake', 'yt:schedule', 'yt:status', 'yt:connect', 'yt:disconnect'];
+const BRIEF = ['yt:channels', 'yt:channel-save', 'yt:episodes', 'yt:episode-make', 'yt:episode-step', 'yt:review', 'yt:approve', 'yt:remake', 'yt:schedule', 'yt:status', 'yt:connect', 'yt:disconnect',
+  'yt:shorts', 'yt:brand', 'yt:host', 'yt:cards']; // ✂ 🎨 🧑 💬 the media extras (yt-media-extras.js)
 
 async function main() {
   console.log('\n== the yt.* actions and their channels ==');
@@ -26,7 +27,8 @@ async function main() {
   const chans = new Set(yt.map((a) => a.channel));
   assert(BRIEF.every((c) => chans.has(c)) && [...chans].every((c) => BRIEF.includes(c)), `every brief channel has an action and no other channel is used (${yt.length} actions)`);
   const reads = yt.filter((a) => !a.changes).map((a) => a.id).sort().join(',');
-  assert(reads === 'yt.channels,yt.episodes,yt.review,yt.status,yt.week', `read-only: ${reads}`);
+  assert(reads === 'yt.brand,yt.cards,yt.channels,yt.episodes,yt.host,yt.review,yt.shorts_plan,yt.status,yt.week', `read-only: ${reads}`);
+  assert(['yt.shorts_make', 'yt.brand_save', 'yt.host_save', 'yt.host_test', 'yt.cards_save'].every((id) => appActions.get(id).changes && !appActions.get(id).allowAlways), 'the media extras\' changes ask first (never "always allowed")');
   assert(['yt.approve', 'yt.schedule', 'yt.connect', 'yt.disconnect', 'yt.make', 'yt.channel_save', 'yt.remake', 'yt.step', 'yt.drop'].every((id) => appActions.get(id).changes && !appActions.get(id).allowAlways), 'making / publishing / connecting always ask first (never "always allowed")');
   assert(yt.every((a) => !registry.validate({ args: appActions.schemaOf(a) }, a.example).error), 'every example passes its schema');
   assert(yt.every((a) => { const c = a.call(a.example); return c.length === 1 && c[0] && typeof c[0] === 'object'; }), 'every channel gets one object');

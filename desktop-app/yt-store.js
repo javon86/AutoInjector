@@ -129,6 +129,8 @@ function normChannel(input, prev, now) {
     writer: WRITERS.includes(c.writer) ? c.writer : 'auto',
     reviewer: WRITERS.includes(c.reviewer) ? c.reviewer : 'auto',
     active: c.active !== false,
+    // ✂ Shorts from long videos · 🎨 brand kit · 🧑 recurring host · 💬 key-moment cards (yt-media-extras.js)
+    ...require('./yt-media-extras').normChannelExtras(c, p),
     created_at: p.created_at || nowIso(now),
     updated_at: nowIso(now),
   };

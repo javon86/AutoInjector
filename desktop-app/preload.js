@@ -518,6 +518,9 @@ contextBridge.exposeInMainWorld("api", {
     status: () => ipcRenderer.invoke("yt:status"),
     connect: (client) => ipcRenderer.invoke("yt:connect", client || {}),
     disconnect: () => ipcRenderer.invoke("yt:disconnect"),
+    // ✂ 🎨 🧑 💬 the media extras (yt-media-extras.js; the tab part is yt-media-studio.js)
+    shorts: (req) => ipcRenderer.invoke("yt:shorts", req || {}), brand: (req) => ipcRenderer.invoke("yt:brand", req || {}),
+    host: (req) => ipcRenderer.invoke("yt:host", req || {}), cards: (req) => ipcRenderer.invoke("yt:cards", req || {}),
     onEvent: (cb) => ipcRenderer.on("yt", (_e, payload) => cb(payload)),
     onEpisode: (cb) => ipcRenderer.on("yt-episode", (_e, payload) => cb(payload)),
   }

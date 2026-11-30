@@ -12,6 +12,7 @@ tools), but the scheduler runs inside AutoInjector whether Alfred is open or not
 | `yt-main.js` | wires the three into the app (AIs, media deps, uploader, secrets) and registers the `yt:*` IPC channels |
 | `yt-studio.js` | the 📺 tab (Episodes · Review · Calendar · Channels · Settings) |
 | `yt-media.js` | *(media branch)* voice, visuals, ffmpeg assembly, captions, thumbnails |
+| `yt-media-extras.js` | ✂ Shorts from long videos (`yt-shorts.js`), 🎨 brand kit (`yt-brand.js`), 🧑 recurring host (`yt-host.js`), 💬 key-moment cards (`yt-cards.js`); the tab part is `yt-media-studio.js` |
 | `yt-upload.js` | *(upload branch)* OAuth (your own client), resumable upload, `publishAt`, thumbnails, playlists, quota, export only |
 
 ## Folders
@@ -98,6 +99,25 @@ answer says `started: true`.
 | `yt:connect` | yes | `{ clientId?, clientSecret? }` → yt-upload `connect()` (the browser opens Google's sign-in) |
 | `yt:disconnect` | yes | `{}` |
 
+### The media extras (`yt-media-extras.js`; per channel, each with a default — 📡 Channels shows four boxes)
+
+| Setting (on the channel) | What it does | Module |
+|---|---|---|
+| `shorts_cut` `{ enabled: true, auto: false, count: 3, reframe: 'fill'\|'crop', min_seconds: 15, max_seconds: 58, captions: true, channel_id: '' }` | ✂ one long video → 1–5 Shorts: runs of whole scenes (the writer AI picks them when free — its answer is checked — else plain rules: hook first), made again from the long video's own narration + pictures, re-framed 9:16 (blurred fill or centre crop), big captions; each is an episode (`format: 'shorts'`, `derived_from`) waiting in ✔ Review. The description points to the full video (the link is filled in once the long one is on YouTube). `auto`: made when a long episode reaches review. | `yt-shorts.js` |
+| `brand` `{ enabled: false, logo, corner, size, opacity, watermark, on_thumbnails, font_file, accent, text, intro_sting, sting_seconds }` | 🎨 the logo as a watermark (and on thumbnails), the font and colours for captions / on-screen text / cards / thumbnail titles, an intro sting (video or picture) in front of every video — left out of a Short it would push over 60 s. Only files the user supplies. | `yt-brand.js` |
+| `host` `{ enabled: false, name, look, character_lock, seed: -1, reference, appears: 'intro_outro'\|'intro'\|'every_n'\|'all', every_n: 3, animate: true, in_thumbnail: true }` | 🧑 a recurring made-up presenter: the host's scenes use the 🎨 character lock, ONE seed per channel and (once picked from 🧪 two test pictures) a reference picture as the img2img start; animated by 🎬 Video when it is set up, a still picture when not; on the thumbnail. | `yt-host.js` |
+| `key_cards` `{ enabled: true, numbers: true, quotes: true, places: true, max_per_scene: 1, seconds: 2.8 }` | 💬 animated callouts when the narration says them: a number (counts up), a short quote, a place / name label (a label, not a map — no map service is built in). Per-episode edits in ✔ Review are kept as `episode.key_cards` (one list per scene). | `yt-cards.js` |
+
+| Channel | Changes? | Payload → answer |
+|---|---|---|
+| `yt:shorts` | `plan` read; else yes | `{ id, plan: true, count? }` → `{ moments: [{ from, to, start, seconds, title }], method: 'ai'\|'rules', problems }`; `{ id, count?, wait? }` → makes them → `{ episodes: [ids], failed, method }` |
+| `yt:brand` | `brand` / `preview` change | `{ channel_id }` → `{ brand, problems }`; `{ channel_id, brand: {…} }` saves the named keys; `{ channel_id, preview: true }` → two sample thumbnails |
+| `yt:host` | `host` / `test` / `use_reference` change | `{ channel_id }` → `{ host, problems, seed }`; `{ channel_id, host: {…} }` saves; `{ channel_id, test: true }` → two test pictures; `{ channel_id, use_reference: <a test picture> }` |
+| `yt:cards` | `cards` / `reset` change | `{ id }` → `{ cards: [[card]], times, edited, settings }`; `{ id, cards, remake? }` saves (and puts the video together again); `{ id, reset: true }` back to automatic |
+
+🎩 Alfred: `yt.shorts_plan`, `yt.brand`, `yt.host`, `yt.cards` (look-ups, direct) · `yt.shorts_make`, `yt.brand_save`, `yt.host_save`,
+`yt.host_test`, `yt.cards_save` (ask first). No YouTube API is used by any of these (no quota).
+
 ## Live events (to the window; Alfred's watcher listens too)
 
 * `yt` — `{ type: 'episode', id, state }`, `{ type: 'channel', id }`, `{ type: 'settings' }`,
@@ -138,6 +158,6 @@ ids, steps, codes and numbers only (`yt-*` kinds, tag *media*) — never a scrip
 
 ## Tests
 
-`test/yt-store.test.js`, `test/yt-pipeline.test.js`, `test/yt-scheduler.test.js`, `test/yt-main.test.js` (and
+`test/yt-media-extras.test.js` and `test/yt-media-tab.test.js` (the extras), `test/yt-store.test.js`, `test/yt-pipeline.test.js`, `test/yt-scheduler.test.js`, `test/yt-main.test.js` (and
 `--upload`), `test/yt-tab.test.js`; `test/e2e/youtube.e2e.js` (`xvfb-run -a`). Until the media and upload branches
 are merged, the tests use the stand-ins in `test/fixtures/yt-fakes.js` (real tiny ffmpeg files when ffmpeg is there).
