@@ -181,6 +181,7 @@
       rv ? h('details', { open: rv.flagged_facts && rv.flagged_facts.length ? true : null }, h('summary', {}, `🧐 Second AI's review${rv.by ? ` (${WRITER_LABEL[rv.by] || rv.by})` : ''}: ${rv.flagged_facts.length} fact${rv.flagged_facts.length === 1 ? '' : 's'} to check${rv.revised ? ' · it corrected the script' : ''}`),
         h('ul', {}, rv.flagged_facts.map((f) => h('li', {}, `❓ ${f}`)), rv.issues.map((f) => h('li', {}, f)), (rv.rules || []).map((f) => h('li', {}, f.message)))) : null,
       h('details', {}, h('summary', {}, `📝 Script — ${ep.script.scenes.length} scenes`), ep.script.scenes.map((s, i) => h('div', { class: 'yt-scene' }, h('div', {}, `${i + 1}. ${s.narration}`), h('div', { class: 'yt-help' }, `🖼 ${s.visual}${s.onscreen ? ` · on screen: “${s.onscreen}”` : ''}`), h('button', { type: 'button', style: 'font-size:11px;', onclick: async () => { say(await call('remake', ep.id, 'visuals', { scene: i }), `Making picture ${i + 1} again…`); renderReview(); } }, '🔁 New picture')))),
+      window.ytMediaExtras ? window.ytMediaExtras.reviewSection(ep, { channel: st.channels.find((x) => x.id === ep.channel_id), say, refresh }) : null, // 💬 ✂ (yt-media-studio.js)
       h('div', { class: 'sd-row', style: 'margin-top:10px;' },
         btn('✔ Approve', 'btn-yt-approve', async () => { const r = await call('approve', ep.id, edits()); say(r); msg.textContent = r.ok ? r.message || 'Approved.' : r.message || ''; if (r.ok) refresh(); }, true),
         btn('💾 Save changes', 'btn-yt-save', async () => { const r = await call('step', ep.id, 'edit', edits()); say(r, 'Saved.'); if (r.ok) renderReview(); }),
@@ -247,7 +248,8 @@
       h('label', {}, h('input', { type: 'radio', name: 'yt-approval', value: 'review', id: 'yt-ch-approval-review', checked: ch.approval !== 'auto' }), ' 👀 Show me first (you check every video)'),
       h('label', {}, h('input', { type: 'radio', name: 'yt-approval', value: 'auto', id: 'yt-ch-approval-auto', checked: ch.approval === 'auto' }), ' 🤖 Publish for me (after the same checks)'));
     const cc = cx() ? cx().channelFields(c, kit()) : null; // 🧩 Content: facts, series, pronunciation, story, debate, remix
-    const read = () => ({
+    const xs = window.ytMediaExtras ? window.ytMediaExtras.channelSection(c, { channels: st.channels, say }) : null; // ✂ 🎨 🧑 💬 (yt-media-studio.js)
+    const read = () => Object.assign({
       content: cc ? cc.read() : undefined,
       id: c ? c.id : undefined, name: f.name.value, niche: f.niche.value, audience: f.audience.value, tone: f.tone.value, topics: f.topics.value.split('\n'),
       format: f.format.value, target_seconds: Number(f.seconds.value), language: f.language.value.trim() || 'en', voice: f.voice.value,
@@ -256,7 +258,7 @@
       made_for_kids: f.kids.checked, synthetic_media: f.synth.checked,
       cadence: { days: [...days.querySelectorAll('input:checked')].map((x) => Number(x.value)), time: f.time.value || '17:00' },
       approval: (approval.querySelector('input:checked') || {}).value || 'review', writer: f.writer.value, reviewer: f.reviewer.value, active: f.active.checked,
-    });
+    }, xs ? xs.read() : {});
     const save = h('button', { type: 'button', class: 'primary', id: 'btn-yt-ch-save', onclick: async () => {
       const r = await call('channelSave', read());
       say(r, r.ok ? (r.created ? `Channel “${r.channel.name}” made. Its next episodes are planned.` : 'Saved.') : null);
@@ -276,7 +278,7 @@
         h('label', {}, f.kids, ' Made for kids'), h('label', {}, f.synth, ' Label as altered / synthetic content (AI)'),
         h('div', { class: 'yt-wide' }, h('span', { class: 'sd-l' }, 'Publishing days'), days), field('Time (your time)', f.time),
         field('Script written by', f.writer), field('Reviewed by (a second AI)', f.reviewer),
-        h('div', { class: 'yt-wide' }, h('span', { class: 'sd-l' }, 'Approval'), approval), h('label', {}, f.active, ' Active (the scheduler plans episodes)'), cc ? cc.el : null),
+        h('div', { class: 'yt-wide' }, h('span', { class: 'sd-l' }, 'Approval'), approval), h('label', {}, f.active, ' Active (the scheduler plans episodes)'), cc ? cc.el : null, xs ? xs.el : null),
       h('div', { class: 'sd-row', style: 'margin-top:10px;' }, save, del, c ? h('button', { type: 'button', onclick: async () => say(await call('step', null, 'open', { channel_id: c.id })) }, '📂 Folder') : null),
       h('p', { class: 'yt-help' }, 'Music: only files you supply (and have the rights to). The AIs avoid repeating an earlier topic or script of this channel.'));
   }

@@ -133,6 +133,8 @@ function normChannel(input, prev, now) {
     active: c.active !== false,
     insight: normInsight(isObj(input) ? input.insight : null, p.insight), // 📈 Insight's per-channel settings
     content: contentSettings.normContent(isObj(input) ? input.content : null, p.content),
+    // ✂ Shorts from long videos · 🎨 brand kit · 🧑 recurring host · 💬 key-moment cards (yt-media-extras.js)
+    ...require('./yt-media-extras').normChannelExtras(c, p),
     created_at: p.created_at || nowIso(now),
     updated_at: nowIso(now),
   };

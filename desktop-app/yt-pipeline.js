@@ -95,7 +95,7 @@ function preflight(ep, channel, { now = Date.now, uploaded = [], extensions = []
   if (tagChars > 500) problems.push({ code: 'TAGS_TOO_LONG', message: 'The tags are over YouTube\'s 500-character limit.' });
   if (typeof m.madeForKids !== 'boolean') problems.push({ code: 'KIDS_UNSET', message: 'Say whether the video is made for kids.' });
   if (m.syntheticMedia !== true) warnings.push({ code: 'SYNTHETIC_OFF', message: 'The "altered or synthetic content" label is off — YouTube asks for it when realistic AI pictures, voices or video are shown.' });
-  if (channel && channel.format === 'shorts' && Number(f.video_seconds) > 60.5) problems.push({ code: 'SHORTS_TOO_LONG', message: `The Short is ${Math.round(f.video_seconds)} s; keep it at 60 s or less.` });
+  if ((ep.format || (channel && channel.format)) === 'shorts' && Number(f.video_seconds) > 60.5) problems.push({ code: 'SHORTS_TOO_LONG', message: `The Short is ${Math.round(f.video_seconds)} s; keep it at 60 s or less.` });
   if (ep.script && ep.script.review && ep.script.review.same_ai) warnings.push({ code: 'SAME_REVIEWER', message: 'No second AI was free, so the script was reviewed by the AI that wrote it — check the facts yourself.' });
   if (ep.publish_at && Date.parse(ep.publish_at) < now() + 15 * 60000) warnings.push({ code: 'PUBLISH_TIME_PASSED', message: 'The publish time has passed (or is in under 15 minutes) — it will go public right after the upload.' });
   if (title && uploaded.some((u) => u.id !== ep.id && u.title && storeLib.sameTopic(u.title, title))) warnings.push({ code: 'SIMILAR_TITLE', message: 'An earlier video of this channel has a very similar title.' });
@@ -308,7 +308,7 @@ function createYtPipeline(deps) {
     async assemble(ep, ch, ctx) {
       const m = needMedia('assembleVideo');
       const opts = {
-        channel: ch, dir: ep.dir, format: ch.format, language: ch.language, title: (ep.script && ep.script.title) || ep.topic, signal: ctx.signal,
+        channel: ch, dir: ep.dir, format: ep.format || ch.format, language: ch.language, title: (ep.script && ep.script.title) || ep.topic, signal: ctx.signal, // (a Short cut from a long video keeps its own format)
         music: ch.music && ch.music.file ? ch.music.file : null, musicVolume: ch.music ? ch.music.volume : undefined, // only a file the user chose
         onProgress: (p) => setProgress(ep.id, { step: 'assemble', note: p && (p.note || p.stage), done: p && p.done, total: p && p.total }),
       };
@@ -421,7 +421,7 @@ function createYtPipeline(deps) {
       if (ctx.signal && ctx.signal.aborted) throw say('CANCELLED', 'Stopped.');
       setProgress(ep.id, { step: kind, done: i, total: scenes.length });
       const v = ch.visual || {};
-      const opts = { index: i, count: scenes.length, dir: ep.dir, channel: ch, episode: ep, language: ch.language, voice: ch.voice, format: ch.format, visual: v,
+      const opts = { index: i, count: scenes.length, dir: ep.dir, channel: ch, episode: ep, language: ch.language, voice: ch.voice, format: ep.format || ch.format, visual: v,
         style: v.style, recipe: v.recipe, characterLock: v.character_lock, video: v.clips ? 'auto' : 'never', signal: ctx.signal };
       let r;
       let scene = scenes[i];

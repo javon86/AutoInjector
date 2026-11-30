@@ -24,6 +24,8 @@ const INSIGHT = ['yt:insight', 'yt:insight-refresh', 'yt:insight-settings', 'yt:
 BRIEF.push(...INSIGHT);
 // + the content features (yt-content.js)
 BRIEF.push('yt:facts', 'yt:series', 'yt:pronounce', 'yt:story', 'yt:debate', 'yt:remix');
+// + the media extras (yt-media-extras.js)
+BRIEF.push('yt:shorts', 'yt:brand', 'yt:host', 'yt:cards');
 
 async function main() {
   console.log('\n== the yt.* actions and their channels ==');
@@ -35,8 +37,10 @@ async function main() {
   const READS = ['yt.channels', 'yt.episodes', 'yt.review', 'yt.status', 'yt.week'];
   READS.push('yt.dashboard', 'yt.insight', 'yt.insight_refresh', 'yt.trends'); // 📈 Insight
   READS.push('yt.debate', 'yt.facts', 'yt.pronounce', 'yt.remix_candidates', 'yt.series', 'yt.story'); // the content features
+  READS.push('yt.brand', 'yt.cards', 'yt.host', 'yt.shorts_plan'); // ✂ 🎨 🧑 💬 the media extras
   assert(reads === READS.slice().sort().join(','), `read-only: ${reads}`);
   assert(['yt.ab_test', 'yt.research', 'yt.trends_scan', 'yt.trend_use', 'yt.insight_settings'].every((id) => appActions.get(id).changes && !appActions.get(id).allowAlways), '📈 A/B tests (they change a live video), research / trend scans (AI panes, search allowance), making a timely episode and settings ask first');
+  assert(['yt.shorts_make', 'yt.brand_save', 'yt.host_save', 'yt.host_test', 'yt.cards_save'].every((id) => appActions.get(id).changes && !appActions.get(id).allowAlways), 'the media extras\' changes ask first (never "always allowed")');
   assert(['yt.approve', 'yt.schedule', 'yt.connect', 'yt.disconnect', 'yt.make', 'yt.channel_save', 'yt.remake', 'yt.step', 'yt.drop'].every((id) => appActions.get(id).changes && !appActions.get(id).allowAlways), 'making / publishing / connecting always ask first (never "always allowed")');
   assert(yt.every((a) => !registry.validate({ args: appActions.schemaOf(a) }, a.example).error), 'every example passes its schema');
   assert(yt.every((a) => { const c = a.call(a.example); return c.length === 1 && c[0] && typeof c[0] === 'object'; }), 'every channel gets one object');

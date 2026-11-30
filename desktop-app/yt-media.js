@@ -75,6 +75,8 @@ const pad3 = (n) => String(n).padStart(3, '0');
 function formatOf(x) { const f = String(x || '').toLowerCase(); return f === 'shorts' || f === 'short' || f === '9:16' ? 'shorts' : 'long'; }
 function lastLine(s) { return String(s || '').split('\n').map((l) => l.trim()).filter(Boolean).slice(-1)[0] || ''; }
 function checkSignal(signal, step) { if (signal && signal.aborted) fail('CANCELLED', step, 'Stopped.'); }
+// The channel's extras (yt-media-extras.js: brand kit, recurring host, key-moment cards) — loaded lazily, optional.
+function extrasLib() { try { return require('./yt-media-extras'); } catch (e) { if (e && e.code === 'MODULE_NOT_FOUND' && /yt-media-extras/.test(String(e.message))) return null; throw e; } }
 
 // ------------------------------------------------------------------ ffmpeg
 function ffmpegBin(deps, step) {
@@ -292,7 +294,7 @@ function buildAss(chunks, o) {
   const head = ['[Script Info]', 'ScriptType: v4.00+', `PlayResX: ${o.width}`, `PlayResY: ${o.height}`, 'WrapStyle: 0', 'ScaledBorderAndShadow: yes', '',
     '[V4+ Styles]',
     'Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding',
-    `Style: Cap,${o.family},${st.size},&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,${st.outline},1,2,${Math.round(o.width * 0.06)},${Math.round(o.width * 0.06)},${st.marginV},1`,
+    `Style: Cap,${o.family},${st.size},${o.primary || '&H00FFFFFF'},&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,${st.outline},1,2,${Math.round(o.width * 0.06)},${Math.round(o.width * 0.06)},${st.marginV},1`,
     '', '[Events]', 'Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text'];
   const ev = chunks.filter((c) => c.end > c.start).map((c) => `Dialogue: 0,${assTime(c.start)},${assTime(c.end)},Cap,,0,0,0,,${assEscape(o.upper ? c.text.toUpperCase() : c.text)}`);
   return head.concat(ev).join('\n') + '\n';
@@ -407,6 +409,7 @@ async function makePicture(prompt, o, deps, step) {
   if (o.recipe) params.recipe = o.recipe;
   if (o.characterLock) params.characterLock = o.characterLock;
   if (Number.isInteger(o.seed)) params.seed = o.seed;
+  if (o.initImage && exists(o.initImage)) { params.initImage = o.initImage; params.denoise = Number(o.denoise) > 0 ? Number(o.denoise) : 0.6; }
   let r; try { r = await img.generate(params); } catch (_) { r = { ok: false, error: 'THREW' }; }
   const p = r && r.ok && Array.isArray(r.images) && r.images[0] && fileOf(r.images[0]);
   if (!p || !exists(p)) {
@@ -422,6 +425,8 @@ async function videoReady(vid) {
 }
 async function makeVisual(scene, opts = {}, deps = {}) {
   const step = 'visuals'; const log = logOf(deps); const t0 = Date.now();
+  const X = opts.channel ? extrasLib() : null; // 🧑 the channel's recurring host takes the scenes it appears in
+  if (X) { const v = X.visualFor(scene, opts); if (v) { scene = v.scene; opts = v.opts; } }
   const prompt = cleanText([scene && scene.visual, opts.style].filter(Boolean).join(', '));
   if (!cleanText(scene && scene.visual)) fail('NO_VISUAL_PROMPT', step, 'This scene has no picture description.');
   if (!opts.dir) fail('NEED_DIR', step, 'No folder was given for the scene pictures.');
@@ -430,7 +435,7 @@ async function makeVisual(scene, opts = {}, deps = {}) {
   const idx = pad3(opts.index || 0);
   const warnings = [];
   checkSignal(opts.signal, step);
-  const pic = await makePicture(prompt, { negativePrompt: opts.negativePrompt, width: opts.width || pw, height: opts.height || ph, recipe: opts.recipe, characterLock: opts.characterLock, seed: opts.seed }, deps, step);
+  const pic = await makePicture(prompt, { negativePrompt: opts.negativePrompt, width: opts.width || pw, height: opts.height || ph, recipe: opts.recipe, characterLock: opts.characterLock, seed: opts.seed, initImage: opts.initImage, denoise: opts.denoise }, deps, step);
   fs.mkdirSync(opts.dir, { recursive: true });
   const picture = path.join(opts.dir, `visual-${idx}${path.extname(pic.path) || '.png'}`);
   if (path.resolve(pic.path) !== path.resolve(picture)) fs.copyFileSync(pic.path, picture);
@@ -446,8 +451,8 @@ async function makeVisual(scene, opts = {}, deps = {}) {
       if (cp && exists(cp)) {
         const clip = path.join(opts.dir, `clip-${idx}${path.extname(cp) || '.mp4'}`);
         if (path.resolve(cp) !== path.resolve(clip)) fs.copyFileSync(cp, clip);
-        log({ step, ok: true, kind: 'clip', engine: String((r && r.engine) || ''), ms: Date.now() - t0 });
-        return { kind: 'clip', path: clip, picture, seconds: Number(r.seconds) || 0, engine: (r && r.engine) || 'video', seed: pic.seed, warnings };
+        log({ step, ok: true, kind: 'clip', host: opts.host ? 1 : undefined, engine: String((r && r.engine) || ''), ms: Date.now() - t0 });
+        return { kind: 'clip', path: clip, picture, seconds: Number(r.seconds) || 0, engine: (r && r.engine) || 'video', seed: pic.seed, host: !!opts.host, warnings };
       }
       const code = String((r && (r.code || r.error)) || 'VIDEO_FAILED').slice(0, 40);
       if (mode === 'always') { log({ step, code: 'VIDEO_FAILED', cause: code }); fail('VIDEO_FAILED', step, (r && r.message) || 'The 🎬 Video module could not make this clip.'); }
@@ -455,8 +460,8 @@ async function makeVisual(scene, opts = {}, deps = {}) {
       log({ step, warn: 'VIDEO_FAILED', cause: code });
     }
   }
-  log({ step, ok: true, kind: 'picture', ms: Date.now() - t0 });
-  return { kind: 'picture', path: picture, picture, engine: 'sd', seed: pic.seed, warnings };
+  log({ step, ok: true, kind: 'picture', host: opts.host ? 1 : undefined, ms: Date.now() - t0 });
+  return { kind: 'picture', path: picture, picture, engine: 'sd', seed: pic.seed, host: !!opts.host, warnings };
 }
 
 // ------------------------------------------------------------------ assembly
@@ -493,6 +498,11 @@ function chapterTitle(scene, i) {
 async function assembleVideoDetailed(episode, opts = {}, deps = {}) {
   const step = 'assemble'; const log = logOf(deps); const t0 = Date.now();
   const ep = episode || {};
+  // 🎨 brand kit (font, colours, watermark, intro sting) and 💬 key-moment cards, from the channel's settings
+  const X = opts.channel ? extrasLib() : null;
+  const plug = X ? X.assemblePlug(ep, opts) : null;
+  if (plug) opts = plug.opts;
+  const colors = Object.assign({ accent: '0xFFE14D', sub: '0xF2C14E', text: 'white' }, opts.colors || {});
   const scenes = (ep.script && Array.isArray(ep.script.scenes)) ? ep.script.scenes : [];
   if (!scenes.length) fail('NO_SCENES', step, 'The episode has no scenes yet, so there is nothing to put together.');
   const dir = opts.dir || ep.dir;
@@ -581,7 +591,7 @@ async function assembleVideoDetailed(episode, opts = {}, deps = {}) {
         const blockH = lh * lines.length + (subLines.length ? Math.round(sub * 1.6) + Math.round(sub * 1.22) * subLines.length : 0);
         const y0 = Math.round((H - blockH) / 2);
         vf.push(...drawLines(work, `${tagName}a`, lines, { H, size: big, y: y0, font: font.file, border: Math.max(2, Math.round(big / 18)), shadow: 3 }));
-        if (subLines.length) vf.push(...drawLines(work, `${tagName}b`, subLines, { H, size: sub, y: y0 + lh * lines.length + Math.round(sub * 0.6), font: font.file, color: '0xF2C14E', border: 2 }));
+        if (subLines.length) vf.push(...drawLines(work, `${tagName}b`, subLines, { H, size: sub, y: y0 + lh * lines.length + Math.round(sub * 0.6), font: font.file, color: colors.sub, border: 2 }));
       }
       vf.push(`fade=t=in:st=0:d=${Math.min(0.5, it.seconds / 4)}`, `fade=t=out:st=${round3(it.seconds - Math.min(0.5, it.seconds / 4))}:d=${Math.min(0.5, it.seconds / 4)}`);
     } else {
@@ -602,12 +612,13 @@ async function assembleVideoDetailed(episode, opts = {}, deps = {}) {
       const on = cleanText(it.scene.onscreen);
       if (on && opts.onscreen !== false && caps.drawtext) {
         const size = format === 'shorts' ? Math.round(W * 0.075) : Math.round(H * 0.06);
-        vf.push(...drawLines(work, `${tagName}o`, wrapLines(on.toUpperCase(), format === 'shorts' ? 16 : 34, 2), { H, size, y: Math.round(H * (format === 'shorts' ? 0.12 : 0.06)), font: font.file, color: '0xFFE14D', border: Math.max(2, Math.round(size / 14)), box: 'black@0.35' }));
+        vf.push(...drawLines(work, `${tagName}o`, wrapLines(on.toUpperCase(), format === 'shorts' ? 16 : 34, 2), { H, size, y: Math.round(H * (format === 'shorts' ? 0.12 : 0.06)), font: font.file, color: colors.accent, border: Math.max(2, Math.round(size / 14)), box: 'black@0.35' }));
       }
+      if (plug && plug.sceneFilters && caps.drawtext) vf.push(...plug.sceneFilters(it, { W, H, format, work, font: font.file, fps, lead, tag: tagName, colors }));
       if (it.chunks.length) {
         if (caps.subtitles) {
           const ass = `${tagName}.ass`;
-          fs.writeFileSync(path.join(work, ass), buildAss(it.chunks, { width: W, height: H, family: font.family, style, upper: format === 'shorts' }), 'utf8');
+          fs.writeFileSync(path.join(work, ass), buildAss(it.chunks, { width: W, height: H, family: font.family, style, upper: format === 'shorts', primary: opts.captionColor }), 'utf8');
           vf.push(`subtitles=${ass}${font.file ? ':fontsdir=fonts' : ''}`);
         } else if (caps.drawtext) {
           it.chunks.forEach((c, ci) => {
@@ -672,14 +683,25 @@ async function assembleVideoDetailed(episode, opts = {}, deps = {}) {
     log({ step, code: 'BAD_OUTPUT', w: probe.width || 0, h: probe.height || 0, s: probe.seconds || 0, want: total });
     fail('BAD_OUTPUT', step, 'The finished video came out wrong (size or length). Try again; if it keeps happening, update ffmpeg.');
   }
+  // 🎨 the brand kit's last touches (watermark, intro sting) — on the checked file; the sting shifts every time
+  let shift = 0; let finalProbe = probe;
+  if (plug && plug.finish) {
+    const fin = await plug.finish({ file: tmpOut, work, bin, W, H, fps, total, maxSeconds: FORMATS[format].maxSeconds, caps, deps, signal: opts.signal, run: (args, o2, what) => ff(deps, bin, args, Object.assign({ timeoutMs: Math.max(300000, total * 10000) }, run, o2 || {}), step, what) });
+    shift = round3((fin && fin.shift) || 0);
+    for (const w of (fin && fin.warnings) || []) warnings.push(w);
+    if (fin && fin.changed) {
+      finalProbe = await probeMedia(tmpOut, { ffmpegPath: bin, runFfmpeg: deps.runFfmpeg });
+      if (!finalProbe.ok || !finalProbe.video || !finalProbe.audio || finalProbe.width !== W || finalProbe.height !== H) { log({ step, code: 'BAD_OUTPUT', phase: 'brand' }); fail('BAD_OUTPUT', step, 'The brand kit could not be put on the video (logo or intro sting). Check the files in 📡 Channels → Brand kit.'); }
+    }
+  }
   fs.mkdirSync(path.dirname(out), { recursive: true });
   try { fs.renameSync(tmpOut, out); } catch (_) { fs.copyFileSync(tmpOut, out); }
   if (!opts.keepWork) fs.rmSync(work, { recursive: true, force: true });
   progress('done', items.length + 2, items.length + 2);
-  const sceneTimes = items.filter((x) => x.type === 'scene').map((x) => ({ index: x.index, start: x.start, seconds: round3(x.seconds) }));
-  const chapters = items.filter((x) => x.type === 'scene').map((x) => ({ start: x.start, title: chapterTitle(x.scene, x.index) }));
-  const res = { path: out, seconds: total, width: W, height: H, fps, format, scenes: sceneTimes, chapters, chaptersText: format === 'long' ? formatChapters(chapters, total) : '', music: !!music, captions: opts.captions !== false && (caps.subtitles || caps.drawtext), warnings, probe: Object.assign({}, probe, { bytes: fs.statSync(out).size }) };
-  log({ step, ok: true, format, w: W, h: H, fps, scenes: plan.length, cards: items.length - plan.length, seconds: total, music: !!music, warnings: warnings.length, ms: Date.now() - t0 });
+  const sceneTimes = items.filter((x) => x.type === 'scene').map((x) => ({ index: x.index, start: round3(x.start + shift), seconds: round3(x.seconds) }));
+  const chapters = items.filter((x) => x.type === 'scene').map((x, ci) => ({ start: ci === 0 ? x.start : round3(x.start + shift), title: chapterTitle(x.scene, x.index) }));
+  const res = { path: out, seconds: round3(total + shift), sting: shift || undefined, cards: plug && plug.count ? plug.count() : undefined, width: W, height: H, fps, format, scenes: sceneTimes, chapters, chaptersText: format === 'long' ? formatChapters(chapters, total) : '', music: !!music, captions: opts.captions !== false && (caps.subtitles || caps.drawtext), warnings, probe: Object.assign({}, finalProbe, { bytes: fs.statSync(out).size }) };
+  log({ step, ok: true, format, w: W, h: H, fps, scenes: plan.length, cards: items.length - plan.length, keyCards: res.cards || 0, brand: plug && plug.branded ? 1 : 0, seconds: res.seconds, music: !!music, warnings: warnings.length, ms: Date.now() - t0 });
   return res;
 }
 async function assembleVideo(episode, opts = {}, deps = {}) { return (await assembleVideoDetailed(episode, opts, deps)).path; }
@@ -693,6 +715,8 @@ const THUMB_STYLES = [
 async function makeThumbnailsDetailed(episode, opts = {}, deps = {}) {
   const step = 'thumbnail'; const log = logOf(deps); const t0 = Date.now();
   const ep = episode || {};
+  const X = opts.channel ? extrasLib() : null; // 🎨 brand colours / font / logo · 🧑 the host on the thumbnail
+  if (X) opts = X.thumbOpts(ep, opts);
   const dir = opts.dir || ep.dir;
   if (!dir) fail('NEED_DIR', step, 'No folder was given for the thumbnails.');
   const bin = ffmpegBin(deps, step);
@@ -712,7 +736,7 @@ async function makeThumbnailsDetailed(episode, opts = {}, deps = {}) {
     if (prompt) {
       for (let i = bgs.length; i < count; i++) {
         checkSignal(opts.signal, step);
-        try { const p = await makePicture(`${prompt}, striking, high contrast, vivid colours, clear subject`, { width: 1024, height: 576, recipe: opts.recipe, characterLock: opts.characterLock }, deps, step); bgs.push(p.path); }
+        try { const p = await makePicture(`${prompt}, striking, high contrast, vivid colours, clear subject`, { width: 1024, height: 576, recipe: opts.recipe, characterLock: opts.characterLock, seed: Number.isInteger(opts.seed) ? opts.seed + i : undefined, initImage: opts.initImage, denoise: opts.denoise }, deps, step); bgs.push(p.path); }
         catch (e) { warnings.push({ code: e.code || 'VISUAL_FAILED', message: 'A thumbnail picture could not be made, so the scene pictures are used.' }); break; }
       }
     }
@@ -728,7 +752,8 @@ async function makeThumbnailsDetailed(episode, opts = {}, deps = {}) {
   try {
     for (let i = 0; i < count; i++) {
       checkSignal(opts.signal, step);
-      const st = THUMB_STYLES[i % THUMB_STYLES.length];
+      const st = Object.assign({}, THUMB_STYLES[i % THUMB_STYLES.length]);
+      if (opts.colors && opts.colors.accent) { if (i % 3 === 0) st.color = opts.colors.accent; if (i % 3 === 2) st.box = `${opts.colors.accent}@0.9`; }
       const bg = bgs.length ? bgs[i % bgs.length] : null;
       const args = bg ? ['-i', path.resolve(bg)] : ['-f', 'lavfi', '-i', `color=c=0x1d3557:s=${THUMB.width}x${THUMB.height}`];
       const vf = [cover(THUMB.width, THUMB.height), 'eq=contrast=1.12:saturation=1.25'];
@@ -749,6 +774,10 @@ async function makeThumbnailsDetailed(episode, opts = {}, deps = {}) {
         if (fs.statSync(path.join(work, name)).size < THUMB.maxBytes) { ok = true; break; }
       }
       if (!ok) fail('THUMB_FAILED', step, 'The thumbnail stayed over 2 MB. Try a simpler picture.');
+      if (typeof opts.stamp === 'function') { // the brand kit's logo in a corner (kept under 2 MB)
+        try { await opts.stamp(path.join(work, name), { bin, work, signal: opts.signal, run: (args, o2, what) => ff(deps, bin, args, Object.assign({ cwd: work, timeoutMs: 60000, signal: opts.signal }, o2 || {}), step, what) }); }
+        catch (e) { if (e && e.code === 'CANCELLED') throw e; warnings.push({ code: 'BRAND_LOGO', message: 'The logo could not be put on a thumbnail.' }); }
+      }
       const dst = path.join(dir, name);
       fs.copyFileSync(path.join(work, name), dst);
       paths.push(dst);
@@ -776,5 +805,7 @@ module.exports = {
   makeVoice, makeVisual, assembleVideo, assembleVideoDetailed, makeThumbnails, makeThumbnailsDetailed, probeMedia,
   YtMediaError, FORMATS, THUMB,
   // building blocks (tests, the pipeline)
-  _internal: { parseWav, joinWavs, wavHeader, splitForVoice, captionChunks, chunksFromWords, buildAss, wrapLines, formatChapters, chapterTitle, kenBurns, fontFamily, findFont, parseProbeText, voiceCode, sdCode, formatOf },
+  _internal: { parseWav, joinWavs, wavHeader, splitForVoice, captionChunks, chunksFromWords, buildAss, wrapLines, formatChapters, chapterTitle, kenBurns, fontFamily, findFont, parseProbeText, voiceCode, sdCode, formatOf,
+    // for the extras (yt-media-extras.js, yt-brand.js, yt-cards.js, yt-host.js, yt-shorts.js)
+    ff, ffmpegBin, ffFilters, makePicture, cover, cleanText, captionStyle, exists, fail, checkSignal, logOf, imagesOf, round3, pad3, CLIP_EXT },
 };
