@@ -34,7 +34,8 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
-from . import ai_activity, ai_text, legacy, ollama_adapter, practice_ai, slot_down, stop_words, usage_limits
+from . import ai_activity, ai_text, legacy, ollama_adapter, practice_ai, prompt_budget, slot_down, stop_words, \
+    usage_limits
 from .errors import AkoweError
 from .store import Store, new_id, utcnow, write_private
 
@@ -1130,6 +1131,9 @@ class AutoInjectorAdapter:
                 _late_drop(late_key)
                 raise
             window = float(bb.get("late_window_ms") or tmo) / 1000.0
+            cap = prompt_budget.late_cap_s()  # 📏 a checker / optional call another AI can take: a short late window
+            if cap:
+                window = min(window, cap)
             _late_put(late_key, body["request_id"], window)
             if not COLLECT_LATE:
                 raise
@@ -1880,7 +1884,7 @@ class ProviderRegistry:
         if isinstance(op, dict) and isinstance(op.get("timeout_ms"), (int, float)) and op["timeout_ms"] > 0:
             per = float(op["timeout_ms"]) / 1000.0
         if slot.get("adapter_id") == "autoinjector":
-            per = max(per, cls.WEB_CALL_MIN_S)
+            per = max(per, prompt_budget.min_call_s() or cls.WEB_CALL_MIN_S)  # 📏 shorter for a checker call
         if slot.get("adapter_id") == "ollama":
             per = max(per, float(slot.get("timeout_s") or ollama_adapter.DEFAULT_TIMEOUT_S))
         from datetime import datetime, timedelta, timezone  # noqa: PLC0415

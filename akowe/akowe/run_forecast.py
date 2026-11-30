@@ -55,11 +55,12 @@ GUARD_SHARE, GUARD_FIX_SHARE = 0.15, 0.05   # 🧭🤫 share of chapters with a 
 #                                              problem (new names are only looked for in the last ~30% of the book)
 PREDICT_SHARE = 0.3           # 🔮 share of plans whose turns are too easy to guess (one revision each, an estimate)
 DOCTOR_REVISED_SHARE = 0.5    # ⚖ share of plans the story doctor revises (then first vs revised meet head to head)
+FIT_RETRY_SHARE = 0.3         # 📏 refused very long checker prompts asked once more, shorter, per run (estimate)
 FRESH_SHARE = 0.5             # 🔁 share of books where a repeated title word or name is renamed (one answer each)
 INSIDE_MEASURED = ("checkers", "writers_room", "human_pass", "first_page", "chapter_polish", "story_doctor",
                    "voice_contrast", "trade_card", "fresh_names", "voice_test", "subtext_check", "story_guards",
                    "predictability_probe", "key_scene_versions", "key_scene_picks",
-                   "pairwise")   # their answers are inside costs' measured steps
+                   "pairwise", "fit_prompts")   # their answers are inside costs' measured steps
 OWN_STEP = {"beta": "beta", "bible": "bible", "improve": "improve", "opening": "opening", "reread": "reread"}   # option -> its own run step (measured when made)
 
 
@@ -103,6 +104,7 @@ def options_of(app, body: dict | None) -> dict:
             "chapter_polish": b.get("chapter_polish") is not False, "polish_share": _polish_share(app),
             "reread_after_rewrites": b.get("reread_after_rewrites") is not False,
             "beta_reread": b.get("beta_reread") is not False,
+            "fit_prompts": b.get("fit_prompts") is not False,
             "improve_mode": "chapters" if b.get("improve_mode") == "chapters" else "scenes",
             "scene_cut_retry": b.get("scene_cut_retry") is not False,
             "story_doctor": b.get("story_doctor") is not False, "voice_contrast": b.get("voice_contrast") is not False,
@@ -252,6 +254,10 @@ def option_calls(opts: dict, n: int, ais: int) -> dict:
     si_err = min(int(opts.get("stand_in_errors") or 0), math.ceil(n / 10) + 2) if ais >= 2 else 0
     out["stand_in_errors"] = {"calls": si_err * ais, "to": "all",
                               "label": "🗳 Votes when something goes wrong (at most; only when a stop needs a choice)"}
+    # 📏 prompt_budget.py: a refusal / short error on a very long checker prompt is asked once more, shorter (rare)
+    out["fit_prompts"] = {"calls": FIT_RETRY_SHARE if opts.get("fit_prompts") else 0, "to": "others",
+                          "label": "📏 Checker prompts cut to size; a refusal of a very long one asked once more, "
+                                   "shorter (only when needed)"}
     helpers = (3 * n + 2 * math.ceil(n / 5) + (1 if opts.get("trade_card") else 0)) if opts.get("claude_code") else 0
     if opts.get("claude_code"):
         helpers += (si_err + si_cp) * int(opts.get("stand_in_cc_voters") or 0)  # 🗳 the extra helper voters
@@ -291,7 +297,7 @@ def _run_opts(j: dict) -> dict:
             "opening_pass": s.get("opening_pass") is True, "first_page": s.get("first_page") is True,
             "chapter_polish": s.get("chapter_polish") is True,
             "reread_after_rewrites": s.get("reread_after_rewrites") is not False,
-            "beta_reread": s.get("beta_reread") is not False,
+            "beta_reread": s.get("beta_reread") is not False, "fit_prompts": s.get("fit_prompts") is not False,
             "story_doctor": s.get("story_doctor") is True, "voice_contrast": s.get("voice_contrast") is True,
             "trade_card": s.get("trade_card") is True, "fresh_names": s.get("fresh_names") is True,
             # 🗣 / 💬 counted as part of every measured run unless it was switched off (their few answers are in the

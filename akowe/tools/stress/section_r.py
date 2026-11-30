@@ -1370,3 +1370,5 @@ SEC.finding("R-10-g", where="akowe/akowe/providers.py `_with_retries` (UPSTREAM_
             "AutoInjector should report pane-broken in /v1/health", severity="blocks the book needlessly",
             likely=LIKELY, what="a pane whose every send fails but whose health reads ok: 15 jobs wait on it (up to "
             "≈ 2.5 h with the real retry policy)")
+
+from . import section_r12  # noqa: E402,F401 - part 12 (round 3: long prompts on the checker steps) lives there
