@@ -26,6 +26,7 @@ const akoweRun = require('./akowe-run');
 const replyFormat = require('./alfred-format');
 const teamLib = require('./alfred-team'); // 👥 his team: Butler, Assistant, Director, Prompt writer, Bad boy
 const client = require('./openai-client');
+const ytNotices = require('./yt-notices'); // 📺 YouTube episode notices (review / scheduled / failed)
 function optional(name) { try { return require(name); } catch (_) { return null; } }
 const hwLib = optional('./llm-hardware');
 const catalogLib = optional('./model-catalog');
@@ -1375,6 +1376,9 @@ function createAlfred(deps = {}) {
     } else if (channel === 'manager-log') {
       const e = payload || {};
       if (e.category === 'image' && /^Image rendered/.test(String(e.summary || ''))) notice('image', `image:${e.summary}`, `🎨 An image finished: ${String(e.summary).replace(/^Image rendered -> /, '')}`);
+    } else if (ytNotices.CHANNELS.includes(channel)) {
+      const n = ytNotices.noticeFor(payload); // 📺 an episode is ready to review / uploaded / scheduled / failed
+      if (n) { outdate(n.ref, n.text); notice('youtube', n.key, n.text, { ref: n.ref, force: n.force }); }
     }
   }
   function onRun(run) {

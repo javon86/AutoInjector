@@ -88,12 +88,12 @@ async function main() {
   console.log('\n== ❓ Everything I can do (alfred:catalog) and "is there a book?" (alfred:books) ==');
   const cat = await call('alfred:catalog');
   const titles = cat.groups.map((g) => `${g.icon} ${g.title}`);
-  assert(cat.ok && titles.join('|') === '📖 Books|🧑 Characters & world|🎨 Pictures & covers|🎬 Video|💬 The three AIs|🧠 His AI & setup|📁 Files & folders|⚙ App settings & tools', `grouped for a person: ${titles.join(' · ')}`);
+  assert(cat.ok && titles.join('|') === '📖 Books|🧑 Characters & world|🎨 Pictures & covers|🎬 Video|📺 YouTube channel|💬 The three AIs|🧠 His AI & setup|📁 Files & folders|⚙ App settings & tools', `grouped for a person: ${titles.join(' · ')}`);
   const all = cat.groups.flatMap((g) => g.items);
   assert(all.length === cat.count && all.length > 150 && all.every((i) => i.title && i.say && i.example && !/\n/.test(i.say)), `every item (${all.length}) has a title, a one-line description and an example request`);
   const by = (id) => all.find((i) => i.id === id);
   assert(by('forge_character') && cat.groups[1].items.includes(by('forge_character')) && by('generate_image') && cat.groups[2].items.includes(by('generate_image')), 'tools land in their group (Character Forge → 🧑, pictures → 🎨)');
-  assert(by('llm.check') && cat.groups[5].items.includes(by('llm.check')) && by('routing.set') && cat.groups[4].items.includes(by('routing.set')), 'app controls too (his AI check → 🧠, forwarding → 💬)');
+  assert(by('llm.check') && cat.groups[6].items.includes(by('llm.check')) && by('routing.set') && cat.groups[5].items.includes(by('routing.set')), 'app controls too (his AI check → 🧠, forwarding → 💬)');
   assert(!by('app_control') && !by('app_info') && !by('run_code'), 'no catch-all tools, and Open Interpreter only when it is turned on');
   const books = await call('alfred:books');
   assert(books.ok && books.akowe === false && books.books.length === 0 && /Akọwe/.test(books.message), 'alfred:books with Akọwe not running: says so plainly');
