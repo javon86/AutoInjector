@@ -4,7 +4,8 @@
 // probeMedia) and yt-upload.js (createYouTubeClient({ secrets, fetch, log, openExternal }) + exportOnly).
 // The media stand-in makes REAL tiny files with the system ffmpeg when there is one (a sine-tone "voice", a
 // coloured picture per scene, a playable H.264/AAC MP4, a JPEG thumbnail), so the 📺 tab's player has a real video.
-// install(Module) makes require('./yt-media') / require('./yt-upload') return these (only inside a test).
+// install(Module, { withMedia, withUpload }) makes require('./yt-media') / require('./yt-upload') return these, or
+// behave as "not in this build" when switched off (only inside a test).
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
@@ -81,8 +82,12 @@ const upload = {
 function install(Module, { withUpload = true, withMedia = true } = {}) {
   const orig = Module._load;
   Module._load = function (request) {
-    if (withMedia && request === './yt-media') return media;
-    if (withUpload && request === './yt-upload') return upload;
+    if (request === './yt-media' || request === './yt-upload') {
+      const want = request === './yt-media' ? withMedia : withUpload;
+      if (want) return request === './yt-media' ? media : upload;
+      // "not in this build", even where the real file exists (after the branches are merged)
+      const e = new Error(`Cannot find module '${request}'`); e.code = 'MODULE_NOT_FOUND'; throw e;
+    }
     return orig.apply(this, arguments);
   };
 }
