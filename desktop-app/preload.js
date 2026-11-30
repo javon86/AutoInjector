@@ -518,6 +518,10 @@ contextBridge.exposeInMainWorld("api", {
     status: () => ipcRenderer.invoke("yt:status"),
     connect: (client) => ipcRenderer.invoke("yt:connect", client || {}),
     disconnect: () => ipcRenderer.invoke("yt:disconnect"),
+    book: (req) => ipcRenderer.invoke("yt:book", req || {}), // 📖 Book → channel (yt-book.js)
+    bookMake: (req) => ipcRenderer.invoke("yt:book-make", req || {}),
+    lang: (req) => ipcRenderer.invoke("yt:lang", req || {}), // 🌍 languages (yt-lang.js)
+    langRun: (req) => ipcRenderer.invoke("yt:lang-run", req || {}),
     onEvent: (cb) => ipcRenderer.on("yt", (_e, payload) => cb(payload)),
     onEpisode: (cb) => ipcRenderer.on("yt-episode", (_e, payload) => cb(payload)),
   }

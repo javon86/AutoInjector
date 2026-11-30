@@ -36,10 +36,11 @@ const GOOGLE = Object.freeze({
   api: 'https://www.googleapis.com/youtube/v3',
   upload: 'https://www.googleapis.com/upload/youtube/v3',
 });
-const SCOPES = ['https://www.googleapis.com/auth/youtube.upload', 'https://www.googleapis.com/auth/youtube'];
+const SCOPES = ['https://www.googleapis.com/auth/youtube.upload', 'https://www.googleapis.com/auth/youtube', 'https://www.googleapis.com/auth/youtube.force-ssl'];
 const COST = Object.freeze({
   'videos.insert': 1600, 'thumbnails.set': 50, 'playlistItems.insert': 50, 'playlists.insert': 50,
   'playlists.list': 1, 'channels.list': 1, 'videos.list': 1,
+  'videos.update': 50, 'captions.insert': 400, 'captions.list': 50, // 🌍 yt-lang.js: translated titles, caption tracks
 });
 const DEFAULT_DAILY_QUOTA = 10000;
 const CHUNK = 256 * 1024; // YouTube wants chunks in multiples of 256 KiB
@@ -604,6 +605,9 @@ function createYouTubeClient(o = {}) {
   return {
     setClient, connect, cancelConnect, status, disconnect, upload, setThumbnail, addToPlaylist, quota, setQuotaLimit,
     exportOnly, isConnected: () => !!mem.tokens, isConfigured: configured,
+    // one authorised call for the other yt-*.js parts (🌍 yt-lang.js): the same token refresh, quota count and plain errors
+    request: (method, url, opts) => api(method, url, opts || {}), endpoints: E,
+    hasScope: (s) => !!mem.tokens && String(mem.tokens.scope || '').split(/\s+/).includes(s),
   };
 }
 

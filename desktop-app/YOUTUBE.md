@@ -13,6 +13,9 @@ tools), but the scheduler runs inside AutoInjector whether Alfred is open or not
 | `yt-studio.js` | the 📺 tab (Episodes · Review · Calendar · Channels · Settings) |
 | `yt-media.js` | *(media branch)* voice, visuals, ffmpeg assembly, captions, thumbnails |
 | `yt-upload.js` | *(upload branch)* OAuth (your own client), resumable upload, `publishAt`, thumbnails, playlists, quota, export only |
+| `yt-book.js` | 📖 Book → channel: Akọwe books become episodes (trailer, the story in 60 s, a chapter read aloud, character spotlights, a collection's stories) |
+| `yt-lang.js` | 🌍 languages: translated titles / descriptions (`localizations`), caption tracks, sister channels with a re-voiced copy |
+| `yt-bridge-ui.js` | the tab's 📖 Books & 🌍 Languages view |
 
 ## Folders
 
@@ -97,6 +100,37 @@ answer says `started: true`.
 | `yt:status` | no | `{}` → `{ folder, channels, counts, review, running, scheduler, week, upload: { available, connected, channel, quota, … }, media: { available, ffmpeg }, ai: { local, panes } }` |
 | `yt:connect` | yes | `{ clientId?, clientSecret? }` → yt-upload `connect()` (the browser opens Google's sign-in) |
 | `yt:disconnect` | yes | `{}` |
+
+| `yt:book` | no | `{}` → `{ books: [{ project_id, title, author, genre }], channels: [{ id, name, format, book }], kinds }`; `{ channel_id, fresh? }` → `{ settings, book: { title, chapters, characters, trailer, pictures }, items: [{ kind, key, label, chapter?, part?, parts?, character?, made }], next }` |
+| `yt:book-make` | yes | `{ channel_id, kind: next|trailer|story60|chapter|spotlight|tale, chapter?, part?, character?, project_id?, publish_at?, wait? }` → `{ started, item, episode }` |
+| `yt:lang` | no | `{ id }` → `{ language, uploaded, settings, original, langs: { es: { state, title, description, localized_at, caption_at, sister_id, error } }, limits, captions_permission }`; `{ channel_id? }` → `{ episodes: [{ id, title, state, uploaded, langs }], limits, names }` |
+| `yt:lang-run` | yes | `{ id, action: translate (langs?, wait?) | push (langs?) | sister (lang) }` |
+
+## 📖 Book → channel (`yt-book.js`)
+
+`channel.book = { project_id, kinds: [trailer, story60, chapter, spotlight, tale], feed, collection, trailer: auto|make|scripted, spoilers, characters }`
+(the profile keeps extra fields through `yt-store.registerChannelField`). The book is read with Akọwe's own API
+(`/api/projects`, `…/chapters`, `…/chapters/N`, `…/review/characters`, `…/pictures`, `…/trailer`, `…/assets/<id>/<v>`;
+reads carry `?peek=1`, like Alfred's, so looking is not "opening" the book). A book episode carries
+`book: { project_id, title, author, kind, key, chapter?, part?, parts?, character? }`; yt-pipeline's script step asks
+`writeScript()` first: a script written from the book and checked by a second AI for faithfulness and spoilers, or —
+for a chapter — the author's own words split into "Part N of M" (Shorts: the opening as a teaser) with the chapter's
+own pictures from Akọwe for the first scenes. A trailer reuses a finished one (🎬 Video → 🎞 Trailer for that book,
+else Akọwe's), re-framed 9:16 and cut to 59 s for a Short, or (`trailer: make`) is made by video-trailer.js from the
+book's pictures (title card → slow-zoom stills → "Read the book"); otherwise a narrated teaser. `feed: true` → the
+scheduler's new slots of that channel take the next item of the book (the plan saved in `book-plan.json`). At the
+review the description gets "📖 From “Title” by Author." and a part's title "(Part N of M)".
+
+## 🌍 Languages (`yt-lang.js`)
+
+`channel.languages = { targets: ['es', …], localize, captions, original_captions, auto, sisters: { es: <channel id> } }`.
+Translate (the channel's writer AI: title, description, the narration line by line) → `captions/<lang>.srt` timed
+from the voice files. Push (after the upload): `videos.list` + one `videos.update` (`part=snippet,localizations`, 50
+units) and `captions.insert` (multipart, 400 units each; needs `youtube.force-ssl` — added to yt-upload's scopes, so
+people connected before press 🔗 Connect once more; the tab says so). Sister: a re-voiced copy on that language's
+channel (the translated script, the same pictures copied, a new voice and video) that waits in ✔ Review. YouTube's
+API cannot add an extra (dubbed) audio track to a video — the tab says that too. `auto`: translate at review, sister
+copies on approval, push after the upload.
 
 ## Live events (to the window; Alfred's watcher listens too)
 

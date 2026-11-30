@@ -70,6 +70,7 @@
   try { new MutationObserver(() => { if (document.body.dataset.appTab !== 'youtube' && !$('youtube-tab').hidden) hideTab(); }).observe(document.body, { attributes: true, attributeFilter: ['data-app-tab'] }); } catch (_) {}
 
   const VIEWS = ['episodes', 'review', 'calendar', 'channels', 'settings'];
+  if ($('yt-view-books') && window.ytBridgeUI) VIEWS.splice(4, 0, 'books'); // 📖 Books & 🌍 Languages (yt-bridge-ui.js)
   function subTab(which) {
     st.view = which;
     for (const w of VIEWS) { $(`yt-sub-${w}`).setAttribute('aria-selected', String(w === which)); $(`yt-view-${w}`).hidden = w !== which; }
@@ -96,7 +97,8 @@
   async function refresh() { await Promise.all([refreshStatus(), loadChannels()]); renderView(); }
   function renderView() {
     if (st.view === 'episodes') renderEpisodes(); else if (st.view === 'review') renderReview();
-    else if (st.view === 'calendar') renderCalendar(); else if (st.view === 'channels') renderChannels(); else renderSettings();
+    else if (st.view === 'calendar') renderCalendar(); else if (st.view === 'channels') renderChannels();
+    else if (st.view === 'books') window.ytBridgeUI.render($('yt-view-books'), { channels: st.channels, notice, reload: loadChannels }); else renderSettings();
   }
 
   // ------------------------------------------------------------ 📋 Episodes
