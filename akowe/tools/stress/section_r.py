@@ -1226,7 +1226,8 @@ def r13_e(h: Harness) -> Outcome:
             return "REVISE"
         return "APPROVE"
     h.chaos.verdicts = [verdict] * 600
-    h.start(dict(SOLO_BODY))
+    # the author's own "approve anyway" (round 3: only with "Show me first"; by default the run decides itself)
+    h.start(dict(SOLO_BODY, review_decide="show_me"))
     stops = []
     for _ in range(6):
         if not h.wait():

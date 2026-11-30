@@ -659,7 +659,7 @@ class AssistService:
         """One AI answer for a job; busy/unreachable answers wait and retry (S10) when retry is on. The ⚡ AI activity
         strip shows it under what the caller said it is doing, else under the job's plain words (#116)."""
         original = context
-        fit = prompt_budget.fit(job.kind, task, schema, context, protected) if prompt_budget.enabled(job) else None
+        fit = prompt_budget.fit(getattr(job, "kind", None), task, schema, context, protected) if prompt_budget.enabled(job) else None
         if fit is not None and fit.step is not None:  # 📏 a checker / optional step: its own size budget
             prompt_budget.log_size(fit, op_for_roles)
             context, protected = fit.context, fit.protected
@@ -736,7 +736,7 @@ class AssistService:
                     self._other_ai(job, prov, op_for_roles, needed, [slot["slot_id"]])
                 # 📏 a checker / optional step another AI could take: a deadline that fits it (≈ 4½–6 min)
                 quick = prompt_budget.deadline_s(prompt_budget.prompt_chars(task, schema, context, protected)) \
-                    if ctx.others_can_answer and prompt_budget.quick(job.kind) and prompt_budget.enabled(job) else None
+                    if ctx.others_can_answer and prompt_budget.quick(getattr(job, "kind", None)) and prompt_budget.enabled(job) else None
                 if quick:
                     ctx.request["deadline"] = _iso(_now() + timedelta(seconds=quick))
                 try:
