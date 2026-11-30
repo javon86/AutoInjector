@@ -35,11 +35,15 @@ const GOOGLE = Object.freeze({
   revoke: 'https://oauth2.googleapis.com/revoke',
   api: 'https://www.googleapis.com/youtube/v3',
   upload: 'https://www.googleapis.com/upload/youtube/v3',
+  analytics: 'https://youtubeanalytics.googleapis.com/v2', // 📈 YouTube Analytics API (its own quota, not these units)
 });
-const SCOPES = ['https://www.googleapis.com/auth/youtube.upload', 'https://www.googleapis.com/auth/youtube'];
+// yt-analytics.readonly: 📈 Insight reads the channel's own numbers (views, watch time, retention). Added later than
+// the others, so a connection made before it needs one reconnect (grantedScopes() / hasScope() tell).
+const SCOPES = ['https://www.googleapis.com/auth/youtube.upload', 'https://www.googleapis.com/auth/youtube', 'https://www.googleapis.com/auth/yt-analytics.readonly'];
 const COST = Object.freeze({
   'videos.insert': 1600, 'thumbnails.set': 50, 'playlistItems.insert': 50, 'playlists.insert': 50,
   'playlists.list': 1, 'channels.list': 1, 'videos.list': 1,
+  'search.list': 100, 'videos.update': 50, // 📈 Insight: research / trend radar, the A/B title switch
 });
 const DEFAULT_DAILY_QUOTA = 10000;
 const CHUNK = 256 * 1024; // YouTube wants chunks in multiples of 256 KiB
@@ -601,9 +605,22 @@ function createYouTubeClient(o = {}) {
     return { ok: true, playlist_id: pl.id, created: !!pl.created };
   }
 
+  /** The scopes Google granted to the saved connection ([] when not connected). */
+  function grantedScopes() { return mem.tokens ? String(mem.tokens.scope || '').split(/\s+/).filter(Boolean) : []; }
+  /** 📈 Insight (yt-analytics.js): one signed call. `call` names the Data API method for the quota count (omit it for
+   *  the Analytics API, which has its own quota). → { ok, status, json } or { ok:false, code, message, … } */
+  async function request(method, url, opts = {}) {
+    const u = String(url || '');
+    if (!(u.startsWith(E.api) || u.startsWith(E.analytics) || u.startsWith(E.upload))) return fail('BAD_URL', 'Only YouTube addresses are allowed.');
+    const cost = opts.call ? COST[opts.call] || 1 : 0;
+    if (cost) { const q = quota(); if (q.left < cost) return fail('QUOTA_EXCEEDED', `Today's YouTube allowance is used up (${q.used} of ${q.limit} units). It starts again at midnight Pacific time.`, { retry: true, retryAt: q.resetsAt }); }
+    return api(method, u, { body: opts.body, call: opts.call, what: opts.what });
+  }
+
   return {
     setClient, connect, cancelConnect, status, disconnect, upload, setThumbnail, addToPlaylist, quota, setQuotaLimit,
     exportOnly, isConnected: () => !!mem.tokens, isConfigured: configured,
+    request, grantedScopes, hasScope: (s) => grantedScopes().some((g) => g === s || g.endsWith(`/${s}`)), endpoints: E,
   };
 }
 

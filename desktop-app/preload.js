@@ -518,6 +518,16 @@ contextBridge.exposeInMainWorld("api", {
     status: () => ipcRenderer.invoke("yt:status"),
     connect: (client) => ipcRenderer.invoke("yt:connect", client || {}),
     disconnect: () => ipcRenderer.invoke("yt:disconnect"),
+    // 📈 Insight (yt-insight.js): numbers → lessons, A/B tests, research, trend radar, the health dashboard
+    insight: (channelId) => ipcRenderer.invoke("yt:insight", { channel_id: channelId }),
+    insightRefresh: (channelId) => ipcRenderer.invoke("yt:insight-refresh", { channel_id: channelId }),
+    insightSettings: (channelId, settings) => ipcRenderer.invoke("yt:insight-settings", { channel_id: channelId, settings }),
+    abTest: (req) => ipcRenderer.invoke("yt:abtest", req || {}),
+    research: (id, extra) => ipcRenderer.invoke("yt:research", Object.assign({}, extra || {}, { id })),
+    trends: (channelId) => ipcRenderer.invoke("yt:trends", { channel_id: channelId }),
+    trendsScan: (channelId, extra) => ipcRenderer.invoke("yt:trends-scan", Object.assign({}, extra || {}, { channel_id: channelId })),
+    trendUse: (req) => ipcRenderer.invoke("yt:trend-use", req || {}),
+    dashboard: (req) => ipcRenderer.invoke("yt:dashboard", req || {}),
     onEvent: (cb) => ipcRenderer.on("yt", (_e, payload) => cb(payload)),
     onEpisode: (cb) => ipcRenderer.on("yt-episode", (_e, payload) => cb(payload)),
   }

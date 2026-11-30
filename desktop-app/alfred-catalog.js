@@ -112,6 +112,15 @@ const ACTION_EXAMPLE = {
   'yt.schedule': 'Publish the octopus video on Friday at 17:00 instead.',
   'yt.connect': 'Connect my YouTube channel.',
   'yt.disconnect': 'Disconnect YouTube.',
+  'yt.insight': 'What have my YouTube numbers taught us so far?',
+  'yt.insight_refresh': 'Get the latest numbers from YouTube.',
+  'yt.dashboard': 'How healthy is my YouTube channel?',
+  'yt.trends': 'Any timely ideas for my channel?',
+  'yt.insight_settings': 'Let research also look at popular YouTube videos.',
+  'yt.ab_test': 'Test the second thumbnail on the octopus video.',
+  'yt.research': 'Research the topic of the next episode first.',
+  'yt.trends_scan': 'Look for what is trending in my niche now.',
+  'yt.trend_use': 'Yes, make that timely one.',
 };
 const SKIP_TOOLS = new Set(['app_info', 'app_control']); // their actions are listed one by one below
 

@@ -69,7 +69,7 @@
   // another tab shown by code (arrow keys, the wizard, Alfred): hide this one
   try { new MutationObserver(() => { if (document.body.dataset.appTab !== 'youtube' && !$('youtube-tab').hidden) hideTab(); }).observe(document.body, { attributes: true, attributeFilter: ['data-app-tab'] }); } catch (_) {}
 
-  const VIEWS = ['episodes', 'review', 'calendar', 'channels', 'settings'];
+  const VIEWS = ['episodes', 'review', 'calendar', 'channels', 'settings'].concat($('yt-sub-insight') ? ['insight'] : []); // 📈 yt-insight-ui.js
   function subTab(which) {
     st.view = which;
     for (const w of VIEWS) { $(`yt-sub-${w}`).setAttribute('aria-selected', String(w === which)); $(`yt-view-${w}`).hidden = w !== which; }
@@ -96,7 +96,8 @@
   async function refresh() { await Promise.all([refreshStatus(), loadChannels()]); renderView(); }
   function renderView() {
     if (st.view === 'episodes') renderEpisodes(); else if (st.view === 'review') renderReview();
-    else if (st.view === 'calendar') renderCalendar(); else if (st.view === 'channels') renderChannels(); else renderSettings();
+    else if (st.view === 'calendar') renderCalendar(); else if (st.view === 'channels') renderChannels();
+    else if (st.view === 'insight') { if (window.ytInsight) window.ytInsight.render(st.channelId); } else renderSettings();
   }
 
   // ------------------------------------------------------------ 📋 Episodes
@@ -311,7 +312,7 @@
         cmsg,
         h('details', {}, h('summary', {}, 'How do I get an OAuth client? (once, about 10 minutes)'), h('ol', { class: 'yt-help' },
           h('li', {}, 'Open console.cloud.google.com with the Google account that owns your channel and make a project.'),
-          h('li', {}, 'APIs & Services → Library → turn on “YouTube Data API v3”.'),
+          h('li', {}, 'APIs & Services → Library → turn on “YouTube Data API v3” (and “YouTube Analytics API” for 📈 Insight — your channel\'s numbers).'),
           h('li', {}, 'OAuth consent screen: “External”, add yourself as a test user.'),
           h('li', {}, 'Credentials → Create credentials → OAuth client ID → type “Desktop app”. Paste its ID and secret above.'),
           h('li', {}, 'Until Google verifies your app, YouTube keeps API uploads private — you then make them public in YouTube Studio.')))),

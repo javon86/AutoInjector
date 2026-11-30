@@ -15,6 +15,7 @@ const { pathToFileURL } = require('url');
 const storeLib = require('./yt-store');
 const pipelineLib = require('./yt-pipeline');
 const schedulerLib = require('./yt-scheduler');
+const insightLib = require('./yt-insight'); // 📈 Insight: numbers → lessons, A/B tests, research, trend radar, dashboard
 
 const SITES = ['chatgpt', 'claude', 'gemini'];
 const AUTO_ORDER = { writer: ['local', 'claude', 'chatgpt', 'gemini'], reviewer: ['claude', 'gemini', 'chatgpt', 'local'] };
@@ -121,8 +122,10 @@ function installYouTube(h) {
     try { h.broadcast('yt', { type: 'notice', kind, text, episode: opts.episode || null }); } catch (_) {}
     try { if (h.notice) h.notice(kind, key, text, opts); } catch (_) {} // (review / uploaded / scheduled / upload failed go out as 'yt-episode' instead)
   }
+  let insight = null;
   const pipeline = pipelineLib.createYtPipeline({
     store, ai, media, uploader, log, notify, // (yt-media judges the thumbnails itself with deps.images)
+    insight: () => insight, // 📈 lessons + topic research go into the prompts
     // the three moments Alfred tells the user about (his wording: yt-notices.js) and the tab shows live
     onEpisodeEvent: (type, ep, error) => {
       const ch = store.getChannel(ep.channel_id);
@@ -134,6 +137,7 @@ function installYouTube(h) {
   });
   const scheduler = schedulerLib.createYtScheduler({ store, pipeline, log, notify, isIdle: (min) => (typeof h.isIdle === 'function' ? h.isIdle(min) : true), tickMs: Number(process.env.AUTOINJECTOR_YT_TICK_MS) || 60000 });
   store.subscribe((what, data) => { try { h.broadcast('yt', Object.assign({ type: what }, data)); } catch (_) {} });
+  insight = insightLib.createYtInsight({ store, pipeline, scheduler, ai, client: ytClient, log, notify, broadcast: (ch, p) => h.broadcast(ch, p), isIdle: (min) => (typeof h.isIdle === 'function' ? h.isIdle(min) : true), tickMs: Number(process.env.AUTOINJECTOR_YT_INSIGHT_TICK_MS) || 10 * 60000 });
 
   // ---------------- what the channels answer with
   function decorate(ep, full) {
@@ -279,12 +283,14 @@ function installYouTube(h) {
     return r;
   }));
 
+  insight.register(ipcMain); // yt:insight, yt:insight-refresh, yt:insight-settings, yt:abtest, yt:research, yt:trends, yt:trends-scan, yt:trend-use, yt:dashboard
   if (process.env.AUTOINJECTOR_YT_SCHEDULER !== '0') {
     scheduler.start();
+    insight.start();
     const first = setTimeout(() => { scheduler.tick().catch(() => {}); }, Number(process.env.AUTOINJECTOR_YT_FIRST_TICK_MS) || 90000);
     if (first.unref) first.unref();
   }
-  return { store, pipeline, scheduler, uploader, ai, stop: () => scheduler.stop() };
+  return { store, pipeline, scheduler, uploader, ai, insight, stop: () => { scheduler.stop(); insight.stop(); } };
 }
 
 module.exports = { installYouTube, fallbackExport, sealedSecrets, AUTO_ORDER };

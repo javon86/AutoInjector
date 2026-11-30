@@ -141,10 +141,11 @@ function formatLine(ch) {
 
 // ------------------------------------------------------------------ prompts (sent to the AIs; never logged)
 const PROMPTS = {
-  ideas(ch, earlier, n) {
+  ideas(ch, earlier, n, extra) {
     return [
       `Suggest ${n} fresh video topics for a faceless YouTube channel.`, channelBrief(ch), formatLine(ch),
       earlier.length ? `Do NOT repeat or closely re-word any of these earlier topics:\n- ${earlier.slice(-60).join('\n- ')}` : '',
+      ...(extra || []), // 📈 Insight: what this channel's numbers say
       'Each topic: specific, true to the niche, interesting from the first second. No clickbait that the video can\'t deliver.',
       'Answer with ONLY a JSON object: {"topics": ["...", "..."]}',
     ].filter(Boolean).join('\n\n');
@@ -155,6 +156,7 @@ const PROMPTS = {
       'Rules: start with a hook in the very first sentence (the first 3 seconds decide if people stay). Every fact must be true and checkable — if you are not sure, leave it out. No made-up quotes, no claims about real people you can\'t back up. Original wording only.',
       'Split it into scenes. Each scene has: "narration" (the words spoken), "visual" (a picture prompt for Stable Diffusion: subject, setting, light, style — no words or letters in the picture), "onscreen" (at most 6 words shown on screen, or "").',
       ch.visual && ch.visual.style ? `The pictures' style: ${ch.visual.style}` : '',
+      ...(opts.extra || []), // 📈 Insight: lessons from the channel's numbers + the topic research
       opts.fix ? `Fix these problems from the review:\n- ${opts.fix.join('\n- ')}` : '',
       opts.note ? `The channel owner asks: ${opts.note}` : '',
       opts.different ? 'An earlier episode had a very similar script — write this one with a clearly different angle and wording.' : '',
@@ -171,9 +173,10 @@ const PROMPTS = {
       `The script:\n${JSON.stringify({ scenes })}`,
     ].join('\n\n');
   },
-  metadata(ch, ep) {
+  metadata(ch, ep, extra) {
     return [
       'Write the YouTube title, description and tags for this video.', channelBrief(ch), formatLine(ch), `Topic: ${ep.topic}`,
+      ...(extra || []), // 📈 Insight: what titles work on this channel
       ch.meta_style.title ? `Title style: ${ch.meta_style.title}` : '',
       ch.meta_style.description ? `Description style: ${ch.meta_style.description}` : '',
       'Rules: the title is honest (the video delivers it), at most 70 characters, no ALL CAPS, no < or >. The description: 2–4 short sentences about what the viewer learns, no < or >, no links. 8–15 tags.',
@@ -208,6 +211,14 @@ function createYtPipeline(deps) {
     return r;
   }
 
+  /** 📈 Insight (yt-insight.js): extra prompt blocks for 'ideas' | 'script' | 'metadata'. Never fails a step. */
+  async function insightContext(kind, ep, ch, ctx) {
+    const ins = typeof deps.insight === 'function' ? deps.insight() : deps.insight;
+    if (!ins || typeof ins.context !== 'function') return [];
+    try { const r = await ins.context(kind, ep, ch, { signal: ctx.signal, progress: (note) => setProgress(ep.id, { step: kind === 'ideas' ? 'idea' : kind, note }) }); return Array.isArray(r) ? r.filter(Boolean).map(String) : []; }
+    catch (e) { if ((e && e.code === 'CANCELLED') || (ctx.signal && ctx.signal.aborted)) throw say('CANCELLED', 'Stopped.'); log('yt-insight', { id: ep.id, step: kind, outcome: 'context-failed', severity: 'warn' }); return []; }
+  }
+
   // ---------------- the steps
   const steps = {
     async idea(ep, ch, ctx) {
@@ -215,7 +226,7 @@ function createYtPipeline(deps) {
       const earlier = store.history(ch.id, ep.id).map((h) => h.topic).filter(Boolean);
       const fromList = (ch.topics || []).find((t) => !store.isDuplicateTopic(ch.id, t, ep.id));
       if (fromList) return { topic: fromList, source: 'list' };
-      const r = await ask('writer', ch.writer, PROMPTS.ideas(ch, earlier, 6), ctx.signal);
+      const r = await ask('writer', ch.writer, PROMPTS.ideas(ch, earlier, 6, await insightContext('ideas', ep, ch, ctx)), ctx.signal);
       const obj = parseJson(r.text);
       const list = obj && Array.isArray(obj.topics) ? obj.topics.map((t) => String(t || '').trim().slice(0, 200)).filter(Boolean) : [];
       const pick = list.find((t) => !store.isDuplicateTopic(ch.id, t, ep.id));
@@ -226,8 +237,10 @@ function createYtPipeline(deps) {
     async script(ep, ch, ctx) {
       const hist = store.history(ch.id, ep.id).filter((h) => h.script);
       const tooSimilar = (scenes) => hist.some((h) => storeLib.scriptOverlap(h.script, scenes.map((s) => s.narration).join(' ')) >= 0.35);
+      let extra = null;
       const write = async (opts) => {
-        const r = await ask('writer', ch.writer, PROMPTS.script(ch, ep.topic, opts), ctx.signal);
+        if (!extra) extra = await insightContext('script', ep, ch, ctx);
+        const r = await ask('writer', ch.writer, PROMPTS.script(ch, ep.topic, Object.assign({ extra }, opts)), ctx.signal);
         const obj = parseJson(r.text);
         const scenes = (obj && Array.isArray(obj.scenes) ? obj.scenes : []).map(storeLib.normScene).filter((s) => s.narration);
         if (!scenes.length) throw say('BAD_AI_ANSWER', 'The AI\'s script had no scenes in it (it will be tried again).');
@@ -309,7 +322,7 @@ function createYtPipeline(deps) {
 
     async metadata(ep, ch, ctx) {
       let ai = null;
-      try { const r = await ask('writer', ch.writer, PROMPTS.metadata(ch, ep), ctx.signal); ai = parseJson(r.text); } catch (e) { if (e.code === 'CANCELLED') throw e; ai = null; }
+      try { const r = await ask('writer', ch.writer, PROMPTS.metadata(ch, ep, await insightContext('metadata', ep, ch, ctx)), ctx.signal); ai = parseJson(r.text); } catch (e) { if (e.code === 'CANCELLED') throw e; ai = null; }
       const scenes = ep.script.scenes || [];
       const title = cleanText((ai && ai.title) || ep.script.title || ep.topic, 100);
       const parts = [cleanText(ai && ai.description, 1500) || cleanText(scenes.slice(0, 2).map((s) => s.narration).join(' '), 400)];

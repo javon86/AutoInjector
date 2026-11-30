@@ -13,6 +13,13 @@ tools), but the scheduler runs inside AutoInjector whether Alfred is open or not
 | `yt-studio.js` | the 📺 tab (Episodes · Review · Calendar · Channels · Settings) |
 | `yt-media.js` | *(media branch)* voice, visuals, ffmpeg assembly, captions, thumbnails |
 | `yt-upload.js` | *(upload branch)* OAuth (your own client), resumable upload, `publishAt`, thumbnails, playlists, quota, export only |
+| `yt-insight.js` | 📈 Insight: ties the five below together, its `yt:*` channels, the dashboard, its own timer |
+| `yt-analytics.js` | the YouTube Analytics API reports + the Data API reads (videos / channels / search / mostPopular) and the two A/B writes, quota-aware |
+| `yt-learn.js` | feature 1 — the numbers → lessons (length, hook, where viewers leave, titles, publish time, topics) |
+| `yt-abtest.js` | feature 2 — the thumbnail / title A/B test (honest proxy, fair windows, the winner stays) |
+| `yt-research.js` | feature 3 — topic research before the script; feature 16 — the trend radar |
+| `yt-insight-settings.js` | each channel's `insight` settings with their defaults |
+| `yt-insight-ui.js` | the tab's 📈 Insight view |
 
 ## Folders
 
@@ -98,11 +105,68 @@ answer says `started: true`.
 | `yt:connect` | yes | `{ clientId?, clientSecret? }` → yt-upload `connect()` (the browser opens Google's sign-in) |
 | `yt:disconnect` | yes | `{}` |
 
+### 📈 Insight channels (`yt-insight.js`)
+
+| Channel | Changes? | Payload → answer |
+|---|---|---|
+| `yt:insight` | no | `{ channel_id? }` → `{ channel, settings, connected, needs_reconnect, fetched_at, errors, lessons: { enough, n, note?, lessons: [{ key, kind, for, text, prompt, evidence, confidence }], suggested_seconds, curve, best, worst }, videos: [{ video_id, episode_id, title, views, avg_pct, … }], ab: { note, tests, candidates }, research: [{ id, topic, research }], trends: { scanned_at, items } }` (no network) |
+| `yt:insight-refresh` | no (reads YouTube) | `{ channel_id? }` → fetches the numbers (Analytics + videos.list / channels.list, ~2 units) and works out the lessons again → `{ channels: [{ channel_id, videos, lessons, enough, errors }], account }`; `RECONNECT_SCOPE` / `ANALYTICS_API_OFF` in plain words |
+| `yt:insight-settings` | yes | `{ channel_id, settings: { learn?, ab?, research?, trends?, dashboard? } }` (partial) → `{ settings }` |
+| `yt:abtest` | yes | `{ id, action: 'start', kind?: thumbnail|title|both, title_b?, thumbnail_b?, window_hours?, by? }` · `{ id, action: 'stop' }` (the original goes back) · `{ action: 'list', channel_id? }` → `{ ab | tests, note }` |
+| `yt:research` | yes (AI pane / search units) | `{ id, source?: ai|api|both }` → `{ research: { facts: [{ claim, source }], angles, questions, avoid, covered, top_videos, notes, by } }` (saved as `episode.research`) |
+| `yt:trends` | no | `{ channel_id }` → `{ scanned_at, source, notes, items: [{ key, topic, why, until, source, from, score, status: new|made|dismissed, episode_id? }] }` |
+| `yt:trends-scan` | yes (AI pane / units) | `{ channel_id, source?, propose? }` → `{ added, items, notes }` |
+| `yt:trend-use` | yes | `{ channel_id, key, action: 'make'|'dismiss', topic?, publish_at? }` → make: a new episode (`origin: 'trend'`) made up to the review |
+| `yt:dashboard` | no (`refresh: true` reads YouTube first) | `{ channel_id?, refresh? }` → the JSON below — **the phone app's dashboard view reads the same** |
+
+```js
+// yt:dashboard (version 1)
+{ ok, at, version: 1, connected, needs_reconnect, health: 'good'|'watch'|'act', note,
+  account: { title, subscribers, views, videos, last: { days, views, watch_minutes, avg_view_sec, avg_view_pct, subs_gained, subs_lost, likes, shares },
+             by_day: [{ day, views, watch_minutes, subs }], fetched_at } | null,      // the whole connected YouTube channel
+  quota: { used, limit, left, uploads_left, resets_at } | null,
+  alerts: [{ channel_id, channel, level: 'act'|'watch', code, text }],              // every channel's, flattened
+  channels: [{ id, name, format, active, cadence_text, health, alerts: [{ level, code, text }], counts: { <state>: n }, review, failed,
+               next_slot: { at, episode_id, state, title } | null, week: { slots, filled },
+               last_published: { id, title, at, url, private_only } | null,
+               numbers: { fetched_at, videos, views_total, last: { days, views, watch_minutes, subs_gained, avg_view_pct } | null },
+               top_videos: [{ episode_id, video_id, title, views, recent_views, avg_view_pct, url }],
+               lessons: [{ key, text }], lessons_note, suggested_seconds,
+               ab: { running, done, last: { id, title, text } | null }, trends: { scanned_at, new, top: [{ key, topic, why, until }] }, settings }] }
+```
+Alert codes: `FAILED`, `REVIEW`, `EMPTY_SLOTS`, `NEXT_SLOT_EMPTY`, `NOT_CONNECTED`, `PRIVATE_ONLY`, `STALE_NUMBERS`, `QUIET`, plus a numbers error (`RECONNECT_SCOPE`, `ANALYTICS_API_OFF`, …).
+
+### 📈 Insight — what each feature does (and YouTube's real limits)
+
+* **Settings per channel** (`channel.insight`, 📈 Insight view): `learn { enabled: true, feed_scripts: true, auto_length: false, refresh_hours: 12 }`,
+  `ab { enabled: true, auto: false, kind: 'thumbnail', window_hours: 6 }`, `research { enabled: true, source: 'ai', api_per_day: 2 }`,
+  `trends { enabled: true, source: 'ai', every_hours: 24, region: 'US', propose: true }`, `dashboard { enabled: true, days: 28 }`.
+* **1 Learn from your numbers** — YouTube Analytics (`reports.query`, scope `yt-analytics.readonly`): views, watch time, average view
+  duration / percentage, likes, shares, subscribers per video; retention (`audienceWatchRatio` by `elapsedVideoTimeRatio`). Lessons need
+  ≥ 3 videos public for 2+ days and two videos on each side of a comparison. They go into the idea / script / metadata prompts (the
+  pipeline asks `insight.context(kind, …)`); the suggested length is a button (or automatic within ±40 % with `auto_length`).
+* **2 A/B** — Analytics gives no thumbnail impressions / click-through rate and Studio's "Test & compare" has no API, so: 8 windows of
+  6 h in the order A B B A B A A B (each version once per quarter of the day, same average age), `thumbnails.set` / `videos.update`
+  (50 units each; the title switch sends the whole snippet back) at each change, the view count (`videos.list`, 1) at each window edge,
+  then `ln(views/hour) = a + b·age + c·[B]`; a winner needs ≥ 100 views, ≥ 10 % and t ≥ 2.57 — else the original stays. Private
+  (unverified-app) videos are refused. `auto` starts a test on each new video (off by default — it changes the live video).
+* **3 Research** — before the script: an AI pane that browses (Claude, ChatGPT, Gemini; Alfred's local AI last, marked "cannot browse")
+  → facts with sources, angles, questions, myths; `api` adds `search.list` (100 units — cached 72 h, ≤ `api_per_day`, and never
+  inside the 1 700 units kept for an upload). A failed research never stops the script.
+* **16 Trend radar** — every `every_hours`, only while the PC is idle and nothing is being made: an AI pane ("what is timely this
+  week in <niche>?") and/or `videos.list chart=mostPopular` (1 unit, region + category) + one capped search; fitting, non-repeated
+  ideas are kept; the best new one goes to 🎩 Alfred as a notice ("want me to make it?"). Nothing is made without a yes.
+* **8 Dashboard** — the JSON above, in the 📈 view and on the phone. No network unless `refresh: true`.
+* **Set up**: in Google Cloud also turn on **"YouTube Analytics API"**, and press 🔗 Connect YouTube once more (the new permission);
+  the 📈 view says so when it is missing.
+
 ## Live events (to the window; Alfred's watcher listens too)
 
 * `yt` — `{ type: 'episode', id, state }`, `{ type: 'channel', id }`, `{ type: 'settings' }`,
   `{ type: 'progress', id, progress: { step, done, total, note } }`, `{ type: 'done', id, ok, error }`,
   `{ type: 'notice', kind, text }` (exported, a late slot, gave up making one, needs set-up), `{ type: 'connect' }`.
+  📈 `{ type: 'insight', what: 'refresh'|'settings'|'ab'|'research'|'trends', channel_id?, id? }`; Alfred's notices (kind `trend`,
+  `abtest`, `insight`) go through `notice` like the others.
 * `yt-episode` — the three moments Alfred tells you about (his wording: `yt-notices.js`):
   `{ type: 'review'|'scheduled'|'published'|'uploaded'|'failed', episode: <full episode>, channel: { id, name }, error?: { code, message, retryAt } }`
   (`failed` = an upload failure; `uploaded` = up but private).
@@ -138,6 +202,7 @@ ids, steps, codes and numbers only (`yt-*` kinds, tag *media*) — never a scrip
 
 ## Tests
 
+`test/yt-insight.test.js` (📈 against a fake Google), `test/yt-insight-main.test.js` (📈 through yt-main + the view),
 `test/yt-store.test.js`, `test/yt-pipeline.test.js`, `test/yt-scheduler.test.js`, `test/yt-main.test.js` (and
 `--upload`), `test/yt-tab.test.js`; `test/e2e/youtube.e2e.js` (`xvfb-run -a`). Until the media and upload branches
 are merged, the tests use the stand-ins in `test/fixtures/yt-fakes.js` (real tiny ffmpeg files when ffmpeg is there).
