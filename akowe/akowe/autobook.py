@@ -1201,7 +1201,8 @@ class AutoBookService(_Runner):
         out["improve_mode"] = im
         for k in ("opening_pass", "first_page", "chapter_polish", "length_guard", "chapter_trim",  # ✍ / 📏 on
                   "scene_cut_retry",  # 📏 weak_scenes.py: one "cut it to N words" request before a scene is refused
-                  "reread_after_rewrites", "beta_reread"):  # 🔁 final_reads.py
+                  "reread_after_rewrites", "beta_reread",  # 🔁 final_reads.py
+                  "fit_prompts"):  # 📏 prompt_budget.py: checker prompts cut to size, a shorter wait on a silent AI
             v = body.get(k, True)
             if not isinstance(v, bool):
                 raise AkoweError("INVALID_INPUT", f"/{k}", f"{k} must be true or false", status="REJECTED")
