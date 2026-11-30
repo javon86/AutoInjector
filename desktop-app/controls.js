@@ -5508,6 +5508,9 @@ function wireAkoweTab() {
     // …and the 🎬 Video tab (videos-studio.js).
     if (el("tab-app-video")) el("tab-app-video").setAttribute("aria-selected", "false");
     if (el("video-tab")) el("video-tab").hidden = true;
+    // …and the 📺 YouTube tab (yt-studio.js).
+    if (el("tab-app-youtube")) el("tab-app-youtube").setAttribute("aria-selected", "false");
+    if (el("youtube-tab")) el("youtube-tab").hidden = true;
     try { if (api.akoweTab) api.akoweTab(ak); } catch (_) {}
     try { localStorage.setItem("akoweTab", ak ? "akowe" : "main"); } catch (_) {}
   }
@@ -5591,9 +5594,10 @@ function wireAkoweTab() {
     const order = ["main", "akowe"];
     if (el("tab-app-images") && typeof window.sdShowImagesTab === "function") order.push("images");
     if (el("tab-app-video") && typeof window.vdShowVideoTab === "function") order.push("video");
+    if (el("tab-app-youtube") && typeof window.ytShowTab === "function") order.push("youtube");
     const cur = Math.max(0, order.indexOf(document.body.dataset.appTab || "main"));
     const next = order[(cur + (e.key === "ArrowRight" ? 1 : order.length - 1)) % order.length];
-    if (next === "images") window.sdShowImagesTab(); else if (next === "video") window.vdShowVideoTab(); else setTab(next);
+    if (next === "images") window.sdShowImagesTab(); else if (next === "video") window.vdShowVideoTab(); else if (next === "youtube") window.ytShowTab(); else setTab(next);
     el(`tab-app-${next}`).focus();
     e.preventDefault();
   });

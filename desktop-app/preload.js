@@ -500,6 +500,26 @@ contextBridge.exposeInMainWorld("api", {
     fix: (action, args) => ipcRenderer.invoke("ease:fix", { action, args: args || {} }),
     guide: () => ipcRenderer.invoke("ease:guide"),
     onShow: (cb) => ipcRenderer.on("ease-show", (_e, payload) => cb(payload)),
-  }
+  },
   // ==== end ✅ ease of use ====
+  // ==== 📺 YouTube (yt-main.js; the tab is yt-studio.js; every channel in YOUTUBE.md) ====
+  yt: {
+    channels: () => ipcRenderer.invoke("yt:channels"),
+    channelSave: (channel) => ipcRenderer.invoke("yt:channel-save", { channel }),
+    channelRemove: (id) => ipcRenderer.invoke("yt:channel-save", { id, remove: true }),
+    episodes: (filter) => ipcRenderer.invoke("yt:episodes", filter || {}),
+    episode: (id) => ipcRenderer.invoke("yt:episodes", { id }),
+    make: (req) => ipcRenderer.invoke("yt:episode-make", req || {}),
+    step: (id, step, extra) => ipcRenderer.invoke("yt:episode-step", Object.assign({}, extra || {}, { id, step })),
+    review: () => ipcRenderer.invoke("yt:review"),
+    approve: (id, extra) => ipcRenderer.invoke("yt:approve", Object.assign({}, extra || {}, { id })),
+    remake: (id, part, extra) => ipcRenderer.invoke("yt:remake", Object.assign({}, extra || {}, { id, part })),
+    schedule: (req) => ipcRenderer.invoke("yt:schedule", req || {}),
+    status: () => ipcRenderer.invoke("yt:status"),
+    connect: (client) => ipcRenderer.invoke("yt:connect", client || {}),
+    disconnect: () => ipcRenderer.invoke("yt:disconnect"),
+    onEvent: (cb) => ipcRenderer.on("yt", (_e, payload) => cb(payload)),
+    onEpisode: (cb) => ipcRenderer.on("yt-episode", (_e, payload) => cb(payload)),
+  }
+  // ==== end 📺 YouTube ====
 });

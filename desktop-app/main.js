@@ -11166,6 +11166,58 @@ const alfred = require("./alfred-main").installAlfred({
 });
 // ==== end 🎩 ALFRED HOOK ====
 
+// ==== 📺 YOUTUBE (yt-main.js / yt-store.js / yt-pipeline.js / yt-scheduler.js; yt-media.js, yt-upload.js) ====
+// A faceless channel generator: idea → script (an AI pane or Alfred's local model writes, a second AI reviews) →
+// voice → pictures / clips → ffmpeg → thumbnail → metadata → your review → upload with publishAt. Everything is
+// saved per step under "stuff and thing"/youtube; the scheduler keeps the queue filled ahead of each channel's
+// cadence (idle-only GPU work) without Alfred being open. Channels yt:* — see YOUTUBE.md.
+const ytMain = require("./yt-main");
+let ytApp = null;
+try {
+  ytApp = ytMain.installYouTube({
+    ipcMain, broadcast, logEvent,
+    root: () => process.env.AUTOINJECTOR_YT_DIR || path.join((() => { try { return outputManager.root(); } catch (_) { return null; } })() || userDataDir(), "youtube"),
+    // the AIs that write and review: a pane through the same send + capture as Alfred's ask_ai, or Alfred's local model
+    askPane: (site, text, o) => alfredAskPane(site, text, o),
+    paneProblem: (site) => {
+      if (!state.enabled[site]) return { code: "TURNED_OFF", say: `the ${siteLabel(site)} pane is turned off` };
+      if (akoweUsingPane(site)) return { code: "AKOWE_USING", say: `Akọwe is using ${siteLabel(site)} for a book` };
+      if (alfredAsks[site]) return { code: "BUSY", say: `${siteLabel(site)} is answering another question` };
+      const p = akoweSiteProblem(site);
+      return p && p.code !== "CHECKING" ? p : null;
+    },
+    localAsk: async (prompt, { signal } = {}) => {
+      const s = alfred.getSettings() || {};
+      const model = s.local && s.local.model;
+      if (!model) return { ok: false, error: "NO_LOCAL_MODEL", say: "no local model is chosen for Alfred" };
+      let endpoint = s.local.endpoint;
+      if (!endpoint) { try { const m = ollamaManager.managedStatus(); if (m && m.running && m.endpoint) endpoint = `${String(m.endpoint).replace(/\/+$/, "")}/v1`; } catch (_) {} }
+      const brain = require("./alfred-ai");
+      let res;
+      try { res = await brain.next({ kind: "local", endpoint: endpoint || brain.DEFAULT_LOCAL_BASE, model, timeoutMs: 600000 }, [{ role: "system", content: "You write for a YouTube channel. Answer exactly in the format asked for." }, { role: "user", content: String(prompt) }], [], {}, { signal }); }
+      catch (_) { res = { ok: false, kind: "network" }; }
+      if (!res || !res.ok) return { ok: false, error: String((res && (res.kind || res.error)) || "LOCAL_FAILED").toUpperCase(), say: "Alfred's local AI didn't answer" };
+      return { ok: true, text: String((res.message && res.message.content) || "") };
+    },
+    localReady: async () => { try { const s = alfred.getSettings() || {}; return !!(s.local && s.local.model); } catch (_) { return false; } },
+    // yt-media.js's deps: the voice, 🎨 Images and 🎬 Video modules and the ffmpeg found like the trailer finds it
+    mediaDeps: () => {
+      let ffmpegPath = null;
+      try { const roots = []; for (const t of sdTargets()) { if (t.dir) roots.push(t.dir); } ffmpegPath = require("./video-trailer").findFfmpeg({ roots }); } catch (_) {}
+      return { voice: voiceProvider, images: sdApiMod.get(), video: videoApiMod.get(), ffmpegPath: process.env.AUTOINJECTOR_FFMPEG || ffmpegPath || null, log: (k, d) => logEvent(k, d) };
+    },
+    // the GPU work for far-off episodes waits until nobody has used the PC for a while
+    isIdle: (minutes) => { try { const { powerMonitor } = require("electron"); return !powerMonitor || powerMonitor.getSystemIdleTime() >= (Number(minutes) || 10) * 60; } catch (_) { return true; } },
+    // 🎩 the other notices (exported, a late slot, gave up making one, needs set-up); review / uploaded / scheduled /
+    // upload failed go out on the 'yt-episode' broadcast, which Alfred's watcher turns into his notices
+    notice: (kind, key, text) => { try { alfred.notice("youtube", key, text, { force: kind === "failed" }); } catch (_) {} },
+    secrets: ytMain.sealedSecrets(secretStore, path.join(userDataDir(), "youtube-secrets.json")),
+    openExternal: (url) => shell.openExternal(url),
+    openPath: (p) => shell.openPath(p),
+  });
+} catch (e) { logEvent("yt-main", { step: "install", outcome: "error", severity: "warn" }); }
+// ==== end 📺 YOUTUBE ====
+
 // ==== 🩺 HEALTH WATCH (health-watch.js) — warn BEFORE something breaks ====
 // Cheap checks a minute after start, then every ~10 minutes (no AI calls, nothing beyond localhost):
 // Alfred's brain, free disk, Stable Diffusion, Akọwe's server, AI panes self-repair gave up on, the logs
