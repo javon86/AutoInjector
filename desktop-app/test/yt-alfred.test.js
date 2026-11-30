@@ -28,6 +28,8 @@ BRIEF.push('yt:facts', 'yt:series', 'yt:pronounce', 'yt:story', 'yt:debate', 'yt
 BRIEF.push('yt:shorts', 'yt:brand', 'yt:host', 'yt:cards');
 // + 📖 Book → channel (yt-book.js), 🌍 languages (yt-lang.js)
 BRIEF.push('yt:book', 'yt:book-make', 'yt:lang', 'yt:lang-run');
+// + 🧩 ComfyUI workflows per channel (yt-comfy.js; yt:workflow-export is the tab's button only)
+BRIEF.push('yt:workflows', 'yt:workflows-rebuild', 'yt:workflow-set');
 // + 💬 yt-engage.js (feature 7)
 BRIEF.push('yt:comments', 'yt:comment-draft', 'yt:comment-post', 'yt:comment-update', 'yt:engage-settings'); // 💬 yt-engage.js (feature 7)
 // + 🪪 the channel profile (yt-profile.js; yt:profile-image is EXCLUDED — the user's own picture files)
@@ -47,6 +49,7 @@ async function main() {
   READS.push('yt.books', 'yt.languages'); // 📖 🌍
   READS.push('yt.comments', 'yt.engage_settings'); // 💬
   READS.push('yt.profile'); // 🪪
+  READS.push('yt.workflows'); // 🧩
   assert(reads === READS.slice().sort().join(','), `read-only: ${reads}`);
   assert(['yt.ab_test', 'yt.research', 'yt.trends_scan', 'yt.trend_use', 'yt.insight_settings'].every((id) => appActions.get(id).changes && !appActions.get(id).allowAlways), '📈 A/B tests (they change a live video), research / trend scans (AI panes, search allowance), making a timely episode and settings ask first');
   assert(['yt.shorts_make', 'yt.brand_save', 'yt.host_save', 'yt.host_test', 'yt.cards_save'].every((id) => appActions.get(id).changes && !appActions.get(id).allowAlways), 'the media extras\' changes ask first (never "always allowed")');

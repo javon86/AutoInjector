@@ -538,6 +538,8 @@ contextBridge.exposeInMainWorld("api", {
     // ✂ 🎨 🧑 💬 the media extras (yt-media-extras.js; the tab part is yt-media-studio.js)
     shorts: (req) => ipcRenderer.invoke("yt:shorts", req || {}), brand: (req) => ipcRenderer.invoke("yt:brand", req || {}),
     host: (req) => ipcRenderer.invoke("yt:host", req || {}), cards: (req) => ipcRenderer.invoke("yt:cards", req || {}),
+    workflows: (req) => ipcRenderer.invoke("yt:workflows", req || {}), workflowsRebuild: (req) => ipcRenderer.invoke("yt:workflows-rebuild", req || {}), // 🧩 ComfyUI workflows (yt-comfy.js)
+    workflowSet: (req) => ipcRenderer.invoke("yt:workflow-set", req || {}), workflowExport: (req) => ipcRenderer.invoke("yt:workflow-export", req || {}),
     book: (req) => ipcRenderer.invoke("yt:book", req || {}), // 📖 Book → channel (yt-book.js)
     bookMake: (req) => ipcRenderer.invoke("yt:book-make", req || {}),
     lang: (req) => ipcRenderer.invoke("yt:lang", req || {}), // 🌍 languages (yt-lang.js)

@@ -25,6 +25,7 @@ tools), but the scheduler runs inside AutoInjector whether Alfred is open or not
 | `yt-lang.js` | 🌍 languages: translated titles / descriptions (`localizations`), caption tracks, sister channels with a re-voiced copy |
 | `yt-bridge-ui.js` | the tab's 📖 Books & 🌍 Languages view |
 | `yt-engage.js` · `yt-engage-ui.js` | 💬 pinned comment & reply drafts (the tab's "💬 Comments & phone" view) and the per-channel comment / phone settings |
+| `yt-comfy.js` · `yt-comfy-ui.js` | 🧩 the pictures and clips through ComfyUI workflows AutoInjector builds per channel from the installed ComfyUI's nodes (the tab's 🧩 Workflows panel) |
 | `yt-phone.js` · `phone-yt.js` · `phone-push.js` · `phone-sw.js` | 📱 the channel in the phone app: review queue with the video, approve / remake / reschedule / drop, the dashboard, push notifications |
 | `yt-profile.js` · `yt-profile-ui.js` | 🪪 a profile per channel (📡 Channels → a channel → 🪪 Profile): about + age profile, the host and their pictures, key facts (continuity), sister channels, duplicate / export / import |
 
@@ -325,6 +326,43 @@ copies on approval, push after the upload.
   `quota()`, `connect({ clientId, clientSecret })`, `disconnect()`; and `exportOnly(episode, dir)`. Without the
   module, `yt-main.js` exports by itself (video + thumbnail + metadata.json + HOW-TO-UPLOAD.txt).
   `secrets` = secret-store (`available / seal / open`, plus `get / set / remove` over `userData/youtube-secrets.json`).
+
+## 🧩 ComfyUI workflows (`yt-comfy.js`)
+
+`channel.comfy = { use: 'comfy' (default) | 'current', overrides: { picture|host|clip|thumbnail: { sampler, scheduler, steps, cfg, denoise, upscale } } }`
+("Pictures and clips made with: ComfyUI workflows (built for you) / the current way"). The builder reads the ComfyUI's
+`/object_info` and puts API-format graphs together from building blocks, only with node types that exist there:
+
+| Workflow | Built from | Fallback when something is missing |
+|---|---|---|
+| `picture` | checkpoint (the 💾 recipe's, else the first that is not a refiner) → LoRAs (recipe + 🎨 character lock) → [VAE] → prompt / negative → empty latent (9:16 or 16:9; 576×1024 SD1.5, 768×1344 SDXL) → KSampler → decode → [upscale] → SaveImage | a LoRA / VAE ComfyUI lacks is left out (noted) |
+| `host` | the host's reference picture through **IPAdapter** (`IPAdapterUnifiedLoader` PLUS FACE + `IPAdapter`) | no IPAdapter Plus / no models → **img2img** from the reference (`ImageScale` → `VAEEncode`, denoise 0.62) → no img2img nodes → the **seed lock**; no reference picture yet → the `picture` workflow |
+| `clip` | the scene picture → **Wan 2.2 5B** (`Wan22ImageToVideoLatent`, 704×1280 / 1280×704, 24 fps); length = the scene's voice (1–5 s) | **Wan 2.1 I2V** (`WanImageToVideo` + CLIP vision) → your saved video workflow (🎨 Images → Workflows) with a Load Image node → none: clips go the 🎬 Video way; MP4 via `CreateVideo`+`SaveVideo`, else `SaveWEBM`, else `SaveAnimatedWEBP` |
+| `thumbnail` | 16:9 text → picture, "room for the title" in the prompt, upscaled (2× model preferred; 4× then ×0.5) | no upscale model → not upscaled (noted); the host on the thumbnail → the `host` workflow at 16:9 |
+
+Named parameters (sd-workflows binding format): `prompt, negativePrompt, seed, steps, cfgScale, sampler, scheduler, denoise,
+width, height, image, length, fps, ref_weight, prefix`. Graphs live in `<channel>/comfy/<kind>.json` (`source: built |
+imported | adopted`, `variant`, `models`, `notes`, the `/object_info` fingerprint); a built one is built again by itself when
+the channel's looks / overrides or ComfyUI's nodes / models change; an imported (edited) one is kept and only checked.
+⤓ Export writes the plain graph to `<channel>/comfy/export/` (drop it into ComfyUI; the nodes AutoInjector fills are titled
+"AutoInjector · …"); ⤒ Import takes ComfyUI's Workflow → Export (API) back — its parameters are found by node id, then by
+title, then the standard places; required ones lost (prompt, seed, size; the picture for host / clip; length for clip), a
+node or model this ComfyUI lacks, or no output → refused in plain words. **ComfyUI off or a failure → the current way**
+(🎨 Images / 🎬 Video) and a ⚠️ review warning (`COMFY_DOWN` / `COMFY_FALLBACK`, from `<episode>/comfy-notes.json`) —
+never a failed episode because of ComfyUI. main.js gives `comfyBase()` = the ComfyUI 🎬 Video finds (never started for this).
+
+| Channel | Changes? | Payload → answer |
+|---|---|---|
+| `yt:workflows` | no | `{ channel_id }` → `{ use, settings, workflows: [{ kind, label, built, source, edited, variant, node_count, nodes: [{ type, count }], models, params, notes, overrides, upscale }], comfy: { up, ipadapter, upscale, video }, install }` |
+| `yt:workflows-rebuild` | yes | `{ channel_id, kinds? }` → `{ results: [{ kind, ok, variant | code, message }], workflows }` (ComfyUI must run; edited copies are replaced) |
+| `yt:workflow-set` | yes | `{ channel_id, use?, kind?, overrides? (null clears a key), reset_overrides?, workflow? \| import_file?, reset? }` |
+| `yt:workflow-export` | writes a file | `{ channel_id, kind, open? }` → `{ path, folder, workflow }` |
+
+🎩 Alfred: `yt.workflows` (look-up) · `yt.workflows_rebuild`, `yt.workflow_set` (ask first); export is the tab's button.
+**What to install in ComfyUI**: pictures — a checkpoint; the same host face — "ComfyUI IPAdapter Plus" (cubiq, via
+ComfyUI-Manager) + an IPAdapter model (models/ipadapter) + CLIP-ViT-H-14 (models/clip_vision); upscaling — a model in
+models/upscale_models (RealESRGAN_x2plus / 4x-UltraSharp); clips — Wan 2.2 5B (🎬 Video → Setup; ComfyUI ≥ 0.3.46) or Wan 2.1 I2V.
+Test: `test/yt-comfy.test.js` (a fake ComfyUI with a realistic `/object_info`, `test/fixtures/fake-comfy-yt.js`).
 
 ## 💬 Comments (yt-engage.js) and 📱 the phone (yt-phone.js)
 

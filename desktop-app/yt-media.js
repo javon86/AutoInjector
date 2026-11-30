@@ -12,6 +12,8 @@
  *                (optional: without it — or when it is not set up — pictures move with a Ken Burns pan / zoom)
  *     ffmpegPath the ffmpeg binary; left out → found the way the 🎞 trailer finds it (video-trailer.js findFfmpeg:
  *                AUTOINJECTOR_FFMPEG, PATH, ComfyUI folders, imageio-ffmpeg); deps.comfyRoots() adds folders to look in
+ *     ytComfy    (optional) yt-comfy.js's runner: a channel that says "ComfyUI workflows" gets its pictures / clips from
+ *                its own built ComfyUI graphs first; ComfyUI off or a failure → the current way + a ⚠️ note (a warning)
  *     log        log(tag, data) — codes and numbers only (never scripts, prompts, paths of the user's files or keys)
  *     runFfmpeg  (tests) runFfmpeg(bin, args, { cwd, timeoutMs, signal }) → { ok, code, stderr, error }
  *
@@ -403,6 +405,14 @@ const SD_WORDS = {
 };
 const DEFAULT_NEGATIVE = 'text, letters, words, watermark, logo, signature, caption, blurry, lowres, deformed';
 async function makePicture(prompt, o, deps, step) {
+  // 🧩 the channel's own ComfyUI workflow first (yt-comfy.js); off / failed → the current way below, with a ⚠️ note
+  const C = deps && deps.ytComfy;
+  if (C && o.channel && typeof C.picture === 'function') {
+    let c; try { c = await C.picture(prompt, Object.assign({}, o, { step })); } catch (_) { c = { ok: false, code: 'COMFY_FAILED' }; }
+    if (c && c.ok && exists(c.path)) return { path: c.path, seed: c.seed, engine: 'comfy' };
+    if (c && c.code === 'CANCELLED') fail('CANCELLED', step, 'Stopped.');
+    if (c && c.fallback && Array.isArray(o.warnings)) o.warnings.push({ code: c.code === 'COMFY_DOWN' ? 'COMFY_DOWN' : 'COMFY_FALLBACK', message: c.code === 'COMFY_DOWN' ? 'ComfyUI is not running, so this picture was made the current way.' : 'The ComfyUI workflow failed, so this picture was made the current way.' });
+  }
   const img = imagesOf(deps);
   if (!img || typeof img.generate !== 'function') fail('IMAGES_MISSING', step, 'The 🎨 Images part of AutoInjector is not available, so no picture can be made.');
   const params = { prompt, negativePrompt: o.negativePrompt || DEFAULT_NEGATIVE, width: o.width, height: o.height, from: 'youtube' };
@@ -435,12 +445,25 @@ async function makeVisual(scene, opts = {}, deps = {}) {
   const idx = pad3(opts.index || 0);
   const warnings = [];
   checkSignal(opts.signal, step);
-  const pic = await makePicture(prompt, { negativePrompt: opts.negativePrompt, width: opts.width || pw, height: opts.height || ph, recipe: opts.recipe, characterLock: opts.characterLock, seed: opts.seed, initImage: opts.initImage, denoise: opts.denoise }, deps, step);
+  const pic = await makePicture(prompt, { negativePrompt: opts.negativePrompt, width: opts.width || pw, height: opts.height || ph, recipe: opts.recipe, characterLock: opts.characterLock, seed: opts.seed, initImage: opts.initImage, denoise: opts.denoise,
+    channel: opts.channel, dir: opts.dir, index: opts.index, host: !!opts.host, signal: opts.signal, warnings }, deps, step); // (channel … warnings: 🧩 yt-comfy)
   fs.mkdirSync(opts.dir, { recursive: true });
   const picture = path.join(opts.dir, `visual-${idx}${path.extname(pic.path) || '.png'}`);
   if (path.resolve(pic.path) !== path.resolve(picture)) fs.copyFileSync(pic.path, picture);
   const mode = opts.video || 'auto';
   const vid = videoOf(deps);
+  if (mode !== 'never' && deps.ytComfy && opts.channel && typeof deps.ytComfy.clip === 'function') { // 🧩 the channel's ComfyUI clip workflow first
+    checkSignal(opts.signal, step);
+    let c; try { c = await deps.ytComfy.clip(scene, picture, Object.assign({}, opts, { step, seed: pic.seed })); } catch (_) { c = { ok: false, code: 'COMFY_FAILED', fallback: true }; }
+    if (c && c.code === 'CANCELLED') fail('CANCELLED', step, 'Stopped.');
+    if (c && c.ok && exists(c.path)) {
+      const clip = path.join(opts.dir, `clip-${idx}${path.extname(c.path) || '.mp4'}`);
+      if (path.resolve(c.path) !== path.resolve(clip)) fs.copyFileSync(c.path, clip);
+      log({ step, ok: true, kind: 'clip', host: opts.host ? 1 : undefined, engine: 'comfy', ms: Date.now() - t0 });
+      return { kind: 'clip', path: clip, picture, seconds: Number(c.seconds) || 0, engine: 'comfy', seed: pic.seed, host: !!opts.host, warnings };
+    }
+    if (c && c.fallback) warnings.push({ code: c.code === 'COMFY_DOWN' ? 'COMFY_DOWN' : 'COMFY_FALLBACK', message: 'The ComfyUI clip workflow could not run, so the clip is made the current way.' });
+  }
   if (mode !== 'never') {
     const ready = await videoReady(vid);
     if (!ready && mode === 'always') fail('VIDEO_NOT_READY', step, 'The 🎬 Video module is not set up, so no clip can be made. Set it up in the 🎬 Video tab or let pictures move instead.');
@@ -461,7 +484,7 @@ async function makeVisual(scene, opts = {}, deps = {}) {
     }
   }
   log({ step, ok: true, kind: 'picture', host: opts.host ? 1 : undefined, ms: Date.now() - t0 });
-  return { kind: 'picture', path: picture, picture, engine: 'sd', seed: pic.seed, host: !!opts.host, warnings };
+  return { kind: 'picture', path: picture, picture, engine: pic.engine || 'sd', seed: pic.seed, host: !!opts.host, warnings };
 }
 
 // ------------------------------------------------------------------ assembly
@@ -736,7 +759,8 @@ async function makeThumbnailsDetailed(episode, opts = {}, deps = {}) {
     if (prompt) {
       for (let i = bgs.length; i < count; i++) {
         checkSignal(opts.signal, step);
-        try { const p = await makePicture(`${prompt}, striking, high contrast, vivid colours, clear subject`, { width: 1024, height: 576, recipe: opts.recipe, characterLock: opts.characterLock, seed: Number.isInteger(opts.seed) ? opts.seed + i : undefined, initImage: opts.initImage, denoise: opts.denoise }, deps, step); bgs.push(p.path); }
+        try { const p = await makePicture(`${prompt}, striking, high contrast, vivid colours, clear subject`, { width: 1024, height: 576, recipe: opts.recipe, characterLock: opts.characterLock, seed: Number.isInteger(opts.seed) ? opts.seed + i : undefined, initImage: opts.initImage, denoise: opts.denoise,
+          channel: opts.channel, dir, index: i, thumbnail: true, signal: opts.signal, warnings }, deps, step); bgs.push(p.path); } // (channel … thumbnail: 🧩 yt-comfy)
         catch (e) { warnings.push({ code: e.code || 'VISUAL_FAILED', message: 'A thumbnail picture could not be made, so the scene pictures are used.' }); break; }
       }
     }

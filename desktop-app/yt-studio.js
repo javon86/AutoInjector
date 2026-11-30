@@ -265,6 +265,7 @@
     const cc = cx() ? cx().channelFields(c, kit()) : null; // 🧩 Content: facts, series, pronunciation, story, debate, remix
     const xs = window.ytMediaExtras ? window.ytMediaExtras.channelSection(c, { channels: st.channels, say, openProfile: pf() ? openProfile : undefined }) : null; // ✂ 🎨 🧑 💬 (yt-media-studio.js)
     const prof = c && pf() ? pf().channelSummary(c, { open: openProfile }) : null; // 🪪 name, niche, audience, tone, language, voice, kids: edited in the profile
+    const wf = window.ytComfyUi ? window.ytComfyUi.channelSection(c, { say }) : null; // 🧩 ComfyUI workflows (yt-comfy-ui.js)
     const read = () => { const out = Object.assign({
       content: cc ? cc.read() : undefined,
       id: c ? c.id : undefined, name: f.name.value, niche: f.niche.value, audience: f.audience.value, tone: f.tone.value, topics: f.topics.value.split('\n'),
@@ -274,7 +275,7 @@
       made_for_kids: f.kids.checked, synthetic_media: f.synth.checked,
       cadence: { days: [...days.querySelectorAll('input:checked')].map((x) => Number(x.value)), time: f.time.value || '17:00' },
       approval: (approval.querySelector('input:checked') || {}).value || 'review', writer: f.writer.value, reviewer: f.reviewer.value, active: f.active.checked,
-    }, xs ? xs.read() : {});
+    }, xs ? xs.read() : {}, wf ? wf.read() : {});
       if (prof) for (const k of ['name', 'niche', 'audience', 'tone', 'language', 'voice', 'made_for_kids']) delete out[k];
       return out; };
     const save = h('button', { type: 'button', class: 'primary', id: 'btn-yt-ch-save', onclick: async () => {
@@ -296,7 +297,7 @@
         prof ? null : h('label', {}, f.kids, ' Made for kids'), h('label', {}, f.synth, ' Label as altered / synthetic content (AI)'),
         h('div', { class: 'yt-wide' }, h('span', { class: 'sd-l' }, 'Publishing days'), days), field('Time (your time)', f.time),
         field('Script written by', f.writer), field('Reviewed by (a second AI)', f.reviewer),
-        h('div', { class: 'yt-wide' }, h('span', { class: 'sd-l' }, 'Approval'), approval), h('label', {}, f.active, ' Active (the scheduler plans episodes)'), cc ? cc.el : null, xs ? xs.el : null),
+        h('div', { class: 'yt-wide' }, h('span', { class: 'sd-l' }, 'Approval'), approval), h('label', {}, f.active, ' Active (the scheduler plans episodes)'), cc ? cc.el : null, xs ? xs.el : null, wf ? wf.el : null),
       h('div', { class: 'sd-row', style: 'margin-top:10px;' }, save, del, c ? h('button', { type: 'button', onclick: async () => say(await call('step', null, 'open', { channel_id: c.id })) }, '📂 Folder') : null),
       h('p', { class: 'yt-help' }, 'Music: only files you supply (and have the rights to). The AIs avoid repeating an earlier topic or script of this channel.'));
   }
