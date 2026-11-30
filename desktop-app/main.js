@@ -11211,6 +11211,8 @@ try {
       try { const roots = []; for (const t of sdTargets()) { if (t.dir) roots.push(t.dir); } ffmpegPath = require("./video-trailer").findFfmpeg({ roots }); } catch (_) {}
       return { voice: voiceProvider, images: sdApiMod.get(), video: videoApiMod.get(), ffmpegPath: process.env.AUTOINJECTOR_FFMPEG || ffmpegPath || null, log: (k, d) => logEvent(k, d) };
     },
+    // 🧩 the ComfyUI the channel workflows run on (yt-comfy.js): the same one 🎬 Video finds (never started just for this)
+    comfyBase: async () => { try { const r = await videoComfy({ url: (state.videoStudio && state.videoStudio.comfyUrl) || undefined }); return r ? r.base : null; } catch (_) { return null; } },
     // the GPU work for far-off episodes waits until nobody has used the PC for a while
     isIdle: (minutes) => { try { const { powerMonitor } = require("electron"); return !powerMonitor || powerMonitor.getSystemIdleTime() >= (Number(minutes) || 10) * 60; } catch (_) { return true; } },
     // 🎩 the other notices (exported, a late slot, gave up making one, needs set-up); review / uploaded / scheduled /
