@@ -241,6 +241,7 @@ function createYtPipeline(deps) {
     },
 
     async script(ep, ch, ctx) {
+      if (typeof deps.writeScript === 'function') { const own = await deps.writeScript(ep, ch, ctx); if (own) return own; } // 📖 a book episode's own script (yt-book.js)
       const hist = store.history(ch.id, ep.id).filter((h) => h.script);
       const tooSimilar = (scenes) => hist.some((h) => storeLib.scriptOverlap(h.script, scenes.map((s) => s.narration).join(' ')) >= 0.35);
       // the prompt extras, worked out once (only when the AI writes the script, not for a custom writer below):

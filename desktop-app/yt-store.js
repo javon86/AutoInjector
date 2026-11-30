@@ -89,6 +89,10 @@ function normCadence(c) {
   const time = /^([01]\d|2[0-3]):[0-5]\d$/.test(String(c && c.time)) ? String(c.time) : '17:00';
   return { days, time };
 }
+// Extra per-channel settings that other yt-*.js parts own (📖 yt-book.js `book`, 🌍 yt-lang.js `languages` …):
+// registerChannelField(name, normalize(value, previous) → clean value) — saved with the profile, merged on edit.
+const CHANNEL_FIELDS = new Map();
+function registerChannelField(name, normalize) { if (typeof name === 'string' && /^[a-z_]{2,40}$/.test(name) && typeof normalize === 'function') CHANNEL_FIELDS.set(name, normalize); }
 function normChannel(input, prev, now) {
   const p = prev || {};
   const c = Object.assign({}, p, isObj(input) ? input : {});
@@ -138,6 +142,7 @@ function normChannel(input, prev, now) {
     created_at: p.created_at || nowIso(now),
     updated_at: nowIso(now),
   };
+  for (const [k, fn] of CHANNEL_FIELDS) { try { out[k] = fn(isObj(input) && input[k] !== undefined ? input[k] : p[k], p[k]); } catch (_) { if (p[k] !== undefined) out[k] = p[k]; } }
   return out;
 }
 function normScene(s) {
@@ -305,4 +310,4 @@ function createYtStore({ root, now = Date.now, log = () => {} } = {}) {
   };
 }
 
-module.exports = { createYtStore, STATES, STEPS, STATE_AFTER, FINAL_STATES, APPROVAL, WRITERS, FORMATS, CATEGORIES, sameTopic, scriptOverlap, scriptText, topicKey, normChannel, normScene, writeJson, readJson };
+module.exports = { createYtStore, registerChannelField, STATES, STEPS, STATE_AFTER, FINAL_STATES, APPROVAL, WRITERS, FORMATS, CATEGORIES, sameTopic, scriptOverlap, scriptText, topicKey, normChannel, normScene, writeJson, readJson };

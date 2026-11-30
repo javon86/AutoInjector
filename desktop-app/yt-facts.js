@@ -166,8 +166,9 @@ function createFacts({ ai, fetch: f, log = () => {}, allowLinkHosts = [], now = 
     return { ok: true, facts };
   }
 
-  const isFiction = (ch) => contentOf(ch).story.on; // 📖 a serialized story is fiction: nothing to check
-  const enabled = (ep, ch) => contentOf(ch).facts.on && !isFiction(ch);
+  // 📖 a serialized story, or an episode made from one of the user's books (yt-book.js), is fiction: nothing to check
+  const isFiction = (ch, ep) => contentOf(ch).story.on || !!(ep && ep.book && typeof ep.book === 'object');
+  const enabled = (ep, ch) => contentOf(ch).facts.on && !isFiction(ch, ep);
 
   const extension = {
     name: 'facts',

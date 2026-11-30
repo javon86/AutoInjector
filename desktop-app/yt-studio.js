@@ -73,6 +73,7 @@
   // 🧩 the content features' UI (yt-content-ui.js) gets this tab's own helpers
   const kit = () => ({ h, field, chip, call, say, notice, st, refresh, renderReview: () => renderReview() });
   const cx = () => window.ytContentUI || null;
+  if ($('yt-view-books') && window.ytBridgeUI) VIEWS.splice(VIEWS.indexOf('settings'), 0, 'books'); // 📖 Books & 🌍 Languages (yt-bridge-ui.js)
   function subTab(which) {
     st.view = which;
     for (const w of VIEWS) { $(`yt-sub-${w}`).setAttribute('aria-selected', String(w === which)); $(`yt-view-${w}`).hidden = w !== which; }
@@ -101,7 +102,8 @@
     if (st.view === 'episodes') renderEpisodes(); else if (st.view === 'review') renderReview();
     else if (st.view === 'calendar') renderCalendar(); else if (st.view === 'channels') renderChannels();
     else if (st.view === 'insight') { if (window.ytInsight) window.ytInsight.render(st.channelId); }
-    else if (st.view === 'content') { if (cx()) cx().render($('yt-view-content'), kit()); } else renderSettings();
+    else if (st.view === 'content') { if (cx()) cx().render($('yt-view-content'), kit()); }
+    else if (st.view === 'books') window.ytBridgeUI.render($('yt-view-books'), { channels: st.channels, notice, reload: loadChannels }); else renderSettings();
   }
 
   // ------------------------------------------------------------ 📋 Episodes

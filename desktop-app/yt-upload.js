@@ -37,13 +37,15 @@ const GOOGLE = Object.freeze({
   upload: 'https://www.googleapis.com/upload/youtube/v3',
   analytics: 'https://youtubeanalytics.googleapis.com/v2', // 📈 YouTube Analytics API (its own quota, not these units)
 });
-// yt-analytics.readonly: 📈 Insight reads the channel's own numbers (views, watch time, retention). Added later than
-// the others, so a connection made before it needs one reconnect (grantedScopes() / hasScope() tell).
-const SCOPES = ['https://www.googleapis.com/auth/youtube.upload', 'https://www.googleapis.com/auth/youtube', 'https://www.googleapis.com/auth/yt-analytics.readonly'];
+// yt-analytics.readonly: 📈 Insight reads the channel's own numbers (views, watch time, retention); youtube.force-ssl:
+// 🌍 caption tracks (captions.insert). Added later than the others, so a connection made before them needs one
+// reconnect (grantedScopes() / hasScope() tell).
+const SCOPES = ['https://www.googleapis.com/auth/youtube.upload', 'https://www.googleapis.com/auth/youtube', 'https://www.googleapis.com/auth/youtube.force-ssl', 'https://www.googleapis.com/auth/yt-analytics.readonly'];
 const COST = Object.freeze({
   'videos.insert': 1600, 'thumbnails.set': 50, 'playlistItems.insert': 50, 'playlists.insert': 50,
   'playlists.list': 1, 'channels.list': 1, 'videos.list': 1,
-  'search.list': 100, 'videos.update': 50, // 📈 Insight: research / trend radar, the A/B title switch
+  'search.list': 100, 'videos.update': 50, // 📈 Insight: research / trend radar, the A/B title switch; 🌍 localizations
+  'captions.insert': 400, 'captions.list': 50, // 🌍 yt-lang.js: caption tracks
 });
 const DEFAULT_DAILY_QUOTA = 10000;
 const CHUNK = 256 * 1024; // YouTube wants chunks in multiples of 256 KiB
@@ -607,14 +609,16 @@ function createYouTubeClient(o = {}) {
 
   /** The scopes Google granted to the saved connection ([] when not connected). */
   function grantedScopes() { return mem.tokens ? String(mem.tokens.scope || '').split(/\s+/).filter(Boolean) : []; }
-  /** 📈 Insight (yt-analytics.js): one signed call. `call` names the Data API method for the quota count (omit it for
-   *  the Analytics API, which has its own quota). → { ok, status, json } or { ok:false, code, message, … } */
+  /** One signed call for the other yt-*.js parts (📈 yt-analytics.js, 🌍 yt-lang.js): the same token refresh, quota
+   *  count and plain errors. `call` names the Data API method for the quota count (omit it for the Analytics API,
+   *  which has its own quota); `raw` + `headers` send a ready body (a multipart caption upload).
+   *  → { ok, status, json } or { ok:false, code, message, … } */
   async function request(method, url, opts = {}) {
     const u = String(url || '');
     if (!(u.startsWith(E.api) || u.startsWith(E.analytics) || u.startsWith(E.upload))) return fail('BAD_URL', 'Only YouTube addresses are allowed.');
     const cost = opts.call ? COST[opts.call] || 1 : 0;
     if (cost) { const q = quota(); if (q.left < cost) return fail('QUOTA_EXCEEDED', `Today's YouTube allowance is used up (${q.used} of ${q.limit} units). It starts again at midnight Pacific time.`, { retry: true, retryAt: q.resetsAt }); }
-    return api(method, u, { body: opts.body, call: opts.call, what: opts.what });
+    return api(method, u, { body: opts.body, headers: opts.headers, raw: opts.raw, call: opts.call, what: opts.what });
   }
   /** ♻ View / like / comment counts of the user's own videos (videos.list part=statistics: 1 unit per 50 ids). */
   async function videoStats(ids) {

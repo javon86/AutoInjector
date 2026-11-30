@@ -111,7 +111,7 @@ function createStory({ store, ai, akoweApi, log = () => {}, now = Date.now } = {
   const extension = {
     name: 'story',
     idea(ep, ch) {
-      if (!on(ch) && !ep.story) return null;
+      if ((!on(ch) && !ep.story) || (ep.book && !ep.story)) return null; // (a 📖 book episode keeps its own topic)
       if (ep.story && ep.story.no && ep.topic) return { topic: ep.topic, source: 'story' };
       const cfg = contentOf(ch).story;
       const no = storyEpisodes(ch.id).filter((e) => e.id !== ep.id).reduce((m, e) => Math.max(m, e.story.no), 0) + 1;

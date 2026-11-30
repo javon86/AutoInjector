@@ -11215,6 +11215,9 @@ try {
     secrets: ytMain.sealedSecrets(secretStore, path.join(userDataDir(), "youtube-secrets.json")),
     openExternal: (url) => shell.openExternal(url),
     openPath: (p) => shell.openPath(p),
+    // 📖 Book → channel (yt-book.js): Akọwe's own API (books, chapters, characters, pictures, its trailer) and the 🎞 trailer maker
+    akowe: { api: (m, p, b, ms) => akoweApi(m, p, b, ms || 15000), conn: () => ({ base: akoweServerBase(), token: akoweServer && akoweServer.token() }) },
+    trailer: () => videoTrailer(),
   });
 } catch (e) { logEvent("yt-main", { step: "install", outcome: "error", severity: "warn" }); }
 // ==== end 📺 YOUTUBE ====

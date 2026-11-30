@@ -137,6 +137,7 @@ const YT_CHANNELS = ['yt:channels', 'yt:channel-save', 'yt:episodes', 'yt:episod
 YT_CHANNELS.push('yt:insight', 'yt:insight-refresh', 'yt:insight-settings', 'yt:abtest', 'yt:research', 'yt:trends', 'yt:trends-scan', 'yt:trend-use', 'yt:dashboard'); // 📈 Insight (yt-insight.js)
 YT_CHANNELS.push('yt:facts', 'yt:series', 'yt:pronounce', 'yt:story', 'yt:debate', 'yt:remix'); // 🔎 🧩 🗣 📖 ⚖ ♻ the content features (yt-content.js)
 YT_CHANNELS.push('yt:shorts', 'yt:brand', 'yt:host', 'yt:cards'); // ✂ 🎨 🧑 💬 the media extras (yt-media-extras.js)
+YT_CHANNELS.push('yt:book', 'yt:book-make', 'yt:lang', 'yt:lang-run'); // 📖 Book → channel (yt-book.js), 🌍 languages (yt-lang.js)
 const YT_IN_APP = fs.readdirSync(ROOT).filter((x) => x.endsWith('.js')).some((f) => /ipcMain\.handle\(\s*['"]yt:/.test(fs.readFileSync(path.join(ROOT, f), 'utf8'))); // (main.js or yt-main.js)
 if (YT_IN_APP) IPC_INVENTORY.push(...YT_CHANNELS);
 // Live updates the window listens to (not actions). The ones that matter to the user feed Alfred's watcher.
