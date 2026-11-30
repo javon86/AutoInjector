@@ -15,6 +15,7 @@ const { pathToFileURL } = require('url');
 const storeLib = require('./yt-store');
 const pipelineLib = require('./yt-pipeline');
 const schedulerLib = require('./yt-scheduler');
+const engageLib = require('./yt-engage'); // 💬 pinned comment & reply drafts (feature 7)
 
 const SITES = ['chatgpt', 'claude', 'gemini'];
 const AUTO_ORDER = { writer: ['local', 'claude', 'chatgpt', 'gemini'], reviewer: ['claude', 'gemini', 'chatgpt', 'local'] };
@@ -134,6 +135,7 @@ function installYouTube(h) {
   });
   const scheduler = schedulerLib.createYtScheduler({ store, pipeline, log, notify, isIdle: (min) => (typeof h.isIdle === 'function' ? h.isIdle(min) : true), tickMs: Number(process.env.AUTOINJECTOR_YT_TICK_MS) || 60000 });
   store.subscribe((what, data) => { try { h.broadcast('yt', Object.assign({ type: what }, data)); } catch (_) {} });
+  const engage = engageLib.createYtEngage({ store, ai, client: () => ytClient(), log, notify, broadcast: h.broadcast, autoDraft: process.env.AUTOINJECTOR_YT_SCHEDULER !== '0' && process.env.AUTOINJECTOR_YT_ENGAGE !== '0' }); // (the background parts run with the scheduler)
 
   // ---------------- what the channels answer with
   function decorate(ep, full) {
@@ -279,12 +281,15 @@ function installYouTube(h) {
     return r;
   }));
 
+  engageLib.installEngage({ ipcMain, safe, engage, store }); // yt:comments, yt:comment-*, yt:engage-settings
+
   if (process.env.AUTOINJECTOR_YT_SCHEDULER !== '0') {
     scheduler.start();
+    if (process.env.AUTOINJECTOR_YT_ENGAGE !== '0') engage.start();
     const first = setTimeout(() => { scheduler.tick().catch(() => {}); }, Number(process.env.AUTOINJECTOR_YT_FIRST_TICK_MS) || 90000);
     if (first.unref) first.unref();
   }
-  return { store, pipeline, scheduler, uploader, ai, stop: () => scheduler.stop() };
+  return { store, pipeline, scheduler, uploader, ai, engage, stop: () => { scheduler.stop(); engage.stop(); } };
 }
 
 module.exports = { installYouTube, fallbackExport, sealedSecrets, AUTO_ORDER };

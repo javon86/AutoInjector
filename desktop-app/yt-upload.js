@@ -36,10 +36,13 @@ const GOOGLE = Object.freeze({
   api: 'https://www.googleapis.com/youtube/v3',
   upload: 'https://www.googleapis.com/upload/youtube/v3',
 });
-const SCOPES = ['https://www.googleapis.com/auth/youtube.upload', 'https://www.googleapis.com/auth/youtube'];
+const SCOPES = ['https://www.googleapis.com/auth/youtube.upload', 'https://www.googleapis.com/auth/youtube',
+  'https://www.googleapis.com/auth/youtube.force-ssl']; // force-ssl: posting comments / replies (yt-engage.js) — an older connection reconnects once
+const COMMENT_SCOPE = 'https://www.googleapis.com/auth/youtube.force-ssl';
 const COST = Object.freeze({
   'videos.insert': 1600, 'thumbnails.set': 50, 'playlistItems.insert': 50, 'playlists.insert': 50,
   'playlists.list': 1, 'channels.list': 1, 'videos.list': 1,
+  'commentThreads.list': 1, 'commentThreads.insert': 50, 'comments.insert': 50, // (yt-engage.js)
 });
 const DEFAULT_DAILY_QUOTA = 10000;
 const CHUNK = 256 * 1024; // YouTube wants chunks in multiples of 256 KiB
@@ -601,9 +604,29 @@ function createYouTubeClient(o = {}) {
     return { ok: true, playlist_id: pl.id, created: !!pl.created };
   }
 
+  /** The scopes Google granted this connection (an older connection may lack a newer one → reconnect once). */
+  function grantedScopes() { return mem.tokens ? String(mem.tokens.scope || '').split(/\s+/).filter(Boolean) : []; }
+  /**
+   * One YouTube Data API call for the other yt-*.js parts (comments …): resource = 'commentThreads' | 'comments' …,
+   * query = { part, … }, body = JSON. Quota is counted by `call` (COST). → { ok, json } or a plain-words failure.
+   */
+  async function request(method, resource, { query, body, call } = {}) {
+    if (!/^[a-zA-Z]{3,40}(?:\/[a-zA-Z]{3,40})?$/.test(String(resource || ''))) return fail('BAD_REQUEST', 'That YouTube call is not known.');
+    if (!configured()) return notConfigured();
+    if (!mem.tokens) return fail('NOT_CONNECTED', 'YouTube is not connected yet. Press 🔗 Connect YouTube.', { reconnect: true });
+    const cost = COST[call] || 1;
+    const q = quota();
+    if (q.exhausted || q.left < cost) return fail('QUOTA_EXCEEDED', `Today's YouTube allowance is used up (${q.used} of ${q.limit} units). It starts again at midnight Pacific time (${q.resetsAtLocal} your time).`, { retry: true, retryAt: q.resetsAt });
+    const qs = new URLSearchParams();
+    for (const [k, v] of Object.entries(query || {})) if (v != null && v !== '') qs.set(k, String(v));
+    const r = await api(String(method || 'GET').toUpperCase(), `${E.api}/${resource}${qs.toString() ? `?${qs}` : ''}`, { body, call });
+    return r.ok ? { ok: true, json: r.json } : r;
+  }
+
   return {
     setClient, connect, cancelConnect, status, disconnect, upload, setThumbnail, addToPlaylist, quota, setQuotaLimit,
     exportOnly, isConnected: () => !!mem.tokens, isConfigured: configured,
+    grantedScopes, hasScope: (s) => grantedScopes().includes(s), request, channel: () => (mem.tokens ? disk.channel || null : null),
   };
 }
 
@@ -660,6 +683,6 @@ function exportOnly(episode, dir) {
 }
 
 module.exports = {
-  createYouTubeClient, exportOnly, COST, SCOPES, DEFAULT_DAILY_QUOTA, GOOGLE,
+  createYouTubeClient, exportOnly, COST, SCOPES, COMMENT_SCOPE, DEFAULT_DAILY_QUOTA, GOOGLE,
   _internal: { pacificDay, nextPacificMidnight, cleanMeta, categoryId, explainApiError, pkcePair, slugOf },
 };

@@ -520,6 +520,12 @@ contextBridge.exposeInMainWorld("api", {
     disconnect: () => ipcRenderer.invoke("yt:disconnect"),
     onEvent: (cb) => ipcRenderer.on("yt", (_e, payload) => cb(payload)),
     onEpisode: (cb) => ipcRenderer.on("yt-episode", (_e, payload) => cb(payload)),
+    // 💬 pinned comment & reply drafts, and the per-channel comment / phone settings (yt-engage.js, yt-engage-ui.js)
+    comments: (req) => ipcRenderer.invoke("yt:comments", req || {}),
+    commentDraft: (req) => ipcRenderer.invoke("yt:comment-draft", req || {}),
+    commentPost: (req) => ipcRenderer.invoke("yt:comment-post", req || {}),
+    commentUpdate: (req) => ipcRenderer.invoke("yt:comment-update", req || {}),
+    engageSettings: (req) => ipcRenderer.invoke("yt:engage-settings", req || {}),
   }
   // ==== end 📺 YouTube ====
 });

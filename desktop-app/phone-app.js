@@ -1,5 +1,5 @@
 // phone-app.js — 📱 the phone app (served by phone-server.js; runs in the phone's browser).
-// Five tabs: 🏠 Home · 💬 Chat · 📖 Book · 🎩 Alfred · 🔔 Alerts. Everything shown that came from an AI or a book is
+// Six tabs: 🏠 Home · 💬 Chat · 📖 Book · 📺 YouTube (phone-yt.js) · 🎩 Alfred · 🔔 Alerts. Everything shown that came from an AI or a book is
 // set as text (textContent), never parsed as HTML. The pairing key arrives in the link's #k=… and is kept on the
 // phone (localStorage); every call carries it.
 (function (root) {
@@ -9,7 +9,7 @@
   const SIZE_STORE = 'autoinjector.phone.reader';
   const SPEAK_STORE = 'autoinjector.phone.speak';
   const TO_STORE = 'autoinjector.phone.to';
-  const TABS = ['home', 'chat', 'book', 'alfred', 'alerts'];
+  const TABS = ['home', 'chat', 'book', 'yt', 'alfred', 'alerts'];
   const LABEL = { chatgpt: 'ChatGPT', claude: 'Claude', gemini: 'Gemini' };
 
   // ---------------------------------------------------------------- small helpers
@@ -70,7 +70,7 @@
     const $ = (id) => doc.getElementById(id);
     const S = {
       key: takeKey(opts.location || root.location, opts.history || root.history),
-      tab: TABS.includes(store.get(TAB_STORE, 'home')) ? store.get(TAB_STORE, 'home') : 'home',
+      tab: /^#yt\b/.test(((opts.location || root.location) || {}).hash || '') ? 'yt' : TABS.includes(store.get(TAB_STORE, 'home')) ? store.get(TAB_STORE, 'home') : 'home', // a 📺 notification opens /#yt
       state: null, chat: [], alfred: null, chapters: null, reading: null, sending: false,
       to: (() => { try { const v = JSON.parse(store.get(TO_STORE, '[]')); return Array.isArray(v) ? v : []; } catch (_) { return []; } })(),
       reachable: null, seenAlerts: null, lastAlfredSpoken: 0, timers: [],
@@ -142,6 +142,7 @@
       if (S.tab === 'book' && !S.chapters) loadChapters();
       if (S.tab === 'alfred') loadAlfred();
       if (S.tab === 'alerts') paintAlerts();
+      if (S.tab === 'yt' && yt) yt.load();
       try { root.scrollTo(0, S.tab === 'chat' || S.tab === 'alfred' ? doc.body.scrollHeight : 0); } catch (_) { /* fine */ }
     }
 
@@ -369,12 +370,16 @@
       const list = (S.state && S.state.alerts) || [];
       fill($('alerts-list'), list.length ? list.map((a) => el(doc, 'button', { class: `item${a.seen ? '' : ' unseen'}`, type: 'button', 'data-id': a.id, onclick: async () => {
         await api('POST', '/api/alerts/seen', { id: a.id });
-        if (a.kind === 'book') show('book'); else if (a.kind === 'alfred') show('alfred'); else loadState();
+        if (a.kind === 'book') show('book'); else if (a.kind === 'alfred') show('alfred'); else if (a.kind === 'youtube') show('yt'); else loadState();
       } }, [
-        el(doc, 'span', { class: 'big', text: a.kind === 'book' ? '📖' : a.kind === 'alfred' ? '🎩' : '🔔' }),
+        el(doc, 'span', { class: 'big', text: a.kind === 'book' ? '📖' : a.kind === 'alfred' ? '🎩' : a.kind === 'youtube' ? '📺' : '🔔' }),
         el(doc, 'div', { class: 'grow' }, [el(doc, 'div', { class: 't', text: a.title }), a.body ? el(doc, 'div', { class: 's', text: a.body }) : null, el(doc, 'div', { class: 's', text: ago(a.at, now()) })]),
       ])) : el(doc, 'div', { class: 'empty', text: 'Nothing needs you right now.' }));
     }
+
+    // -------------------------------------------------------------- 📺 YouTube (phone-yt.js)
+    const yt = root.PhoneYt && $('s-yt') ? root.PhoneYt.create({ doc, api, el, fill, toast, confirmBox, now }) : null;
+    try { if (root.navigator && root.navigator.serviceWorker) root.navigator.serviceWorker.addEventListener('message', (ev) => { if (ev.data && ev.data.type === 'open' && /^\/#yt/.test(String(ev.data.url))) show('yt'); }); } catch (_) { /* no service worker */ }
 
     // -------------------------------------------------------------- wiring
     function grow(t) { t.style.height = 'auto'; t.style.height = `${Math.min(140, t.scrollHeight)}px`; }
@@ -437,9 +442,10 @@
     if (opts.poll !== false) {
       S.timers.push(setInterval(() => { if (!doc.hidden) loadState(); }, 4000));
       S.timers.push(setInterval(() => { if (doc.hidden || !S.key) return; if (S.tab === 'chat') loadChat(); if (S.tab === 'alfred') loadAlfred(); }, 3000));
+      S.timers.push(setInterval(() => { if (!doc.hidden && S.key && S.tab === 'yt' && yt && !yt.state.open) yt.load(); }, 15000));
       doc.addEventListener('visibilitychange', () => { if (!doc.hidden && S.key) loadState(); });
     }
-    return { S, show, loadState, loadChat, loadAlfred, loadChapters, openChapter, stop: () => S.timers.forEach(clearInterval) };
+    return { S, yt, show, loadState, loadChat, loadAlfred, loadChapters, openChapter, stop: () => S.timers.forEach(clearInterval) };
   }
 
   const out = { start, takeKey, timeLeft, ago };
