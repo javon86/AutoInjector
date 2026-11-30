@@ -308,6 +308,9 @@ class PracticeAI:
         self.key_scene_script: list = []
         self.pairwise_script: list = []
         self.predict_fixes = 0
+        # 📏 the blind quality benchmark (quality_proof.py): scripted judge answers (dicts or callables(ctx)), one per
+        # call; default: quality_proof.practice_answer (a fixed rule: identical passages tie, a scrambled copy loses)
+        self.proof_script: list = []
         self.stand_in_default = {"pick": "accept", "confident": 0.9,
                                  "why": "The correction answers the reviewer's finding and agrees with the canon."}
 
@@ -383,6 +386,14 @@ class PracticeAI:
         # 🔮 / 🎭 / ⚖ (predictability.py, key_scenes.py, pairwise.py): scripted answers first; the defaults change
         # nothing (no turn guessed, no usable second version, a tie)
         task = ctx.get("akowe_task")
+        if task == "quality_proof":
+            with self.lock:
+                lst = getattr(self, "proof_script", None) or []
+                scripted = lst.pop(0) if lst else None
+            if scripted is not None:
+                return task, scripted(ctx) if callable(scripted) else copy.deepcopy(scripted)
+            from .quality_proof import practice_answer  # noqa: PLC0415
+            return task, practice_answer(ctx)
         if task in ("predictability_probe", "key_scene_version", "pairwise"):
             name = {"predictability_probe": "predict_script", "key_scene_version": "key_scene_script",
                     "pairwise": "pairwise_script"}[task]
