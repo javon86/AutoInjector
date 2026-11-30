@@ -9241,6 +9241,10 @@ function phoneApp() {
     // 📚 the book app (Akọwe) on the phone, through the phone app's door
     akoweLink: () => { const l = akoweServer && akoweServer.startLink(); const m = l && /#token=([^&]+)/.exec(l); return m ? { token: decodeURIComponent(m[1]) } : null; },
     akowePort: () => { try { const st = akoweServer && akoweServer.status(); return st && st.ready ? st.port : 0; } catch (_) { return 0; } },
+    // 📺 YouTube on the phone (yt-phone.js): the same yt:* handlers as the tab; 🔔 real push (phone-push.js, sealed keys)
+    ytCall: (channel, payload) => { const fn = ipcHandlerMap.get(channel); if (!fn || !/^yt:/.test(channel)) throw new Error("no such action"); return fn({ fromPhone: true }, payload || {}); },
+    ytHas: (channel) => /^yt:/.test(channel) && ipcHandlerMap.has(channel),
+    pushFile: path.join(userDataDir(), "autoinjector-phone-push.json"), secrets: secretStore,
     host: process.env.AUTOINJECTOR_PHONE_HOST || "0.0.0.0",
     port: Number(process.env.AUTOINJECTOR_PHONE_PORT) || undefined, // tests pick their own port
     log: (kind, detail) => logEvent(kind, detail),

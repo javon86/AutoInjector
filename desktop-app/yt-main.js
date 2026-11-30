@@ -19,6 +19,7 @@ const insightLib = require('./yt-insight'); // 📈 Insight: numbers → lessons
 const contentLib = require('./yt-content'); // 🔎 facts · 🧩 series · 🗣 pronunciation · 📖 story · ⚖ debate · ♻ remix
 const bookLib = require('./yt-book'); // 📖 Book → channel (Akọwe's books become episodes)
 const langLib = require('./yt-lang'); // 🌍 more languages (translated titles, caption tracks, sister channels)
+const engageLib = require('./yt-engage'); // 💬 pinned comment & reply drafts (feature 7)
 
 const SITES = ['chatgpt', 'claude', 'gemini'];
 const AUTO_ORDER = { writer: ['local', 'claude', 'chatgpt', 'gemini'], reviewer: ['claude', 'gemini', 'chatgpt', 'local'] };
@@ -152,6 +153,7 @@ function installYouTube(h) {
   book = bookLib.createYtBook({ store, ai, akowe: h.akowe || null, trailer: () => (typeof h.trailer === 'function' ? h.trailer() : null), ffmpeg: ffmpegPath, log, notify });
   const lang = langLib.createYtLang({ store, pipeline, ai, client: () => ytClient(), log, notify });
   store.subscribe((what, data) => { book.onStoreEvent(what, data); lang.onStoreEvent(what, data); });
+  const engage = engageLib.createYtEngage({ store, ai, client: () => ytClient(), log, notify, broadcast: h.broadcast, autoDraft: process.env.AUTOINJECTOR_YT_SCHEDULER !== '0' && process.env.AUTOINJECTOR_YT_ENGAGE !== '0' }); // (the background parts run with the scheduler)
 
   // ---------------- what the channels answer with
   function decorate(ep, full) {
@@ -342,13 +344,16 @@ function installYouTube(h) {
     return { ok: true, started: true, message: 'Translating — the languages show up here when they are ready.' };
   })));
 
+  engageLib.installEngage({ ipcMain, safe, engage, store }); // yt:comments, yt:comment-*, yt:engage-settings
+
   if (process.env.AUTOINJECTOR_YT_SCHEDULER !== '0') {
     scheduler.start();
     insight.start();
+    if (process.env.AUTOINJECTOR_YT_ENGAGE !== '0') engage.start();
     const first = setTimeout(() => { scheduler.tick().catch(() => {}); }, Number(process.env.AUTOINJECTOR_YT_FIRST_TICK_MS) || 90000);
     if (first.unref) first.unref();
   }
-  return { store, pipeline, scheduler, uploader, ai, insight, content, book, lang, stop: () => { scheduler.stop(); insight.stop(); } };
+  return { store, pipeline, scheduler, uploader, ai, insight, content, book, lang, engage, stop: () => { scheduler.stop(); insight.stop(); engage.stop(); } };
 }
 
 module.exports = { installYouTube, fallbackExport, sealedSecrets, AUTO_ORDER };

@@ -28,6 +28,8 @@ BRIEF.push('yt:facts', 'yt:series', 'yt:pronounce', 'yt:story', 'yt:debate', 'yt
 BRIEF.push('yt:shorts', 'yt:brand', 'yt:host', 'yt:cards');
 // + 📖 Book → channel (yt-book.js), 🌍 languages (yt-lang.js)
 BRIEF.push('yt:book', 'yt:book-make', 'yt:lang', 'yt:lang-run');
+// + 💬 yt-engage.js (feature 7)
+BRIEF.push('yt:comments', 'yt:comment-draft', 'yt:comment-post', 'yt:comment-update', 'yt:engage-settings'); // 💬 yt-engage.js (feature 7)
 
 async function main() {
   console.log('\n== the yt.* actions and their channels ==');
@@ -41,9 +43,11 @@ async function main() {
   READS.push('yt.debate', 'yt.facts', 'yt.pronounce', 'yt.remix_candidates', 'yt.series', 'yt.story'); // the content features
   READS.push('yt.brand', 'yt.cards', 'yt.host', 'yt.shorts_plan'); // ✂ 🎨 🧑 💬 the media extras
   READS.push('yt.books', 'yt.languages'); // 📖 🌍
+  READS.push('yt.comments', 'yt.engage_settings'); // 💬
   assert(reads === READS.slice().sort().join(','), `read-only: ${reads}`);
   assert(['yt.ab_test', 'yt.research', 'yt.trends_scan', 'yt.trend_use', 'yt.insight_settings'].every((id) => appActions.get(id).changes && !appActions.get(id).allowAlways), '📈 A/B tests (they change a live video), research / trend scans (AI panes, search allowance), making a timely episode and settings ask first');
   assert(['yt.shorts_make', 'yt.brand_save', 'yt.host_save', 'yt.host_test', 'yt.cards_save'].every((id) => appActions.get(id).changes && !appActions.get(id).allowAlways), 'the media extras\' changes ask first (never "always allowed")');
+  assert(appActions.get('yt.comment_post').changes && !appActions.get('yt.comment_post').allowAlways && appActions.get('yt.comment_post').call({ episode_id: 'ep-1', kind: 'pinned' })[0].by === 'alfred', 'posting a comment always asks first and says it came from Alfred');
   assert(['yt.approve', 'yt.schedule', 'yt.connect', 'yt.disconnect', 'yt.make', 'yt.channel_save', 'yt.remake', 'yt.step', 'yt.drop', 'yt.book_make', 'yt.translate'].every((id) => appActions.get(id).changes && !appActions.get(id).allowAlways), 'making / publishing / connecting always ask first (never "always allowed")');
   assert(yt.every((a) => !registry.validate({ args: appActions.schemaOf(a) }, a.example).error), 'every example passes its schema');
   assert(yt.every((a) => { const c = a.call(a.example); return c.length === 1 && c[0] && typeof c[0] === 'object'; }), 'every channel gets one object');

@@ -88,6 +88,13 @@
     </div>
   </section>
 
+  <!-- 📺 YouTube (phone-yt.js): the dashboard, the review queue with the video, approve / remake / reschedule / drop -->
+  <section class="screen" id="s-yt" hidden aria-label="YouTube">
+    <div id="yt-push"></div>
+    <div id="yt-dash"></div>
+    <div id="yt-queue"></div>
+  </section>
+
   <!-- 🎩 Alfred -->
   <section class="screen chat-screen" id="s-alfred" hidden aria-label="Alfred">
     <div class="chat-top">
@@ -120,9 +127,11 @@
   <button type="button" data-tab="home" aria-label="Home"><span class="ti">🏠</span><span class="tl">Home</span></button>
   <button type="button" data-tab="chat" aria-label="Chat"><span class="ti">💬</span><span class="tl">Chat</span></button>
   <button type="button" data-tab="book" aria-label="Book"><span class="ti">📖</span><span class="tl">Book</span></button>
+  <button type="button" data-tab="yt" aria-label="YouTube"><span class="ti">📺</span><span class="tl">YouTube</span><span class="badge" id="yt-badge" hidden></span></button>
   <button type="button" data-tab="alfred" aria-label="Alfred"><span class="ti">🎩</span><span class="tl">Alfred</span></button>
   <button type="button" data-tab="alerts" aria-label="Alerts"><span class="ti">🔔</span><span class="tl">Alerts</span><span class="badge" id="alerts-badge" hidden></span></button>
 </nav>
+<script src="phone-yt.js"></script>
 <script src="phone-app.js"></script>
 </body>
 </html>

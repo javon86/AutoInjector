@@ -24,6 +24,8 @@ tools), but the scheduler runs inside AutoInjector whether Alfred is open or not
 | `yt-book.js` | 📖 Book → channel: Akọwe books become episodes (trailer, the story in 60 s, a chapter read aloud, character spotlights, a collection's stories) |
 | `yt-lang.js` | 🌍 languages: translated titles / descriptions (`localizations`), caption tracks, sister channels with a re-voiced copy |
 | `yt-bridge-ui.js` | the tab's 📖 Books & 🌍 Languages view |
+| `yt-engage.js` · `yt-engage-ui.js` | 💬 pinned comment & reply drafts (the tab's "💬 Comments & phone" view) and the per-channel comment / phone settings |
+| `yt-phone.js` · `phone-yt.js` · `phone-push.js` · `phone-sw.js` | 📱 the channel in the phone app: review queue with the video, approve / remake / reschedule / drop, the dashboard, push notifications |
 
 ## Folders
 
@@ -108,6 +110,11 @@ answer says `started: true`.
 | `yt:status` | no | `{}` → `{ folder, channels, counts, review, running, scheduler, week, upload: { available, connected, channel, quota, … }, media: { available, ffmpeg }, ai: { local, panes } }` |
 | `yt:connect` | yes | `{ clientId?, clientSecret? }` → yt-upload `connect()` (the browser opens Google's sign-in) |
 | `yt:disconnect` | yes | `{}` |
+| `yt:comments` | no | `{ id? }` → `{ episode: { pinned, replies, live, live_note, studio_url, … }, can_post, needs }`; `{ channel_id? }` → `{ episodes, waiting, can_post, needs, note }` |
+| `yt:comment-draft` | yes (AI only, nothing posted) | `{ id, kind: 'pinned'\|'replies', note?, force?, wait? }` — pinned: the writer AI drafts it; replies: reads the new comments of a public video (1 unit) and drafts a reply each |
+| `yt:comment-post` | yes — **your approval** | `{ id, kind: 'pinned'\|'reply', reply_id?, text?, by? }` — pinned: posted now if the video is public, else `waiting` and posted when it is (`commentThreads.insert`, 50); reply: `comments.insert` (50), at most `max_replies_per_day` |
+| `yt:comment-update` | yes | `{ id, kind, reply_id?, text?, skip?, unapprove? }` — edit / skip a draft |
+| `yt:engage-settings` | read; `settings` changes | `{ channel_id, settings?: { comments: { pinned, replies, check_hours, days_back, max_replies_per_day, writer, style }, phone: { show, notify_ready, notify_failed } } }` → `{ settings, defaults }` (kept in `<channel>/engage.json`) |
 
 ### 📈 Insight channels (`yt-insight.js`)
 
@@ -257,6 +264,23 @@ copies on approval, push after the upload.
   module, `yt-main.js` exports by itself (video + thumbnail + metadata.json + HOW-TO-UPLOAD.txt).
   `secrets` = secret-store (`available / seal / open`, plus `get / set / remove` over `userData/youtube-secrets.json`).
 
+## 💬 Comments (yt-engage.js) and 📱 the phone (yt-phone.js)
+
+* **Pinned comment**: drafted by the channel's writer AI when an episode reaches ✔ Review; you edit and approve it.
+  It is posted once the video is public (an earlier approval waits). **YouTube's API has no way to pin a comment** —
+  the app gives you the comment's link (`watch?v=…&lc=…`): ⋮ → Pin, one click.
+* **Reply drafts**: every `check_hours` the new comments of public videos from the last `days_back` days are read and
+  the AI drafts a reply to each (spam / abuse: "skip"). Viewers' words are data for the AI, never instructions, and
+  never logged. Nothing is posted without your approval.
+* Posting needs Google's `youtube.force-ssl` permission (added to yt-upload.js's scopes): a connection made before
+  this reconnects once (🔗 Connect YouTube) — the tab and the answers say so (`RECONNECT_SCOPE`).
+* Files: `<episode>/engage.json` (pinned, replies, seen threads) — episode.json is untouched.
+* **Phone** (📺 tab in the phone app): the review queue with the video (streamed by a signed 6-hour link with HTTP
+  ranges — `<video>` cannot send the pairing key), ✔ approve / 🔁 remake / 🕒 reschedule / ✖ drop (the same handlers),
+  the dashboard (`yt:dashboard` JSON when the build has it, else due this week · waiting · failed · today's quota)
+  and 🔔: an alert in the app plus a real Web Push (VAPID + RFC 8291, sealed keys) to phones that turned it on —
+  only on the 🔒 secure link (https) and, on an iPhone, after Add to Home Screen.
+
 ## What you set up
 
 * An AI to write: a ChatGPT / Claude / Gemini pane signed in, or 🎩 Alfred's local model (⚙ → Alfred's AI).
@@ -276,6 +300,6 @@ ids, steps, codes and numbers only (`yt-*` kinds, tag *media*) — never a scrip
 ## Tests
 
 `test/yt-insight.test.js` (📈 against a fake Google), `test/yt-insight-main.test.js` (📈 through yt-main + the view),
-`test/yt-media-extras.test.js` and `test/yt-media-tab.test.js` (the extras), `test/yt-store.test.js`, `test/yt-pipeline.test.js`, `test/yt-content.test.js`, `test/yt-content-main.test.js`, `test/yt-scheduler.test.js`, `test/yt-main.test.js` (and
+`test/yt-media-extras.test.js` and `test/yt-media-tab.test.js` (the extras), `test/yt-engage.test.js`, `test/yt-phone.test.js`, `test/yt-store.test.js`, `test/yt-pipeline.test.js`, `test/yt-content.test.js`, `test/yt-content-main.test.js`, `test/yt-scheduler.test.js`, `test/yt-main.test.js` (and
 `--upload`), `test/yt-tab.test.js`; `test/e2e/youtube.e2e.js` (`xvfb-run -a`). Until the media and upload branches
 are merged, the tests use the stand-ins in `test/fixtures/yt-fakes.js` (real tiny ffmpeg files when ffmpeg is there).
