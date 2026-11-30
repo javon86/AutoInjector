@@ -12,7 +12,20 @@ tools), but the scheduler runs inside AutoInjector whether Alfred is open or not
 | `yt-main.js` | wires the three into the app (AIs, media deps, uploader, secrets) and registers the `yt:*` IPC channels |
 | `yt-studio.js` | the 📺 tab (Episodes · Review · Calendar · Channels · Settings) |
 | `yt-media.js` | *(media branch)* voice, visuals, ffmpeg assembly, captions, thumbnails |
+| `yt-media-extras.js` | ✂ Shorts from long videos (`yt-shorts.js`), 🎨 brand kit (`yt-brand.js`), 🧑 recurring host (`yt-host.js`), 💬 key-moment cards (`yt-cards.js`); the tab part is `yt-media-studio.js` |
 | `yt-upload.js` | *(upload branch)* OAuth (your own client), resumable upload, `publishAt`, thumbnails, playlists, quota, export only |
+| `yt-insight.js` | 📈 Insight: ties the five below together, its `yt:*` channels, the dashboard, its own timer |
+| `yt-analytics.js` | the YouTube Analytics API reports + the Data API reads (videos / channels / search / mostPopular) and the two A/B writes, quota-aware |
+| `yt-learn.js` | feature 1 — the numbers → lessons (length, hook, where viewers leave, titles, publish time, topics) |
+| `yt-abtest.js` | feature 2 — the thumbnail / title A/B test (honest proxy, fair windows, the winner stays) |
+| `yt-research.js` | feature 3 — topic research before the script; feature 16 — the trend radar |
+| `yt-insight-settings.js` | each channel's `insight` settings with their defaults |
+| `yt-insight-ui.js` | the tab's 📈 Insight view |
+| `yt-book.js` | 📖 Book → channel: Akọwe books become episodes (trailer, the story in 60 s, a chapter read aloud, character spotlights, a collection's stories) |
+| `yt-lang.js` | 🌍 languages: translated titles / descriptions (`localizations`), caption tracks, sister channels with a re-voiced copy |
+| `yt-bridge-ui.js` | the tab's 📖 Books & 🌍 Languages view |
+| `yt-engage.js` · `yt-engage-ui.js` | 💬 pinned comment & reply drafts (the tab's "💬 Comments & phone" view) and the per-channel comment / phone settings |
+| `yt-phone.js` · `phone-yt.js` · `phone-push.js` · `phone-sw.js` | 📱 the channel in the phone app: review queue with the video, approve / remake / reschedule / drop, the dashboard, push notifications |
 
 ## Folders
 
@@ -97,12 +110,143 @@ answer says `started: true`.
 | `yt:status` | no | `{}` → `{ folder, channels, counts, review, running, scheduler, week, upload: { available, connected, channel, quota, … }, media: { available, ffmpeg }, ai: { local, panes } }` |
 | `yt:connect` | yes | `{ clientId?, clientSecret? }` → yt-upload `connect()` (the browser opens Google's sign-in) |
 | `yt:disconnect` | yes | `{}` |
+| `yt:comments` | no | `{ id? }` → `{ episode: { pinned, replies, live, live_note, studio_url, … }, can_post, needs }`; `{ channel_id? }` → `{ episodes, waiting, can_post, needs, note }` |
+| `yt:comment-draft` | yes (AI only, nothing posted) | `{ id, kind: 'pinned'\|'replies', note?, force?, wait? }` — pinned: the writer AI drafts it; replies: reads the new comments of a public video (1 unit) and drafts a reply each |
+| `yt:comment-post` | yes — **your approval** | `{ id, kind: 'pinned'\|'reply', reply_id?, text?, by? }` — pinned: posted now if the video is public, else `waiting` and posted when it is (`commentThreads.insert`, 50); reply: `comments.insert` (50), at most `max_replies_per_day` |
+| `yt:comment-update` | yes | `{ id, kind, reply_id?, text?, skip?, unapprove? }` — edit / skip a draft |
+| `yt:engage-settings` | read; `settings` changes | `{ channel_id, settings?: { comments: { pinned, replies, check_hours, days_back, max_replies_per_day, writer, style }, phone: { show, notify_ready, notify_failed } } }` → `{ settings, defaults }` (kept in `<channel>/engage.json`) |
+
+### 📈 Insight channels (`yt-insight.js`)
+
+| Channel | Changes? | Payload → answer |
+|---|---|---|
+| `yt:insight` | no | `{ channel_id? }` → `{ channel, settings, connected, needs_reconnect, fetched_at, errors, lessons: { enough, n, note?, lessons: [{ key, kind, for, text, prompt, evidence, confidence }], suggested_seconds, curve, best, worst }, videos: [{ video_id, episode_id, title, views, avg_pct, … }], ab: { note, tests, candidates }, research: [{ id, topic, research }], trends: { scanned_at, items } }` (no network) |
+| `yt:insight-refresh` | no (reads YouTube) | `{ channel_id? }` → fetches the numbers (Analytics + videos.list / channels.list, ~2 units) and works out the lessons again → `{ channels: [{ channel_id, videos, lessons, enough, errors }], account }`; `RECONNECT_SCOPE` / `ANALYTICS_API_OFF` in plain words |
+| `yt:insight-settings` | yes | `{ channel_id, settings: { learn?, ab?, research?, trends?, dashboard? } }` (partial) → `{ settings }` |
+| `yt:abtest` | yes | `{ id, action: 'start', kind?: thumbnail|title|both, title_b?, thumbnail_b?, window_hours?, by? }` · `{ id, action: 'stop' }` (the original goes back) · `{ action: 'list', channel_id? }` → `{ ab | tests, note }` |
+| `yt:research` | yes (AI pane / search units) | `{ id, source?: ai|api|both }` → `{ research: { facts: [{ claim, source }], angles, questions, avoid, covered, top_videos, notes, by } }` (saved as `episode.research`) |
+| `yt:trends` | no | `{ channel_id }` → `{ scanned_at, source, notes, items: [{ key, topic, why, until, source, from, score, status: new|made|dismissed, episode_id? }] }` |
+| `yt:trends-scan` | yes (AI pane / units) | `{ channel_id, source?, propose? }` → `{ added, items, notes }` |
+| `yt:trend-use` | yes | `{ channel_id, key, action: 'make'|'dismiss', topic?, publish_at? }` → make: a new episode (`origin: 'trend'`) made up to the review |
+| `yt:dashboard` | no (`refresh: true` reads YouTube first) | `{ channel_id?, refresh? }` → the JSON below — **the phone app's dashboard view reads the same** |
+
+```js
+// yt:dashboard (version 1)
+{ ok, at, version: 1, connected, needs_reconnect, health: 'good'|'watch'|'act', note,
+  account: { title, subscribers, views, videos, last: { days, views, watch_minutes, avg_view_sec, avg_view_pct, subs_gained, subs_lost, likes, shares },
+             by_day: [{ day, views, watch_minutes, subs }], fetched_at } | null,      // the whole connected YouTube channel
+  quota: { used, limit, left, uploads_left, resets_at } | null,
+  alerts: [{ channel_id, channel, level: 'act'|'watch', code, text }],              // every channel's, flattened
+  channels: [{ id, name, format, active, cadence_text, health, alerts: [{ level, code, text }], counts: { <state>: n }, review, failed,
+               next_slot: { at, episode_id, state, title } | null, week: { slots, filled },
+               last_published: { id, title, at, url, private_only } | null,
+               numbers: { fetched_at, videos, views_total, last: { days, views, watch_minutes, subs_gained, avg_view_pct } | null },
+               top_videos: [{ episode_id, video_id, title, views, recent_views, avg_view_pct, url }],
+               lessons: [{ key, text }], lessons_note, suggested_seconds,
+               ab: { running, done, last: { id, title, text } | null }, trends: { scanned_at, new, top: [{ key, topic, why, until }] }, settings }] }
+```
+Alert codes: `FAILED`, `REVIEW`, `EMPTY_SLOTS`, `NEXT_SLOT_EMPTY`, `NOT_CONNECTED`, `PRIVATE_ONLY`, `STALE_NUMBERS`, `QUIET`, plus a numbers error (`RECONNECT_SCOPE`, `ANALYTICS_API_OFF`, …).
+
+### 📈 Insight — what each feature does (and YouTube's real limits)
+
+* **Settings per channel** (`channel.insight`, 📈 Insight view): `learn { enabled: true, feed_scripts: true, auto_length: false, refresh_hours: 12 }`,
+  `ab { enabled: true, auto: false, kind: 'thumbnail', window_hours: 6 }`, `research { enabled: true, source: 'ai', api_per_day: 2 }`,
+  `trends { enabled: true, source: 'ai', every_hours: 24, region: 'US', propose: true }`, `dashboard { enabled: true, days: 28 }`.
+* **1 Learn from your numbers** — YouTube Analytics (`reports.query`, scope `yt-analytics.readonly`): views, watch time, average view
+  duration / percentage, likes, shares, subscribers per video; retention (`audienceWatchRatio` by `elapsedVideoTimeRatio`). Lessons need
+  ≥ 3 videos public for 2+ days and two videos on each side of a comparison. They go into the idea / script / metadata prompts (the
+  pipeline asks `insight.context(kind, …)`); the suggested length is a button (or automatic within ±40 % with `auto_length`).
+* **2 A/B** — Analytics gives no thumbnail impressions / click-through rate and Studio's "Test & compare" has no API, so: 8 windows of
+  6 h in the order A B B A B A A B (each version once per quarter of the day, same average age), `thumbnails.set` / `videos.update`
+  (50 units each; the title switch sends the whole snippet back) at each change, the view count (`videos.list`, 1) at each window edge,
+  then `ln(views/hour) = a + b·age + c·[B]`; a winner needs ≥ 100 views, ≥ 10 % and t ≥ 2.57 — else the original stays. Private
+  (unverified-app) videos are refused. `auto` starts a test on each new video (off by default — it changes the live video).
+* **3 Research** — before the script: an AI pane that browses (Claude, ChatGPT, Gemini; Alfred's local AI last, marked "cannot browse")
+  → facts with sources, angles, questions, myths; `api` adds `search.list` (100 units — cached 72 h, ≤ `api_per_day`, and never
+  inside the 1 700 units kept for an upload). A failed research never stops the script.
+* **16 Trend radar** — every `every_hours`, only while the PC is idle and nothing is being made: an AI pane ("what is timely this
+  week in <niche>?") and/or `videos.list chart=mostPopular` (1 unit, region + category) + one capped search; fitting, non-repeated
+  ideas are kept; the best new one goes to 🎩 Alfred as a notice ("want me to make it?"). Nothing is made without a yes.
+* **8 Dashboard** — the JSON above, in the 📈 view and on the phone. No network unless `refresh: true`.
+* **Set up**: in Google Cloud also turn on **"YouTube Analytics API"**, and press 🔗 Connect YouTube once more (the new permission);
+  the 📈 view says so when it is missing.
+### Content features (`yt-content.js`; per-channel settings in `channel.content`, the UI in `yt-content-ui.js`)
+
+| Feature | Module | What it does (honest limits) |
+|---|---|---|
+| 🔎 Facts | `yt-facts.js` | after the script, a checker AI (a pane that can browse; not the writer) lists the claims with sources; each link is opened (HEAD/GET; never one into the home network); dead link → "unsure". Supported sources go under "Sources:" in the description; unsupported / unsure claims are review warnings (or problems with *block unsupported*); "Publish for me" waits while any is open. `ep.facts`. Story channels (fiction) are not checked. |
+| 🧩 Series | `yt-series.js` | 2–12 parts (`series.json` per channel, `ep.series`): the AI plans the part topics, each script knows the plan and what earlier parts said, recaps and teases the next; "(Part N of M)" titles, part links in the description, a next-part end card on the last scene, one playlist per series (`playlistItems.insert` / `playlists.insert`). Clickable end screens / cards have **no API** — the tab says so. |
+| 🗣 Pronunciation | `yt-pronounce.js` | `word = say` per channel, whole words, applied to the narration just before the voice; script, captions and description keep the spelling. |
+| 📖 Story Shorts | `yt-story.js` | every new episode of a story channel is the next ~60 s episode (`ep.story.no`); the bible = the channel's premise / characters / setting / rules + each episode's AI summary, cliffhanger and threads + (when linked and running) the Akọwe book's 🗺 story map via `GET /api/projects/<id>/branches/<b>/storymap` (characters, approved/locked links). Written in order (`STORY_WAITING`). |
+| ⚖ Debates | `yt-debate.js` | two panes argue (each gets the debate so far — the AI-to-AI relay), a third judges; `scene.speaker` host / a / b / judge → `voice_a` / `voice_b` / `voice_judge`; `ep.debate`. |
+| ♻ Remix | `yt-remix.js` | the channel's videos ranked by views (`videos.list part=statistics`, 1 unit / 50, `yt-upload` `videoStats`) or newest first when not connected; a Part 2 (links Part 1, same playlist) or a Short (a long channel's episode is made 9:16 ≤ 60 s; links the full video). `ep.remix`. |
+
+Pipeline hooks (`deps.extensions`): `idea · scriptPrompt · writeScript · afterScript · voiceScene · metadata · preflight · holdAuto · channelFor`.
+
+| Channel | Changes? | Payload → answer |
+|---|---|---|
+| `yt:facts` | `recheck` / `index` change | `{ id }` → `{ facts, enabled }`; `{ id, recheck: true }`; `{ id, index, verdict?, url?, source_title?, note?, remove? }` |
+| `yt:series` | `create` / `remove` change | `{ channel_id }` → `{ series }`; `{ channel_id, create: { title, topic?, parts, topics?, playlist? } }`; `{ channel_id, id, remove: true }` |
+| `yt:pronounce` | `words` / `on` change | `{ channel_id }` → `{ on, words }`; `{ channel_id, text }` → `{ text, changed }`; `{ channel_id, words?, on? }` |
+| `yt:story` | `save` / episode edit change | `{ channel_id }` → `{ story, episodes, akowe }`; `{ books: true }`; `{ channel_id, save: {…} }`; `{ episode_id, summary?, cliffhanger?, threads? }` |
+| `yt:debate` | `topic` makes one | `{ channel_id }` → `{ settings, plan, problem }`; `{ channel_id, topic, a?, b?, judge?, rounds?, wait? }` |
+| `yt:remix` | `mode` makes one | `{ channel_id? }` → `{ candidates, ranked_by, note }`; `{ id, mode: part2|short, channel_id?, wait? }` |
+### The media extras (`yt-media-extras.js`; per channel, each with a default — 📡 Channels shows four boxes)
+
+| Setting (on the channel) | What it does | Module |
+|---|---|---|
+| `shorts_cut` `{ enabled: true, auto: false, count: 3, reframe: 'fill'\|'crop', min_seconds: 15, max_seconds: 58, captions: true, channel_id: '' }` | ✂ one long video → 1–5 Shorts: runs of whole scenes (the writer AI picks them when free — its answer is checked — else plain rules: hook first), made again from the long video's own narration + pictures, re-framed 9:16 (blurred fill or centre crop), big captions; each is an episode (`format: 'shorts'`, `derived_from`) waiting in ✔ Review. The description points to the full video (the link is filled in once the long one is on YouTube). `auto`: made when a long episode reaches review. | `yt-shorts.js` |
+| `brand` `{ enabled: false, logo, corner, size, opacity, watermark, on_thumbnails, font_file, accent, text, intro_sting, sting_seconds }` | 🎨 the logo as a watermark (and on thumbnails), the font and colours for captions / on-screen text / cards / thumbnail titles, an intro sting (video or picture) in front of every video — left out of a Short it would push over 60 s. Only files the user supplies. | `yt-brand.js` |
+| `host` `{ enabled: false, name, look, character_lock, seed: -1, reference, appears: 'intro_outro'\|'intro'\|'every_n'\|'all', every_n: 3, animate: true, in_thumbnail: true }` | 🧑 a recurring made-up presenter: the host's scenes use the 🎨 character lock, ONE seed per channel and (once picked from 🧪 two test pictures) a reference picture as the img2img start; animated by 🎬 Video when it is set up, a still picture when not; on the thumbnail. | `yt-host.js` |
+| `key_cards` `{ enabled: true, numbers: true, quotes: true, places: true, max_per_scene: 1, seconds: 2.8 }` | 💬 animated callouts when the narration says them: a number (counts up), a short quote, a place / name label (a label, not a map — no map service is built in). Per-episode edits in ✔ Review are kept as `episode.key_cards` (one list per scene). | `yt-cards.js` |
+
+| Channel | Changes? | Payload → answer |
+|---|---|---|
+| `yt:shorts` | `plan` read; else yes | `{ id, plan: true, count? }` → `{ moments: [{ from, to, start, seconds, title }], method: 'ai'\|'rules', problems }`; `{ id, count?, wait? }` → makes them → `{ episodes: [ids], failed, method }` |
+| `yt:brand` | `brand` / `preview` change | `{ channel_id }` → `{ brand, problems }`; `{ channel_id, brand: {…} }` saves the named keys; `{ channel_id, preview: true }` → two sample thumbnails |
+| `yt:host` | `host` / `test` / `use_reference` change | `{ channel_id }` → `{ host, problems, seed }`; `{ channel_id, host: {…} }` saves; `{ channel_id, test: true }` → two test pictures; `{ channel_id, use_reference: <a test picture> }` |
+| `yt:cards` | `cards` / `reset` change | `{ id }` → `{ cards: [[card]], times, edited, settings }`; `{ id, cards, remake? }` saves (and puts the video together again); `{ id, reset: true }` back to automatic |
+
+🎩 Alfred: `yt.shorts_plan`, `yt.brand`, `yt.host`, `yt.cards` (look-ups, direct) · `yt.shorts_make`, `yt.brand_save`, `yt.host_save`,
+`yt.host_test`, `yt.cards_save` (ask first). No YouTube API is used by any of these (no quota).
+| `yt:book` | no | `{}` → `{ books: [{ project_id, title, author, genre }], channels: [{ id, name, format, book }], kinds }`; `{ channel_id, fresh? }` → `{ settings, book: { title, chapters, characters, trailer, pictures }, items: [{ kind, key, label, chapter?, part?, parts?, character?, made }], next }` |
+| `yt:book-make` | yes | `{ channel_id, kind: next|trailer|story60|chapter|spotlight|tale, chapter?, part?, character?, project_id?, publish_at?, wait? }` → `{ started, item, episode }` |
+| `yt:lang` | no | `{ id }` → `{ language, uploaded, settings, original, langs: { es: { state, title, description, localized_at, caption_at, sister_id, error } }, limits, captions_permission }`; `{ channel_id? }` → `{ episodes: [{ id, title, state, uploaded, langs }], limits, names }` |
+| `yt:lang-run` | yes | `{ id, action: translate (langs?, wait?) | push (langs?) | sister (lang) }` |
+
+## 📖 Book → channel (`yt-book.js`)
+
+`channel.book = { project_id, kinds: [trailer, story60, chapter, spotlight, tale], feed, collection, trailer: auto|make|scripted, spoilers, characters }`
+(the profile keeps extra fields through `yt-store.registerChannelField`). The book is read with Akọwe's own API
+(`/api/projects`, `…/chapters`, `…/chapters/N`, `…/review/characters`, `…/pictures`, `…/trailer`, `…/assets/<id>/<v>`;
+reads carry `?peek=1`, like Alfred's, so looking is not "opening" the book). A book episode carries
+`book: { project_id, title, author, kind, key, chapter?, part?, parts?, character? }`; yt-pipeline's script step asks
+`writeScript()` first: a script written from the book and checked by a second AI for faithfulness and spoilers, or —
+for a chapter — the author's own words split into "Part N of M" (Shorts: the opening as a teaser) with the chapter's
+own pictures from Akọwe for the first scenes. A trailer reuses a finished one (🎬 Video → 🎞 Trailer for that book,
+else Akọwe's), re-framed 9:16 and cut to 59 s for a Short, or (`trailer: make`) is made by video-trailer.js from the
+book's pictures (title card → slow-zoom stills → "Read the book"); otherwise a narrated teaser. `feed: true` → the
+scheduler's new slots of that channel take the next item of the book (the plan saved in `book-plan.json`). At the
+review the description gets "📖 From “Title” by Author." and a part's title "(Part N of M)".
+
+## 🌍 Languages (`yt-lang.js`)
+
+`channel.languages = { targets: ['es', …], localize, captions, original_captions, auto, sisters: { es: <channel id> } }`.
+Translate (the channel's writer AI: title, description, the narration line by line) → `captions/<lang>.srt` timed
+from the voice files. Push (after the upload): `videos.list` + one `videos.update` (`part=snippet,localizations`, 50
+units) and `captions.insert` (multipart, 400 units each; needs `youtube.force-ssl` — added to yt-upload's scopes, so
+people connected before press 🔗 Connect once more; the tab says so). Sister: a re-voiced copy on that language's
+channel (the translated script, the same pictures copied, a new voice and video) that waits in ✔ Review. YouTube's
+API cannot add an extra (dubbed) audio track to a video — the tab says that too. `auto`: translate at review, sister
+copies on approval, push after the upload.
 
 ## Live events (to the window; Alfred's watcher listens too)
 
 * `yt` — `{ type: 'episode', id, state }`, `{ type: 'channel', id }`, `{ type: 'settings' }`,
   `{ type: 'progress', id, progress: { step, done, total, note } }`, `{ type: 'done', id, ok, error }`,
   `{ type: 'notice', kind, text }` (exported, a late slot, gave up making one, needs set-up), `{ type: 'connect' }`.
+  📈 `{ type: 'insight', what: 'refresh'|'settings'|'ab'|'research'|'trends', channel_id?, id? }`; Alfred's notices (kind `trend`,
+  `abtest`, `insight`) go through `notice` like the others.
 * `yt-episode` — the three moments Alfred tells you about (his wording: `yt-notices.js`):
   `{ type: 'review'|'scheduled'|'published'|'uploaded'|'failed', episode: <full episode>, channel: { id, name }, error?: { code, message, retryAt } }`
   (`failed` = an upload failure; `uploaded` = up but private).
@@ -119,6 +263,23 @@ answer says `started: true`.
   `quota()`, `connect({ clientId, clientSecret })`, `disconnect()`; and `exportOnly(episode, dir)`. Without the
   module, `yt-main.js` exports by itself (video + thumbnail + metadata.json + HOW-TO-UPLOAD.txt).
   `secrets` = secret-store (`available / seal / open`, plus `get / set / remove` over `userData/youtube-secrets.json`).
+
+## 💬 Comments (yt-engage.js) and 📱 the phone (yt-phone.js)
+
+* **Pinned comment**: drafted by the channel's writer AI when an episode reaches ✔ Review; you edit and approve it.
+  It is posted once the video is public (an earlier approval waits). **YouTube's API has no way to pin a comment** —
+  the app gives you the comment's link (`watch?v=…&lc=…`): ⋮ → Pin, one click.
+* **Reply drafts**: every `check_hours` the new comments of public videos from the last `days_back` days are read and
+  the AI drafts a reply to each (spam / abuse: "skip"). Viewers' words are data for the AI, never instructions, and
+  never logged. Nothing is posted without your approval.
+* Posting needs Google's `youtube.force-ssl` permission (added to yt-upload.js's scopes): a connection made before
+  this reconnects once (🔗 Connect YouTube) — the tab and the answers say so (`RECONNECT_SCOPE`).
+* Files: `<episode>/engage.json` (pinned, replies, seen threads) — episode.json is untouched.
+* **Phone** (📺 tab in the phone app): the review queue with the video (streamed by a signed 6-hour link with HTTP
+  ranges — `<video>` cannot send the pairing key), ✔ approve / 🔁 remake / 🕒 reschedule / ✖ drop (the same handlers),
+  the dashboard (`yt:dashboard` JSON when the build has it, else due this week · waiting · failed · today's quota)
+  and 🔔: an alert in the app plus a real Web Push (VAPID + RFC 8291, sealed keys) to phones that turned it on —
+  only on the 🔒 secure link (https) and, on an iPhone, after Add to Home Screen.
 
 ## What you set up
 
@@ -138,6 +299,7 @@ ids, steps, codes and numbers only (`yt-*` kinds, tag *media*) — never a scrip
 
 ## Tests
 
-`test/yt-store.test.js`, `test/yt-pipeline.test.js`, `test/yt-scheduler.test.js`, `test/yt-main.test.js` (and
+`test/yt-insight.test.js` (📈 against a fake Google), `test/yt-insight-main.test.js` (📈 through yt-main + the view),
+`test/yt-media-extras.test.js` and `test/yt-media-tab.test.js` (the extras), `test/yt-engage.test.js`, `test/yt-phone.test.js`, `test/yt-store.test.js`, `test/yt-pipeline.test.js`, `test/yt-content.test.js`, `test/yt-content-main.test.js`, `test/yt-scheduler.test.js`, `test/yt-main.test.js` (and
 `--upload`), `test/yt-tab.test.js`; `test/e2e/youtube.e2e.js` (`xvfb-run -a`). Until the media and upload branches
 are merged, the tests use the stand-ins in `test/fixtures/yt-fakes.js` (real tiny ffmpeg files when ffmpeg is there).

@@ -94,6 +94,9 @@ function install(Module, { withUpload = true, withMedia = true } = {}) {
 
 /** A fake AI pane: answers each YouTube prompt typed into it with the JSON the pipeline asks for. */
 function answerYouTubePrompt(text, n) {
+  // 📈 Insight (yt-research.js): topic research and the trend radar
+  if (/You research a topic before the script/.test(text)) return JSON.stringify({ facts: [{ claim: 'The Eddystone lighthouse was rebuilt four times.', source: 'https://example.org/eddystone' }, { claim: 'Keepers wound the lamp clockwork every few hours.', source: '' }], angles: ['the keepers\' families'], questions: ['Did keepers live alone?'], avoid: ['the myth that all lighthouses are haunted'], covered: ['ghost stories'] });
+  if (/Find what is timely RIGHT NOW/.test(text)) return JSON.stringify({ ideas: [{ topic: `Lighthouse day ${n}: the oldest working lighthouse`, why_now: 'National Lighthouse Day is this week.', until: '2099-01-01', source: 'https://example.org/lighthouse-day' }] });
   if (/Suggest \d+ fresh video topics/.test(text)) return JSON.stringify({ topics: [`Lighthouse ghosts ${n}`, `Lost lighthouses ${n}`] });
   if (/second reviewer/.test(text)) return JSON.stringify({ ok: true, hook_ok: true, length_ok: true, flagged_facts: ['The tallest lighthouse claim needs a source'], issues: [], scenes: [] });
   if (/title, description and tags/.test(text)) return JSON.stringify({ title: `Secrets of the lighthouse ${n}`, description: 'Three true stories from the keepers.', tags: ['lighthouse', 'history', 'sea'] });

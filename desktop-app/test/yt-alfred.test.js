@@ -19,6 +19,17 @@ function assert(c, m) { if (c) { passed++; console.log(`  ok   - ${m}`); } else 
 const TMP = fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'yt-alfred-'));
 // the channels agreed in reports/YT_BRIEF.md (core defines them in main.js)
 const BRIEF = ['yt:channels', 'yt:channel-save', 'yt:episodes', 'yt:episode-make', 'yt:episode-step', 'yt:review', 'yt:approve', 'yt:remake', 'yt:schedule', 'yt:status', 'yt:connect', 'yt:disconnect'];
+// 📈 Insight (ytx-insight): numbers → lessons, A/B tests, research, trend radar, the health dashboard
+const INSIGHT = ['yt:insight', 'yt:insight-refresh', 'yt:insight-settings', 'yt:abtest', 'yt:research', 'yt:trends', 'yt:trends-scan', 'yt:trend-use', 'yt:dashboard'];
+BRIEF.push(...INSIGHT);
+// + the content features (yt-content.js)
+BRIEF.push('yt:facts', 'yt:series', 'yt:pronounce', 'yt:story', 'yt:debate', 'yt:remix');
+// + the media extras (yt-media-extras.js)
+BRIEF.push('yt:shorts', 'yt:brand', 'yt:host', 'yt:cards');
+// + 📖 Book → channel (yt-book.js), 🌍 languages (yt-lang.js)
+BRIEF.push('yt:book', 'yt:book-make', 'yt:lang', 'yt:lang-run');
+// + 💬 yt-engage.js (feature 7)
+BRIEF.push('yt:comments', 'yt:comment-draft', 'yt:comment-post', 'yt:comment-update', 'yt:engage-settings'); // 💬 yt-engage.js (feature 7)
 
 async function main() {
   console.log('\n== the yt.* actions and their channels ==');
@@ -26,8 +37,18 @@ async function main() {
   const chans = new Set(yt.map((a) => a.channel));
   assert(BRIEF.every((c) => chans.has(c)) && [...chans].every((c) => BRIEF.includes(c)), `every brief channel has an action and no other channel is used (${yt.length} actions)`);
   const reads = yt.filter((a) => !a.changes).map((a) => a.id).sort().join(',');
-  assert(reads === 'yt.channels,yt.episodes,yt.review,yt.status,yt.week', `read-only: ${reads}`);
-  assert(['yt.approve', 'yt.schedule', 'yt.connect', 'yt.disconnect', 'yt.make', 'yt.channel_save', 'yt.remake', 'yt.step', 'yt.drop'].every((id) => appActions.get(id).changes && !appActions.get(id).allowAlways), 'making / publishing / connecting always ask first (never "always allowed")');
+  // the read-only yt.* tools: the base tab's + each feature branch's
+  const READS = ['yt.channels', 'yt.episodes', 'yt.review', 'yt.status', 'yt.week'];
+  READS.push('yt.dashboard', 'yt.insight', 'yt.insight_refresh', 'yt.trends'); // 📈 Insight
+  READS.push('yt.debate', 'yt.facts', 'yt.pronounce', 'yt.remix_candidates', 'yt.series', 'yt.story'); // the content features
+  READS.push('yt.brand', 'yt.cards', 'yt.host', 'yt.shorts_plan'); // ✂ 🎨 🧑 💬 the media extras
+  READS.push('yt.books', 'yt.languages'); // 📖 🌍
+  READS.push('yt.comments', 'yt.engage_settings'); // 💬
+  assert(reads === READS.slice().sort().join(','), `read-only: ${reads}`);
+  assert(['yt.ab_test', 'yt.research', 'yt.trends_scan', 'yt.trend_use', 'yt.insight_settings'].every((id) => appActions.get(id).changes && !appActions.get(id).allowAlways), '📈 A/B tests (they change a live video), research / trend scans (AI panes, search allowance), making a timely episode and settings ask first');
+  assert(['yt.shorts_make', 'yt.brand_save', 'yt.host_save', 'yt.host_test', 'yt.cards_save'].every((id) => appActions.get(id).changes && !appActions.get(id).allowAlways), 'the media extras\' changes ask first (never "always allowed")');
+  assert(appActions.get('yt.comment_post').changes && !appActions.get('yt.comment_post').allowAlways && appActions.get('yt.comment_post').call({ episode_id: 'ep-1', kind: 'pinned' })[0].by === 'alfred', 'posting a comment always asks first and says it came from Alfred');
+  assert(['yt.approve', 'yt.schedule', 'yt.connect', 'yt.disconnect', 'yt.make', 'yt.channel_save', 'yt.remake', 'yt.step', 'yt.drop', 'yt.book_make', 'yt.translate'].every((id) => appActions.get(id).changes && !appActions.get(id).allowAlways), 'making / publishing / connecting always ask first (never "always allowed")');
   assert(yt.every((a) => !registry.validate({ args: appActions.schemaOf(a) }, a.example).error), 'every example passes its schema');
   assert(yt.every((a) => { const c = a.call(a.example); return c.length === 1 && c[0] && typeof c[0] === 'object'; }), 'every channel gets one object');
   assert(JSON.stringify(appActions.get('yt.week').call({})) === JSON.stringify([{ days: 7 }]) && !('episode_id' in appActions.get('yt.week').call({ days: 3 })[0]), 'yt.week reads the calendar (yt:schedule without episode_id)');

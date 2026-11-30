@@ -518,8 +518,38 @@ contextBridge.exposeInMainWorld("api", {
     status: () => ipcRenderer.invoke("yt:status"),
     connect: (client) => ipcRenderer.invoke("yt:connect", client || {}),
     disconnect: () => ipcRenderer.invoke("yt:disconnect"),
+    // 📈 Insight (yt-insight.js): numbers → lessons, A/B tests, research, trend radar, the health dashboard
+    insight: (channelId) => ipcRenderer.invoke("yt:insight", { channel_id: channelId }),
+    insightRefresh: (channelId) => ipcRenderer.invoke("yt:insight-refresh", { channel_id: channelId }),
+    insightSettings: (channelId, settings) => ipcRenderer.invoke("yt:insight-settings", { channel_id: channelId, settings }),
+    abTest: (req) => ipcRenderer.invoke("yt:abtest", req || {}),
+    research: (id, extra) => ipcRenderer.invoke("yt:research", Object.assign({}, extra || {}, { id })),
+    trends: (channelId) => ipcRenderer.invoke("yt:trends", { channel_id: channelId }),
+    trendsScan: (channelId, extra) => ipcRenderer.invoke("yt:trends-scan", Object.assign({}, extra || {}, { channel_id: channelId })),
+    trendUse: (req) => ipcRenderer.invoke("yt:trend-use", req || {}),
+    dashboard: (req) => ipcRenderer.invoke("yt:dashboard", req || {}),
+    // 🔎 facts · 🧩 series · 🗣 pronunciation · 📖 story · ⚖ debate · ♻ remix (yt-content.js; the UI is yt-content-ui.js)
+    facts: (req) => ipcRenderer.invoke("yt:facts", req || {}),
+    series: (req) => ipcRenderer.invoke("yt:series", req || {}),
+    pronounce: (req) => ipcRenderer.invoke("yt:pronounce", req || {}),
+    story: (req) => ipcRenderer.invoke("yt:story", req || {}),
+    debate: (req) => ipcRenderer.invoke("yt:debate", req || {}),
+    remix: (req) => ipcRenderer.invoke("yt:remix", req || {}),
+    // ✂ 🎨 🧑 💬 the media extras (yt-media-extras.js; the tab part is yt-media-studio.js)
+    shorts: (req) => ipcRenderer.invoke("yt:shorts", req || {}), brand: (req) => ipcRenderer.invoke("yt:brand", req || {}),
+    host: (req) => ipcRenderer.invoke("yt:host", req || {}), cards: (req) => ipcRenderer.invoke("yt:cards", req || {}),
+    book: (req) => ipcRenderer.invoke("yt:book", req || {}), // 📖 Book → channel (yt-book.js)
+    bookMake: (req) => ipcRenderer.invoke("yt:book-make", req || {}),
+    lang: (req) => ipcRenderer.invoke("yt:lang", req || {}), // 🌍 languages (yt-lang.js)
+    langRun: (req) => ipcRenderer.invoke("yt:lang-run", req || {}),
     onEvent: (cb) => ipcRenderer.on("yt", (_e, payload) => cb(payload)),
     onEpisode: (cb) => ipcRenderer.on("yt-episode", (_e, payload) => cb(payload)),
+    // 💬 pinned comment & reply drafts, and the per-channel comment / phone settings (yt-engage.js, yt-engage-ui.js)
+    comments: (req) => ipcRenderer.invoke("yt:comments", req || {}),
+    commentDraft: (req) => ipcRenderer.invoke("yt:comment-draft", req || {}),
+    commentPost: (req) => ipcRenderer.invoke("yt:comment-post", req || {}),
+    commentUpdate: (req) => ipcRenderer.invoke("yt:comment-update", req || {}),
+    engageSettings: (req) => ipcRenderer.invoke("yt:engage-settings", req || {}),
   }
   // ==== end 📺 YouTube ====
 });

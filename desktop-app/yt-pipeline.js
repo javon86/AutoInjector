@@ -78,8 +78,9 @@ function checkScript(scenes, channel) {
   return issues;
 }
 /** Every check before an upload (the same for "Show me first" and "Publish for me"). */
-function preflight(ep, channel, { now = Date.now, uploaded = [] } = {}) {
+function preflight(ep, channel, { now = Date.now, uploaded = [], extensions = [] } = {}) {
   const problems = [], warnings = [];
+  for (const x of extensions) { if (typeof x.preflight !== 'function') continue; try { const r = x.preflight(ep, channel) || {}; problems.push(...(r.problems || [])); warnings.push(...(r.warnings || [])); } catch (_) {} } // 🔎 facts, 🧩 series …
   const m = ep.meta || {};
   const f = ep.files || {};
   if (!exists(f.video)) problems.push({ code: 'NO_VIDEO', message: 'The video file is missing.' });
@@ -94,7 +95,7 @@ function preflight(ep, channel, { now = Date.now, uploaded = [] } = {}) {
   if (tagChars > 500) problems.push({ code: 'TAGS_TOO_LONG', message: 'The tags are over YouTube\'s 500-character limit.' });
   if (typeof m.madeForKids !== 'boolean') problems.push({ code: 'KIDS_UNSET', message: 'Say whether the video is made for kids.' });
   if (m.syntheticMedia !== true) warnings.push({ code: 'SYNTHETIC_OFF', message: 'The "altered or synthetic content" label is off — YouTube asks for it when realistic AI pictures, voices or video are shown.' });
-  if (channel && channel.format === 'shorts' && Number(f.video_seconds) > 60.5) problems.push({ code: 'SHORTS_TOO_LONG', message: `The Short is ${Math.round(f.video_seconds)} s; keep it at 60 s or less.` });
+  if ((ep.format || (channel && channel.format)) === 'shorts' && Number(f.video_seconds) > 60.5) problems.push({ code: 'SHORTS_TOO_LONG', message: `The Short is ${Math.round(f.video_seconds)} s; keep it at 60 s or less.` });
   if (ep.script && ep.script.review && ep.script.review.same_ai) warnings.push({ code: 'SAME_REVIEWER', message: 'No second AI was free, so the script was reviewed by the AI that wrote it — check the facts yourself.' });
   if (ep.publish_at && Date.parse(ep.publish_at) < now() + 15 * 60000) warnings.push({ code: 'PUBLISH_TIME_PASSED', message: 'The publish time has passed (or is in under 15 minutes) — it will go public right after the upload.' });
   if (title && uploaded.some((u) => u.id !== ep.id && u.title && storeLib.sameTopic(u.title, title))) warnings.push({ code: 'SIMILAR_TITLE', message: 'An earlier video of this channel has a very similar title.' });
@@ -141,10 +142,11 @@ function formatLine(ch) {
 
 // ------------------------------------------------------------------ prompts (sent to the AIs; never logged)
 const PROMPTS = {
-  ideas(ch, earlier, n) {
+  ideas(ch, earlier, n, extra) {
     return [
       `Suggest ${n} fresh video topics for a faceless YouTube channel.`, channelBrief(ch), formatLine(ch),
       earlier.length ? `Do NOT repeat or closely re-word any of these earlier topics:\n- ${earlier.slice(-60).join('\n- ')}` : '',
+      ...(extra || []), // 📈 Insight: what this channel's numbers say
       'Each topic: specific, true to the niche, interesting from the first second. No clickbait that the video can\'t deliver.',
       'Answer with ONLY a JSON object: {"topics": ["...", "..."]}',
     ].filter(Boolean).join('\n\n');
@@ -155,6 +157,7 @@ const PROMPTS = {
       'Rules: start with a hook in the very first sentence (the first 3 seconds decide if people stay). Every fact must be true and checkable — if you are not sure, leave it out. No made-up quotes, no claims about real people you can\'t back up. Original wording only.',
       'Split it into scenes. Each scene has: "narration" (the words spoken), "visual" (a picture prompt for Stable Diffusion: subject, setting, light, style — no words or letters in the picture), "onscreen" (at most 6 words shown on screen, or "").',
       ch.visual && ch.visual.style ? `The pictures' style: ${ch.visual.style}` : '',
+      ...(Array.isArray(opts.extra) ? opts.extra : []), // the content extensions (series, story bible, remix source …) + 📈 Insight's lessons and topic research
       opts.fix ? `Fix these problems from the review:\n- ${opts.fix.join('\n- ')}` : '',
       opts.note ? `The channel owner asks: ${opts.note}` : '',
       opts.different ? 'An earlier episode had a very similar script — write this one with a clearly different angle and wording.' : '',
@@ -171,9 +174,10 @@ const PROMPTS = {
       `The script:\n${JSON.stringify({ scenes })}`,
     ].join('\n\n');
   },
-  metadata(ch, ep) {
+  metadata(ch, ep, extra) {
     return [
       'Write the YouTube title, description and tags for this video.', channelBrief(ch), formatLine(ch), `Topic: ${ep.topic}`,
+      ...(extra || []), // 📈 Insight: what titles work on this channel
       ch.meta_style.title ? `Title style: ${ch.meta_style.title}` : '',
       ch.meta_style.description ? `Description style: ${ch.meta_style.description}` : '',
       'Rules: the title is honest (the video delivers it), at most 70 characters, no ALL CAPS, no < or >. The description: 2–4 short sentences about what the viewer learns, no < or >, no links. 8–15 tags.',
@@ -198,6 +202,10 @@ function createYtPipeline(deps) {
   let running = null; // { id, step, controller, started }
   const progress = new Map(); // id -> { step, done, total, note }
 
+  // the content extensions (yt-content.js: facts, series, pronunciation, story, debate, remix) — each hook optional:
+  // idea · scriptPrompt · writeScript · afterScript · voiceScene · metadata · preflight · holdAuto · channelFor
+  const exts = () => (Array.isArray(deps.extensions) ? deps.extensions : []);
+  async function hookLines(name, ...a) { const out = []; for (const x of exts()) if (typeof x[name] === 'function') out.push(...[].concat((await x[name](...a)) || [])); return out.filter(Boolean); }
   function setProgress(id, p) { progress.set(id, Object.assign({ at: now() }, p)); try { deps.onProgress && deps.onProgress(id, progress.get(id)); } catch (_) {} }
 
   async function ask(role, who, prompt, signal, avoid) {
@@ -208,14 +216,23 @@ function createYtPipeline(deps) {
     return r;
   }
 
+  /** 📈 Insight (yt-insight.js): extra prompt blocks for 'ideas' | 'script' | 'metadata'. Never fails a step. */
+  async function insightContext(kind, ep, ch, ctx) {
+    const ins = typeof deps.insight === 'function' ? deps.insight() : deps.insight;
+    if (!ins || typeof ins.context !== 'function') return [];
+    try { const r = await ins.context(kind, ep, ch, { signal: ctx.signal, progress: (note) => setProgress(ep.id, { step: kind === 'ideas' ? 'idea' : kind, note }) }); return Array.isArray(r) ? r.filter(Boolean).map(String) : []; }
+    catch (e) { if ((e && e.code === 'CANCELLED') || (ctx.signal && ctx.signal.aborted)) throw say('CANCELLED', 'Stopped.'); log('yt-insight', { id: ep.id, step: kind, outcome: 'context-failed', severity: 'warn' }); return []; }
+  }
+
   // ---------------- the steps
   const steps = {
     async idea(ep, ch, ctx) {
+      for (const x of exts()) if (typeof x.idea === 'function') { const r = await x.idea(ep, ch, ctx); if (r && r.topic) return r; } // a series part, the next story episode, a remix
       if (ep.topic && !store.isDuplicateTopic(ch.id, ep.topic, ep.id)) return { topic: ep.topic };
       const earlier = store.history(ch.id, ep.id).map((h) => h.topic).filter(Boolean);
       const fromList = (ch.topics || []).find((t) => !store.isDuplicateTopic(ch.id, t, ep.id));
       if (fromList) return { topic: fromList, source: 'list' };
-      const r = await ask('writer', ch.writer, PROMPTS.ideas(ch, earlier, 6), ctx.signal);
+      const r = await ask('writer', ch.writer, PROMPTS.ideas(ch, earlier, 6, await insightContext('ideas', ep, ch, ctx)), ctx.signal);
       const obj = parseJson(r.text);
       const list = obj && Array.isArray(obj.topics) ? obj.topics.map((t) => String(t || '').trim().slice(0, 200)).filter(Boolean) : [];
       const pick = list.find((t) => !store.isDuplicateTopic(ch.id, t, ep.id));
@@ -224,10 +241,15 @@ function createYtPipeline(deps) {
     },
 
     async script(ep, ch, ctx) {
+      if (typeof deps.writeScript === 'function') { const own = await deps.writeScript(ep, ch, ctx); if (own) return own; } // 📖 a book episode's own script (yt-book.js)
       const hist = store.history(ch.id, ep.id).filter((h) => h.script);
       const tooSimilar = (scenes) => hist.some((h) => storeLib.scriptOverlap(h.script, scenes.map((s) => s.narration).join(' ')) >= 0.35);
+      // the prompt extras, worked out once (only when the AI writes the script, not for a custom writer below):
+      // the content extensions' blocks (series plan, story bible, remix source …) then 📈 Insight's lessons + research
+      let promptExtra = null;
       const write = async (opts) => {
-        const r = await ask('writer', ch.writer, PROMPTS.script(ch, ep.topic, opts), ctx.signal);
+        if (!promptExtra) promptExtra = (await hookLines('scriptPrompt', ep, ch, ctx)).concat(await insightContext('script', ep, ch, ctx));
+        const r = await ask('writer', ch.writer, PROMPTS.script(ch, ep.topic, Object.assign({ extra: promptExtra }, opts)), ctx.signal);
         const obj = parseJson(r.text);
         const scenes = (obj && Array.isArray(obj.scenes) ? obj.scenes : []).map(storeLib.normScene).filter((s) => s.narration);
         if (!scenes.length) throw say('BAD_AI_ANSWER', 'The AI\'s script had no scenes in it (it will be tried again).');
@@ -235,6 +257,7 @@ function createYtPipeline(deps) {
         return { scenes, title: obj.title ? String(obj.title).slice(0, 150) : '', who: r.who };
       };
       let draft = ep.script && ep.script.scenes && ep.script.scenes.length && !ctx.force && !ctx.note ? { scenes: ep.script.scenes, title: ep.script.title || '', who: ep.script.writer } : null;
+      if (!draft) for (const x of exts()) if (typeof x.writeScript === 'function') { const d = await x.writeScript(ep, ch, ctx, { ask: (who, role, prompt) => ask(role || 'writer', who, prompt, ctx.signal) }); if (d && d.scenes && d.scenes.length) { draft = Object.assign({ custom: true }, d); store.updateEpisode(ep.id, (e) => { e.script = { title: d.title || '', writer: d.who || null, scenes: d.scenes, review: null }; return e; }); break; } } // ⚖ a debate
       if (!draft) {
         draft = await write({ note: ctx.note });
         if (tooSimilar(draft.scenes)) {
@@ -246,7 +269,8 @@ function createYtPipeline(deps) {
       }
       // local rules, then the second AI
       let local = checkScript(draft.scenes, ch);
-      if (local.some((i) => ['TOO_LONG', 'TOO_SHORT', 'TOO_MANY_SCENES', 'NO_SCENES'].includes(i.code))) {
+      const custom = draft.custom || (draft.scenes || []).some((x) => x.speaker);
+      if (!custom && local.some((i) => ['TOO_LONG', 'TOO_SHORT', 'TOO_MANY_SCENES', 'NO_SCENES'].includes(i.code))) {
         draft = Object.assign(await write({ note: ctx.note, fix: local.map((i) => i.message) }), {});
         local = checkScript(draft.scenes, ch);
       }
@@ -255,7 +279,8 @@ function createYtPipeline(deps) {
       const obj = parseJson(rv.text) || {};
       const fixed = Array.isArray(obj.scenes) ? obj.scenes.map(storeLib.normScene).filter((s) => s.narration) : [];
       let scenes = draft.scenes, revised = false;
-      if (fixed.length && !checkScript(fixed, ch).some((i) => ['TOO_LONG', 'NO_SCENES', 'TOO_MANY_SCENES'].includes(i.code))) {
+      if (custom && fixed.length === draft.scenes.length) fixed.forEach((x, i) => { if (draft.scenes[i].speaker) x.speaker = draft.scenes[i].speaker; }); // who speaks stays
+      if (fixed.length && !(custom && fixed.length !== draft.scenes.length) && !checkScript(fixed, ch).some((i) => ['TOO_LONG', 'NO_SCENES', 'TOO_MANY_SCENES'].includes(i.code))) {
         for (let i = 0; i < fixed.length; i++) if (!fixed[i].visual) fixed[i].visual = (draft.scenes[i] && draft.scenes[i].visual) || fixed[i].narration.slice(0, 300);
         scenes = fixed; revised = true;
       }
@@ -266,7 +291,16 @@ function createYtPipeline(deps) {
         issues: (Array.isArray(obj.issues) ? obj.issues : []).map((x) => String(x).slice(0, 300)).slice(0, 12),
         rules: checkScript(scenes, ch), parsed: !!parseJson(rv.text), at: new Date(now()).toISOString(),
       };
-      return { script: { title: draft.title, writer: draft.who || null, scenes, review } };
+      let script = { title: draft.title, writer: draft.who || null, scenes, review };
+      const extra = {};
+      for (const x of exts()) {
+        if (typeof x.afterScript !== 'function') continue;
+        let r = null;
+        try { r = await x.afterScript(Object.assign({}, ep, { script }), ch, ctx); } catch (e) { if (e && e.code === 'CANCELLED') throw e; log('yt-step', { id: ep.id, step: 'script', outcome: 'hook-failed', code: String((e && e.code) || 'ERROR').slice(0, 40), severity: 'warn' }); }
+        if (r && r.script) { script = r.script; delete r.script; }
+        if (r) Object.assign(extra, r);
+      }
+      return { script, extra };
     },
 
     async voice(ep, ch, ctx) { return perScene(ep, ch, ctx, 'voice'); },
@@ -275,7 +309,7 @@ function createYtPipeline(deps) {
     async assemble(ep, ch, ctx) {
       const m = needMedia('assembleVideo');
       const opts = {
-        channel: ch, dir: ep.dir, format: ch.format, language: ch.language, title: (ep.script && ep.script.title) || ep.topic, signal: ctx.signal,
+        channel: ch, dir: ep.dir, format: ep.format || ch.format, language: ch.language, title: (ep.script && ep.script.title) || ep.topic, signal: ctx.signal, // (a Short cut from a long video keeps its own format)
         music: ch.music && ch.music.file ? ch.music.file : null, musicVolume: ch.music ? ch.music.volume : undefined, // only a file the user chose
         onProgress: (p) => setProgress(ep.id, { step: 'assemble', note: p && (p.note || p.stage), done: p && p.done, total: p && p.total }),
       };
@@ -309,7 +343,7 @@ function createYtPipeline(deps) {
 
     async metadata(ep, ch, ctx) {
       let ai = null;
-      try { const r = await ask('writer', ch.writer, PROMPTS.metadata(ch, ep), ctx.signal); ai = parseJson(r.text); } catch (e) { if (e.code === 'CANCELLED') throw e; ai = null; }
+      try { const r = await ask('writer', ch.writer, PROMPTS.metadata(ch, ep, await insightContext('metadata', ep, ch, ctx)), ctx.signal); ai = parseJson(r.text); } catch (e) { if (e.code === 'CANCELLED') throw e; ai = null; }
       const scenes = ep.script.scenes || [];
       const title = cleanText((ai && ai.title) || ep.script.title || ep.topic, 100);
       const parts = [cleanText(ai && ai.description, 1500) || cleanText(scenes.slice(0, 2).map((s) => s.narration).join(' '), 400)];
@@ -319,14 +353,17 @@ function createYtPipeline(deps) {
       let description = parts.filter(Boolean).join('\n\n');
       while (Buffer.byteLength(description, 'utf8') > 4900) description = description.slice(0, -100);
       const tags = joinTags([ch.meta_style.tags || [], (ai && Array.isArray(ai.tags) ? ai.tags : [])]);
-      return { meta: { title, description, tags, category: ch.meta_style.category, madeForKids: !!ch.made_for_kids, syntheticMedia: ch.synthetic_media !== false, playlist: ch.meta_style.playlist || '', language: ch.language, by: ai ? 'ai' : 'rules' } };
+      let meta = { title, description, tags, category: ch.meta_style.category, madeForKids: !!ch.made_for_kids, syntheticMedia: ch.synthetic_media !== false, playlist: ch.meta_style.playlist || '', language: ch.language, by: ai ? 'ai' : 'rules' };
+      for (const x of exts()) if (typeof x.metadata === 'function') meta = (await x.metadata(ep, ch, meta, ctx)) || meta; // sources, Part N of M, links back
+      return { meta };
     },
 
     async review(ep, ch) {
       const uploaded = store.history(ch.id, ep.id).map((h) => ({ id: h.id, title: h.title }));
-      const pf = preflight(ep, ch, { now, uploaded });
+      const pf = preflight(ep, ch, { now, uploaded, extensions: exts() });
       const rv = ep.script.review || {};
-      if (ch.approval === 'auto' && pf.ok && !rv.same_ai && !(rv.flagged_facts && rv.flagged_facts.length)) {
+      const held = exts().some((x) => typeof x.holdAuto === 'function' && x.holdAuto(ep, ch));
+      if (ch.approval === 'auto' && pf.ok && !held && !rv.same_ai && !(rv.flagged_facts && rv.flagged_facts.length)) {
         return { state: 'approved', checks: pf, approved_by: 'auto', approved_at: new Date(now()).toISOString() };
       }
       return { state: 'review', checks: pf };
@@ -335,7 +372,7 @@ function createYtPipeline(deps) {
     async upload(ep, ch, ctx) {
       const up = uploader();
       if (!up) throw say('NO_UPLOADER', 'The upload part isn\'t in this build.');
-      const pf = preflight(ep, ch, { now });
+      const pf = preflight(ep, ch, { now, extensions: exts() });
       if (!pf.ok) throw say('CHECKS_FAILED', `It can't go up yet: ${pf.problems.map((p) => p.message).join(' ')}`, { keepState: 'review' });
       let st = null;
       try { st = await up.status(); } catch (_) { st = null; }
@@ -385,10 +422,12 @@ function createYtPipeline(deps) {
       if (ctx.signal && ctx.signal.aborted) throw say('CANCELLED', 'Stopped.');
       setProgress(ep.id, { step: kind, done: i, total: scenes.length });
       const v = ch.visual || {};
-      const opts = { index: i, count: scenes.length, dir: ep.dir, channel: ch, episode: ep, language: ch.language, voice: ch.voice, format: ch.format, visual: v,
+      const opts = { index: i, count: scenes.length, dir: ep.dir, channel: ch, episode: ep, language: ch.language, voice: ch.voice, format: ep.format || ch.format, visual: v,
         style: v.style, recipe: v.recipe, characterLock: v.character_lock, video: v.clips ? 'auto' : 'never', signal: ctx.signal };
       let r;
-      try { r = await (isVoice ? m.makeVoice(scenes[i], opts, mediaDeps()) : m.makeVisual(scenes[i], opts, mediaDeps())); }
+      let scene = scenes[i];
+      if (isVoice) for (const x of exts()) if (typeof x.voiceScene === 'function') scene = x.voiceScene(scene, opts, ch, ep) || scene; // 🗣 pronunciation, ⚖ each debater's voice
+      try { r = await (isVoice ? m.makeVoice(scene, opts, mediaDeps()) : m.makeVisual(scene, opts, mediaDeps())); }
       catch (e) { if (e instanceof StepError) throw e; throw say(e && e.code ? String(e.code) : (isVoice ? 'VOICE_FAILED' : 'VISUAL_FAILED'), `Scene ${i + 1}: ${String((e && e.message) || e).slice(0, 200)}`); }
       if (r && r.ok === false) throw say(r.error || r.code || (isVoice ? 'VOICE_FAILED' : 'VISUAL_FAILED'), `Scene ${i + 1}: ${r.message || (isVoice ? 'the voice could not be made' : 'the picture could not be made')}`);
       const p = pathOf(r);
@@ -409,6 +448,7 @@ function createYtPipeline(deps) {
       if (res.script) e.script = res.script;
       if (res.files) e.files = Object.assign({}, e.files, res.files);
       if (res.meta) e.meta = Object.assign({}, e.meta, res.meta);
+      if (res.extra) for (const [k, v] of Object.entries(res.extra)) if (!['id', 'channel_id', 'state', 'steps'].includes(k)) e[k] = v; // facts, story, series end card …
       for (const k of ['checks', 'approved_by', 'approved_at', 'exported', 'youtube', 'upload_warnings']) if (res[k] !== undefined) e[k] = res[k];
       if (res.publish_at !== undefined) e.publish_at = res.publish_at;
       e.steps = Object.assign({}, e.steps, { [step]: { done_at: new Date(now()).toISOString(), source: res.source || undefined } });
@@ -433,8 +473,9 @@ function createYtPipeline(deps) {
   async function runOne(id, step, ctx) {
     let ep = store.getEpisode(id);
     if (!ep) throw say('NO_EPISODE', 'That episode was not found.');
-    const ch = store.getChannel(ep.channel_id);
+    let ch = store.getChannel(ep.channel_id);
     if (!ch) throw say('NO_CHANNEL', 'That episode\'s channel was not found.');
+    for (const x of exts()) if (typeof x.channelFor === 'function') ch = x.channelFor(ep, ch) || ch; // ♻ a long video redone as a Short
     if (step === 'upload' && ep.state !== 'approved' && !ctx.force) throw say('NOT_APPROVED', 'Approve the episode before it is uploaded.');
     running.step = step;
     setProgress(id, { step });
@@ -612,7 +653,7 @@ function createYtPipeline(deps) {
     if (!['review', 'approved', 'failed'].includes(ep.state) || !(ep.files && ep.files.video)) return { ok: false, error: 'NOT_READY', message: 'That episode isn\'t ready to approve yet.' };
     if (opts.meta || opts.publish_at !== undefined || opts.thumbnail != null) { const r = edit(id, { meta: opts.meta, publish_at: opts.publish_at, thumbnail: opts.thumbnail }); if (!r.ok) return r; ep = r.episode; }
     const ch = store.getChannel(ep.channel_id);
-    const pf = preflight(ep, ch, { now, uploaded: store.history(ep.channel_id, id).map((h) => ({ id: h.id, title: h.title })) });
+    const pf = preflight(ep, ch, { now, extensions: exts(), uploaded: store.history(ep.channel_id, id).map((h) => ({ id: h.id, title: h.title })) });
     if (!pf.ok) { store.updateEpisode(id, { checks: pf }); return { ok: false, error: 'CHECKS_FAILED', message: pf.problems.map((p) => p.message).join(' '), checks: pf }; }
     ep = store.updateEpisode(id, (e) => { e.state = 'approved'; e.checks = pf; e.approved_by = opts.by || 'you'; e.approved_at = new Date(now()).toISOString(); e.exported = null; e.attempts = 0; e.retry_at = null; e.steps = Object.assign({}, e.steps, { review: { done_at: e.approved_at } }); return e; });
     log('yt-approve', { id, by: ep.approved_by, warnings: pf.warnings.length });
@@ -634,7 +675,7 @@ function createYtPipeline(deps) {
   }
   function isBusy(id) { return !!(running && (!id || running.id === id)) || (id ? queue.some((q) => q.id === id) : queue.length > 0); }
 
-  return { run, cancel, remake, edit, approve, drop, status, isBusy, nextStep, preflight: (ep, ch) => preflight(ep, ch, { now }) };
+  return { run, cancel, remake, edit, approve, drop, status, isBusy, nextStep, preflight: (ep, ch) => preflight(ep, ch, { now, extensions: exts() }) };
 }
 
 /** YouTube's daily quota resets at midnight Pacific time. */

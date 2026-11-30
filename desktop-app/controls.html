@@ -1482,6 +1482,8 @@
     .yt-table { width:100%; border-collapse:collapse; } .yt-table td, .yt-table th { padding:5px 6px; border-bottom:1px solid #222; text-align:left; vertical-align:middle; }
     .yt-table th { font-weight:600; font-size:12px; opacity:.75; }
     .yt-player { width:100%; max-height:58vh; background:#000; border-radius:8px; }
+    .yt-claims { margin:6px 0; padding-left:22px; } .yt-claims li { margin:0 0 6px; } .yt-claims li[data-verdict="unsupported"] > span:first-child { color:#e0796f; } .yt-claims li[data-verdict="unsure"] > span:first-child { color:#d9b44a; } .yt-claims .sd-row button { font-size:11px; padding:1px 6px; }
+    .yt-series { padding:6px 0; border-bottom:1px solid #222; } .yt-series ol { margin:4px 0; }
     .yt-thumbs { display:flex; gap:8px; flex-wrap:wrap; margin:6px 0; }
     .yt-thumbs button { padding:0; border:2px solid transparent; border-radius:6px; background:none; cursor:pointer; }
     .yt-thumbs button[aria-pressed="true"] { border-color:#e05a5a; }
@@ -1497,6 +1499,16 @@
     .yt-day { margin:10px 0 4px; font-weight:600; }
     #yt-body .sd-row > button, #yt-bar .sd-row > button { flex:0 0 auto; width:auto; }
     #yt-body .sd-row > button.primary { padding:4px 14px; }
+    /* 📈 Insight (yt-insight-ui.js) */
+    .yti-kpis { display:grid; grid-template-columns:repeat(auto-fill, minmax(130px, 1fr)); gap:8px; margin:6px 0; }
+    .yti-kpi { border:1px solid #2a2a2a; border-radius:8px; padding:6px 9px; background:#141414; }
+    .yti-kpi b { display:block; font-size:17px; } .yti-kpi span { font-size:11.5px; opacity:.7; }
+    .yti-health[data-h="good"] { color:#7fd492; } .yti-health[data-h="watch"] { color:#f0cf7a; } .yti-health[data-h="act"] { color:#ff9a9a; }
+    .yti-alerts li[data-level="act"] { color:#ff9a9a; } .yti-alerts li[data-level="watch"] { color:#f0cf7a; }
+    .yti-bars { display:flex; align-items:flex-end; gap:2px; height:48px; margin:6px 0; }
+    .yti-bars i { flex:1 1 0; background:#a04040; min-height:1px; border-radius:2px 2px 0 0; }
+    .yti-lesson { border-left:3px solid #3a6a4a; padding:4px 8px; margin:5px 0; }
+    .yti-lesson small { opacity:.65; } .yti-cards { display:grid; grid-template-columns:repeat(auto-fit, minmax(340px, 1fr)); gap:10px; }
     /* 🎬 Video tab (videos-studio.js): Wan text→video / picture→video on ComfyUI. Reuses the 🎨 .sd-* cards. */
     body[data-app-tab="video"] #wrap { display:none; }
     body.window-collapsed #video-tab { display:none; }
@@ -2454,6 +2466,9 @@
         <button class="sd-subtab" id="yt-sub-review" role="tab" aria-selected="false" aria-controls="yt-view-review">✔ Review <span id="yt-review-count"></span></button>
         <button class="sd-subtab" id="yt-sub-calendar" role="tab" aria-selected="false" aria-controls="yt-view-calendar">📅 Calendar</button>
         <button class="sd-subtab" id="yt-sub-channels" role="tab" aria-selected="false" aria-controls="yt-view-channels">📡 Channels</button>
+        <button class="sd-subtab" id="yt-sub-insight" role="tab" aria-selected="false" aria-controls="yt-view-insight" title="Your channel's numbers, lessons for the next scripts, A/B tests, research, timely ideas">📈 Insight</button>
+        <button class="sd-subtab" id="yt-sub-content" role="tab" aria-selected="false" aria-controls="yt-view-content">🧩 Series &amp; more</button>
+        <button class="sd-subtab" id="yt-sub-books" role="tab" aria-selected="false" aria-controls="yt-view-books">📖 Books &amp; 🌍 Languages</button>
         <button class="sd-subtab" id="yt-sub-settings" role="tab" aria-selected="false" aria-controls="yt-view-settings">⚙ Settings</button>
       </div>
     </div>
@@ -2463,6 +2478,9 @@
       <div id="yt-view-review" role="tabpanel" aria-labelledby="yt-sub-review" hidden></div>
       <div id="yt-view-calendar" role="tabpanel" aria-labelledby="yt-sub-calendar" hidden></div>
       <div id="yt-view-channels" role="tabpanel" aria-labelledby="yt-sub-channels" hidden></div>
+      <div id="yt-view-insight" role="tabpanel" aria-labelledby="yt-sub-insight" hidden></div>
+      <div id="yt-view-content" role="tabpanel" aria-labelledby="yt-sub-content" hidden></div>
+      <div id="yt-view-books" role="tabpanel" aria-labelledby="yt-sub-books" hidden></div>
       <div id="yt-view-settings" role="tabpanel" aria-labelledby="yt-sub-settings" hidden></div>
     </div>
   </div>
@@ -3160,7 +3178,12 @@
   <script src="video-record.js"></script>
   <script src="videos-judge.js"></script>
   <script src="videos-trailer.js"></script><!-- 🎞 book trailers in the 🎬 Video tab -->
+  <script src="yt-content-ui.js"></script><!-- 📺 🧩 facts, series, pronunciation, story, debate, remix (yt-content.js in main) -->
+  <script src="yt-media-studio.js"></script><!-- 📺 ✂ 🎨 🧑 💬 the media extras' parts of the YouTube tab (before yt-studio.js) -->
+  <script src="yt-bridge-ui.js"></script><!-- 📺 📖 Books & 🌍 Languages view (yt-book.js / yt-lang.js in main) -->
   <script src="yt-studio.js"></script><!-- 📺 the YouTube tab (yt-main.js in main) -->
+  <script src="yt-insight-ui.js"></script><!-- 📈 the YouTube tab's Insight view (yt-insight.js in main) -->
+  <script src="yt-engage-ui.js"></script><!-- 📺 💬 Comments & phone: pinned comment / reply drafts, per-channel settings (yt-engage.js) -->
   <script src="media-selftest-ui.js"></script><!-- 🩺 Test pictures & video (🎬 Video → 🩺 Test) -->
   <script src="alfred-format.js"></script><!-- 🎩 his replies as simple, safe formatting (used by alfred-panel.js) -->
     <script src="voice-read.js"></script><!-- 🎤 / 🔊 shared helpers (window.VoiceRead) -->

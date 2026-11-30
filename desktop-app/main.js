@@ -9241,6 +9241,10 @@ function phoneApp() {
     // 📚 the book app (Akọwe) on the phone, through the phone app's door
     akoweLink: () => { const l = akoweServer && akoweServer.startLink(); const m = l && /#token=([^&]+)/.exec(l); return m ? { token: decodeURIComponent(m[1]) } : null; },
     akowePort: () => { try { const st = akoweServer && akoweServer.status(); return st && st.ready ? st.port : 0; } catch (_) { return 0; } },
+    // 📺 YouTube on the phone (yt-phone.js): the same yt:* handlers as the tab; 🔔 real push (phone-push.js, sealed keys)
+    ytCall: (channel, payload) => { const fn = ipcHandlerMap.get(channel); if (!fn || !/^yt:/.test(channel)) throw new Error("no such action"); return fn({ fromPhone: true }, payload || {}); },
+    ytHas: (channel) => /^yt:/.test(channel) && ipcHandlerMap.has(channel),
+    pushFile: path.join(userDataDir(), "autoinjector-phone-push.json"), secrets: secretStore,
     host: process.env.AUTOINJECTOR_PHONE_HOST || "0.0.0.0",
     port: Number(process.env.AUTOINJECTOR_PHONE_PORT) || undefined, // tests pick their own port
     log: (kind, detail) => logEvent(kind, detail),
@@ -11179,6 +11183,7 @@ try {
     root: () => process.env.AUTOINJECTOR_YT_DIR || path.join((() => { try { return outputManager.root(); } catch (_) { return null; } })() || userDataDir(), "youtube"),
     // the AIs that write and review: a pane through the same send + capture as Alfred's ask_ai, or Alfred's local model
     askPane: (site, text, o) => alfredAskPane(site, text, o),
+    akoweApi: (m, p, b, t) => akoweApi(m, p, b, t), // 📖 story Shorts read a linked book's story map (yt-story.js)
     paneProblem: (site) => {
       if (!state.enabled[site]) return { code: "TURNED_OFF", say: `the ${siteLabel(site)} pane is turned off` };
       if (akoweUsingPane(site)) return { code: "AKOWE_USING", say: `Akọwe is using ${siteLabel(site)} for a book` };
@@ -11214,6 +11219,9 @@ try {
     secrets: ytMain.sealedSecrets(secretStore, path.join(userDataDir(), "youtube-secrets.json")),
     openExternal: (url) => shell.openExternal(url),
     openPath: (p) => shell.openPath(p),
+    // 📖 Book → channel (yt-book.js): Akọwe's own API (books, chapters, characters, pictures, its trailer) and the 🎞 trailer maker
+    akowe: { api: (m, p, b, ms) => akoweApi(m, p, b, ms || 15000), conn: () => ({ base: akoweServerBase(), token: akoweServer && akoweServer.token() }) },
+    trailer: () => videoTrailer(),
   });
 } catch (e) { logEvent("yt-main", { step: "install", outcome: "error", severity: "warn" }); }
 // ==== end 📺 YOUTUBE ====

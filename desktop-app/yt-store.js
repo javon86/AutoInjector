@@ -18,6 +18,8 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { normInsight } = require('./yt-insight-settings');
+const contentSettings = require('./yt-content-settings'); // channel.content: facts, series, pronunciation, story, debate, remix
 
 const STATES = Object.freeze(['idea', 'script', 'voice', 'visuals', 'assembled', 'thumbnail', 'metadata', 'review', 'approved', 'uploading', 'scheduled', 'published', 'failed', 'dropped']);
 // The pipeline's steps, in order, and the state an episode is in once that step is done.
@@ -87,6 +89,10 @@ function normCadence(c) {
   const time = /^([01]\d|2[0-3]):[0-5]\d$/.test(String(c && c.time)) ? String(c.time) : '17:00';
   return { days, time };
 }
+// Extra per-channel settings that other yt-*.js parts own (📖 yt-book.js `book`, 🌍 yt-lang.js `languages` …):
+// registerChannelField(name, normalize(value, previous) → clean value) — saved with the profile, merged on edit.
+const CHANNEL_FIELDS = new Map();
+function registerChannelField(name, normalize) { if (typeof name === 'string' && /^[a-z_]{2,40}$/.test(name) && typeof normalize === 'function') CHANNEL_FIELDS.set(name, normalize); }
 function normChannel(input, prev, now) {
   const p = prev || {};
   const c = Object.assign({}, p, isObj(input) ? input : {});
@@ -129,14 +135,21 @@ function normChannel(input, prev, now) {
     writer: WRITERS.includes(c.writer) ? c.writer : 'auto',
     reviewer: WRITERS.includes(c.reviewer) ? c.reviewer : 'auto',
     active: c.active !== false,
+    insight: normInsight(isObj(input) ? input.insight : null, p.insight), // 📈 Insight's per-channel settings
+    content: contentSettings.normContent(isObj(input) ? input.content : null, p.content),
+    // ✂ Shorts from long videos · 🎨 brand kit · 🧑 recurring host · 💬 key-moment cards (yt-media-extras.js)
+    ...require('./yt-media-extras').normChannelExtras(c, p),
     created_at: p.created_at || nowIso(now),
     updated_at: nowIso(now),
   };
+  for (const [k, fn] of CHANNEL_FIELDS) { try { out[k] = fn(isObj(input) && input[k] !== undefined ? input[k] : p[k], p[k]); } catch (_) { if (p[k] !== undefined) out[k] = p[k]; } }
   return out;
 }
 function normScene(s) {
   const o = isObj(s) ? s : {};
-  return { narration: str(o.narration, 3000).trim(), visual: str(o.visual, 1500).trim(), onscreen: str(o.onscreen, 200).trim() };
+  const out = { narration: str(o.narration, 3000).trim(), visual: str(o.visual, 1500).trim(), onscreen: str(o.onscreen, 200).trim() };
+  if (/^[a-z_]{1,12}$/.test(String(o.speaker || ''))) out.speaker = o.speaker; // ⚖ debate: who speaks this scene (its voice)
+  return out;
 }
 
 // ------------------------------------------------------------------ the store
@@ -297,4 +310,4 @@ function createYtStore({ root, now = Date.now, log = () => {} } = {}) {
   };
 }
 
-module.exports = { createYtStore, STATES, STEPS, STATE_AFTER, FINAL_STATES, APPROVAL, WRITERS, FORMATS, CATEGORIES, sameTopic, scriptOverlap, scriptText, topicKey, normChannel, normScene, writeJson, readJson };
+module.exports = { createYtStore, registerChannelField, STATES, STEPS, STATE_AFTER, FINAL_STATES, APPROVAL, WRITERS, FORMATS, CATEGORIES, sameTopic, scriptOverlap, scriptText, topicKey, normChannel, normScene, writeJson, readJson };

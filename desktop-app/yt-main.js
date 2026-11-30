@@ -15,6 +15,11 @@ const { pathToFileURL } = require('url');
 const storeLib = require('./yt-store');
 const pipelineLib = require('./yt-pipeline');
 const schedulerLib = require('./yt-scheduler');
+const insightLib = require('./yt-insight'); // 📈 Insight: numbers → lessons, A/B tests, research, trend radar, dashboard
+const contentLib = require('./yt-content'); // 🔎 facts · 🧩 series · 🗣 pronunciation · 📖 story · ⚖ debate · ♻ remix
+const bookLib = require('./yt-book'); // 📖 Book → channel (Akọwe's books become episodes)
+const langLib = require('./yt-lang'); // 🌍 more languages (translated titles, caption tracks, sister channels)
+const engageLib = require('./yt-engage'); // 💬 pinned comment & reply drafts (feature 7)
 
 const SITES = ['chatgpt', 'claude', 'gemini'];
 const AUTO_ORDER = { writer: ['local', 'claude', 'chatgpt', 'gemini'], reviewer: ['claude', 'gemini', 'chatgpt', 'local'] };
@@ -121,8 +126,17 @@ function installYouTube(h) {
     try { h.broadcast('yt', { type: 'notice', kind, text, episode: opts.episode || null }); } catch (_) {}
     try { if (h.notice) h.notice(kind, key, text, opts); } catch (_) {} // (review / uploaded / scheduled / upload failed go out as 'yt-episode' instead)
   }
+  // the content features: their pipeline hooks now, their yt:* channels below (yt-content.js)
+  const content = contentLib.createContent({
+    store, ai, log, fetch: h.fetch || ((...a) => fetch(...a)), akoweApi: h.akoweApi,
+    stats: async (ids) => { const c = ytClient(); if (!c || typeof c.videoStats !== 'function') return null; const st = await uploader.status(); return st.connected ? c.videoStats(ids) : null; },
+  });
+  let insight = null;
+  let book = null; // 📖 (made just below; the pipeline asks it for a book episode's script)
   const pipeline = pipelineLib.createYtPipeline({
-    store, ai, media, uploader, log, notify, // (yt-media judges the thumbnails itself with deps.images)
+    store, ai, media, uploader, log, notify, extensions: content.extensions, // (yt-media judges the thumbnails itself with deps.images)
+    insight: () => insight, // 📈 lessons + topic research go into the prompts
+    writeScript: (ep, ch, ctx) => (book ? book.writeScript(ep, ch, ctx) : null), // 📖 a book episode's own script first
     // the three moments Alfred tells the user about (his wording: yt-notices.js) and the tab shows live
     onEpisodeEvent: (type, ep, error) => {
       const ch = store.getChannel(ep.channel_id);
@@ -134,6 +148,12 @@ function installYouTube(h) {
   });
   const scheduler = schedulerLib.createYtScheduler({ store, pipeline, log, notify, isIdle: (min) => (typeof h.isIdle === 'function' ? h.isIdle(min) : true), tickMs: Number(process.env.AUTOINJECTOR_YT_TICK_MS) || 60000 });
   store.subscribe((what, data) => { try { h.broadcast('yt', Object.assign({ type: what }, data)); } catch (_) {} });
+  insight = insightLib.createYtInsight({ store, pipeline, scheduler, ai, client: ytClient, log, notify, broadcast: (ch, p) => h.broadcast(ch, p), isIdle: (min) => (typeof h.isIdle === 'function' ? h.isIdle(min) : true), tickMs: Number(process.env.AUTOINJECTOR_YT_INSIGHT_TICK_MS) || 10 * 60000 });
+  const ffmpegPath = () => { try { return process.env.AUTOINJECTOR_FFMPEG || (typeof h.mediaDeps === 'function' && h.mediaDeps().ffmpegPath) || null; } catch (_) { return null; } };
+  book = bookLib.createYtBook({ store, ai, akowe: h.akowe || null, trailer: () => (typeof h.trailer === 'function' ? h.trailer() : null), ffmpeg: ffmpegPath, log, notify });
+  const lang = langLib.createYtLang({ store, pipeline, ai, client: () => ytClient(), log, notify });
+  store.subscribe((what, data) => { book.onStoreEvent(what, data); lang.onStoreEvent(what, data); });
+  const engage = engageLib.createYtEngage({ store, ai, client: () => ytClient(), log, notify, broadcast: h.broadcast, autoDraft: process.env.AUTOINJECTOR_YT_SCHEDULER !== '0' && process.env.AUTOINJECTOR_YT_ENGAGE !== '0' }); // (the background parts run with the scheduler)
 
   // ---------------- what the channels answer with
   function decorate(ep, full) {
@@ -151,7 +171,8 @@ function installYouTube(h) {
     if (full) {
       Object.assign(out, {
         script: ep.script, meta: ep.meta, checks: ep.checks || null, steps: ep.steps || {}, upload_warnings: ep.upload_warnings || [],
-        files: f, dir: ep.dir,
+        files: f, dir: ep.dir, format: ep.format || null, derived_from: ep.derived_from || null, shorts_cut: ep.shorts_cut || null, // ✂ (yt-shorts.js)
+        ...content.decorate(ep),
         urls: { video: fileUrl(f.video, v), thumbnail: fileUrl(f.thumbnail, v), thumbnails: (f.thumbnails || []).map((p) => fileUrl(p, v)), visuals: (f.visuals || []).map((p) => fileUrl(p, v)), voice: (f.voice || []).map((p) => fileUrl(p, v)) },
       });
     }
@@ -279,12 +300,60 @@ function installYouTube(h) {
     return r;
   }));
 
+  insight.register(ipcMain); // yt:insight, yt:insight-refresh, yt:insight-settings, yt:abtest, yt:research, yt:trends, yt:trends-scan, yt:trend-use, yt:dashboard
+  content.register(ipcMain, { pipeline, scheduler, safe });
+  // ✂ Shorts from long videos · 🎨 brand kit · 🧑 recurring host · 💬 key-moment cards: yt:shorts / yt:brand / yt:host / yt:cards
+  const extras = tryRequire('./yt-media-extras');
+  if (extras) extras.installMediaExtras({ ipcMain, store, pipeline, ai, media, mediaDeps: () => (typeof h.mediaDeps === 'function' ? h.mediaDeps() : {}), log, broadcast: h.broadcast, safe });
+  // ---------------- 📖 Book → channel (yt-book.js) and 🌍 languages (yt-lang.js); YOUTUBE.md has the payloads
+  const coded = (fn) => async (p) => {
+    try { return await fn(p); } catch (e) { if (e && typeof e.code === 'string' && /^[A-Z][A-Z0-9_]{1,40}$/.test(e.code)) return { ok: false, error: e.code, message: String(e.message || e.code).slice(0, 400), needs: e.needs }; throw e; }
+  };
+  ipcMain.handle('yt:book', safe(coded(async (p) => {
+    if (p.channel_id && store.getChannel(String(p.channel_id))) return book.plan(String(p.channel_id), { project_id: p.project_id, fresh: !!p.fresh });
+    const books = await book.listBooks();
+    const channels = store.listChannels().map((c) => ({ id: c.id, name: c.name, format: c.format, book: bookLib.normBook(c.book) }));
+    return { ok: true, books, channels, kinds: bookLib.KINDS.map((k) => ({ kind: k, label: bookLib.KIND_LABEL[k] })) };
+  })));
+  ipcMain.handle('yt:book-make', safe(coded(async (p) => {
+    const r = await book.make(p);
+    if (!r.ok) return r;
+    const job = pipeline.run(r.episode.id, { until: 'review' });
+    if (p.wait) { const done = await job; return Object.assign({}, done, { item: r.item, episode: decorate(store.getEpisode(r.episode.id), true) }); }
+    bg(job);
+    return { ok: true, started: true, item: r.item, episode: decorate(store.getEpisode(r.episode.id), false), message: 'Started — it shows up in 📺 YouTube → Review when it is ready.' };
+  })));
+  ipcMain.handle('yt:lang', safe(coded(async (p) => {
+    let scopeOk = null;
+    try { const c = ytClient(); if (c && typeof c.hasScope === 'function' && (typeof c.isConnected !== 'function' || c.isConnected())) scopeOk = c.hasScope(langLib.FORCE_SSL); } catch (_) {}
+    if (epId(p)) return Object.assign(lang.status(epId(p)), { captions_permission: scopeOk });
+    return { ok: true, episodes: lang.overview(p.channel_id ? String(p.channel_id) : null), captions_permission: scopeOk, limits: langLib.LIMITS_TEXT, names: langLib.LANG_NAMES };
+  })));
+  ipcMain.handle('yt:lang-run', safe(coded(async (p) => {
+    const id = epId(p);
+    const action = String(p.action || 'translate');
+    if (!needEpisode(id)) return { ok: false, error: 'NO_EPISODE', message: 'That episode was not found.' };
+    if (lang.isBusy(id)) return { ok: false, error: 'BUSY', message: 'That episode\'s translations are being worked on right now.' };
+    const langs = Array.isArray(p.langs) ? p.langs.map(String) : p.lang ? [String(p.lang)] : undefined;
+    if (action === 'sister') return lang.sister(id, p.lang || (langs && langs[0]));
+    if (action === 'push') return lang.push(id, { langs });
+    if (action !== 'translate') return { ok: false, error: 'BAD_ACTION', message: 'Actions: translate, push, sister.' };
+    const job = lang.translate(id, { langs });
+    if (p.wait) return job;
+    bg(job.then((r) => { try { h.broadcast('yt', { type: 'lang', id, ok: !!(r && r.ok), message: r && r.message }); } catch (_) {} }).catch((e) => { try { h.broadcast('yt', { type: 'lang', id, ok: false, message: e && e.message }); } catch (_) {} }));
+    return { ok: true, started: true, message: 'Translating — the languages show up here when they are ready.' };
+  })));
+
+  engageLib.installEngage({ ipcMain, safe, engage, store }); // yt:comments, yt:comment-*, yt:engage-settings
+
   if (process.env.AUTOINJECTOR_YT_SCHEDULER !== '0') {
     scheduler.start();
+    insight.start();
+    if (process.env.AUTOINJECTOR_YT_ENGAGE !== '0') engage.start();
     const first = setTimeout(() => { scheduler.tick().catch(() => {}); }, Number(process.env.AUTOINJECTOR_YT_FIRST_TICK_MS) || 90000);
     if (first.unref) first.unref();
   }
-  return { store, pipeline, scheduler, uploader, ai, stop: () => scheduler.stop() };
+  return { store, pipeline, scheduler, uploader, ai, insight, content, book, lang, engage, stop: () => { scheduler.stop(); insight.stop(); engage.stop(); } };
 }
 
 module.exports = { installYouTube, fallbackExport, sealedSecrets, AUTO_ORDER };
