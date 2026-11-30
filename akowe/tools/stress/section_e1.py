@@ -515,7 +515,7 @@ def e123_k(h: Harness) -> Outcome:
                 hh.chaos.add(Rule(replace({"nonsense": True, "choice": 42}), kinds="stand_in"))
             else:
                 hh.chaos.stand_in_default = {"pick": "approve_anyway", "confident": 0.9, "why": "It reads well."}
-            hh.start()
+            hh.start({"review_decide": "show_me"})  # ⚖️ the stand-in after the wait: the run's own decision off
             if not hh.wait():
                 o.issues.append(f"{variant}: hang before the stop")
                 continue

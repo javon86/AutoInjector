@@ -55,11 +55,12 @@ GUARD_SHARE, GUARD_FIX_SHARE = 0.15, 0.05   # 🧭🤫 share of chapters with a 
 #                                              problem (new names are only looked for in the last ~30% of the book)
 PREDICT_SHARE = 0.3           # 🔮 share of plans whose turns are too easy to guess (one revision each, an estimate)
 DOCTOR_REVISED_SHARE = 0.5    # ⚖ share of plans the story doctor revises (then first vs revised meet head to head)
+DECIDE_SHARE = 0.1            # ⚖️ share of records the reviewers still do not approve after the fixes (an estimate)
 FRESH_SHARE = 0.5             # 🔁 share of books where a repeated title word or name is renamed (one answer each)
 INSIDE_MEASURED = ("checkers", "writers_room", "human_pass", "first_page", "chapter_polish", "story_doctor",
                    "voice_contrast", "trade_card", "fresh_names", "voice_test", "subtext_check", "story_guards",
                    "predictability_probe", "key_scene_versions", "key_scene_picks",
-                   "pairwise")   # their answers are inside costs' measured steps
+                   "pairwise", "review_decide")   # their answers are inside costs' measured steps
 OWN_STEP = {"beta": "beta", "bible": "bible", "improve": "improve", "opening": "opening", "reread": "reread"}   # option -> its own run step (measured when made)
 
 
@@ -116,6 +117,7 @@ def options_of(app, body: dict | None) -> dict:
             "improve_rounds": b.get("improve_rounds") if isinstance(b.get("improve_rounds"), int)
             and not isinstance(b.get("improve_rounds"), bool) and 1 <= b.get("improve_rounds") <= 3 else
             (2 if b.get("improve_mode") == "chapters" else 1),
+            "review_decide": "show_me" if b.get("review_decide") == "show_me" else "decide",  # ⚖️ run_decides.py
             "claude_code": cc_on, "single_ai": b.get("single_ai") if b.get("single_ai") in SINGLE_AI else "continue",
             "slot_id": b.get("slot_id") if isinstance(b.get("slot_id"), str) and b.get("slot_id") else None}
 
@@ -252,6 +254,13 @@ def option_calls(opts: dict, n: int, ais: int) -> dict:
     si_err = min(int(opts.get("stand_in_errors") or 0), math.ceil(n / 10) + 2) if ais >= 2 else 0
     out["stand_in_errors"] = {"calls": si_err * ais, "to": "all",
                               "label": "🗳 Votes when something goes wrong (at most; only when a stop needs a choice)"}
+    # ⚖️ the run decides when the AI reviewers won't approve a record (run_decides.py): for the share of records that
+    # reach it (counted as DECIDE_SHARE of the chapters and a few sheets) one fix by another AI and its review, and
+    # for about half of those a vote (one answer per AI) — none with "Show me first" or when the reviewers approve
+    dec = opts.get("review_decide", "decide") == "decide" and ais >= 2
+    out["review_decide"] = {"calls": round(DECIDE_SHARE * (n + 2) * (2 + 0.5 * ais), 1) if dec else 0, "to": "all",
+                            "label": "⚖️ When the AI reviewers won't approve something: one more fix by another AI, "
+                                     "then the AIs vote (only when needed)"}
     helpers = (3 * n + 2 * math.ceil(n / 5) + (1 if opts.get("trade_card") else 0)) if opts.get("claude_code") else 0
     if opts.get("claude_code"):
         helpers += (si_err + si_cp) * int(opts.get("stand_in_cc_voters") or 0)  # 🗳 the extra helper voters

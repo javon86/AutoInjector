@@ -148,7 +148,8 @@ def make_app(tmp_path, name="data", fake=None, second_ai=True):
 
 
 def run_book(app, body=None, timeout=120):
-    r = app.autobook.start("author", dict({"author_confirms": True}, **(body or {})))
+    # ⚖️ these flows test the author's own decisions: "Show me first" unless ``body`` names it (run_decides.py)
+    r = app.autobook.start("author", dict({"author_confirms": True, "review_decide": "show_me"}, **(body or {})))
     app.autobook.wait_for(r["id"], timeout)
     return app.autobook.public(app.autobook.get(r["id"]))
 

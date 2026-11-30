@@ -61,6 +61,7 @@ from . import planned as planned_mod
 from . import alerts as alerts_mod
 from . import protagonist
 from . import review_loop
+from . import run_decides  # ⚖️ the run decides when the AI reviewers will not approve (run_decides.py)
 from . import run_clock
 from . import scenes as scenes_mod
 from . import story_choices
@@ -1254,6 +1255,7 @@ class AutoBookService(_Runner):
         out.update(ending_writer.clean_run_option(body))
         from . import story_guards  # noqa: PLC0415 - 🧭 scope guard / 🤫 who knows what (both on)
         out.update(story_guards.clean_run_option(body))
+        out.update(run_decides.clean_run_option(body))  # ⚖️ when the AI reviewers won't approve something
         n = body.get("beta_readers", 1)  # 👥 idea #14: how many beta readers (1 = one AI; 2-3 = a panel)
         if isinstance(n, bool) or not isinstance(n, int) or not 1 <= n <= 3:
             raise AkoweError("INVALID_INPUT", "/beta_readers", "beta_readers: 1, 2 or 3", status="REJECTED")
@@ -1885,6 +1887,8 @@ class AutoBookService(_Runner):
                     if took is not None:
                         return took
                 else:
+                    if run_decides.after_stop(self, run, st, head, label, res["review"], chapter_id, loop):
+                        continue  # ⚖️ the run decided (approved with the notes kept, or one more fix by another AI)
                     raise loop
             n = int(counts.get(rid, 0))
             if n >= MAX_FIXES and head["module_id"] in ("B03", "B11"):
@@ -1893,7 +1897,10 @@ class AutoBookService(_Runner):
                     return took
             if n >= MAX_FIXES:
                 self._loop_log(run, head, "fixes_used_up", verdict=verdict)
-                raise self._not_passed(head, label, verdict, res["review"], chapter_id)
+                stop = self._not_passed(head, label, verdict, res["review"], chapter_id)
+                if run_decides.after_stop(self, run, st, head, label, res["review"], chapter_id, stop):
+                    continue  # ⚖️ the run decided (approved with the notes kept, or one more fix by another AI)
+                raise stop
             counts[rid] = n + 1
             st["message"] = f"AI is fixing the {label} (fix {n + 1} of {MAX_FIXES})"
             run["phase"] = st["message"]
@@ -2045,7 +2052,10 @@ class AutoBookService(_Runner):
             took = story_doctor.take_objections(self, run, st, back, label, review, None)
             if took is not None:
                 return True  # approved for the doctor's revision: the loop returns it
-        raise self._not_passed(back, label, review.get("verdict") or "REVISE", review, chapter_id)
+        stop = self._not_passed(back, label, review.get("verdict") or "REVISE", review, chapter_id)
+        if run_decides.after_stop(self, run, st, back, label, review, chapter_id, stop):
+            return True  # ⚖️ the run decided: the loop goes on
+        raise stop
 
     def _loop_decision(self, run, head, label: str, review: dict, chapter_id: str | None) -> StepProblem | None:
         """🔁 Loop detection (review_loop.py). Remembers each record's last review; when the same finding comes back

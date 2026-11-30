@@ -31,7 +31,8 @@ def wait_stopped(server, run_id, timeout=90):
 def test_the_decision_card_explains_and_decides(make_context, ai_server, bridge, size):
     bridge.ai.verdicts = [dict(SAME), dict(SAME)]  # the first record reviewed: the same finding twice
     try:
-        r = ai_server.api("POST", "/autobook", {"author_confirms": True, "pictures": False})
+        r = ai_server.api("POST", "/autobook", {"author_confirms": True, "pictures": False,
+                                                "review_decide": "show_me"})  # ⚖️ the author's decision card
         s = wait_stopped(ai_server, r["id"])
     finally:
         bridge.ai.verdicts = []
