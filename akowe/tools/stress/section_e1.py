@@ -914,7 +914,11 @@ def e125_o(h: Harness) -> Outcome:
         def check(hh, run):
             iss = []
             cs = codes(hh)
-            if "CUT_PASS_NOT_KEPT" not in cs:
+            # Q3 (Scionwood): after the rejected full set ONE smaller, safer set is tried; kept, its note says the
+            # full set was not kept — either way the author is told
+            second = [e for e in (hh.raw() or {}).get("events") or [] if e.get("code") == "CUT_PASS_KEPT"
+                      and e.get("tries") == 2 and "the full set was not kept" in str(e.get("message") or "")]
+            if "CUT_PASS_NOT_KEPT" not in cs and not second:
                 iss.append("the cut version was not reported as not kept")
             return iss, []
         o = h.standard(label="Cut version rejected: ", check=check)
