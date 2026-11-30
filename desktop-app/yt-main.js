@@ -15,6 +15,7 @@ const { pathToFileURL } = require('url');
 const storeLib = require('./yt-store');
 const pipelineLib = require('./yt-pipeline');
 const schedulerLib = require('./yt-scheduler');
+const contentLib = require('./yt-content'); // 🔎 facts · 🧩 series · 🗣 pronunciation · 📖 story · ⚖ debate · ♻ remix
 
 const SITES = ['chatgpt', 'claude', 'gemini'];
 const AUTO_ORDER = { writer: ['local', 'claude', 'chatgpt', 'gemini'], reviewer: ['claude', 'gemini', 'chatgpt', 'local'] };
@@ -121,8 +122,13 @@ function installYouTube(h) {
     try { h.broadcast('yt', { type: 'notice', kind, text, episode: opts.episode || null }); } catch (_) {}
     try { if (h.notice) h.notice(kind, key, text, opts); } catch (_) {} // (review / uploaded / scheduled / upload failed go out as 'yt-episode' instead)
   }
+  // the content features: their pipeline hooks now, their yt:* channels below (yt-content.js)
+  const content = contentLib.createContent({
+    store, ai, log, fetch: h.fetch || ((...a) => fetch(...a)), akoweApi: h.akoweApi,
+    stats: async (ids) => { const c = ytClient(); if (!c || typeof c.videoStats !== 'function') return null; const st = await uploader.status(); return st.connected ? c.videoStats(ids) : null; },
+  });
   const pipeline = pipelineLib.createYtPipeline({
-    store, ai, media, uploader, log, notify, // (yt-media judges the thumbnails itself with deps.images)
+    store, ai, media, uploader, log, notify, extensions: content.extensions, // (yt-media judges the thumbnails itself with deps.images)
     // the three moments Alfred tells the user about (his wording: yt-notices.js) and the tab shows live
     onEpisodeEvent: (type, ep, error) => {
       const ch = store.getChannel(ep.channel_id);
@@ -151,7 +157,7 @@ function installYouTube(h) {
     if (full) {
       Object.assign(out, {
         script: ep.script, meta: ep.meta, checks: ep.checks || null, steps: ep.steps || {}, upload_warnings: ep.upload_warnings || [],
-        files: f, dir: ep.dir,
+        files: f, dir: ep.dir, ...content.decorate(ep),
         urls: { video: fileUrl(f.video, v), thumbnail: fileUrl(f.thumbnail, v), thumbnails: (f.thumbnails || []).map((p) => fileUrl(p, v)), visuals: (f.visuals || []).map((p) => fileUrl(p, v)), voice: (f.voice || []).map((p) => fileUrl(p, v)) },
       });
     }
@@ -279,12 +285,14 @@ function installYouTube(h) {
     return r;
   }));
 
+  content.register(ipcMain, { pipeline, scheduler, safe });
+
   if (process.env.AUTOINJECTOR_YT_SCHEDULER !== '0') {
     scheduler.start();
     const first = setTimeout(() => { scheduler.tick().catch(() => {}); }, Number(process.env.AUTOINJECTOR_YT_FIRST_TICK_MS) || 90000);
     if (first.unref) first.unref();
   }
-  return { store, pipeline, scheduler, uploader, ai, stop: () => scheduler.stop() };
+  return { store, pipeline, scheduler, uploader, ai, content, stop: () => scheduler.stop() };
 }
 
 module.exports = { installYouTube, fallbackExport, sealedSecrets, AUTO_ORDER };

@@ -1482,6 +1482,8 @@
     .yt-table { width:100%; border-collapse:collapse; } .yt-table td, .yt-table th { padding:5px 6px; border-bottom:1px solid #222; text-align:left; vertical-align:middle; }
     .yt-table th { font-weight:600; font-size:12px; opacity:.75; }
     .yt-player { width:100%; max-height:58vh; background:#000; border-radius:8px; }
+    .yt-claims { margin:6px 0; padding-left:22px; } .yt-claims li { margin:0 0 6px; } .yt-claims li[data-verdict="unsupported"] > span:first-child { color:#e0796f; } .yt-claims li[data-verdict="unsure"] > span:first-child { color:#d9b44a; } .yt-claims .sd-row button { font-size:11px; padding:1px 6px; }
+    .yt-series { padding:6px 0; border-bottom:1px solid #222; } .yt-series ol { margin:4px 0; }
     .yt-thumbs { display:flex; gap:8px; flex-wrap:wrap; margin:6px 0; }
     .yt-thumbs button { padding:0; border:2px solid transparent; border-radius:6px; background:none; cursor:pointer; }
     .yt-thumbs button[aria-pressed="true"] { border-color:#e05a5a; }
@@ -2454,6 +2456,7 @@
         <button class="sd-subtab" id="yt-sub-review" role="tab" aria-selected="false" aria-controls="yt-view-review">✔ Review <span id="yt-review-count"></span></button>
         <button class="sd-subtab" id="yt-sub-calendar" role="tab" aria-selected="false" aria-controls="yt-view-calendar">📅 Calendar</button>
         <button class="sd-subtab" id="yt-sub-channels" role="tab" aria-selected="false" aria-controls="yt-view-channels">📡 Channels</button>
+        <button class="sd-subtab" id="yt-sub-content" role="tab" aria-selected="false" aria-controls="yt-view-content">🧩 Series &amp; more</button>
         <button class="sd-subtab" id="yt-sub-settings" role="tab" aria-selected="false" aria-controls="yt-view-settings">⚙ Settings</button>
       </div>
     </div>
@@ -2463,6 +2466,7 @@
       <div id="yt-view-review" role="tabpanel" aria-labelledby="yt-sub-review" hidden></div>
       <div id="yt-view-calendar" role="tabpanel" aria-labelledby="yt-sub-calendar" hidden></div>
       <div id="yt-view-channels" role="tabpanel" aria-labelledby="yt-sub-channels" hidden></div>
+      <div id="yt-view-content" role="tabpanel" aria-labelledby="yt-sub-content" hidden></div>
       <div id="yt-view-settings" role="tabpanel" aria-labelledby="yt-sub-settings" hidden></div>
     </div>
   </div>
@@ -3160,6 +3164,7 @@
   <script src="video-record.js"></script>
   <script src="videos-judge.js"></script>
   <script src="videos-trailer.js"></script><!-- 🎞 book trailers in the 🎬 Video tab -->
+  <script src="yt-content-ui.js"></script><!-- 📺 🧩 facts, series, pronunciation, story, debate, remix (yt-content.js in main) -->
   <script src="yt-studio.js"></script><!-- 📺 the YouTube tab (yt-main.js in main) -->
   <script src="media-selftest-ui.js"></script><!-- 🩺 Test pictures & video (🎬 Video → 🩺 Test) -->
   <script src="alfred-format.js"></script><!-- 🎩 his replies as simple, safe formatting (used by alfred-panel.js) -->

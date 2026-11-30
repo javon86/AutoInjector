@@ -69,7 +69,10 @@
   // another tab shown by code (arrow keys, the wizard, Alfred): hide this one
   try { new MutationObserver(() => { if (document.body.dataset.appTab !== 'youtube' && !$('youtube-tab').hidden) hideTab(); }).observe(document.body, { attributes: true, attributeFilter: ['data-app-tab'] }); } catch (_) {}
 
-  const VIEWS = ['episodes', 'review', 'calendar', 'channels', 'settings'];
+  const VIEWS = ['episodes', 'review', 'calendar', 'channels', 'content', 'settings'];
+  // 🧩 the content features' UI (yt-content-ui.js) gets this tab's own helpers
+  const kit = () => ({ h, field, chip, call, say, notice, st, refresh, renderReview: () => renderReview() });
+  const cx = () => window.ytContentUI || null;
   function subTab(which) {
     st.view = which;
     for (const w of VIEWS) { $(`yt-sub-${w}`).setAttribute('aria-selected', String(w === which)); $(`yt-view-${w}`).hidden = w !== which; }
@@ -96,7 +99,8 @@
   async function refresh() { await Promise.all([refreshStatus(), loadChannels()]); renderView(); }
   function renderView() {
     if (st.view === 'episodes') renderEpisodes(); else if (st.view === 'review') renderReview();
-    else if (st.view === 'calendar') renderCalendar(); else if (st.view === 'channels') renderChannels(); else renderSettings();
+    else if (st.view === 'calendar') renderCalendar(); else if (st.view === 'channels') renderChannels();
+    else if (st.view === 'content') { if (cx()) cx().render($('yt-view-content'), kit()); } else renderSettings();
   }
 
   // ------------------------------------------------------------ 📋 Episodes
@@ -172,6 +176,7 @@
       h('div', { class: 'yt-form' }, field('Title', title, true), field('Description', desc, true), field('Tags (comma between)', tags, true), field('Category', cat), field('Publish at (your time)', when2),
         h('label', {}, kids, ' Made for kids'), h('label', { title: 'YouTube asks creators to label realistic AI-made pictures, voices or video' }, synth, ' Altered or synthetic content (AI)')),
       checks.problems.length || checks.warnings.length ? h('ul', { class: 'yt-checks' }, checks.problems.map((p) => h('li', { 'data-tone': 'problem' }, `✖ ${p.message}`)), checks.warnings.map((p) => h('li', { 'data-tone': 'warning' }, `⚠ ${p.message}`))) : h('p', { class: 'yt-help' }, '✔ Every check passes.'),
+      cx() ? cx().reviewPanel(ep, kit()) : null, // 🔎 the fact check, 🧩 / 📖 / ⚖ / ♻ what kind of episode
       rv ? h('details', { open: rv.flagged_facts && rv.flagged_facts.length ? true : null }, h('summary', {}, `🧐 Second AI's review${rv.by ? ` (${WRITER_LABEL[rv.by] || rv.by})` : ''}: ${rv.flagged_facts.length} fact${rv.flagged_facts.length === 1 ? '' : 's'} to check${rv.revised ? ' · it corrected the script' : ''}`),
         h('ul', {}, rv.flagged_facts.map((f) => h('li', {}, `❓ ${f}`)), rv.issues.map((f) => h('li', {}, f)), (rv.rules || []).map((f) => h('li', {}, f.message)))) : null,
       h('details', {}, h('summary', {}, `📝 Script — ${ep.script.scenes.length} scenes`), ep.script.scenes.map((s, i) => h('div', { class: 'yt-scene' }, h('div', {}, `${i + 1}. ${s.narration}`), h('div', { class: 'yt-help' }, `🖼 ${s.visual}${s.onscreen ? ` · on screen: “${s.onscreen}”` : ''}`), h('button', { type: 'button', style: 'font-size:11px;', onclick: async () => { say(await call('remake', ep.id, 'visuals', { scene: i }), `Making picture ${i + 1} again…`); renderReview(); } }, '🔁 New picture')))),
@@ -240,7 +245,9 @@
     const approval = h('div', { role: 'radiogroup', 'aria-label': 'Approval', class: 'sd-row' },
       h('label', {}, h('input', { type: 'radio', name: 'yt-approval', value: 'review', id: 'yt-ch-approval-review', checked: ch.approval !== 'auto' }), ' 👀 Show me first (you check every video)'),
       h('label', {}, h('input', { type: 'radio', name: 'yt-approval', value: 'auto', id: 'yt-ch-approval-auto', checked: ch.approval === 'auto' }), ' 🤖 Publish for me (after the same checks)'));
+    const cc = cx() ? cx().channelFields(c, kit()) : null; // 🧩 Content: facts, series, pronunciation, story, debate, remix
     const read = () => ({
+      content: cc ? cc.read() : undefined,
       id: c ? c.id : undefined, name: f.name.value, niche: f.niche.value, audience: f.audience.value, tone: f.tone.value, topics: f.topics.value.split('\n'),
       format: f.format.value, target_seconds: Number(f.seconds.value), language: f.language.value.trim() || 'en', voice: f.voice.value,
       visual: { style: f.style.value, recipe: f.recipe.value, character_lock: f.lock.value, clips: f.clips.checked }, music: { file: f.music.value.trim(), volume: Number(f.musicVol.value) },
@@ -268,7 +275,7 @@
         h('label', {}, f.kids, ' Made for kids'), h('label', {}, f.synth, ' Label as altered / synthetic content (AI)'),
         h('div', { class: 'yt-wide' }, h('span', { class: 'sd-l' }, 'Publishing days'), days), field('Time (your time)', f.time),
         field('Script written by', f.writer), field('Reviewed by (a second AI)', f.reviewer),
-        h('div', { class: 'yt-wide' }, h('span', { class: 'sd-l' }, 'Approval'), approval), h('label', {}, f.active, ' Active (the scheduler plans episodes)')),
+        h('div', { class: 'yt-wide' }, h('span', { class: 'sd-l' }, 'Approval'), approval), h('label', {}, f.active, ' Active (the scheduler plans episodes)'), cc ? cc.el : null),
       h('div', { class: 'sd-row', style: 'margin-top:10px;' }, save, del, c ? h('button', { type: 'button', onclick: async () => say(await call('step', null, 'open', { channel_id: c.id })) }, '📂 Folder') : null),
       h('p', { class: 'yt-help' }, 'Music: only files you supply (and have the rights to). The AIs avoid repeating an earlier topic or script of this channel.'));
   }

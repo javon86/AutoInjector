@@ -18,6 +18,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const contentSettings = require('./yt-content-settings'); // channel.content: facts, series, pronunciation, story, debate, remix
 
 const STATES = Object.freeze(['idea', 'script', 'voice', 'visuals', 'assembled', 'thumbnail', 'metadata', 'review', 'approved', 'uploading', 'scheduled', 'published', 'failed', 'dropped']);
 // The pipeline's steps, in order, and the state an episode is in once that step is done.
@@ -129,6 +130,7 @@ function normChannel(input, prev, now) {
     writer: WRITERS.includes(c.writer) ? c.writer : 'auto',
     reviewer: WRITERS.includes(c.reviewer) ? c.reviewer : 'auto',
     active: c.active !== false,
+    content: contentSettings.normContent(isObj(input) ? input.content : null, p.content),
     created_at: p.created_at || nowIso(now),
     updated_at: nowIso(now),
   };
@@ -136,7 +138,9 @@ function normChannel(input, prev, now) {
 }
 function normScene(s) {
   const o = isObj(s) ? s : {};
-  return { narration: str(o.narration, 3000).trim(), visual: str(o.visual, 1500).trim(), onscreen: str(o.onscreen, 200).trim() };
+  const out = { narration: str(o.narration, 3000).trim(), visual: str(o.visual, 1500).trim(), onscreen: str(o.onscreen, 200).trim() };
+  if (/^[a-z_]{1,12}$/.test(String(o.speaker || ''))) out.speaker = o.speaker; // ⚖ debate: who speaks this scene (its voice)
+  return out;
 }
 
 // ------------------------------------------------------------------ the store

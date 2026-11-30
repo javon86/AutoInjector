@@ -601,8 +601,22 @@ function createYouTubeClient(o = {}) {
     return { ok: true, playlist_id: pl.id, created: !!pl.created };
   }
 
+  /** ♻ View / like / comment counts of the user's own videos (videos.list part=statistics: 1 unit per 50 ids). */
+  async function videoStats(ids) {
+    const list = [...new Set((Array.isArray(ids) ? ids : []).map(String).filter((x) => /^[A-Za-z0-9_-]{6,20}$/.test(x)))].slice(0, 200);
+    if (!list.length) return { ok: true, stats: {} };
+    const stats = {};
+    for (let i = 0; i < list.length; i += 50) {
+      const r = await api('GET', `${E.api}/videos?part=statistics&id=${list.slice(i, i + 50).join(',')}&maxResults=50`, { call: 'videos.list' });
+      if (!r.ok) return r;
+      for (const it of (r.json && r.json.items) || []) { const st = it.statistics || {}; stats[it.id] = { views: Number(st.viewCount) || 0, likes: Number(st.likeCount) || 0, comments: Number(st.commentCount) || 0 }; }
+    }
+    log('yt-upload', { step: 'stats', videos: Object.keys(stats).length });
+    return { ok: true, stats };
+  }
+
   return {
-    setClient, connect, cancelConnect, status, disconnect, upload, setThumbnail, addToPlaylist, quota, setQuotaLimit,
+    setClient, connect, cancelConnect, status, disconnect, upload, setThumbnail, addToPlaylist, quota, setQuotaLimit, videoStats,
     exportOnly, isConnected: () => !!mem.tokens, isConfigured: configured,
   };
 }

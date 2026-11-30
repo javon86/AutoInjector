@@ -518,6 +518,13 @@ contextBridge.exposeInMainWorld("api", {
     status: () => ipcRenderer.invoke("yt:status"),
     connect: (client) => ipcRenderer.invoke("yt:connect", client || {}),
     disconnect: () => ipcRenderer.invoke("yt:disconnect"),
+    // 🔎 facts · 🧩 series · 🗣 pronunciation · 📖 story · ⚖ debate · ♻ remix (yt-content.js; the UI is yt-content-ui.js)
+    facts: (req) => ipcRenderer.invoke("yt:facts", req || {}),
+    series: (req) => ipcRenderer.invoke("yt:series", req || {}),
+    pronounce: (req) => ipcRenderer.invoke("yt:pronounce", req || {}),
+    story: (req) => ipcRenderer.invoke("yt:story", req || {}),
+    debate: (req) => ipcRenderer.invoke("yt:debate", req || {}),
+    remix: (req) => ipcRenderer.invoke("yt:remix", req || {}),
     onEvent: (cb) => ipcRenderer.on("yt", (_e, payload) => cb(payload)),
     onEpisode: (cb) => ipcRenderer.on("yt-episode", (_e, payload) => cb(payload)),
   }
