@@ -24,13 +24,22 @@ the chapter is approved under the run consent; run setting ``cut_pass``, on by d
    (over-explaining, repetition) go first.
 3. **Applied as a new version** through the P5 rewrite machinery (``EditorService.apply`` with the cuts as exact
    replacements), then Akọwe's checks (VALIDATE) and the consistency reviewer (``review_one``) read it again; kept only
-   when both pass, else the earlier text is put back (``EditorService.restore``). The kept version then goes on to
-   the usual approval under the run consent.
+   when both pass, else the earlier text is put back (``EditorService.restore``) and ONE second try applies only the
+   safest cuts (``safer``: padding, repetition, over-explaining, generic — at most half of the words), checked the
+   same way (Scionwood: one reviewer's REVISE threw every cut of chapter 1 away). The kept version then goes on to
+   the usual approval under the run consent. Why a cut was not kept is said in plain words (``why_words``) in the
+   journal and the book report.
+5. **Every chapter over its share** (``sweep``, after the last chapter and the ending check, before the book is
+   put together): an AI-made chapter still more than ``OVER`` over its share of the book gets one more cut round, asked for
+   about its excess, with the same checks, and is approved again under the run consent — also a chapter approved by
+   the author while its review waited (Scionwood's chapter 3, which the chapter round never reached). Chapters it
+   does not cut are named with the reason (your own text, notes only, not approved).
 4. **Recorded**: the labelled cut list per chapter (labels and counts, never the cut text) in the setting
    ``cut_pass:<project>:<branch>`` and the run (``run["cut_pass"]``); the journal says the counts; the book report
    lists each chapter's labels (``report_info`` / ``report_md``).
 
-Bounded: at most ONE editor call and one consistency review per chapter, only for AI-made chapters (never the
+Bounded: at most ONE editor call and two consistency reviews per chapter round (and one more round per chapter in
+the length check), only for AI-made chapters (never the
 author's own text), skipped for a chapter already too short to cut. Never holds up the book: any problem → a ⚠️ note
 (``CUT_PASS_FAILED``) and the chapter goes on exactly as it was; only a pause / cancel goes through.
 """
@@ -314,6 +323,10 @@ def labels_line(counts: dict) -> str:
 def _save(store, pid: str, branch: str, chapter_id: str, entry: dict) -> None:
     cur = store.get_setting(_key(pid, branch))
     cur = cur if isinstance(cur, dict) else {}
+    old = cur.get(chapter_id)
+    if isinstance(old, dict) and entry.get("round") == "sweep" and old.get("round") != "sweep":
+        # ✂ the length check before the book is put together: the chapter's own round is kept with it
+        entry["earlier"] = {k: old.get(k) for k in ("outcome", "why", "cut_words", "kept", "labels", "skipped")}
     cur[chapter_id] = entry
     store.set_setting(_key(pid, branch), cur)
 
@@ -384,11 +397,11 @@ def run_pass(svc, run: dict, st: dict, rid: str, label: str, chapter_id: str | N
         return cur
 
 
-def _work(svc, run, st, bp, head, rid, label, chapter_id, cp) -> dict:
+def _work(svc, run, st, bp, head, rid, label, chapter_id, cp, *, target: float = TARGET,
+          round_name: str = "chapter") -> dict:
     from . import book_budgets, planned as planned_mod  # noqa: PLC0415
     from .editor import keep_quotes_of  # noqa: PLC0415
     from .length_guard import words as count  # noqa: PLC0415
-    from .requests import candidate_payload  # noqa: PLC0415
     rv = svc._review  # noqa: SLF001
     pid, branch = run["project_id"], run["branch_id"]
     text = str((head.get("data") or {}).get("text") or "")
@@ -410,16 +423,17 @@ def _work(svc, run, st, bp, head, rid, label, chapter_id, cp) -> dict:
     keep = keep_quotes_of(craft, text) if craft else []
     targets = book_budgets.cut_targets(svc.store, pid, branch, outline, chapter_id, text) \
         if book_budgets.enabled(run.get("settings")) else []
-    want = round(n * TARGET)
+    target = min(MAX_SHARE, max(MIN_SHARE, float(target or TARGET)))
+    want = round(n * target)
     ctx = {"chapter_text": text[:MAX_TEXT_CHARS],
-           "cut_rules": {"words": n, "target_percent": round(100 * TARGET), "cut_about_words": want,
+           "cut_rules": {"words": n, "target_percent": round(100 * target), "cut_about_words": want,
                          "labels": {k: LABEL_HELP[k] for k in LABELS}},
            "must_stay": [i["label"] for i in items if i.get("status") == "on_page"][:16],
            "prefer_cutting": [{"quote": t["quote"], "why": book_budgets.LABELS.get(t["code"], t["code"])}
                               for t in targets]}
     if keep:
         ctx["keep"] = keep[:12]
-    task = TASK.format(target=round(100 * TARGET), want=want, lo=round(n * MIN_SHARE), hi=round(n * MAX_SHARE))
+    task = TASK.format(target=round(100 * target), want=want, lo=round(n * MIN_SHARE), hi=round(n * MAX_SHARE))
     job = svc._sub_job(run, "cut_pass", rid)  # noqa: SLF001
     writer = rv.writer_of(pid, branch, head)
     rv.plan_reviewer(job, writer)
@@ -454,7 +468,7 @@ def _work(svc, run, st, bp, head, rid, label, chapter_id, cp) -> dict:
     entry = {"chapter_id": chapter_id, "record_id": rid, "from_version": head["version"], "words_before": n,
              "proposed": proposed, "fat_percent": fat, "refused": dict(refused), "at": _now(),
              "slot": getattr(job, "slot", None), "kept": False, "labels": {}, "cuts": 0, "cut_words": 0,
-             "not_found": not_found, "retyped": retyped}
+             "not_found": not_found, "retyped": retyped, "round": round_name}
     log.info("cut pass: proposed=%d usable=%d not_found=%d retyped=%d", proposed, len(cuts), not_found, retyped)
     if not cuts or total < MIN_WORDS:
         entry["outcome"] = "nothing"
@@ -470,30 +484,25 @@ def _work(svc, run, st, bp, head, rid, label, chapter_id, cp) -> dict:
         return head
     labels = label_counts(cuts)
     old = head
-    prop = {"record_id": rid, "version": head["version"], "slot": writer.get("slot"), "keep": keep,
-            "items": [{"finding_id": c["id"], "original": c["original"], "replacement": c["replacement"], "ok": True,
-                       "passage": c["original"], "dimension": "cut", "why": LABELS[c["label"]]} for c in cuts],
-            "applied": len(cuts), "unresolved": 0, "at": _now()}
-    res = rv.editor.apply(run["principal"], pid, branch, rid, head["version"], None, proposal=prop, round_no=1,
-                          how="run")
-    applied = res.get("applied") or []
-    new = bp.rec(rid)
-    ok, why = False, None
-    try:
-        v = bp.dispatch(new["module_id"], "VALIDATE", base_ref=new["ref"],
-                        payload=candidate_payload(new["ref"], None))
-        if v["status"] not in ("VALIDATED", "APPROVED"):
-            why = "checks"
-        else:
-            r2 = rv.review_one(svc._sub_job(run, "review", rid), rid, auto=False)  # noqa: SLF001
-            svc._note_review(run, st, label, r2["review"])  # noqa: SLF001
-            ok = r2["review"]["verdict"] == "APPROVE"
-            why = None if ok else f"review {r2['review']['verdict']}"
-    except Exception as exc:  # noqa: BLE001
-        if getattr(exc, "control", False):
+    ok, why, new, applied = _try(svc, run, st, bp, rid, label, head, writer, keep, cuts)
+    tries = [{"cuts": len(cuts), "words": total, "why": why}]
+    dirty = new is not None and not ok  # a cut version that was not kept is on top: the earlier text comes back
+    if not ok:
+        if dirty:
             _put_back(svc, run, rid, old)
-            raise
-        why = f"failed ({getattr(exc, 'code', None) or type(exc).__name__})"
+            dirty = False
+        smaller = safer(cuts)
+        if smaller and sum(c["words"] for c in smaller) >= MIN_WORDS:
+            # 🩹 Scionwood: one reviewer's REVISE threw every cut away. The second try keeps only the safest cuts
+            # (padding, repetition, over-explaining), at most half of the words, and is checked the same way.
+            cur = bp.rec(rid)
+            log.info("cut pass: retry with %d of %d cut(s)", len(smaller), len(cuts))
+            ok, why2, new, applied = _try(svc, run, st, bp, rid, label, cur, writer, keep, smaller)
+            tries.append({"cuts": len(smaller), "words": sum(c["words"] for c in smaller), "why": why2})
+            dirty = new is not None and not ok
+            if ok:
+                cuts = smaller
+    entry["tries"] = tries
     kept_ids = {a["finding_id"] for a in applied}
     kept = [c for c in cuts if c["id"] in kept_ids]
     entry.update(labels=label_counts(kept) or labels, cuts=len(kept), cut_words=sum(c["words"] for c in kept))
@@ -504,24 +513,106 @@ def _work(svc, run, st, bp, head, rid, label, chapter_id, cp) -> dict:
         if prev:
             rv._put(f"planned_checks:{pid}:{branch}", f"{rid}:{new['version']}",  # noqa: SLF001
                     dict(prev, version=new["version"], copied_from_version=old["version"], at=_now()))
-        entry.update(kept=True, outcome="kept", to_version=new["version"], words_after=count(
-            (new.get("data") or {}).get("text") or ""))
+        entry.update(kept=True, outcome="kept" if len(tries) == 1 else "kept_smaller", to_version=new["version"],
+                     words_after=count((new.get("data") or {}).get("text") or ""))
+        if len(tries) > 1:
+            entry["first_why"] = tries[0]["why"]
         cp.update(done_version=new["version"], kept=True, labels=entry["labels"], cut_words=entry["cut_words"])
         _save(svc.store, pid, branch, chapter_id, entry)
         svc.event(run, "cut", f"✂ {entry['cuts']} cut(s) kept in the {label}: {entry['cut_words']} words "
-                  f"({round(100 * entry['share'])}%) — {labels_line(entry['labels'])}", code="CUT_PASS_KEPT",
+                  f"({round(100 * entry['share'])}%) — {labels_line(entry['labels'])}"
+                  + (f" (the smaller, safer set: the full set was not kept — {why_words(tries[0]['why'])})"
+                     if len(tries) > 1 else ""), code="CUT_PASS_KEPT",
                   record_id=rid, labels=entry["labels"], cut_words=entry["cut_words"], share=entry["share"],
-                  refused=dict(refused), not_found=not_found, retyped=retyped)
+                  refused=dict(refused), not_found=not_found, retyped=retyped, tries=len(tries))
         svc.save(run)
         return bp.rec(rid)
-    _put_back(svc, run, rid, old)
+    if dirty:
+        _put_back(svc, run, rid, old)
     entry.update(outcome="not_kept", why=why)
+    if len(tries) > 1:
+        entry["second_why"] = tries[1]["why"]
     cp.update(done_version=(bp.rec(rid) or {}).get("version"), kept=False)
     _save(svc.store, pid, branch, chapter_id, entry)
-    svc.event(run, "note", f"⚠️ The cuts for the {label} were not kept ({why}); the earlier text is used",
-              code="CUT_PASS_NOT_KEPT", record_id=rid, labels=entry["labels"])
+    svc.event(run, "note", f"⚠️ The cuts for the {label} were not kept ({why_words(why)}"
+              + ("; a smaller, safer set was tried too" if len(tries) > 1 else "") + "); the earlier text is used",
+              code="CUT_PASS_NOT_KEPT", record_id=rid, labels=entry["labels"], why=_why_code(why), tries=len(tries))
     svc.save(run)
     return bp.rec(rid)
+
+
+SAFE_LABELS = ("padding", "repetition", "over_explaining", "generic")
+WHY_WORDS = {"checks": "Akọwe's checks refused the shorter text",
+             "review": "the AI reviewer did not pass the shorter text",
+             "failed": "the shorter text could not be checked",
+             "nothing_applied": "none of the cuts could be applied word for word"}
+
+
+def _why_code(why) -> str:
+    w = str(why or "")
+    return "checks" if w == "checks" else "review" if w.startswith("review") else \
+        "nothing_applied" if w == "nothing_applied" else "failed" if w else "unknown"
+
+
+def why_words(why) -> str:
+    """Why cuts were not kept, in plain words (the run window, the journal, the book report)."""
+    w = str(why or "")
+    code = _why_code(w)
+    base = WHY_WORDS.get(code, "the cuts could not be checked")
+    if code == "review" and w.split(" ", 1)[1:]:
+        return f"{base} (it said {w.split(' ', 1)[1]})"
+    if code == "failed" and "(" in w:
+        return f"{base} {w[w.index('('):]}"
+    return base
+
+
+def safer(cuts: list[dict]) -> list[dict]:
+    """The second try after cuts that were not kept: only the safest labels, the budget targets and the most common
+    fat first, at most half of the words of the first try (and at least one cut fewer)."""
+    pool = sorted((c for c in cuts if c["label"] in SAFE_LABELS),
+                  key=lambda c: (not c.get("target"), PRIORITY[c["label"]], -c["words"]))
+    half = sum(c["words"] for c in cuts) // 2
+    out, total = [], 0
+    for c in pool:
+        if total + c["words"] > half or len(out) >= len(cuts) - 1:
+            continue
+        out.append(c)
+        total += c["words"]
+    return sorted(out, key=lambda c: c["id"])
+
+
+def _try(svc, run, st, bp, rid, label, head, writer, keep, cuts) -> tuple[bool, str | None, dict | None, list]:
+    """Apply ``cuts`` to ``head`` as a new version, then Akọwe's checks and the consistency review: (kept?, why not,
+    the new revision, the applied items). Never puts the earlier text back itself."""
+    from .requests import candidate_payload  # noqa: PLC0415
+    rv = svc._review  # noqa: SLF001
+    pid, branch = run["project_id"], run["branch_id"]
+    text = str((head.get("data") or {}).get("text") or "")
+    items = [{"finding_id": c["id"], "original": c["original"], "replacement": c["replacement"], "ok": True,
+              "passage": c["original"], "dimension": "cut", "why": LABELS[c["label"]]} for c in cuts
+             if text.count(c["original"]) == 1]
+    if not items:
+        return False, "nothing_applied", None, []
+    prop = {"record_id": rid, "version": head["version"], "slot": writer.get("slot"), "keep": keep,
+            "items": items, "applied": len(items), "unresolved": 0, "at": _now()}
+    res = rv.editor.apply(run["principal"], pid, branch, rid, head["version"], None, proposal=prop, round_no=1,
+                          how="run")
+    applied = res.get("applied") or []
+    new = bp.rec(rid)
+    try:
+        v = bp.dispatch(new["module_id"], "VALIDATE", base_ref=new["ref"],
+                        payload=candidate_payload(new["ref"], None))
+        if v["status"] not in ("VALIDATED", "APPROVED"):
+            return False, "checks", new, applied
+        r2 = rv.review_one(svc._sub_job(run, "review", rid), rid, auto=False)  # noqa: SLF001
+        svc._note_review(run, st, label, r2["review"])  # noqa: SLF001
+        ok = r2["review"]["verdict"] == "APPROVE"
+        return ok, None if ok else f"review {r2['review']['verdict']}", new, applied
+    except Exception as exc:  # noqa: BLE001
+        if getattr(exc, "control", False):
+            _put_back(svc, run, rid, head)
+            raise
+        return False, f"failed ({getattr(exc, 'code', None) or type(exc).__name__})", new, applied
 
 
 def _put_back(svc, run, rid: str, old: dict) -> None:
@@ -537,10 +628,156 @@ def _put_back(svc, run, rid: str, old: dict) -> None:
                   code="CUT_PASS_RESTORE_FAILED", record_id=rid, error=getattr(exc, "code", type(exc).__name__))
 
 
+# ====================================================================== the length check before the book is made
+OVER = 0.05            # a chapter more than this share over its part of the book gets a cut round before assembly
+SKIP_WORDS = {"author": "your own text is never cut", "notes_only": "the editor is set to notes only",
+              "short": "too close to its share to cut safely", "not_approved": "it is not approved yet"}
+
+
+def share_words(store, pid: str) -> int:
+    try:
+        from . import lengths  # noqa: PLC0415
+        plan = lengths.of_book(store, pid)
+        return int(round(plan["book_words"] / max(1, plan["chapters"])))
+    except Exception:  # noqa: BLE001
+        log.exception("chapter share for the length check")
+        return 0
+
+
+def e_kept(svc, run, cid: str) -> bool:
+    e = stored(svc.store, run["project_id"], run["branch_id"]).get(cid) or {}
+    return bool(e.get("kept")) and e.get("round") == "sweep"
+
+
+def _reapprove(svc, run, st, rec: dict, cid: str, why: str) -> None:
+    """Approve the chapter again under the run consent; when Akọwe's checks refuse that, the chapter goes through
+    the usual review loop (which repairs or puts back the last version that passed)."""
+    try:
+        svc._approve(run, rec["ref"], why=why, verdict="APPROVE")  # noqa: SLF001
+    except Exception as exc:  # noqa: BLE001
+        if getattr(exc, "control", False) or type(exc).__name__ != "ChecksRefused":
+            raise
+        svc._review_until_approved(run, st, rec["record_id"], f"chapter {cid}", chapter_id=cid)  # noqa: SLF001
+
+
+def sweep(svc, run: dict, st: dict) -> dict | None:
+    """✂ Before the book is put together (Scionwood: 119 % of its length, chapter 3 never cut — it was approved by the
+    author while the reviewer's decision waited, so the chapter's own cut round never ran): EVERY AI-made chapter still
+    more than ``OVER`` over its share of the book gets one cut round now, asked for about its excess (between
+    ``MIN_SHARE`` and ``MAX_SHARE``), with every check of the chapter round (``_work``: Akọwe's checks, the consistency
+    review, the smaller safer second try) and approved again under the run consent. Resume safe
+    (``run["cut_sweep"]``); never holds up the book. Returns {line, rows} or None when no chapter is over."""
+    if (run.get("settings") or {}).get(SETTING) is False:
+        return None
+    mem = run.setdefault("cut_sweep", {})
+    if mem.get("done"):
+        return mem.get("info")
+    from .length_guard import words as count  # noqa: PLC0415
+    pid, branch = run["project_id"], run["branch_id"]
+    per = share_words(svc.store, pid)
+    bp = svc.bp(run)
+    outline = bp.outline()
+    if not per or not outline:
+        mem["done"] = True
+        return None
+    rows = mem.setdefault("rows", {})
+    for i, ch in enumerate(bp.outline_chapters(outline)):
+        cid = ch["chapter_id"]
+        if cid in rows and rows[cid].get("status") != "running":
+            continue
+        try:
+            svc.check(run)
+            bp = svc.bp(run)
+            _c, _latest, appr = bp.chapter_prose(outline, cid)
+            if not appr:
+                continue
+            head = bp.rec(appr["record_id"])
+            rid = head["record_id"]
+            n = count((head.get("data") or {}).get("text") or "")
+            if n <= per * (1 + OVER):
+                continue
+            row = rows.setdefault(cid, {"number": i + 1, "words_before": n, "share": per})
+            approved = head["lifecycle"] in ("APPROVED", "LOCKED") or head.get("approved_version") == head["version"]
+            if row.get("status") == "running":  # resumed while the cut version waited for its approval
+                if not approved:
+                    _reapprove(svc, run, st, head, cid, "✂ length check before the book is put together")
+                row.update(status="done", words_after=n)
+                continue
+            why = None
+            if not approved:
+                why = "not_approved"
+            elif not svc._ai_made(run, head):  # noqa: SLF001 - never the author's own text
+                why = "author"
+            else:
+                es = svc._editor_settings(run)  # noqa: SLF001
+                if es.get("enabled") and int(es.get("rounds") or 0) == 0:
+                    why = "notes_only"
+            if why:
+                row.update(status="skipped", why=why)
+                _save(svc.store, pid, branch, cid, {"chapter_id": cid, "record_id": rid, "round": "sweep",
+                                                    "outcome": "skipped", "skipped": why, "kept": False,
+                                                    "cut_words": 0, "labels": {}, "words_before": n, "at": _now()})
+                continue
+            cp = run.setdefault("cut_pass", {}).setdefault(rid, {"chapter_id": cid, "label": f"chapter {cid}",
+                                                                "calls": 0})
+            row["status"] = "running"
+            svc.save(run)
+            target = (n - per) / n
+            out = _work(svc, run, st, bp, head, rid, f"chapter {cid}", cid, cp, target=target, round_name="sweep")
+            cur = svc.bp(run).rec(rid) or out
+            es = svc._editor_settings(run)  # noqa: SLF001
+            if e_kept(svc, run, cid) and es.get("enabled") and svc._on(run, "editor"):  # noqa: SLF001
+                # 🖋 R-8: the editor's notes are about the version that is approved (notes only)
+                cur = svc._editor_reread(run, st, rid, f"chapter {cid}", cur) or cur  # noqa: SLF001
+            if cur and not (cur["lifecycle"] in ("APPROVED", "LOCKED") or cur.get("approved_version") ==
+                            cur["version"]):
+                _reapprove(svc, run, st, cur, cid, "✂ length check before the book is put together: the cuts "
+                           "passed Akọwe's checks and the AI review" if e_kept(svc, run, cid) else
+                           "✂ length check: the earlier text, put back")
+                cur = svc.bp(run).rec(rid)
+            try:
+                from . import continuity  # noqa: PLC0415
+                continuity.note_written(svc.store, pid, branch, cid, cur, i + 1)
+            except Exception:  # noqa: BLE001
+                log.exception("length check: the chapter's written mark")
+            e = stored(svc.store, pid, branch).get(cid) or {}
+            row.update(status="done", kept=bool(e.get("kept")) and e.get("round") == "sweep",
+                       outcome=e.get("outcome") if e.get("round") == "sweep" else (cp.get("skipped") or "nothing"),
+                       why=e.get("why") if e.get("round") == "sweep" else None,
+                       words_after=count(((cur or {}).get("data") or {}).get("text") or ""))
+        except Exception as exc:  # noqa: BLE001 - the length check never holds up the book
+            if getattr(exc, "control", False) or type(exc).__name__ in ("RunPaused", "RunCancelled", "Cancelled",
+                                                                       "StepProblem", "ChecksRefused"):
+                raise
+            if isinstance(exc, AkoweError):
+                log.info("length check: %s", exc.code)
+            else:
+                log.exception("length check of chapter %s", i + 1)
+            rows[cid] = dict(rows.get(cid) or {"number": i + 1}, status="failed",
+                             why=f"failed ({getattr(exc, 'code', None) or type(exc).__name__})")
+        svc.save(run)
+    tried = [r for r in rows.values() if r.get("status") == "done"]
+    kept = [r for r in tried if r.get("kept")]
+    info = None
+    if rows:
+        info = {"line": f"✂ Length check before the book was put together: {len(rows)} chapter(s) over their share "
+                        f"of about {per:,} words; {len(tried)} got a cut round, {len(kept)} kept cuts",
+                "rows": {k: dict(v) for k, v in rows.items()}}
+        svc.event(run, "note", info["line"] + "".join(
+            f"; chapter {r['number']}: {SKIP_WORDS.get(r.get('why'), why_words(r.get('why')))}"
+            for r in rows.values() if r.get("status") in ("skipped", "failed")
+            or (r.get("status") == "done" and not r.get("kept") and r.get("why"))), step="chapters",
+                  code="CUT_SWEEP")
+    mem.update(done=True, info=info)
+    svc.save(run)
+    return info
+
+
 # ====================================================================== the report
 def report_info(store, pid: str, branch: str) -> dict | None:
-    """For the book report: {line, chapters: [{number, labels, cut_words, share, kept, outcome}], totals} or None
-    when no chapter went through the pass. Never raises."""
+    """For the book report: {line, chapters: [{number, labels, cut_words, share, kept, outcome, why, rounds}], totals}
+    or None when no chapter went through the pass. A chapter cut in its own round and again in the length check
+    before the book was put together counts both. Never raises."""
     try:
         from .needs_list import _outline_of  # noqa: PLC0415
         from .book_path import BookPath  # noqa: PLC0415
@@ -550,10 +787,24 @@ def report_info(store, pid: str, branch: str) -> dict | None:
         rows = []
         for i, cid in enumerate(order):
             e = data.get(cid)
-            if isinstance(e, dict):
-                rows.append({"number": i + 1, "labels": dict(e.get("labels") or {}), "kept": bool(e.get("kept")),
-                             "cut_words": int(e.get("cut_words") or 0), "share": e.get("share") or 0,
-                             "outcome": e.get("outcome"), "fat_percent": e.get("fat_percent")})
+            if not isinstance(e, dict):
+                continue
+            rounds = [x for x in (e.get("earlier"), e) if isinstance(x, dict)]
+            kept_r = [x for x in rounds if x.get("kept")]
+            labels: Counter = Counter()
+            for x in kept_r:
+                labels.update(x.get("labels") or {})
+            words_before = (rounds[0].get("words_before") if rounds else None) or e.get("words_before") or 0
+            cut_words = sum(int(x.get("cut_words") or 0) for x in kept_r)
+            rows.append({"number": i + 1, "labels": {k: labels[k] for k in LABELS if labels.get(k)},
+                         "kept": bool(kept_r), "cut_words": cut_words,
+                         "share": round(cut_words / words_before, 3) if words_before else (e.get("share") or 0),
+                         "outcome": e.get("outcome"), "fat_percent": e.get("fat_percent"),
+                         "why": e.get("why") or (e.get("earlier") or {}).get("why"), "skipped": e.get("skipped"),
+                         "rounds": [{"round": x.get("round") or "chapter", "outcome": x.get("outcome"),
+                                     "why": x.get("why"), "kept": bool(x.get("kept")),
+                                     "skipped": x.get("skipped"), "cut_words": int(x.get("cut_words") or 0)}
+                                    for x in rounds]})
         if not rows:
             return None
         totals: Counter = Counter()
@@ -571,15 +822,31 @@ def report_info(store, pid: str, branch: str) -> dict | None:
         return None
 
 
+def _not_kept_words(r: dict) -> str:
+    if r.get("outcome") == "skipped":
+        return "not cut: " + SKIP_WORDS.get(r.get("skipped"), "skipped")
+    if r.get("outcome") == "nothing":
+        return "nothing usable to cut"
+    if r.get("outcome") == "not_kept":
+        return f"cuts not kept — {why_words(r.get('why'))} (the earlier text is used)"
+    return "not cut"
+
+
 def report_md(info: dict | None) -> list[str]:
     if not info:
         return []
-    words_ = {"nothing": "nothing usable to cut", "not_kept": "cuts not kept (the earlier text is used)"}
     L = ["## Cut 10% and label every cut", "", info["line"], ""]
     for r in info["chapters"]:
+        two = len(r.get("rounds") or []) > 1
         if r["kept"]:
             L.append(f"- Chapter {r['number']}: {r['cut_words']} words cut ({round(100 * (r['share'] or 0))}%) — "
-                     f"{labels_line(r['labels'])}")
+                     f"{labels_line(r['labels'])}" + (" (also cut in the length check before the book was put "
+                                                       "together)" if two and all(x["kept"] for x in r["rounds"])
+                                                       else ""))
+            if two and not all(x["kept"] for x in r["rounds"]):
+                miss = next(x for x in r["rounds"] if not x["kept"])
+                L.append(f"  - {'length check' if miss['round'] == 'sweep' else 'its own round'}: "
+                         + _not_kept_words(miss))
         else:
-            L.append(f"- Chapter {r['number']}: {words_.get(r.get('outcome'), 'not cut')}")
+            L.append(f"- Chapter {r['number']}: " + _not_kept_words(r))
     return L + [""]

@@ -334,6 +334,14 @@ def build(store, pid: str, branch: str, outline: dict | None, chapter_id: str, *
             promises = []
         if promises:
             brief["promises"] = promises
+        try:  # 🔢 running tallies: the counts the story set up so far, what was lost, what did not add up
+            from . import tallies  # noqa: PLC0415
+            tally = tallies.writer_brief(store, pid, branch, outline, chapter_id)
+        except Exception:  # noqa: BLE001
+            log.exception("could not add the running tallies to the brief")
+            tally = None
+        if tally:
+            brief["running_tallies"] = tally
         try:  # 🗣 voices that read alike on the page so far / 💬 lines that said too much (voice_test, subtext_check)
             from . import subtext_check, voice_test  # noqa: PLC0415
             vnotes = voice_test.writer_brief(store, pid, branch, [c["name"] for c in present])
@@ -375,6 +383,9 @@ def build(store, pid: str, branch: str, outline: dict | None, chapter_id: str, *
             rules.append(story_kind.WRITER_RULE)
         if brief.get("promises"):
             rules.append(promise_ledger.WRITER_RULE)
+        if brief.get("running_tallies"):
+            from .tallies import RULE as TALLY_RULE  # noqa: PLC0415
+            rules.append(TALLY_RULE)
         if brief.get("voice_notes"):
             rules.append(voice_test.WRITER_RULE)
         if brief.get("subtext_note"):
