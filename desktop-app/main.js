@@ -11179,6 +11179,7 @@ try {
     root: () => process.env.AUTOINJECTOR_YT_DIR || path.join((() => { try { return outputManager.root(); } catch (_) { return null; } })() || userDataDir(), "youtube"),
     // the AIs that write and review: a pane through the same send + capture as Alfred's ask_ai, or Alfred's local model
     askPane: (site, text, o) => alfredAskPane(site, text, o),
+    akoweApi: (m, p, b, t) => akoweApi(m, p, b, t), // 📖 story Shorts read a linked book's story map (yt-story.js)
     paneProblem: (site) => {
       if (!state.enabled[site]) return { code: "TURNED_OFF", say: `the ${siteLabel(site)} pane is turned off` };
       if (akoweUsingPane(site)) return { code: "AKOWE_USING", say: `Akọwe is using ${siteLabel(site)} for a book` };

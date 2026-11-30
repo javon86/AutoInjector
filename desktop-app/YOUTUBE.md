@@ -159,6 +159,27 @@ Alert codes: `FAILED`, `REVIEW`, `EMPTY_SLOTS`, `NEXT_SLOT_EMPTY`, `NOT_CONNECTE
 * **8 Dashboard** — the JSON above, in the 📈 view and on the phone. No network unless `refresh: true`.
 * **Set up**: in Google Cloud also turn on **"YouTube Analytics API"**, and press 🔗 Connect YouTube once more (the new permission);
   the 📈 view says so when it is missing.
+### Content features (`yt-content.js`; per-channel settings in `channel.content`, the UI in `yt-content-ui.js`)
+
+| Feature | Module | What it does (honest limits) |
+|---|---|---|
+| 🔎 Facts | `yt-facts.js` | after the script, a checker AI (a pane that can browse; not the writer) lists the claims with sources; each link is opened (HEAD/GET; never one into the home network); dead link → "unsure". Supported sources go under "Sources:" in the description; unsupported / unsure claims are review warnings (or problems with *block unsupported*); "Publish for me" waits while any is open. `ep.facts`. Story channels (fiction) are not checked. |
+| 🧩 Series | `yt-series.js` | 2–12 parts (`series.json` per channel, `ep.series`): the AI plans the part topics, each script knows the plan and what earlier parts said, recaps and teases the next; "(Part N of M)" titles, part links in the description, a next-part end card on the last scene, one playlist per series (`playlistItems.insert` / `playlists.insert`). Clickable end screens / cards have **no API** — the tab says so. |
+| 🗣 Pronunciation | `yt-pronounce.js` | `word = say` per channel, whole words, applied to the narration just before the voice; script, captions and description keep the spelling. |
+| 📖 Story Shorts | `yt-story.js` | every new episode of a story channel is the next ~60 s episode (`ep.story.no`); the bible = the channel's premise / characters / setting / rules + each episode's AI summary, cliffhanger and threads + (when linked and running) the Akọwe book's 🗺 story map via `GET /api/projects/<id>/branches/<b>/storymap` (characters, approved/locked links). Written in order (`STORY_WAITING`). |
+| ⚖ Debates | `yt-debate.js` | two panes argue (each gets the debate so far — the AI-to-AI relay), a third judges; `scene.speaker` host / a / b / judge → `voice_a` / `voice_b` / `voice_judge`; `ep.debate`. |
+| ♻ Remix | `yt-remix.js` | the channel's videos ranked by views (`videos.list part=statistics`, 1 unit / 50, `yt-upload` `videoStats`) or newest first when not connected; a Part 2 (links Part 1, same playlist) or a Short (a long channel's episode is made 9:16 ≤ 60 s; links the full video). `ep.remix`. |
+
+Pipeline hooks (`deps.extensions`): `idea · scriptPrompt · writeScript · afterScript · voiceScene · metadata · preflight · holdAuto · channelFor`.
+
+| Channel | Changes? | Payload → answer |
+|---|---|---|
+| `yt:facts` | `recheck` / `index` change | `{ id }` → `{ facts, enabled }`; `{ id, recheck: true }`; `{ id, index, verdict?, url?, source_title?, note?, remove? }` |
+| `yt:series` | `create` / `remove` change | `{ channel_id }` → `{ series }`; `{ channel_id, create: { title, topic?, parts, topics?, playlist? } }`; `{ channel_id, id, remove: true }` |
+| `yt:pronounce` | `words` / `on` change | `{ channel_id }` → `{ on, words }`; `{ channel_id, text }` → `{ text, changed }`; `{ channel_id, words?, on? }` |
+| `yt:story` | `save` / episode edit change | `{ channel_id }` → `{ story, episodes, akowe }`; `{ books: true }`; `{ channel_id, save: {…} }`; `{ episode_id, summary?, cliffhanger?, threads? }` |
+| `yt:debate` | `topic` makes one | `{ channel_id }` → `{ settings, plan, problem }`; `{ channel_id, topic, a?, b?, judge?, rounds?, wait? }` |
+| `yt:remix` | `mode` makes one | `{ channel_id? }` → `{ candidates, ranked_by, note }`; `{ id, mode: part2|short, channel_id?, wait? }` |
 
 ## Live events (to the window; Alfred's watcher listens too)
 
@@ -203,6 +224,6 @@ ids, steps, codes and numbers only (`yt-*` kinds, tag *media*) — never a scrip
 ## Tests
 
 `test/yt-insight.test.js` (📈 against a fake Google), `test/yt-insight-main.test.js` (📈 through yt-main + the view),
-`test/yt-store.test.js`, `test/yt-pipeline.test.js`, `test/yt-scheduler.test.js`, `test/yt-main.test.js` (and
+`test/yt-store.test.js`, `test/yt-pipeline.test.js`, `test/yt-content.test.js`, `test/yt-content-main.test.js`, `test/yt-scheduler.test.js`, `test/yt-main.test.js` (and
 `--upload`), `test/yt-tab.test.js`; `test/e2e/youtube.e2e.js` (`xvfb-run -a`). Until the media and upload branches
 are merged, the tests use the stand-ins in `test/fixtures/yt-fakes.js` (real tiny ffmpeg files when ffmpeg is there).

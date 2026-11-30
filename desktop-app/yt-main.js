@@ -16,6 +16,7 @@ const storeLib = require('./yt-store');
 const pipelineLib = require('./yt-pipeline');
 const schedulerLib = require('./yt-scheduler');
 const insightLib = require('./yt-insight'); // 📈 Insight: numbers → lessons, A/B tests, research, trend radar, dashboard
+const contentLib = require('./yt-content'); // 🔎 facts · 🧩 series · 🗣 pronunciation · 📖 story · ⚖ debate · ♻ remix
 
 const SITES = ['chatgpt', 'claude', 'gemini'];
 const AUTO_ORDER = { writer: ['local', 'claude', 'chatgpt', 'gemini'], reviewer: ['claude', 'gemini', 'chatgpt', 'local'] };
@@ -122,9 +123,14 @@ function installYouTube(h) {
     try { h.broadcast('yt', { type: 'notice', kind, text, episode: opts.episode || null }); } catch (_) {}
     try { if (h.notice) h.notice(kind, key, text, opts); } catch (_) {} // (review / uploaded / scheduled / upload failed go out as 'yt-episode' instead)
   }
+  // the content features: their pipeline hooks now, their yt:* channels below (yt-content.js)
+  const content = contentLib.createContent({
+    store, ai, log, fetch: h.fetch || ((...a) => fetch(...a)), akoweApi: h.akoweApi,
+    stats: async (ids) => { const c = ytClient(); if (!c || typeof c.videoStats !== 'function') return null; const st = await uploader.status(); return st.connected ? c.videoStats(ids) : null; },
+  });
   let insight = null;
   const pipeline = pipelineLib.createYtPipeline({
-    store, ai, media, uploader, log, notify, // (yt-media judges the thumbnails itself with deps.images)
+    store, ai, media, uploader, log, notify, extensions: content.extensions, // (yt-media judges the thumbnails itself with deps.images)
     insight: () => insight, // 📈 lessons + topic research go into the prompts
     // the three moments Alfred tells the user about (his wording: yt-notices.js) and the tab shows live
     onEpisodeEvent: (type, ep, error) => {
@@ -155,7 +161,7 @@ function installYouTube(h) {
     if (full) {
       Object.assign(out, {
         script: ep.script, meta: ep.meta, checks: ep.checks || null, steps: ep.steps || {}, upload_warnings: ep.upload_warnings || [],
-        files: f, dir: ep.dir,
+        files: f, dir: ep.dir, ...content.decorate(ep),
         urls: { video: fileUrl(f.video, v), thumbnail: fileUrl(f.thumbnail, v), thumbnails: (f.thumbnails || []).map((p) => fileUrl(p, v)), visuals: (f.visuals || []).map((p) => fileUrl(p, v)), voice: (f.voice || []).map((p) => fileUrl(p, v)) },
       });
     }
@@ -284,13 +290,15 @@ function installYouTube(h) {
   }));
 
   insight.register(ipcMain); // yt:insight, yt:insight-refresh, yt:insight-settings, yt:abtest, yt:research, yt:trends, yt:trends-scan, yt:trend-use, yt:dashboard
+  content.register(ipcMain, { pipeline, scheduler, safe });
+
   if (process.env.AUTOINJECTOR_YT_SCHEDULER !== '0') {
     scheduler.start();
     insight.start();
     const first = setTimeout(() => { scheduler.tick().catch(() => {}); }, Number(process.env.AUTOINJECTOR_YT_FIRST_TICK_MS) || 90000);
     if (first.unref) first.unref();
   }
-  return { store, pipeline, scheduler, uploader, ai, insight, stop: () => { scheduler.stop(); insight.stop(); } };
+  return { store, pipeline, scheduler, uploader, ai, insight, content, stop: () => { scheduler.stop(); insight.stop(); } };
 }
 
 module.exports = { installYouTube, fallbackExport, sealedSecrets, AUTO_ORDER };

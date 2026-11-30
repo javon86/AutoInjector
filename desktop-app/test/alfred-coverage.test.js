@@ -135,6 +135,7 @@ const IPC_INVENTORY = [
 // Alfred to their channels in 3a); once main.js has them, every one must be listed, mapped and answer for real.
 const YT_CHANNELS = ['yt:channels', 'yt:channel-save', 'yt:episodes', 'yt:episode-make', 'yt:episode-step', 'yt:review', 'yt:approve', 'yt:remake', 'yt:schedule', 'yt:status', 'yt:connect', 'yt:disconnect'];
 YT_CHANNELS.push('yt:insight', 'yt:insight-refresh', 'yt:insight-settings', 'yt:abtest', 'yt:research', 'yt:trends', 'yt:trends-scan', 'yt:trend-use', 'yt:dashboard'); // 📈 Insight (yt-insight.js)
+YT_CHANNELS.push('yt:facts', 'yt:series', 'yt:pronounce', 'yt:story', 'yt:debate', 'yt:remix'); // 🔎 🧩 🗣 📖 ⚖ ♻ the content features (yt-content.js)
 const YT_IN_APP = fs.readdirSync(ROOT).filter((x) => x.endsWith('.js')).some((f) => /ipcMain\.handle\(\s*['"]yt:/.test(fs.readFileSync(path.join(ROOT, f), 'utf8'))); // (main.js or yt-main.js)
 if (YT_IN_APP) IPC_INVENTORY.push(...YT_CHANNELS);
 // Live updates the window listens to (not actions). The ones that matter to the user feed Alfred's watcher.

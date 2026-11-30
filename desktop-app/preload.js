@@ -528,6 +528,13 @@ contextBridge.exposeInMainWorld("api", {
     trendsScan: (channelId, extra) => ipcRenderer.invoke("yt:trends-scan", Object.assign({}, extra || {}, { channel_id: channelId })),
     trendUse: (req) => ipcRenderer.invoke("yt:trend-use", req || {}),
     dashboard: (req) => ipcRenderer.invoke("yt:dashboard", req || {}),
+    // 🔎 facts · 🧩 series · 🗣 pronunciation · 📖 story · ⚖ debate · ♻ remix (yt-content.js; the UI is yt-content-ui.js)
+    facts: (req) => ipcRenderer.invoke("yt:facts", req || {}),
+    series: (req) => ipcRenderer.invoke("yt:series", req || {}),
+    pronounce: (req) => ipcRenderer.invoke("yt:pronounce", req || {}),
+    story: (req) => ipcRenderer.invoke("yt:story", req || {}),
+    debate: (req) => ipcRenderer.invoke("yt:debate", req || {}),
+    remix: (req) => ipcRenderer.invoke("yt:remix", req || {}),
     onEvent: (cb) => ipcRenderer.on("yt", (_e, payload) => cb(payload)),
     onEpisode: (cb) => ipcRenderer.on("yt-episode", (_e, payload) => cb(payload)),
   }
