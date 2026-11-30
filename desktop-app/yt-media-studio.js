@@ -5,7 +5,8 @@
  *                 pictures, "Use this face") · 💬 Key-moment cards
  *   ✔ Review    → 💬 the episode's cards (edit / remove / add, save, save & put the video together again) and
  *                 ✂ Make Shorts from this video (👁 the moments first)
- * window.ytMediaExtras = { channelSection(channel, { channels, say }) → { el, read() }, reviewSection(ep, { channel, say, refresh }) → el }
+ * window.ytMediaExtras = { channelSection(channel, { channels, say, openProfile? }) → { el, read() }, reviewSection(ep, { channel, say, refresh }) → el }
+ * With openProfile (🪪 yt-profile-ui.js), the host's name, look and main reference picture are shown here and edited in the Profile.
  * Talks only to window.api.yt (shorts / brand / host / cards). Text from the user or an AI is shown with textContent.
  */
 (function () {
@@ -82,15 +83,21 @@
       everyN: I('yt-ho-every', ho.every_n, { type: 'number', min: '2', max: '10' }), animate: C('yt-ho-anim', ho.animate, 'Animate the host (🎬 Video; a still picture when it is not set up)'),
       thumb: C('yt-ho-thumb', ho.in_thumbnail, 'Host on the thumbnails'), ref: I('yt-ho-ref', ho.reference, { placeholder: 'the face every host picture starts from (pick one below)' }) };
     const hoOut = h('div', { id: 'yt-ho-out' });
+    // 🪪 who the host is (name, look, the main reference picture) is edited in the channel's Profile — shown here as it is
+    const inProfile = saved && typeof o.openProfile === 'function';
+    const who = inProfile ? h('div', { class: 'yt-wide', id: 'yt-ho-who' }, h('div', { class: 'sd-row', style: 'align-items:center;' },
+      ho.reference ? h('span', { class: 'yt-help', id: 'yt-ho-ref-text' }, '⭐ main reference picture set') : h('span', { class: 'yt-help', id: 'yt-ho-ref-text' }, 'no reference picture yet'),
+      h('span', { style: 'flex:1 1 auto;' }, h('strong', { id: 'yt-ho-name-text' }, ho.name || '(no name)'), ' — ', h('span', { id: 'yt-ho-look-text' }, ho.look || '(no look described)')),
+      h('button', { type: 'button', id: 'btn-yt-ho-profile', onclick: () => o.openProfile(c.id) }, '🪪 Edit in Profile'))) : null;
     const hostBox = h('details', { class: 'yt-wide', id: 'yt-x-host' }, h('summary', {}, `🧑 Recurring host${ho.enabled ? ' · on' : ''}`),
-      h('div', { class: 'yt-form' }, hs.on.el, field('Name', hs.name), field('Look', hs.look, true), field('Character lock', hs.lock), field('Seed', hs.seed), field('Appears in', hs.appears), field('Every Nth scene', hs.everyN), hs.animate.el, hs.thumb.el, field('Reference picture', hs.ref, true)),
+      h('div', { class: 'yt-form' }, hs.on.el, who || [field('Name', hs.name), field('Look', hs.look, true)], field('Character lock', hs.lock), field('Seed', hs.seed), field('Appears in', hs.appears), field('Every Nth scene', hs.everyN), hs.animate.el, hs.thumb.el, who ? null : field('Reference picture', hs.ref, true)),
       saved ? h('div', { class: 'sd-row' }, btn('🧪 Test pictures', 'btn-yt-ho-test', async () => {
         hoOut.textContent = 'Making two test pictures (🎨 Stable Diffusion)…';
         const r = await call('host', { channel_id: c.id, test: true });
         hoOut.textContent = '';
         if (!r.ok) { hoOut.textContent = r.message || 'The test pictures could not be made.'; return; }
         hoOut.append(h('p', { class: 'yt-help' }, r.message || ''), h('div', { class: 'yt-thumbs' }, (r.paths || []).map((p, i) => h('div', {}, h('img', { src: r.urls[i], alt: `Host test ${i + 1}`, style: 'max-width:180px;display:block;' }),
-          btn('✔ Use this face', null, async () => { const x = await call('host', { channel_id: c.id, use_reference: p }); say(x); if (x.ok) hs.ref.value = x.host.reference; })))));
+          btn('✔ Use this face', null, async () => { const x = await call('host', { channel_id: c.id, use_reference: p }); say(x); if (x.ok) { hs.ref.value = x.host.reference; if (who) who.querySelector('#yt-ho-ref-text').textContent = '⭐ main reference picture set'; } })))));
       })) : needSave.cloneNode(true), hoOut,
       h('p', { class: 'yt-help' }, 'The host is a made-up character (never a real person). The same 🎨 character lock, one fixed seed and — once you pick one — the same reference picture keep the face the same in every episode. Without the 🎬 Video module the host is a still picture that moves slowly.'));
 
@@ -105,7 +112,8 @@
     const read = () => ({
       shorts_cut: { enabled: s.on.i.checked, auto: s.auto.i.checked, count: num(s.count, 3), reframe: s.reframe.value, captions: s.caps.i.checked, min_seconds: num(s.min, 15), max_seconds: num(s.max, 58), channel_id: s.target.value },
       brand: { enabled: br.on.i.checked, logo: br.logo.value.trim(), corner: br.corner.value, size: num(br.size, 0.1), opacity: num(br.opacity, 0.85), watermark: br.wm.i.checked, on_thumbnails: br.th.i.checked, font_file: br.font.value.trim(), accent: br.accent.value, text: br.text.value, intro_sting: br.sting.value.trim(), sting_seconds: num(br.stingSec, 3) },
-      host: { enabled: hs.on.i.checked, name: hs.name.value, look: hs.look.value, character_lock: hs.lock.value.trim(), seed: hs.seed.value === '' ? -1 : num(hs.seed, -1), appears: hs.appears.value, every_n: num(hs.everyN, 3), animate: hs.animate.i.checked, in_thumbnail: hs.thumb.i.checked, reference: hs.ref.value.trim() },
+      host: Object.assign({ enabled: hs.on.i.checked, character_lock: hs.lock.value.trim(), seed: hs.seed.value === '' ? -1 : num(hs.seed, -1), appears: hs.appears.value, every_n: num(hs.everyN, 3), animate: hs.animate.i.checked, in_thumbnail: hs.thumb.i.checked },
+        inProfile ? {} : { name: hs.name.value, look: hs.look.value, reference: hs.ref.value.trim() }), // (in the 🪪 Profile once the channel is saved)
       key_cards: { enabled: k.on.i.checked, numbers: k.num.i.checked, quotes: k.quo.i.checked, places: k.pla.i.checked, max_per_scene: num(k.max, 1), seconds: num(k.sec, 2.8) },
     });
     return { el: h('div', { class: 'yt-wide', id: 'yt-media-extras' }, shortsBox, brandBox, hostBox, cardsBox), read };

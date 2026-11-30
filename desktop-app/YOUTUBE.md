@@ -26,6 +26,7 @@ tools), but the scheduler runs inside AutoInjector whether Alfred is open or not
 | `yt-bridge-ui.js` | the tab's 📖 Books & 🌍 Languages view |
 | `yt-engage.js` · `yt-engage-ui.js` | 💬 pinned comment & reply drafts (the tab's "💬 Comments & phone" view) and the per-channel comment / phone settings |
 | `yt-phone.js` · `phone-yt.js` · `phone-push.js` · `phone-sw.js` | 📱 the channel in the phone app: review queue with the video, approve / remake / reschedule / drop, the dashboard, push notifications |
+| `yt-profile.js` · `yt-profile-ui.js` | 🪪 a profile per channel (📡 Channels → a channel → 🪪 Profile): about + age profile, the host and their pictures, key facts (continuity), sister channels, duplicate / export / import |
 
 ## Folders
 
@@ -34,7 +35,9 @@ tools), but the scheduler runs inside AutoInjector whether Alfred is open or not
   settings.json                       scheduler + judge settings
   upload-state.json                   yt-upload.js's own state (sealed secrets only)
   ch-xxxxxxxx/
-    channel.json                      the profile
+    channel.json                      the channel's settings + its 🪪 profile (channel.profile)
+    host/                             the host's pictures: img-xxxxxxxx.png … (🪪), test-1.png / test-2.png (🧪)
+      reference.<png|jpg|webp>        THE main reference picture = channel.host.reference (yt-host.js, ComfyUI workflows)
     episodes/ep-YYYYMMDD-xxxxxx/
       episode.json                    the episode (shape below)
       voice-01.wav, scene-01.png, video.mp4, thumb-1.jpg …
@@ -181,7 +184,7 @@ Alert codes: `FAILED`, `REVIEW`, `EMPTY_SLOTS`, `NEXT_SLOT_EMPTY`, `NOT_CONNECTE
 | ⚖ Debates | `yt-debate.js` | two panes argue (each gets the debate so far — the AI-to-AI relay), a third judges; `scene.speaker` host / a / b / judge → `voice_a` / `voice_b` / `voice_judge`; `ep.debate`. |
 | ♻ Remix | `yt-remix.js` | the channel's videos ranked by views (`videos.list part=statistics`, 1 unit / 50, `yt-upload` `videoStats`) or newest first when not connected; a Part 2 (links Part 1, same playlist) or a Short (a long channel's episode is made 9:16 ≤ 60 s; links the full video). `ep.remix`. |
 
-Pipeline hooks (`deps.extensions`): `idea · scriptPrompt · writeScript · afterScript · voiceScene · metadata · preflight · holdAuto · channelFor`.
+Pipeline hooks (`deps.extensions`): `idea · scriptPrompt · reviewPrompt · writeScript · afterScript · voiceScene · metadata · preflight · holdAuto · channelFor` (🪪 yt-profile.js adds its own: the profile + key facts in the prompts, the continuity check).
 
 | Channel | Changes? | Payload → answer |
 |---|---|---|
@@ -213,6 +216,65 @@ Pipeline hooks (`deps.extensions`): `idea · scriptPrompt · writeScript · afte
 | `yt:book-make` | yes | `{ channel_id, kind: next|trailer|story60|chapter|spotlight|tale, chapter?, part?, character?, project_id?, publish_at?, wait? }` → `{ started, item, episode }` |
 | `yt:lang` | no | `{ id }` → `{ language, uploaded, settings, original, langs: { es: { state, title, description, localized_at, caption_at, sister_id, error } }, limits, captions_permission }`; `{ channel_id? }` → `{ episodes: [{ id, title, state, uploaded, langs }], limits, names }` |
 | `yt:lang-run` | yes | `{ id, action: translate (langs?, wait?) | push (langs?) | sister (lang) }` |
+
+## 🪪 The channel profile (`yt-profile.js`, the page: `yt-profile-ui.js`)
+
+One profile per channel, stored in `channel.json`. **One place to edit**: the profile page edits the channel's own fields
+(`name`, `niche`, `audience`, `tone`, `language`, `voice`, `made_for_kids`, `host.name`, `host.look`); the channel form and
+the 🧑 host box show them read-only with a "🪪 Profile" button (a new channel still types them in the form first). The
+rest lives in `channel.profile`:
+
+```js
+channel.profile = { version: 1,
+  about: { description,            // YouTube's About text (≤ 1000 characters, no < >) — 📋 Copy, pasted in YouTube Studio → Customization → Basic info
+           tagline, age_min, age_max, rating: 'kids'|'teens'|'general'|'adults', avoid: [] },
+  host: { who, personality, speech, catchphrases: [], never_says: [],
+          images: [{ id: 'img-…', file, from: upload|gallery|test|reference|import|sister, note, added_at }], main, ref_sig },
+  facts: [{ id: 'f-…', text, kind: backstory|name|rule|joke|said|other, episode_id, added_at }],   // ≤ 200
+  sisters: [{ channel_id, relation: language|spinoff|other, lang }],
+  share: { host: 'own'|'shared', facts: 'own'|'shared' }, continuity: 'warn'|'block' }
+```
+
+* **The host's reference picture — location and API unchanged** (yt3-comfy reads it): the ⭐ main picture is copied to
+  `<channel>/host/reference.<ext>` and `channel.host.reference` is that absolute path, exactly where 🧑 "Use this face"
+  (`yt:host use_reference`) has always put it; `yt-host.js` (`visualFor`, `thumbFor`, `testHost`) reads `host.reference`
+  as before. A reference set the old way (🧑 Use this face, a typed path, an older channel) is picked up by the profile
+  as its main picture (copied into the channel folder) — one reference, two ways to choose it.
+* **Key facts** go into every script prompt (with the about / age / what to avoid and the host: who, how they talk,
+  catchphrases, never says) — the `scriptPrompt` hook. The second AI's review gets them too (new `reviewPrompt` hook in
+  yt-pipeline.js) and answers `contradictions: [{ fact, says }]` (kept in `script.review.contradictions`). Plain rules
+  add what they can see without an AI: a phrase the host never says, a name from a fact with another number ("Nova is
+  7 years old" vs "Nova, who is 9 years old"). The episode keeps `ep.continuity = { checked_at, script_hash, facts, by,
+  items: [{ fact_id, fact, says, scene, by, code }] }`; ✔ Review shows them (warnings, or problems with continuity
+  `block`), "Publish for me" waits (`holdAuto`), and an AI finding is dropped once the script's words change.
+  🧠 "Remember this" in ✔ Review (or 🎩 `yt.fact_add` with `episode_id`) adds a fact from an episode.
+* **Sister channels**: `link` writes both sides; per field, `shared` copies the host (name, look, lock, seed, who / how
+  they talk / catchphrases / never says, the pictures and the main reference — **not the voice**) or the facts to every
+  linked sister that shares them too; turning `shared` on joins the facts (nothing is lost) / takes the group's host.
+  🌍 `channel.languages.sisters` **follows the profile's language links** (a registered store sync); a save from the
+  🌍 view (or `yt.channel_save` with `languages.sisters`) still works and the profile's links follow it.
+* **Duplicate** → a new, paused channel with the profile and copies of the pictures (`as_sister` links it). **Export** →
+  `<channel>/export/profile-<time>/profile.json` (`kind: 'autoinjector-youtube-profile'`, the pictures inside as base64 and
+  next to it). **Import** → a new paused channel, or `into` a channel (its sisters / sharing / own pictures stay).
+* **Age profile**: plain notes (an audience under 13 without "made for kids", the opposite, adult content) and what
+  "made for kids" turns off on YouTube (personalised ads, comments, the bell, mini-player, end screens …).
+* **Not done on purpose**: the app does not change the channel's description on YouTube. `channels.update`
+  (`brandingSettings.channel.description`, 50 units, scope `youtube` / `youtube.force-ssl`) could — it would replace the
+  whole `brandingSettings` object, so it is left as an optional, ask-first addition; for now: 📋 Copy.
+* Migration: at start every channel gets its profile (defaults), its 🌍 sisters as links and its reference picture as
+  the main host picture; a link to a removed channel is dropped.
+
+| Channel | Changes? | Payload → answer |
+|---|---|---|
+| `yt:profile` | no | `{ channel_id }` → `{ name, niche, audience, tone, language, voice, made_for_kids, about, age: { text, notes, kids_effects, avoid_suggested, avoid_by_rating }, host: { name, look, reference, reference_url, who, personality, speech, catchphrases, never_says, images: [{ id, url, main, from }], problems }, facts, sisters, share, shared_with, continuity, limits, notes }` |
+| `yt:profile-save` | yes | `{ channel_id, name?, niche?, audience?, tone?, language?, voice?, made_for_kids?, about?, host?, share?, continuity? }` (or `{ channel_id, profile: {…} }`) → `{ profile }` |
+| `yt:profile-fact` | yes | `{ channel_id, add: { text, kind?, episode_id? } }` · `{ channel_id, fact_id, text?, kind?, remove? }` |
+| `yt:profile-sister` | yes | `{ channel_id, sister_id, relation?, lang?, share? }` · `{ channel_id, sister_id, unlink: true }` |
+| `yt:profile-image` | yes | `{ channel_id, add: { data (data URL / base64) \| from (a file), kind?, main? } }` · `{ channel_id, main: <id> \| '' }` · `{ channel_id, remove: <id> }` · `{ channel_id, test: true }` (🧪 two test pictures) |
+| `yt:profile-copy` | yes | `{ channel_id, action: 'duplicate', name?, as_sister?, relation?, lang?, language? }` · `{ channel_id, action: 'export' }` · `{ action: 'import', file \| json, into?, name? }` |
+
+🎩 Alfred: `yt.profile` (look-up) · `yt.profile_save`, `yt.fact_add`, `yt.sister_link`, `yt.profile_copy` (ask first).
+`yt:profile-image` is EXCLUDED (the user's own picture files; Alfred makes test pictures with `yt.host_test`).
 
 ## 📖 Book → channel (`yt-book.js`)
 
@@ -300,6 +362,6 @@ ids, steps, codes and numbers only (`yt-*` kinds, tag *media*) — never a scrip
 ## Tests
 
 `test/yt-insight.test.js` (📈 against a fake Google), `test/yt-insight-main.test.js` (📈 through yt-main + the view),
-`test/yt-media-extras.test.js` and `test/yt-media-tab.test.js` (the extras), `test/yt-engage.test.js`, `test/yt-phone.test.js`, `test/yt-store.test.js`, `test/yt-pipeline.test.js`, `test/yt-content.test.js`, `test/yt-content-main.test.js`, `test/yt-scheduler.test.js`, `test/yt-main.test.js` (and
+`test/yt-media-extras.test.js` and `test/yt-media-tab.test.js` (the extras), `test/yt-profile.test.js` and `test/yt-profile-tab.test.js` (🪪), `test/yt-engage.test.js`, `test/yt-phone.test.js`, `test/yt-store.test.js`, `test/yt-pipeline.test.js`, `test/yt-content.test.js`, `test/yt-content-main.test.js`, `test/yt-scheduler.test.js`, `test/yt-main.test.js` (and
 `--upload`), `test/yt-tab.test.js`; `test/e2e/youtube.e2e.js` (`xvfb-run -a`). Until the media and upload branches
 are merged, the tests use the stand-ins in `test/fixtures/yt-fakes.js` (real tiny ffmpeg files when ffmpeg is there).

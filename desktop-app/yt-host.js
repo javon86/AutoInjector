@@ -7,6 +7,9 @@
  *   Scenes the host appears in (intro / outro, every Nth, or all) are made as host pictures; with the 🎬 Video module
  *   set up they are animated (the host talks / gestures), else they stay still pictures that pan and zoom.
  * No face of a real person: the look is a made-up character the user describes. Logs: codes and numbers only.
+ * The reference picture: channel.host.reference = <channel>/host/reference.<ext> (🧑 "Use this face" or the 🪪 profile's ⭐
+ * main picture, yt-profile.js — both write that same file and path; other parts, e.g. ComfyUI workflows, read it there).
+ * The host's name and look are edited in the 🪪 profile page; this file reads them from channel.host as always.
  */
 const fs = require('fs');
 const path = require('path');

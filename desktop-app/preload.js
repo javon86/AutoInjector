@@ -542,6 +542,10 @@ contextBridge.exposeInMainWorld("api", {
     bookMake: (req) => ipcRenderer.invoke("yt:book-make", req || {}),
     lang: (req) => ipcRenderer.invoke("yt:lang", req || {}), // 🌍 languages (yt-lang.js)
     langRun: (req) => ipcRenderer.invoke("yt:lang-run", req || {}),
+    // 🪪 the channel profile (yt-profile.js): about, the host + pictures, key facts, sister channels, duplicate / export / import
+    profile: (req) => ipcRenderer.invoke("yt:profile", req || {}), profileSave: (req) => ipcRenderer.invoke("yt:profile-save", req || {}),
+    profileFact: (req) => ipcRenderer.invoke("yt:profile-fact", req || {}), profileSister: (req) => ipcRenderer.invoke("yt:profile-sister", req || {}),
+    profileImage: (req) => ipcRenderer.invoke("yt:profile-image", req || {}), profileCopy: (req) => ipcRenderer.invoke("yt:profile-copy", req || {}),
     onEvent: (cb) => ipcRenderer.on("yt", (_e, payload) => cb(payload)),
     onEpisode: (cb) => ipcRenderer.on("yt-episode", (_e, payload) => cb(payload)),
     // 💬 pinned comment & reply drafts, and the per-channel comment / phone settings (yt-engage.js, yt-engage-ui.js)

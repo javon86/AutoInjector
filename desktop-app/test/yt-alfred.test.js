@@ -30,6 +30,8 @@ BRIEF.push('yt:shorts', 'yt:brand', 'yt:host', 'yt:cards');
 BRIEF.push('yt:book', 'yt:book-make', 'yt:lang', 'yt:lang-run');
 // + 💬 yt-engage.js (feature 7)
 BRIEF.push('yt:comments', 'yt:comment-draft', 'yt:comment-post', 'yt:comment-update', 'yt:engage-settings'); // 💬 yt-engage.js (feature 7)
+// + 🪪 the channel profile (yt-profile.js; yt:profile-image is EXCLUDED — the user's own picture files)
+BRIEF.push('yt:profile', 'yt:profile-save', 'yt:profile-fact', 'yt:profile-sister', 'yt:profile-copy');
 
 async function main() {
   console.log('\n== the yt.* actions and their channels ==');
@@ -44,9 +46,11 @@ async function main() {
   READS.push('yt.brand', 'yt.cards', 'yt.host', 'yt.shorts_plan'); // ✂ 🎨 🧑 💬 the media extras
   READS.push('yt.books', 'yt.languages'); // 📖 🌍
   READS.push('yt.comments', 'yt.engage_settings'); // 💬
+  READS.push('yt.profile'); // 🪪
   assert(reads === READS.slice().sort().join(','), `read-only: ${reads}`);
   assert(['yt.ab_test', 'yt.research', 'yt.trends_scan', 'yt.trend_use', 'yt.insight_settings'].every((id) => appActions.get(id).changes && !appActions.get(id).allowAlways), '📈 A/B tests (they change a live video), research / trend scans (AI panes, search allowance), making a timely episode and settings ask first');
   assert(['yt.shorts_make', 'yt.brand_save', 'yt.host_save', 'yt.host_test', 'yt.cards_save'].every((id) => appActions.get(id).changes && !appActions.get(id).allowAlways), 'the media extras\' changes ask first (never "always allowed")');
+  assert(['yt.profile_save', 'yt.fact_add', 'yt.sister_link', 'yt.profile_copy'].every((id) => appActions.get(id).changes && !appActions.get(id).allowAlways) && !appActions.get('yt.profile').changes, '🪪 the profile is a look-up; saving it, a new fact, a sister link and duplicate / export / import ask first');
   assert(appActions.get('yt.comment_post').changes && !appActions.get('yt.comment_post').allowAlways && appActions.get('yt.comment_post').call({ episode_id: 'ep-1', kind: 'pinned' })[0].by === 'alfred', 'posting a comment always asks first and says it came from Alfred');
   assert(['yt.approve', 'yt.schedule', 'yt.connect', 'yt.disconnect', 'yt.make', 'yt.channel_save', 'yt.remake', 'yt.step', 'yt.drop', 'yt.book_make', 'yt.translate'].every((id) => appActions.get(id).changes && !appActions.get(id).allowAlways), 'making / publishing / connecting always ask first (never "always allowed")');
   assert(yt.every((a) => !registry.validate({ args: appActions.schemaOf(a) }, a.example).error), 'every example passes its schema');

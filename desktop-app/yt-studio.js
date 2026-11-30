@@ -6,8 +6,8 @@
  *                 description / tags / category / kids / synthetic-content label, the publish time, the script
  *                 with the second AI's notes, the checks — ✔ Approve · 💾 Save · 🔁 Remake a part · ✖ Drop
  *   📅 Calendar   the cadence's slots for the next two weeks and which episode fills each
- *   📡 Channels   each channel's profile (niche, topics, audience, tone, format, voice, look, music, metadata
- *                 style, cadence, approval mode, which AI writes / reviews)
+ *   📡 Channels   each channel's settings (topics, format, look, music, metadata style, cadence, approval mode, which
+ *                 AI writes / reviews) and its 🪪 Profile (yt-profile-ui.js: about, age, the host, key facts, sisters)
  *   ⚙ Settings   the scheduler (make-ahead days, idle only …), connect YouTube (your own OAuth client), help
  * Talks only to window.api.yt. Every text the user or an AI wrote is shown with textContent (never as HTML).
  */
@@ -20,7 +20,8 @@
   const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   const WRITER_LABEL = { auto: 'Automatic (first free)', local: '🎩 Alfred\'s local AI', chatgpt: 'ChatGPT pane', claude: 'Claude pane', gemini: 'Gemini pane' };
   const REMAKE_PARTS = [['script', '📝 Script (and everything after it)'], ['voice', '🎙 Voice'], ['visuals', '🖼 All pictures'], ['video', '🎞 Video (put together again)'], ['thumbnail', '🖼 Thumbnail'], ['metadata', '🏷 Title, description, tags']];
-  const st = { loaded: false, view: 'episodes', channels: [], categories: {}, status: null, reviewId: null, channelId: null, filter: '', progress: {} };
+  const st = { loaded: false, view: 'episodes', channels: [], categories: {}, status: null, reviewId: null, channelId: null, filter: '', progress: {}, profile: false };
+  const pf = () => window.ytProfileUI || null; // 🪪 the channel profile page (yt-profile-ui.js)
 
   async function call(fn, ...args) {
     if (!api || typeof api[fn] !== 'function') return { ok: false, error: 'NO_API', message: 'This part of the app is not available (restart AutoInjector).' };
@@ -97,7 +98,9 @@
     $('yt-review-count').textContent = s.review ? `(${s.review})` : '';
   }
   async function loadChannels() { const r = await call('channels'); if (r.ok) { st.channels = r.channels; st.categories = r.categories || {}; st.writers = r.writers || []; st.folder = r.folder; } return r; }
-  async function refresh() { await Promise.all([refreshStatus(), loadChannels()]); renderView(); }
+  // (an open 🪪 profile page is not drawn again by a live event — that would lose what is being typed; it redraws itself after a save)
+  const profileOpen = () => st.view === 'channels' && st.profile && $('yt-profile-view') && $('yt-profile-view').dataset.channel === st.channelId;
+  async function refresh() { await Promise.all([refreshStatus(), loadChannels()]); if (!profileOpen()) renderView(); }
   function renderView() {
     if (st.view === 'episodes') renderEpisodes(); else if (st.view === 'review') renderReview();
     else if (st.view === 'calendar') renderCalendar(); else if (st.view === 'channels') renderChannels();
@@ -184,6 +187,7 @@
         h('ul', {}, rv.flagged_facts.map((f) => h('li', {}, `❓ ${f}`)), rv.issues.map((f) => h('li', {}, f)), (rv.rules || []).map((f) => h('li', {}, f.message)))) : null,
       h('details', {}, h('summary', {}, `📝 Script — ${ep.script.scenes.length} scenes`), ep.script.scenes.map((s, i) => h('div', { class: 'yt-scene' }, h('div', {}, `${i + 1}. ${s.narration}`), h('div', { class: 'yt-help' }, `🖼 ${s.visual}${s.onscreen ? ` · on screen: “${s.onscreen}”` : ''}`), h('button', { type: 'button', style: 'font-size:11px;', onclick: async () => { say(await call('remake', ep.id, 'visuals', { scene: i }), `Making picture ${i + 1} again…`); renderReview(); } }, '🔁 New picture')))),
       window.ytMediaExtras ? window.ytMediaExtras.reviewSection(ep, { channel: st.channels.find((x) => x.id === ep.channel_id), say, refresh }) : null, // 💬 ✂ (yt-media-studio.js)
+      pf() ? pf().reviewSection(ep, { say }) : null, // 🪪 continuity against the key facts, 🧠 remember this (yt-profile-ui.js)
       h('div', { class: 'sd-row', style: 'margin-top:10px;' },
         btn('✔ Approve', 'btn-yt-approve', async () => { const r = await call('approve', ep.id, edits()); say(r); msg.textContent = r.ok ? r.message || 'Approved.' : r.message || ''; if (r.ok) refresh(); }, true),
         btn('💾 Save changes', 'btn-yt-save', async () => { const r = await call('step', ep.id, 'edit', edits()); say(r, 'Saved.'); if (r.ok) renderReview(); }),
@@ -220,10 +224,19 @@
   function renderChannels() {
     const v = $('yt-view-channels');
     v.textContent = '';
-    const list = h('div', { class: 'yt-list' }, st.channels.map((c) => h('button', { type: 'button', class: 'yt-item', 'aria-current': String(c.id === st.channelId), onclick: () => { st.channelId = c.id; renderChannels(); } }, h('span', { class: 'yt-t' }, h('div', {}, `${c.active ? '' : '⏸ '}${c.name}`), h('div', { class: 'yt-sub' }, `${c.format === 'shorts' ? 'Shorts' : 'Long videos'} · ${c.cadence_text} · ${c.approval === 'auto' ? 'Publish for me' : 'Show me first'}`)))),
-      h('button', { type: 'button', id: 'btn-yt-new-channel', onclick: () => { st.channelId = null; renderChannels(); } }, '＋ New channel'));
-    v.append(h('div', { class: 'yt-grid' }, list, channelForm(st.channels.find((c) => c.id === st.channelId) || null)));
+    const list = h('div', { class: 'yt-list' }, st.channels.map((c) => h('button', { type: 'button', class: 'yt-item', 'aria-current': String(c.id === st.channelId), onclick: () => { st.channelId = c.id; st.profile = false; renderChannels(); } }, h('span', { class: 'yt-t' }, h('div', {}, `${c.active ? '' : '⏸ '}${c.name}`), h('div', { class: 'yt-sub' }, `${c.format === 'shorts' ? 'Shorts' : 'Long videos'} · ${c.cadence_text} · ${c.approval === 'auto' ? 'Publish for me' : 'Show me first'}`)))),
+      h('button', { type: 'button', id: 'btn-yt-new-channel', onclick: () => { st.channelId = null; st.profile = false; renderChannels(); } }, '＋ New channel'));
+    const cur = st.channels.find((c) => c.id === st.channelId) || null;
+    if (cur && st.profile && pf()) { // 🪪 the channel's profile page in place of its settings
+      const page = h('div', { id: 'yt-profile-view', 'data-channel': cur.id });
+      v.append(h('div', { class: 'yt-grid' }, list, page));
+      pf().render(page, { channelId: cur.id, channels: st.channels, say, back: () => { st.profile = false; renderChannels(); }, reload: loadChannels, open: openProfile });
+      return;
+    }
+    v.append(h('div', { class: 'yt-grid' }, list, channelForm(cur)));
   }
+  function openProfile(id) { st.channelId = id; st.profile = true; if (st.view !== 'channels') subTab('channels'); else renderChannels(); }
+  window.ytOpenProfile = openProfile;
   function channelForm(c) {
     const ch = c || { format: 'shorts', target_seconds: 50, language: 'en', approval: 'review', writer: 'auto', reviewer: 'auto', synthetic_media: true, made_for_kids: false, active: true, cadence: { days: [1, 3, 5], time: '17:00' }, visual: {}, music: {}, meta_style: { category: '27' }, topics: [] };
     const I = (id, val, extra) => h('input', Object.assign({ type: 'text', id, value: val == null ? '' : val }, extra || {}));
@@ -250,8 +263,9 @@
       h('label', {}, h('input', { type: 'radio', name: 'yt-approval', value: 'review', id: 'yt-ch-approval-review', checked: ch.approval !== 'auto' }), ' 👀 Show me first (you check every video)'),
       h('label', {}, h('input', { type: 'radio', name: 'yt-approval', value: 'auto', id: 'yt-ch-approval-auto', checked: ch.approval === 'auto' }), ' 🤖 Publish for me (after the same checks)'));
     const cc = cx() ? cx().channelFields(c, kit()) : null; // 🧩 Content: facts, series, pronunciation, story, debate, remix
-    const xs = window.ytMediaExtras ? window.ytMediaExtras.channelSection(c, { channels: st.channels, say }) : null; // ✂ 🎨 🧑 💬 (yt-media-studio.js)
-    const read = () => Object.assign({
+    const xs = window.ytMediaExtras ? window.ytMediaExtras.channelSection(c, { channels: st.channels, say, openProfile: pf() ? openProfile : undefined }) : null; // ✂ 🎨 🧑 💬 (yt-media-studio.js)
+    const prof = c && pf() ? pf().channelSummary(c, { open: openProfile }) : null; // 🪪 name, niche, audience, tone, language, voice, kids: edited in the profile
+    const read = () => { const out = Object.assign({
       content: cc ? cc.read() : undefined,
       id: c ? c.id : undefined, name: f.name.value, niche: f.niche.value, audience: f.audience.value, tone: f.tone.value, topics: f.topics.value.split('\n'),
       format: f.format.value, target_seconds: Number(f.seconds.value), language: f.language.value.trim() || 'en', voice: f.voice.value,
@@ -261,6 +275,8 @@
       cadence: { days: [...days.querySelectorAll('input:checked')].map((x) => Number(x.value)), time: f.time.value || '17:00' },
       approval: (approval.querySelector('input:checked') || {}).value || 'review', writer: f.writer.value, reviewer: f.reviewer.value, active: f.active.checked,
     }, xs ? xs.read() : {});
+      if (prof) for (const k of ['name', 'niche', 'audience', 'tone', 'language', 'voice', 'made_for_kids']) delete out[k];
+      return out; };
     const save = h('button', { type: 'button', class: 'primary', id: 'btn-yt-ch-save', onclick: async () => {
       const r = await call('channelSave', read());
       say(r, r.ok ? (r.created ? `Channel “${r.channel.name}” made. Its next episodes are planned.` : 'Saved.') : null);
@@ -271,13 +287,13 @@
       say(await call('channelRemove', c.id), 'Removed (the folder is kept).'); st.channelId = null; await loadChannels(); renderChannels();
     } }, '🗑 Remove') : null;
     return h('div', { class: 'sd-card', id: 'yt-channel-form' }, h('h3', { style: 'margin:0 0 6px;' }, c ? c.name : 'New channel'),
-      h('div', { class: 'yt-form' }, field('Name', f.name), field('Niche', f.niche), field('Audience', f.audience), field('Tone', f.tone),
+      h('div', { class: 'yt-form' }, prof || [field('Name', f.name), field('Niche', f.niche), field('Audience', f.audience), field('Tone', f.tone)],
         field('Topics (one per line — used first, never repeated)', f.topics, true),
-        field('Format', f.format), field('Target length (seconds)', f.seconds), field('Language (e.g. en, fr, pt-BR)', f.language), field('Narration voice', f.voice),
+        field('Format', f.format), field('Target length (seconds)', f.seconds), prof ? null : [field('Language (e.g. en, fr, pt-BR)', f.language), field('Narration voice', f.voice)],
         field('Picture style', f.style, true), field('Picture recipe', f.recipe), field('Character lock', f.lock), h('label', { title: 'When the 🎬 Video module is set up: short clips instead of moving pictures' }, f.clips, ' Short AI clips (🎬 Video)'),
         field('Music bed', f.music), field('Music volume (0–1)', f.musicVol),
         field('Title style', f.titleStyle), field('Tags (comma between)', f.tags), field('Description style / footer', f.descStyle, true), field('Category', f.category), field('Playlist', f.playlist),
-        h('label', {}, f.kids, ' Made for kids'), h('label', {}, f.synth, ' Label as altered / synthetic content (AI)'),
+        prof ? null : h('label', {}, f.kids, ' Made for kids'), h('label', {}, f.synth, ' Label as altered / synthetic content (AI)'),
         h('div', { class: 'yt-wide' }, h('span', { class: 'sd-l' }, 'Publishing days'), days), field('Time (your time)', f.time),
         field('Script written by', f.writer), field('Reviewed by (a second AI)', f.reviewer),
         h('div', { class: 'yt-wide' }, h('span', { class: 'sd-l' }, 'Approval'), approval), h('label', {}, f.active, ' Active (the scheduler plans episodes)'), cc ? cc.el : null, xs ? xs.el : null),
