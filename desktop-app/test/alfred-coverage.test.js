@@ -130,6 +130,12 @@ const IPC_INVENTORY = [
   'window:toggle-collapse', 'wizard-window:close', 'wizard:catalog', 'wizard:open', 'wizard:open-app-tab',
   'ease:prefs', 'ease:set-prefs', 'ease:checklist', 'ease:problems', 'ease:report', 'ease:report-show', 'ease:fix', 'ease:guide', // ✅ EASE (ease-main.js)
 ];
+// 📺 YouTube (yt-*.js): its tab and the yt:* channels are added to main.js / controls.html / preload.js by the yt-core
+// work (main.js / yt-main.js). Until they are there, they are left out of the inventory here (the yt.* app actions are still driven through
+// Alfred to their channels in 3a); once main.js has them, every one must be listed, mapped and answer for real.
+const YT_CHANNELS = ['yt:channels', 'yt:channel-save', 'yt:episodes', 'yt:episode-make', 'yt:episode-step', 'yt:review', 'yt:approve', 'yt:remake', 'yt:schedule', 'yt:status', 'yt:connect', 'yt:disconnect'];
+const YT_IN_APP = fs.readdirSync(ROOT).filter((x) => x.endsWith('.js')).some((f) => /ipcMain\.handle\(\s*['"]yt:/.test(fs.readFileSync(path.join(ROOT, f), 'utf8'))); // (main.js or yt-main.js)
+if (YT_IN_APP) IPC_INVENTORY.push(...YT_CHANNELS);
 // Live updates the window listens to (not actions). The ones that matter to the user feed Alfred's watcher.
 const EVENTS = {
   'self-repair': 'watcher: "an AI broke / was fixed" notices', 'manager-log': 'watcher: "an image finished" notices',
@@ -239,6 +245,13 @@ const MENU_ITEMS = {
   'About AutoInjector': 'EXCLUDE: about box (window chrome)',
 };
 const TABS = { 'tab-app-main': 'app_info:ui.show_tab', 'tab-app-akowe': 'open_akowe_page / app_info:ui.show_tab', 'tab-app-images': 'app_info:ui.show_tab', 'tab-app-video': 'app_info:ui.show_tab' };
+{ // 📺 the YouTube tab and its live events, once the yt-core work has put them in (see YT_CHANNELS above)
+  const html = fs.readFileSync(path.join(ROOT, 'controls.html'), 'utf8');
+  if (/id="tab-app-youtube"/.test(html)) TABS['tab-app-youtube'] = 'app_info:ui.show_tab (tab "youtube")';
+  const pre = fs.readFileSync(path.join(ROOT, 'preload.js'), 'utf8');
+  const YT_EVENTS = { 'yt-episode': 'watcher: 📺 "ready to review / uploaded / scheduled for … / upload failed — what to do" notices (yt-notices.js)', yt: 'watcher: 📺 the same YouTube episode notices (yt-notices.js)', 'yt-progress': 'UI live update (📺 a step / the upload is working — Alfred reads yt.status)' };
+  for (const [ev, why] of Object.entries(YT_EVENTS)) if (new RegExp(`ipcRenderer\\.on\\(\\s*['"]${ev}['"]`).test(pre)) EVENTS[ev] = why;
+}
 
 // =====================================================================================================
 // scanning the sources
@@ -359,7 +372,7 @@ async function main() {
   const H = mock.__ipcHandlers;
   const call = (ch, payload) => H[ch]({}, payload);
   const captured = alfredMain.ipcHandlers;
-  const missing = [...new Set([...appActions.ACTIONS.map((x) => x.channel).filter(Boolean), ...Object.keys(appActions.TOOL_CHANNELS)])].filter((c) => !captured.has(c));
+  const missing = [...new Set([...appActions.ACTIONS.map((x) => x.channel).filter(Boolean), ...Object.keys(appActions.TOOL_CHANNELS)])].filter((c) => !captured.has(c) && (YT_IN_APP || !YT_CHANNELS.includes(c)));
   assert(!missing.length, `Alfred captured the real handler of every mapped channel in main.js (${captured.size} handlers)${missing.length ? ` — missing: ${missing.join(', ')}` : ''}`);
 
   const forge = await fakeA1111({ flavor: 'forge', loraFile: path.join(MODELS, 'Lora', 'odile_face.safetensors') });
@@ -702,6 +715,7 @@ async function main() {
   let realReads = 0, realReadOk = 0;
   for (const e of appActions.ACTIONS.filter((x) => !x.changes)) {
     if (SLOW_OR_EXTERNAL.has(e.id)) continue;
+    if (!YT_IN_APP && YT_CHANNELS.includes(e.channel)) continue; // 📺 not in main.js yet (driven in 3a)
     realReads++;
     const res = await Promise.race([drive('app_info', { action: e.id, args: e.example }), sleep(30000).then(() => ({ timeout: true }))]);
     const okReal = res && !res.timeout && !res.carded && /RESULT/.test(res.text) && !/NO_SUCH_CONTROL|CONTROL_ERROR/.test(res.text);

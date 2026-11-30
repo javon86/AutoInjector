@@ -13,6 +13,7 @@ const GROUPS = [
   { id: 'characters', icon: '🧑', title: 'Characters & world' },
   { id: 'pictures', icon: '🎨', title: 'Pictures & covers' },
   { id: 'video', icon: '🎬', title: 'Video' },
+  { id: 'youtube', icon: '📺', title: 'YouTube channel' },
   { id: 'ais', icon: '💬', title: 'The three AIs' },
   { id: 'brain', icon: '🧠', title: 'His AI & setup' },
   { id: 'files', icon: '📁', title: 'Files & folders' },
@@ -94,6 +95,24 @@ const TOOL_SAY = {
   make_cover_art: 'Make the cover picture (the designer adds the lettering).',
   app_help: 'Explain what one of the app\'s controls does and what it needs.',
 };
+// App controls whose example reads better as a request (default: the title + the example's words).
+const ACTION_EXAMPLE = {
+  'yt.status': 'Is YouTube connected, and how many uploads are left today?',
+  'yt.week': 'What\'s coming on my YouTube channel this week?',
+  'yt.review': 'Which videos are waiting for me to check?',
+  'yt.episodes': 'Show the episodes of my Ocean Facts channel.',
+  'yt.channels': 'Which YouTube channels have I set up?',
+  'yt.channel_save': 'Make a YouTube channel about ocean animals: Shorts, Mon/Wed/Fri at 17:00, show me first.',
+  'yt.plan': 'Plan the next episodes of my Ocean Facts channel.',
+  'yt.drop': 'Drop the squid episode.',
+  'yt.make': 'Make an episode about why octopuses have three hearts.',
+  'yt.step': 'Make the thumbnail of the next episode again.',
+  'yt.approve': 'Approve Monday\'s video.',
+  'yt.remake': 'Remake the thumbnail of Monday\'s video with bigger text.',
+  'yt.schedule': 'Publish the octopus video on Friday at 17:00 instead.',
+  'yt.connect': 'Connect my YouTube channel.',
+  'yt.disconnect': 'Disconnect YouTube.',
+};
 const SKIP_TOOLS = new Set(['app_info', 'app_control']); // their actions are listed one by one below
 
 function actionGroup(id) {
@@ -105,6 +124,7 @@ function actionGroup(id) {
   if (/^(akowe|akowe_server|akowe_view)$/.test(p)) return 'books';
   if (/^(image|sd|sdlib)$/.test(p)) return 'pictures';
   if (p === 'video') return 'video';
+  if (p === 'yt') return 'youtube';
   return 'app';
 }
 const SITE_WORD = { chatgpt: 'ChatGPT', claude: 'Claude', gemini: 'Gemini' };
@@ -136,7 +156,7 @@ function build(opts = {}) {
   }
   for (const a of appActions.visible()) { // a switched-off feature (the 📁 AI lockers, by default) is not listed
     const words = exampleWords(a.example);
-    by.get(actionGroup(a.id)).push({ id: a.id, kind: 'control', title: a.title, say: `${a.title}${a.changes ? '' : ' (just looks)'}.`, example: `${a.title}${words ? ` — ${words}` : ''}.`, changes: !!a.changes });
+    by.get(actionGroup(a.id)).push({ id: a.id, kind: 'control', title: a.title, say: `${a.title}${a.changes ? '' : ' (just looks)'}.`, example: ACTION_EXAMPLE[a.id] || `${a.title}${words ? ` — ${words}` : ''}.`, changes: !!a.changes });
   }
   const groups = GROUPS.map((g) => Object.assign({}, g, { items: by.get(g.id) })).filter((g) => g.items.length);
   return { ok: true, groups, count: groups.reduce((n, g) => n + g.items.length, 0) };

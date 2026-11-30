@@ -1346,8 +1346,8 @@ function appTool(changes) {
   // Worked out each time the tool list is made (list()), so a switched-off feature's actions (the 📁 AI
   // lockers, hidden by default) are not offered.
   const describeNow = () => (changes
-    ? `Any other control of AutoInjector (changes something). action: ${appActions.catalogText(true)}. args: that action's arguments (app_help shows titles and argument details).`
-    : `Read anything else in AutoInjector (read-only). action: ${appActions.catalogText(false)}. args: that action's arguments (app_help shows titles and argument details).`);
+    ? `Any other control of AutoInjector (changes something). action: ${appActions.catalogText(true)}. args: that action's arguments (app_help shows titles and argument details). 📺 The YouTube channel tab is the yt.* actions (yt.approve / yt.schedule publish on the user's channel: only when the user asked).`
+    : `Read anything else in AutoInjector (read-only). action: ${appActions.catalogText(false)}. args: that action's arguments (app_help shows titles and argument details). 📺 YouTube: yt.status (connected, quota), yt.review (waiting for the user), yt.week (what's coming), yt.episodes, yt.channels.`);
   return {
     name: changes ? 'app_control' : 'app_info',
     title: changes ? 'Use an app control' : 'Look something up in the app',
