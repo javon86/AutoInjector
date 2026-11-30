@@ -2,7 +2,7 @@
  "section": "A",
  "name": "Getting started",
  "slug": "getting-started",
- "generated_at": "2026-11-29T19:39:15Z",
+ "generated_at": "2026-11-30T10:20:58Z",
  "legend": {
   "✅": "HANDLED",
   "🟡": "SAFE STOP",
@@ -43,8 +43,8 @@
     "This part makes no AI call: the fault was armed for the part's step and never fired (the stress shows the part is immune to it)."
    ],
    "faults_fired": 0,
-   "ai_calls": 152,
-   "seconds": 4.72,
+   "ai_calls": 164,
+   "seconds": 3.21,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -66,6 +66,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -78,7 +79,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:39:15Z"
+   "ran_at": "2026-11-30T10:20:58Z"
   },
   {
    "id": "A-1-b",
@@ -99,8 +100,8 @@
     "This part makes no AI call: the fault was armed for the part's step and never fired (the stress shows the part is immune to it)."
    ],
    "faults_fired": 0,
-   "ai_calls": 76,
-   "seconds": 1.98,
+   "ai_calls": 82,
+   "seconds": 1.64,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -122,6 +123,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -134,7 +136,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:39:15Z"
+   "ran_at": "2026-11-30T10:20:58Z"
   },
   {
    "id": "A-1-c",
@@ -155,8 +157,8 @@
     "This part makes no AI call: the fault was armed for the part's step and never fired (the stress shows the part is immune to it)."
    ],
    "faults_fired": 0,
-   "ai_calls": 76,
-   "seconds": 1.97,
+   "ai_calls": 82,
+   "seconds": 1.58,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -178,6 +180,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -190,7 +193,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:39:15Z"
+   "ran_at": "2026-11-30T10:20:58Z"
   },
   {
    "id": "A-1-d",
@@ -212,8 +215,8 @@
     "Sent through an in-process AutoInjector bridge, so the real adapter reads the bad text."
    ],
    "faults_fired": 0,
-   "ai_calls": 264,
-   "seconds": 10.08,
+   "ai_calls": 282,
+   "seconds": 8.41,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -235,6 +238,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -247,7 +251,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:39:15Z"
+   "ran_at": "2026-11-30T10:20:58Z"
   },
   {
    "id": "A-1-e",
@@ -268,8 +272,8 @@
     "This part makes no AI call: the fault was armed for the part's step and never fired (the stress shows the part is immune to it)."
    ],
    "faults_fired": 0,
-   "ai_calls": 176,
-   "seconds": 7.74,
+   "ai_calls": 188,
+   "seconds": 5.25,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -291,6 +295,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -303,7 +308,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:39:15Z"
+   "ran_at": "2026-11-30T10:20:58Z"
   },
   {
    "id": "A-1-f",
@@ -324,8 +329,8 @@
     "This part makes no AI call: the fault was armed for the part's step and never fired (the stress shows the part is immune to it)."
    ],
    "faults_fired": 0,
-   "ai_calls": 76,
-   "seconds": 2.22,
+   "ai_calls": 82,
+   "seconds": 1.59,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -347,6 +352,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -359,7 +365,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:39:15Z"
+   "ran_at": "2026-11-30T10:20:58Z"
   },
   {
    "id": "A-1-g",
@@ -378,8 +384,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 0,
-   "ai_calls": 76,
-   "seconds": 2.06,
+   "ai_calls": 82,
+   "seconds": 1.57,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -402,6 +408,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -422,7 +429,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:39:15Z"
+   "ran_at": "2026-11-30T10:20:58Z"
   },
   {
    "id": "A-1-h",
@@ -441,8 +448,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 0,
-   "ai_calls": 76,
-   "seconds": 1.91,
+   "ai_calls": 82,
+   "seconds": 1.48,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -464,6 +471,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -476,7 +484,7 @@
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:39:15Z"
+   "ran_at": "2026-11-30T10:20:58Z"
   },
   {
    "id": "A-1-i",
@@ -495,8 +503,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 0,
-   "ai_calls": 76,
-   "seconds": 4.1,
+   "ai_calls": 82,
+   "seconds": 3.12,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -518,6 +526,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -530,7 +539,7 @@
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:39:15Z"
+   "ran_at": "2026-11-30T10:20:58Z"
   },
   {
    "id": "A-1-j",
@@ -549,8 +558,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 0,
-   "ai_calls": 76,
-   "seconds": 2.09,
+   "ai_calls": 82,
+   "seconds": 1.54,
    "likely": "",
    "log_errors": 3,
    "log_tracebacks": 0,
@@ -573,6 +582,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -593,7 +603,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:39:15Z"
+   "ran_at": "2026-11-30T10:20:58Z"
   },
   {
    "id": "A-1-k",
@@ -612,8 +622,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 0,
-   "ai_calls": 76,
-   "seconds": 1.73,
+   "ai_calls": 82,
+   "seconds": 1.36,
    "likely": "unlikely but dangerous",
    "log_errors": 3,
    "log_tracebacks": 0,
@@ -636,6 +646,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -656,7 +667,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:39:15Z"
+   "ran_at": "2026-11-30T10:20:58Z"
   },
   {
    "id": "A-1-l",
@@ -675,8 +686,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 0,
-   "ai_calls": 76,
-   "seconds": 1.85,
+   "ai_calls": 82,
+   "seconds": 1.45,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -699,6 +710,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -711,7 +723,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:39:15Z"
+   "ran_at": "2026-11-30T10:20:58Z"
   },
   {
    "id": "A-1-m",
@@ -730,8 +742,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 0,
-   "ai_calls": 76,
-   "seconds": 2.24,
+   "ai_calls": 82,
+   "seconds": 1.68,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -754,6 +766,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -766,7 +779,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:39:15Z"
+   "ran_at": "2026-11-30T10:20:58Z"
   },
   {
    "id": "A-1-n",
@@ -785,8 +798,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 0,
-   "ai_calls": 76,
-   "seconds": 2.08,
+   "ai_calls": 82,
+   "seconds": 1.56,
    "likely": "unlikely but dangerous",
    "log_errors": 3,
    "log_tracebacks": 0,
@@ -809,6 +822,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -829,7 +843,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:39:15Z"
+   "ran_at": "2026-11-30T10:20:58Z"
   },
   {
    "id": "A-1-o",
@@ -848,8 +862,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 0,
-   "ai_calls": 76,
-   "seconds": 2.15,
+   "ai_calls": 82,
+   "seconds": 1.8,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -871,6 +885,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -883,7 +898,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:39:15Z"
+   "ran_at": "2026-11-30T10:20:58Z"
   },
   {
    "id": "A-1-p",
@@ -902,8 +917,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 0,
-   "ai_calls": 76,
-   "seconds": 2.09,
+   "ai_calls": 82,
+   "seconds": 1.6,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -925,6 +940,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -937,7 +953,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:39:15Z"
+   "ran_at": "2026-11-30T10:20:58Z"
   },
   {
    "id": "A-2-a",
@@ -956,8 +972,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 2,
-   "ai_calls": 154,
-   "seconds": 3.51,
+   "ai_calls": 166,
+   "seconds": 2.81,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -980,6 +996,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -998,7 +1015,7 @@
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:39:15Z"
+   "ran_at": "2026-11-30T10:20:58Z"
   },
   {
    "id": "A-2-b",
@@ -1017,8 +1034,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 3,
-   "ai_calls": 79,
-   "seconds": 1.75,
+   "ai_calls": 85,
+   "seconds": 1.47,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1041,6 +1058,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -1053,7 +1071,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:39:15Z"
+   "ran_at": "2026-11-30T10:20:58Z"
   },
   {
    "id": "A-2-c",
@@ -1072,8 +1090,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 6,
-   "ai_calls": 82,
-   "seconds": 2.21,
+   "ai_calls": 88,
+   "seconds": 1.53,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1096,6 +1114,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -1108,7 +1127,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:39:15Z"
+   "ran_at": "2026-11-30T10:20:58Z"
   },
   {
    "id": "A-2-d",
@@ -1129,8 +1148,8 @@
     "Sent through an in-process AutoInjector bridge, so the real adapter reads the bad text."
    ],
    "faults_fired": 27,
-   "ai_calls": 291,
-   "seconds": 12.0,
+   "ai_calls": 309,
+   "seconds": 8.44,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1153,6 +1172,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -1179,7 +1199,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:39:15Z"
+   "ran_at": "2026-11-30T10:20:58Z"
   },
   {
    "id": "A-2-e",
@@ -1198,8 +1218,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 18,
-   "ai_calls": 194,
-   "seconds": 7.31,
+   "ai_calls": 206,
+   "seconds": 5.97,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1222,6 +1242,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -1248,7 +1269,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:39:15Z"
+   "ran_at": "2026-11-30T10:20:58Z"
   },
   {
    "id": "A-2-f",
@@ -1267,8 +1288,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 302,
-   "ai_calls": 378,
-   "seconds": 5.56,
+   "ai_calls": 384,
+   "seconds": 5.23,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1291,6 +1312,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -1317,7 +1339,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:39:15Z"
+   "ran_at": "2026-11-30T10:20:58Z"
   },
   {
    "id": "A-2-g",
@@ -1336,8 +1358,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 0,
-   "ai_calls": 77,
-   "seconds": 2.3,
+   "ai_calls": 83,
+   "seconds": 1.38,
    "likely": "",
    "log_errors": 1,
    "log_tracebacks": 1,
@@ -1360,6 +1382,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -1386,7 +1409,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:39:15Z"
+   "ran_at": "2026-11-30T10:20:58Z"
   },
   {
    "id": "A-2-h",
@@ -1405,8 +1428,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 153,
-   "seconds": 3.82,
+   "ai_calls": 165,
+   "seconds": 3.11,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1428,6 +1451,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -1440,7 +1464,7 @@
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:39:15Z"
+   "ran_at": "2026-11-30T10:20:58Z"
   },
   {
    "id": "A-2-i",
@@ -1459,8 +1483,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 76,
-   "seconds": 3.94,
+   "ai_calls": 82,
+   "seconds": 3.3,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1482,6 +1506,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -1494,7 +1519,7 @@
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:39:15Z"
+   "ran_at": "2026-11-30T10:20:58Z"
   },
   {
    "id": "A-2-j",
@@ -1513,8 +1538,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 88,
-   "seconds": 3.98,
+   "ai_calls": 94,
+   "seconds": 2.85,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1536,6 +1561,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -1548,7 +1574,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:39:15Z"
+   "ran_at": "2026-11-30T10:20:58Z"
   },
   {
    "id": "A-2-k",
@@ -1567,8 +1593,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 76,
-   "seconds": 2.15,
+   "ai_calls": 82,
+   "seconds": 1.71,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1591,6 +1617,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -1603,7 +1630,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:39:15Z"
+   "ran_at": "2026-11-30T10:20:58Z"
   },
   {
    "id": "A-2-l",
@@ -1622,8 +1649,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 80,
-   "seconds": 2.48,
+   "ai_calls": 86,
+   "seconds": 1.77,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1646,6 +1673,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -1666,7 +1694,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:39:15Z"
+   "ran_at": "2026-11-30T10:20:58Z"
   },
   {
    "id": "A-2-m",
@@ -1685,8 +1713,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 76,
-   "seconds": 2.94,
+   "ai_calls": 82,
+   "seconds": 1.77,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1708,6 +1736,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -1720,7 +1749,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:39:15Z"
+   "ran_at": "2026-11-30T10:20:58Z"
   },
   {
    "id": "A-2-n",
@@ -1739,8 +1768,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 4,
-   "ai_calls": 155,
-   "seconds": 4.73,
+   "ai_calls": 167,
+   "seconds": 3.15,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1762,6 +1791,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -1790,7 +1820,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:39:15Z"
+   "ran_at": "2026-11-30T10:20:58Z"
   },
   {
    "id": "A-2-o",
@@ -1809,8 +1839,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 11,
-   "ai_calls": 186,
-   "seconds": 7.1,
+   "ai_calls": 198,
+   "seconds": 5.73,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1833,6 +1863,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -1859,7 +1890,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:39:15Z"
+   "ran_at": "2026-11-30T10:20:58Z"
   },
   {
    "id": "A-2-p",
@@ -1878,8 +1909,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 3,
-   "ai_calls": 90,
-   "seconds": 3.54,
+   "ai_calls": 96,
+   "seconds": 3.39,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1901,6 +1932,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -1913,7 +1945,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:39:15Z"
+   "ran_at": "2026-11-30T10:20:58Z"
   },
   {
    "id": "A-2-q",
@@ -1932,8 +1964,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 76,
-   "seconds": 2.49,
+   "ai_calls": 82,
+   "seconds": 1.51,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1956,6 +1988,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -1976,7 +2009,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:39:15Z"
+   "ran_at": "2026-11-30T10:20:58Z"
   },
   {
    "id": "A-2-r",
@@ -1995,8 +2028,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 76,
-   "seconds": 2.36,
+   "ai_calls": 82,
+   "seconds": 1.59,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2018,6 +2051,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -2030,7 +2064,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:39:15Z"
+   "ran_at": "2026-11-30T10:20:58Z"
   },
   {
    "id": "A-2-s",
@@ -2049,8 +2083,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 63,
-   "seconds": 1.76,
+   "ai_calls": 69,
+   "seconds": 1.44,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2073,6 +2107,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "REPORT_NOT_INDEPENDENT",
     "HUMAN_PASS",
     "OPENING_SKIPPED",
@@ -2085,7 +2120,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:39:15Z"
+   "ran_at": "2026-11-30T10:20:58Z"
   },
   {
    "id": "A-2-t",
@@ -2103,11 +2138,11 @@
    "issues": [],
    "risks": [],
    "notes": [
-    "Working time shown after the finish: 4 s (the stored timestamps were moved 5 days back)."
+    "Working time shown after the finish: 2 s (the stored timestamps were moved 5 days back)."
    ],
    "faults_fired": 1,
-   "ai_calls": 76,
-   "seconds": 1.99,
+   "ai_calls": 82,
+   "seconds": 1.49,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2129,6 +2164,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -2141,7 +2177,7 @@
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:39:15Z"
+   "ran_at": "2026-11-30T10:20:58Z"
   },
   {
    "id": "A-2-u",
@@ -2160,8 +2196,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 2,
-   "ai_calls": 152,
-   "seconds": 3.85,
+   "ai_calls": 164,
+   "seconds": 3.23,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2183,6 +2219,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "PDF_LETTERS_REPLACED",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
@@ -2204,7 +2241,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:39:15Z"
+   "ran_at": "2026-11-30T10:20:58Z"
   },
   {
    "id": "A-2-v",
@@ -2223,8 +2260,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 153,
-   "seconds": 3.77,
+   "ai_calls": 165,
+   "seconds": 2.98,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2247,6 +2284,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -2259,7 +2297,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:39:15Z"
+   "ran_at": "2026-11-30T10:20:58Z"
   }
  ]
 }

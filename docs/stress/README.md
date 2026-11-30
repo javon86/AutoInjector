@@ -24,7 +24,7 @@ h program restart · i pause / cancel · j the most likely real-life problem); k
 | E. Writing (part 2) | E-12.7 scope guard & knowledge check · E-12.8 voice test · E-12.9 key scenes twice · E-12.10 ending writer · E-12.11 keep briefs · E-12.12 continuity checkpoints · E-13 planned details on the page | 97 | 67 | 30 | 0 | 0 | 59 / 22 / 2 / 14 | [E2-writing-part-2.md](E2-writing-part-2.md) |
 | F. Putting the book together | F-14 format · F-15 assemble · F-16 export · F-17 content check | 58 | 29 | 28 | 0 | 1 | 16 / 9 / 12 / 21 | [F-putting-the-book-together.md](F-putting-the-book-together.md) |
 | G. Quality at the end | G-18 report · G-19 beta reader · G-20 rewrite chapter 1 last · G-21 improve · G-22 read again | 75 | 63 | 11 | 0 | 1 | 44 / 10 / 2 / 19 | [G-quality-at-the-end.md](G-quality-at-the-end.md) |
-| R. The real-world run (round 2) | from the 2026-11-27 log, Akọwe's side | 31 | 26 | 5 | 0 | 0 | 8 / 2 / 0 / 21 | [R-real-world-run.md](R-real-world-run.md) |
+| R. The real-world run (round 2) | from the 2026-11-27 log, Akọwe's side | 48 | 41 | 7 | 0 | 0 | 8 / 2 / 0 / 21 (31 results then) | [R-real-world-run.md](R-real-world-run.md) |
 | RD. The real-world run (round 2) | from the 2026-11-27 log, AutoInjector's side | 18 | 16 | 1 | 0 | 1 | 3 / 1 / 1 / 13 | [RD-desktop-real-run.md](RD-desktop-real-run.md) |
 | **All A–G** | **22 parts, 18 subsections** | **588** | **398** | **188** | **0** | **2** | **310 / 109 / 33 / 136** | |
 

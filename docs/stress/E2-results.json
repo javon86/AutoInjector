@@ -2,7 +2,7 @@
  "section": "E",
  "name": "Writing (part 2: 12.7–12.12 and 13)",
  "slug": "writing-part-2",
- "generated_at": "2026-11-29T19:35:41Z",
+ "generated_at": "2026-11-30T10:18:06Z",
  "legend": {
   "✅": "HANDLED",
   "🟡": "SAFE STOP",
@@ -73,8 +73,8 @@
     "Exercised: GRID_BUILT, GUARD_CHECK_FAILED, GUARD_LISTED, GUARD_FIX; AI calls guard_check ×2, guard_rewrite ×1."
    ],
    "faults_fired": 3,
-   "ai_calls": 184,
-   "seconds": 7.41,
+   "ai_calls": 196,
+   "seconds": 6.27,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -106,16 +106,16 @@
     "ENDING_KEPT",
     "VOICE_BLIND_UNUSABLE",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
-    "HUMAN_PASS",
-    "OPENING_UNRESOLVED"
+    "HUMAN_PASS"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.7-b",
@@ -136,8 +136,8 @@
     "Exercised: GRID_BUILT, GUARD_FIX; AI calls guard_check ×5, guard_rewrite ×2."
    ],
    "faults_fired": 3,
-   "ai_calls": 106,
-   "seconds": 4.53,
+   "ai_calls": 112,
+   "seconds": 4.33,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -169,15 +169,15 @@
     "ENDING_KEPT",
     "VOICE_BLIND_UNUSABLE",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
-    "REPEATS_TO_TRIM",
-    "HUMAN_PASS"
+    "REPEATS_TO_TRIM"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.7-c",
@@ -198,8 +198,8 @@
     "Exercised: GRID_BUILT, GUARD_FIX; AI calls guard_check ×8, guard_rewrite ×2."
    ],
    "faults_fired": 6,
-   "ai_calls": 109,
-   "seconds": 4.67,
+   "ai_calls": 115,
+   "seconds": 4.4,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -231,15 +231,15 @@
     "ENDING_KEPT",
     "VOICE_BLIND_UNUSABLE",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
-    "REPEATS_TO_TRIM",
-    "HUMAN_PASS"
+    "REPEATS_TO_TRIM"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.7-d",
@@ -261,8 +261,8 @@
     "Exercised: GRID_BUILT, GUARD_CHECK_FAILED, GUARD_LISTED; AI calls guard_check ×18, guard_rewrite ×0."
    ],
    "faults_fired": 54,
-   "ai_calls": 351,
-   "seconds": 15.87,
+   "ai_calls": 369,
+   "seconds": 14.37,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -293,16 +293,16 @@
     "ENDING_KEPT",
     "VOICE_BLIND_UNUSABLE",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
-    "HUMAN_PASS",
-    "OPENING_UNRESOLVED"
+    "HUMAN_PASS"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.7-e",
@@ -323,8 +323,8 @@
     "Exercised: GRID_BUILT, GUARD_CHECK_FAILED, GUARD_LISTED; AI calls guard_check ×18, guard_rewrite ×0."
    ],
    "faults_fired": 36,
-   "ai_calls": 234,
-   "seconds": 10.39,
+   "ai_calls": 246,
+   "seconds": 10.81,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -355,16 +355,16 @@
     "ENDING_KEPT",
     "VOICE_BLIND_UNUSABLE",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
-    "HUMAN_PASS",
-    "OPENING_UNRESOLVED"
+    "HUMAN_PASS"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.7-f",
@@ -385,8 +385,8 @@
     "Exercised: GUARD_CHECK_FAILED, GUARD_LISTED; AI calls guard_check ×604, guard_rewrite ×0."
    ],
    "faults_fired": 604,
-   "ai_calls": 691,
-   "seconds": 10.79,
+   "ai_calls": 697,
+   "seconds": 10.48,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -407,6 +407,7 @@
     "ENDING_KEPT",
     "VOICE_BLIND_UNUSABLE",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
     "HUMAN_PASS",
@@ -421,7 +422,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.7-g",
@@ -442,8 +443,8 @@
     "Exercised: GRID_BUILT, GUARD_CHECK_FAILED; AI calls guard_check ×2, guard_rewrite ×0."
    ],
    "faults_fired": 0,
-   "ai_calls": 89,
-   "seconds": 3.45,
+   "ai_calls": 95,
+   "seconds": 3.2,
    "likely": "",
    "log_errors": 2,
    "log_tracebacks": 2,
@@ -473,17 +474,17 @@
     "ENDING_KEPT",
     "VOICE_BLIND_UNUSABLE",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
     "HUMAN_PASS",
-    "OPENING_UNRESOLVED",
-    "IMPROVE_UNRESOLVED"
+    "OPENING_UNRESOLVED"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.7-h",
@@ -504,8 +505,8 @@
     "Exercised: GRID_BUILT, GUARD_FIX; AI calls guard_check ×2, guard_rewrite ×1."
    ],
    "faults_fired": 1,
-   "ai_calls": 93,
-   "seconds": 4.09,
+   "ai_calls": 98,
+   "seconds": 4.16,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -535,17 +536,17 @@
     "ENDING_KEPT",
     "VOICE_BLIND_UNUSABLE",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
     "HUMAN_PASS",
-    "OPENING_UNRESOLVED",
-    "IMPROVE_UNRESOLVED"
+    "OPENING_UNRESOLVED"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.7-i",
@@ -566,8 +567,8 @@
     "Exercised: GRID_BUILT, GUARD_FIX; AI calls guard_check ×2, guard_rewrite ×1."
    ],
    "faults_fired": 1,
-   "ai_calls": 93,
-   "seconds": 9.55,
+   "ai_calls": 98,
+   "seconds": 8.84,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -597,17 +598,17 @@
     "ENDING_KEPT",
     "VOICE_BLIND_UNUSABLE",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
     "HUMAN_PASS",
-    "OPENING_UNRESOLVED",
-    "IMPROVE_UNRESOLVED"
+    "OPENING_UNRESOLVED"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.7-j",
@@ -629,8 +630,8 @@
     "guard results per chapter: {'ch1': 'clean', 'ch2': 'listed', 'ch3': 'listed'}; the new late name still on the page in ['ch3']; the early fact still on the page in ['ch2']."
    ],
    "faults_fired": 0,
-   "ai_calls": 91,
-   "seconds": 3.6,
+   "ai_calls": 97,
+   "seconds": 3.48,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -661,16 +662,16 @@
     "ENDING_KEPT",
     "VOICE_BLIND_UNUSABLE",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
-    "HUMAN_PASS",
-    "OPENING_UNRESOLVED"
+    "HUMAN_PASS"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.7-k",
@@ -693,8 +694,8 @@
     "guard results per chapter: {'ch1': 'clean', 'ch2': 'fixed', 'ch3': 'fixed'}; the new late name still on the page in ['ch3']; the early fact still on the page in ['ch2']."
    ],
    "faults_fired": 0,
-   "ai_calls": 103,
-   "seconds": 4.52,
+   "ai_calls": 109,
+   "seconds": 4.14,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -726,15 +727,15 @@
     "ENDING_KEPT",
     "VOICE_BLIND_UNUSABLE",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
-    "REPEATS_TO_TRIM",
-    "HUMAN_PASS"
+    "REPEATS_TO_TRIM"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.7-l",
@@ -757,8 +758,8 @@
     "guard results per chapter: {'ch1': 'clean', 'ch2': 'listed', 'ch3': 'fixed'}; the new late name still on the page in no chapter; the early fact still on the page in ['ch2']."
    ],
    "faults_fired": 1,
-   "ai_calls": 102,
-   "seconds": 3.97,
+   "ai_calls": 106,
+   "seconds": 3.83,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -791,8 +792,8 @@
     "ENDING_KEPT",
     "VOICE_BLIND_UNUSABLE",
     "VOICES_DISTINCT_ON_PAGE",
-    "CHAPTER_POLISH",
-    "REPEATS_TO_TRIM"
+    "PAYOFF_STILL_OPEN",
+    "CHAPTER_POLISH"
    ],
    "alert": {},
    "finding": {
@@ -806,7 +807,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.7-m",
@@ -828,8 +829,8 @@
     "guard results per chapter: {'ch1': 'clean', 'ch3': 'fixed'}; the new late name still on the page in no chapter; the early fact still on the page in no chapter."
    ],
    "faults_fired": 1,
-   "ai_calls": 102,
-   "seconds": 4.54,
+   "ai_calls": 107,
+   "seconds": 4.36,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -860,16 +861,16 @@
     "ENDING_KEPT",
     "VOICE_BLIND_UNUSABLE",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
-    "HUMAN_PASS",
-    "OPENING_UNRESOLVED"
+    "HUMAN_PASS"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.7-n",
@@ -891,8 +892,8 @@
     "guard results per chapter: {'ch1': 'clean', 'ch2': 'fixed', 'ch3': 'fixed'}; the new late name still on the page in ['ch2', 'ch3']; the early fact still on the page in no chapter."
    ],
    "faults_fired": 2,
-   "ai_calls": 101,
-   "seconds": 4.44,
+   "ai_calls": 107,
+   "seconds": 3.34,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -923,16 +924,16 @@
     "ENDING_KEPT",
     "VOICE_BLIND_UNUSABLE",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
-    "HUMAN_PASS",
-    "OPENING_UNRESOLVED"
+    "HUMAN_PASS"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.8-a",
@@ -953,8 +954,8 @@
     "Exercised: VOICE_BLIND_FAILED, VOICES_DISTINCT_ON_PAGE; AI calls voice_blind ×1."
    ],
    "faults_fired": 2,
-   "ai_calls": 176,
-   "seconds": 7.19,
+   "ai_calls": 188,
+   "seconds": 6.57,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -983,18 +984,18 @@
     "ENDING_KEPT",
     "VOICE_BLIND_FAILED",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
-    "IMPROVE_UNRESOLVED",
-    "CLEAN_RUN_SCORE"
+    "IMPROVE_UNRESOLVED"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.8-b",
@@ -1015,8 +1016,8 @@
     "Exercised: VOICES_ALIKE_ON_PAGE; AI calls voice_blind ×4."
    ],
    "faults_fired": 3,
-   "ai_calls": 91,
-   "seconds": 3.28,
+   "ai_calls": 97,
+   "seconds": 3.09,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1045,18 +1046,18 @@
     "ENDING_KEPT",
     "RATE_LIMITED",
     "VOICES_ALIKE_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
-    "IMPROVE_UNRESOLVED",
-    "CLEAN_RUN_SCORE"
+    "IMPROVE_UNRESOLVED"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.8-c",
@@ -1077,8 +1078,8 @@
     "Exercised: VOICE_BLIND_UNUSABLE, VOICES_DISTINCT_ON_PAGE; AI calls voice_blind ×7."
    ],
    "faults_fired": 6,
-   "ai_calls": 94,
-   "seconds": 3.6,
+   "ai_calls": 100,
+   "seconds": 2.98,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1108,17 +1109,17 @@
     "USAGE_LIMIT_WAIT",
     "VOICE_BLIND_UNUSABLE",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
     "HUMAN_PASS",
-    "OPENING_UNRESOLVED",
-    "IMPROVE_UNRESOLVED"
+    "OPENING_UNRESOLVED"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.8-d",
@@ -1140,8 +1141,8 @@
     "Exercised: VOICE_BLIND_FAILED, VOICES_DISTINCT_ON_PAGE; AI calls voice_blind ×9."
    ],
    "faults_fired": 27,
-   "ai_calls": 324,
-   "seconds": 14.73,
+   "ai_calls": 342,
+   "seconds": 14.31,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1170,18 +1171,18 @@
     "ENDING_KEPT",
     "VOICE_BLIND_FAILED",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
-    "IMPROVE_UNRESOLVED",
-    "CLEAN_RUN_SCORE"
+    "IMPROVE_UNRESOLVED"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.8-e",
@@ -1202,8 +1203,8 @@
     "Exercised: VOICE_BLIND_FAILED, VOICES_DISTINCT_ON_PAGE; AI calls voice_blind ×9."
    ],
    "faults_fired": 18,
-   "ai_calls": 216,
-   "seconds": 10.14,
+   "ai_calls": 228,
+   "seconds": 9.53,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1232,18 +1233,18 @@
     "ENDING_KEPT",
     "VOICE_BLIND_FAILED",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
-    "IMPROVE_UNRESOLVED",
-    "CLEAN_RUN_SCORE"
+    "IMPROVE_UNRESOLVED"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.8-f",
@@ -1264,8 +1265,8 @@
     "Exercised: VOICE_BLIND_FAILED, VOICES_DISTINCT_ON_PAGE; AI calls voice_blind ×302."
    ],
    "faults_fired": 302,
-   "ai_calls": 389,
-   "seconds": 7.02,
+   "ai_calls": 395,
+   "seconds": 6.61,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1295,17 +1296,17 @@
     "AI_DECLINED",
     "VOICE_BLIND_FAILED",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
     "HUMAN_PASS",
-    "OPENING_UNRESOLVED",
-    "IMPROVE_UNRESOLVED"
+    "OPENING_UNRESOLVED"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.8-g",
@@ -1326,8 +1327,8 @@
     "Exercised: VOICE_TEST_FAILED; AI calls voice_blind ×0."
    ],
    "faults_fired": 0,
-   "ai_calls": 87,
-   "seconds": 3.45,
+   "ai_calls": 93,
+   "seconds": 2.78,
    "likely": "",
    "log_errors": 1,
    "log_tracebacks": 1,
@@ -1355,19 +1356,19 @@
     "KEY_SCENE_NOT_USED",
     "ENDING_KEPT",
     "VOICE_TEST_FAILED",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
-    "CLEAN_RUN_SCORE",
-    "PEN_NAME_MISSING"
+    "CLEAN_RUN_SCORE"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.8-h",
@@ -1388,8 +1389,8 @@
     "Exercised: VOICES_ALIKE_ON_PAGE; AI calls voice_blind ×2."
    ],
    "faults_fired": 1,
-   "ai_calls": 89,
-   "seconds": 3.36,
+   "ai_calls": 95,
+   "seconds": 3.33,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1417,19 +1418,19 @@
     "KEY_SCENE_NOT_USED",
     "ENDING_KEPT",
     "VOICES_ALIKE_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
-    "CLEAN_RUN_SCORE",
-    "PEN_NAME_MISSING"
+    "CLEAN_RUN_SCORE"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.8-i",
@@ -1450,8 +1451,8 @@
     "Exercised: VOICES_ALIKE_ON_PAGE; AI calls voice_blind ×1."
    ],
    "faults_fired": 1,
-   "ai_calls": 88,
-   "seconds": 8.41,
+   "ai_calls": 94,
+   "seconds": 7.57,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1479,19 +1480,19 @@
     "KEY_SCENE_NOT_USED",
     "ENDING_KEPT",
     "VOICES_ALIKE_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
-    "CLEAN_RUN_SCORE",
-    "PEN_NAME_MISSING"
+    "CLEAN_RUN_SCORE"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.8-j",
@@ -1513,8 +1514,8 @@
     "voice test stored: speakers 2, pairs alike 1, blind tests 1; run line: “🗣 Voices on the page: ⚠️ ‹book text› and Tom Reed (an AI mixed up 2 of their lines in a blind test); blind speaker test: 4 of 8 lines told right (50%)”."
    ],
    "faults_fired": 0,
-   "ai_calls": 88,
-   "seconds": 3.36,
+   "ai_calls": 94,
+   "seconds": 3.03,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1542,19 +1543,19 @@
     "KEY_SCENE_NOT_USED",
     "ENDING_KEPT",
     "VOICES_ALIKE_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
-    "CLEAN_RUN_SCORE",
-    "PEN_NAME_MISSING"
+    "CLEAN_RUN_SCORE"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.8-k",
@@ -1576,8 +1577,8 @@
     "voice test stored: speakers 2, pairs alike 0, blind tests 1; run line: “🗣 Voices on the page: the 2 speaking characters sound different; blind speaker test: 1 of 8 lines told right (12%)”."
    ],
    "faults_fired": 0,
-   "ai_calls": 88,
-   "seconds": 3.52,
+   "ai_calls": 94,
+   "seconds": 3.22,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1605,19 +1606,19 @@
     "KEY_SCENE_NOT_USED",
     "ENDING_KEPT",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
-    "CLEAN_RUN_SCORE",
-    "PEN_NAME_MISSING"
+    "CLEAN_RUN_SCORE"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.8-l",
@@ -1640,8 +1641,8 @@
     "voice test stored: speakers 2, pairs alike 1, blind tests 2; run line: “🗣 Voices on the page: ⚠️ ‹book text› and Tom Reed (an AI mixed up 4 of their lines in a blind test); blind speaker test: 4 of 8 lines told right (50%)”."
    ],
    "faults_fired": 0,
-   "ai_calls": 143,
-   "seconds": 8.92,
+   "ai_calls": 152,
+   "seconds": 7.3,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1672,16 +1673,16 @@
     "STRETCH_REVIEW",
     "KEY_SCENE_NOT_USED",
     "ENDING_KEPT",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
-    "HUMAN_PASS",
-    "OPENING_UNRESOLVED"
+    "HUMAN_PASS"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.8-m",
@@ -1703,8 +1704,8 @@
     "voice test stored: speakers 2, pairs alike 1, blind tests 1; run line: “🗣 Voices on the page: ⚠️ ‹book text› and Tom Reed (an AI mixed up 4 of their lines in a blind test); blind speaker test: 4 of 8 lines told right (50%)”."
    ],
    "faults_fired": 0,
-   "ai_calls": 83,
-   "seconds": 7.99,
+   "ai_calls": 92,
+   "seconds": 6.38,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1730,20 +1731,21 @@
     "KEY_SCENE_NOT_USED",
     "ENDING_KEPT",
     "VOICES_ALIKE_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
+    "CUT_SWEEP",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
-    "PEN_NAME_MISSING",
-    "QUALITY_TREND"
+    "PEN_NAME_MISSING"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.9-a",
@@ -1764,8 +1766,8 @@
     "Exercised: KEY_SCENE_NOT_USED; AI calls key_scene_version ×1, pairwise ×0."
    ],
    "faults_fired": 2,
-   "ai_calls": 176,
-   "seconds": 6.72,
+   "ai_calls": 188,
+   "seconds": 6.06,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1794,18 +1796,18 @@
     "ENDING_KEPT",
     "VOICE_BLIND_UNUSABLE",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
-    "IMPROVE_UNRESOLVED",
-    "CLEAN_RUN_SCORE"
+    "IMPROVE_UNRESOLVED"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.9-b",
@@ -1826,8 +1828,8 @@
     "Exercised: KEY_SCENE_SECOND; AI calls key_scene_version ×4, pairwise ×2."
    ],
    "faults_fired": 3,
-   "ai_calls": 97,
-   "seconds": 3.61,
+   "ai_calls": 103,
+   "seconds": 3.09,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1859,15 +1861,15 @@
     "ENDING_KEPT",
     "VOICE_BLIND_UNUSABLE",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
-    "REPEATS_TO_TRIM",
-    "HUMAN_PASS"
+    "REPEATS_TO_TRIM"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.9-c",
@@ -1888,8 +1890,8 @@
     "Exercised: KEY_SCENE_NOT_USED; AI calls key_scene_version ×7, pairwise ×0."
    ],
    "faults_fired": 6,
-   "ai_calls": 94,
-   "seconds": 3.46,
+   "ai_calls": 100,
+   "seconds": 2.8,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1919,17 +1921,17 @@
     "ENDING_KEPT",
     "VOICE_BLIND_UNUSABLE",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
     "HUMAN_PASS",
-    "OPENING_UNRESOLVED",
-    "IMPROVE_UNRESOLVED"
+    "OPENING_UNRESOLVED"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.9-d",
@@ -1951,8 +1953,8 @@
     "Exercised: KEY_SCENE_NOT_USED; AI calls key_scene_version ×3, pairwise ×0."
    ],
    "faults_fired": 9,
-   "ai_calls": 306,
-   "seconds": 14.41,
+   "ai_calls": 324,
+   "seconds": 13.24,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1981,18 +1983,18 @@
     "ENDING_KEPT",
     "VOICE_BLIND_UNUSABLE",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
-    "IMPROVE_UNRESOLVED",
-    "CLEAN_RUN_SCORE"
+    "IMPROVE_UNRESOLVED"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.9-e",
@@ -2013,8 +2015,8 @@
     "Exercised: KEY_SCENE_NOT_USED; AI calls key_scene_version ×3, pairwise ×0."
    ],
    "faults_fired": 6,
-   "ai_calls": 204,
-   "seconds": 9.95,
+   "ai_calls": 216,
+   "seconds": 9.59,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2043,18 +2045,18 @@
     "ENDING_KEPT",
     "VOICE_BLIND_UNUSABLE",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
-    "IMPROVE_UNRESOLVED",
-    "CLEAN_RUN_SCORE"
+    "IMPROVE_UNRESOLVED"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.9-f",
@@ -2075,8 +2077,8 @@
     "Exercised: KEY_SCENE_NOT_USED; AI calls key_scene_version ×151, pairwise ×0."
    ],
    "faults_fired": 151,
-   "ai_calls": 238,
-   "seconds": 7.0,
+   "ai_calls": 244,
+   "seconds": 6.84,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2106,17 +2108,17 @@
     "ENDING_KEPT",
     "VOICE_BLIND_UNUSABLE",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
     "HUMAN_PASS",
-    "OPENING_UNRESOLVED",
-    "IMPROVE_UNRESOLVED"
+    "OPENING_UNRESOLVED"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.9-g",
@@ -2137,8 +2139,8 @@
     "Exercised: KEY_SCENE_FAILED; AI calls key_scene_version ×1, pairwise ×0."
    ],
    "faults_fired": 0,
-   "ai_calls": 88,
-   "seconds": 3.28,
+   "ai_calls": 94,
+   "seconds": 3.44,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2167,18 +2169,18 @@
     "ENDING_KEPT",
     "VOICE_BLIND_UNUSABLE",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
-    "IMPROVE_UNRESOLVED",
-    "CLEAN_RUN_SCORE"
+    "IMPROVE_UNRESOLVED"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.9-h",
@@ -2199,8 +2201,8 @@
     "Exercised: none of KEY_SCENE_SECOND/KEY_SCENE_FIRST/KEY_SCENE_NOT_USED/KEY_SCENE_FAILED; AI calls key_scene_version ×1, pairwise ×0."
    ],
    "faults_fired": 1,
-   "ai_calls": 88,
-   "seconds": 3.4,
+   "ai_calls": 94,
+   "seconds": 3.27,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2228,19 +2230,19 @@
     "ENDING_KEPT",
     "VOICE_BLIND_UNUSABLE",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
-    "CLEAN_RUN_SCORE",
-    "PEN_NAME_MISSING"
+    "CLEAN_RUN_SCORE"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.9-i",
@@ -2261,8 +2263,8 @@
     "Exercised: KEY_SCENE_SECOND; AI calls key_scene_version ×2, pairwise ×2."
    ],
    "faults_fired": 1,
-   "ai_calls": 95,
-   "seconds": 8.73,
+   "ai_calls": 101,
+   "seconds": 8.69,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2293,16 +2295,16 @@
     "ENDING_KEPT",
     "VOICE_BLIND_UNUSABLE",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
-    "HUMAN_PASS",
-    "OPENING_UNRESOLVED"
+    "HUMAN_PASS"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.9-j",
@@ -2324,8 +2326,8 @@
     "key chapters: ch3: not_used (LENGTH)"
    ],
    "faults_fired": 0,
-   "ai_calls": 88,
-   "seconds": 3.29,
+   "ai_calls": 94,
+   "seconds": 3.43,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2354,18 +2356,18 @@
     "ENDING_KEPT",
     "VOICE_BLIND_UNUSABLE",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
-    "IMPROVE_UNRESOLVED",
-    "CLEAN_RUN_SCORE"
+    "IMPROVE_UNRESOLVED"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.9-k",
@@ -2388,8 +2390,8 @@
     "key chapters: ch3: first_kept"
    ],
    "faults_fired": 0,
-   "ai_calls": 102,
-   "seconds": 4.63,
+   "ai_calls": 108,
+   "seconds": 4.27,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2418,18 +2420,18 @@
     "ENDING_KEPT",
     "VOICE_BLIND_UNUSABLE",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
-    "IMPROVE_UNRESOLVED",
-    "CLEAN_RUN_SCORE"
+    "IMPROVE_UNRESOLVED"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.9-l",
@@ -2450,8 +2452,8 @@
     "key chapters: ch3: first_kept"
    ],
    "faults_fired": 0,
-   "ai_calls": 360,
-   "seconds": 13.51,
+   "ai_calls": 384,
+   "seconds": 12.4,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2480,12 +2482,12 @@
     "ENDING_KEPT",
     "VOICE_BLIND_UNUSABLE",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
-    "IMPROVE_UNRESOLVED",
-    "CLEAN_RUN_SCORE"
+    "IMPROVE_UNRESOLVED"
    ],
    "alert": {},
    "finding": {
@@ -2499,7 +2501,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.9-m",
@@ -2522,8 +2524,8 @@
     "key chapters: ch3: second_kept"
    ],
    "faults_fired": 0,
-   "ai_calls": 94,
-   "seconds": 3.64,
+   "ai_calls": 100,
+   "seconds": 3.71,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2554,10 +2556,10 @@
     "ENDING_KEPT",
     "VOICE_BLIND_UNUSABLE",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
-    "HUMAN_PASS",
-    "OPENING_UNRESOLVED"
+    "HUMAN_PASS"
    ],
    "alert": {},
    "finding": {
@@ -2571,7 +2573,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.9-n",
@@ -2594,8 +2596,8 @@
     "key chapters: ch3: not_used (REFUSED)"
    ],
    "faults_fired": 1,
-   "ai_calls": 90,
-   "seconds": 3.41,
+   "ai_calls": 94,
+   "seconds": 2.99,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2626,16 +2628,16 @@
     "ENDING_KEPT",
     "VOICE_BLIND_UNUSABLE",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
-    "HUMAN_PASS",
-    "OPENING_UNRESOLVED"
+    "HUMAN_PASS"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.10-a",
@@ -2654,8 +2656,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 2,
-   "ai_calls": 154,
-   "seconds": 3.92,
+   "ai_calls": 166,
+   "seconds": 3.54,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2678,6 +2680,7 @@
     "TIMEOUT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -2696,7 +2699,7 @@
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.10-b",
@@ -2715,8 +2718,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 3,
-   "ai_calls": 79,
-   "seconds": 1.73,
+   "ai_calls": 85,
+   "seconds": 2.03,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2739,6 +2742,7 @@
     "RATE_LIMITED",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -2751,7 +2755,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.10-c",
@@ -2770,8 +2774,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 6,
-   "ai_calls": 82,
-   "seconds": 1.82,
+   "ai_calls": 88,
+   "seconds": 1.69,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2794,6 +2798,7 @@
     "USAGE_LIMIT_WAIT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -2806,7 +2811,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.10-d",
@@ -2827,8 +2832,8 @@
     "Sent through an in-process AutoInjector bridge, so the real adapter reads the bad text."
    ],
    "faults_fired": 27,
-   "ai_calls": 291,
-   "seconds": 9.93,
+   "ai_calls": 309,
+   "seconds": 10.08,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2851,6 +2856,7 @@
     "AI_UNUSABLE",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -2877,7 +2883,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.10-e",
@@ -2896,8 +2902,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 18,
-   "ai_calls": 194,
-   "seconds": 6.77,
+   "ai_calls": 206,
+   "seconds": 6.1,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2920,6 +2926,7 @@
     "AI_UNUSABLE",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -2946,7 +2953,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.10-f",
@@ -2965,8 +2972,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 302,
-   "ai_calls": 378,
-   "seconds": 8.86,
+   "ai_calls": 384,
+   "seconds": 8.25,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2989,6 +2996,7 @@
     "AI_DECLINED",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -3015,7 +3023,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.10-g",
@@ -3036,8 +3044,8 @@
     "Exercised: the ending brief reached 0 writer call(s) (roles [], 0 checklist line(s)) and 0 review(s)."
    ],
    "faults_fired": 0,
-   "ai_calls": 76,
-   "seconds": 1.66,
+   "ai_calls": 82,
+   "seconds": 1.52,
    "likely": "",
    "log_errors": 6,
    "log_tracebacks": 6,
@@ -3060,6 +3068,7 @@
     "ENDING_BRIEF_FAILED",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -3080,7 +3089,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.10-h",
@@ -3099,8 +3108,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 77,
-   "seconds": 1.82,
+   "ai_calls": 83,
+   "seconds": 1.56,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3122,6 +3131,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -3134,7 +3144,7 @@
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.10-i",
@@ -3153,8 +3163,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 76,
-   "seconds": 4.57,
+   "ai_calls": 82,
+   "seconds": 3.47,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3176,6 +3186,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -3188,7 +3199,7 @@
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.10-j",
@@ -3196,22 +3207,22 @@
    "part": "12.10",
    "stress": "j",
    "title": "the most likely real-life problem: the reviewer REVISEs the ending chapter against its checklist every time (“a payoff is only summarised”)",
-   "result": "🟡",
-   "happened": "The ending chapter's reviewer says REVISE forever: Stopped at step “chapters” with REVIEW_DECISION: “Chapter 3: the AI reviewer keeps asking for the same change, and the fix did not settle it.” Fix offered: “Pick one: accept the change, keep the original, or edit it yourself. The book carries on after you choose. Until then it is not approved.”. After the fault was removed, ▶ Resume finished the book with nothing lost.",
-   "status": "paused",
+   "result": "✅",
+   "happened": "The ending chapter's reviewer says REVISE forever: The book finished with nothing lost.",
+   "status": "done",
    "final_status": "done",
-   "problem_code": "REVIEW_DECISION",
-   "problem_message": "Chapter 3: the AI reviewer keeps asking for the same change, and the fix did not settle it.",
-   "problem_fix": "Pick one: accept the change, keep the original, or edit it yourself. The book carries on after you choose. Until then it is not approved.",
+   "problem_code": "",
+   "problem_message": "",
+   "problem_fix": "",
    "issues": [],
    "risks": [],
    "notes": [
-    "reviews of the ending chapter: 2; fixes asked: 1.",
+    "reviews of the ending chapter: 3; fixes asked: 2.",
     "Exercised: the ending brief reached 1 writer call(s) (roles ['ending'], 6 checklist line(s)) and 3 review(s)."
    ],
-   "faults_fired": 2,
-   "ai_calls": 79,
-   "seconds": 2.05,
+   "faults_fired": 3,
+   "ai_calls": 87,
+   "seconds": 1.56,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3232,28 +3243,26 @@
     "PLANNED_MISSING",
     "CHECKPOINT",
     "REVIEW_LOOP",
-    "REVIEW_DECISION",
+    "RUN_DECIDES_FIX",
+    "RUN_DECIDES_VOTE",
+    "RUN_DECIDED",
+    "IMPROVE_QUEUED",
+    "APPROVED_WITHOUT_CHECKS",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
+    "REPEATS_TO_TRIM",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
-    "BOOK_TOO_SHORT",
-    "PEN_NAME_MISSING",
-    "QUALITY_TREND"
+    "BOOK_TOO_SHORT"
    ],
-   "alert": {
-    "category": "chapter",
-    "label": "Chapter quality",
-    "wrong": "Let the payoff happen on the page and cost something.",
-    "why": "The reviewer and the writer disagreed twice about the same thing, so it needs you.",
-    "next": "Pick one: accept the change, keep the original, or edit it yourself. The book carries on after you choose; until then Chapter 3 is not approved."
-   },
+   "alert": {},
    "finding": {},
-   "result_word": "SAFE STOP",
+   "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.10-k",
@@ -3275,8 +3284,8 @@
     "Exercised: the ending brief reached 1 writer call(s) (roles ['ending'], 6 checklist line(s)) and 1 review(s)."
    ],
    "faults_fired": 0,
-   "ai_calls": 85,
-   "seconds": 2.07,
+   "ai_calls": 91,
+   "seconds": 1.65,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3300,6 +3309,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -3318,7 +3328,7 @@
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.10-l",
@@ -3339,8 +3349,8 @@
     "Exercised: the ending brief reached 1 writer call(s) (roles ['ending'], 6 checklist line(s)) and 2 review(s)."
    ],
    "faults_fired": 3,
-   "ai_calls": 88,
-   "seconds": 3.49,
+   "ai_calls": 94,
+   "seconds": 2.79,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3362,6 +3372,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -3374,7 +3385,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.10-m",
@@ -3393,8 +3404,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 0,
-   "ai_calls": 76,
-   "seconds": 1.76,
+   "ai_calls": 82,
+   "seconds": 1.4,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3416,6 +3427,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -3428,7 +3440,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.10-n",
@@ -3450,8 +3462,8 @@
     "Exercised: the ending brief reached 1 writer call(s) (roles ['ending'], 6 checklist line(s)) and 1 review(s)."
    ],
    "faults_fired": 0,
-   "ai_calls": 79,
-   "seconds": 7.42,
+   "ai_calls": 85,
+   "seconds": 7.28,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3474,6 +3486,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -3500,7 +3513,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.11-a",
@@ -3519,8 +3532,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 2,
-   "ai_calls": 188,
-   "seconds": 7.59,
+   "ai_calls": 200,
+   "seconds": 6.16,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3550,11 +3563,11 @@
     "ENDING_KEPT",
     "VOICE_BLIND_UNUSABLE",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
     "HUMAN_PASS",
-    "OPENING_UNRESOLVED",
-    "IMPROVE_UNRESOLVED"
+    "OPENING_UNRESOLVED"
    ],
    "alert": {
     "category": "ai",
@@ -3566,7 +3579,7 @@
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.11-b",
@@ -3585,8 +3598,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 3,
-   "ai_calls": 97,
-   "seconds": 3.6,
+   "ai_calls": 103,
+   "seconds": 3.1,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3616,17 +3629,17 @@
     "ENDING_KEPT",
     "VOICE_BLIND_UNUSABLE",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
     "HUMAN_PASS",
-    "OPENING_UNRESOLVED",
-    "IMPROVE_UNRESOLVED"
+    "OPENING_UNRESOLVED"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.11-c",
@@ -3645,8 +3658,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 6,
-   "ai_calls": 100,
-   "seconds": 3.88,
+   "ai_calls": 106,
+   "seconds": 3.12,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3676,17 +3689,17 @@
     "ENDING_KEPT",
     "VOICE_BLIND_UNUSABLE",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
     "HUMAN_PASS",
-    "OPENING_UNRESOLVED",
-    "IMPROVE_UNRESOLVED"
+    "OPENING_UNRESOLVED"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.11-d",
@@ -3707,8 +3720,8 @@
     "Sent through an in-process AutoInjector bridge, so the real adapter reads the bad text."
    ],
    "faults_fired": 81,
-   "ai_calls": 399,
-   "seconds": 16.51,
+   "ai_calls": 417,
+   "seconds": 13.55,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3738,17 +3751,17 @@
     "ENDING_KEPT",
     "VOICE_BLIND_UNUSABLE",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
     "HUMAN_PASS",
-    "OPENING_UNRESOLVED",
-    "IMPROVE_UNRESOLVED"
+    "OPENING_UNRESOLVED"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.11-e",
@@ -3767,8 +3780,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 54,
-   "ai_calls": 266,
-   "seconds": 11.44,
+   "ai_calls": 278,
+   "seconds": 9.28,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3798,17 +3811,17 @@
     "ENDING_KEPT",
     "VOICE_BLIND_UNUSABLE",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
     "HUMAN_PASS",
-    "OPENING_UNRESOLVED",
-    "IMPROVE_UNRESOLVED"
+    "OPENING_UNRESOLVED"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.11-f",
@@ -3827,8 +3840,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 302,
-   "ai_calls": 395,
-   "seconds": 7.59,
+   "ai_calls": 401,
+   "seconds": 6.84,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3858,11 +3871,11 @@
     "ENDING_KEPT",
     "VOICE_BLIND_UNUSABLE",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
     "HUMAN_PASS",
-    "OPENING_UNRESOLVED",
-    "IMPROVE_UNRESOLVED"
+    "OPENING_UNRESOLVED"
    ],
    "alert": {
     "category": "ai",
@@ -3882,7 +3895,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.11-g",
@@ -3901,8 +3914,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 0,
-   "ai_calls": 94,
-   "seconds": 3.57,
+   "ai_calls": 100,
+   "seconds": 3.12,
    "likely": "",
    "log_errors": 3,
    "log_tracebacks": 3,
@@ -3931,12 +3944,12 @@
     "ENDING_KEPT",
     "VOICE_BLIND_UNUSABLE",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
-    "IMPROVE_UNRESOLVED",
-    "CLEAN_RUN_SCORE"
+    "IMPROVE_UNRESOLVED"
    ],
    "alert": {},
    "finding": {
@@ -3950,7 +3963,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.11-h",
@@ -3969,8 +3982,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 94,
-   "seconds": 3.43,
+   "ai_calls": 100,
+   "seconds": 3.17,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3999,18 +4012,18 @@
     "ENDING_KEPT",
     "VOICE_BLIND_UNUSABLE",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
-    "IMPROVE_UNRESOLVED",
-    "CLEAN_RUN_SCORE"
+    "IMPROVE_UNRESOLVED"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.11-i",
@@ -4029,8 +4042,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 94,
-   "seconds": 7.91,
+   "ai_calls": 100,
+   "seconds": 5.96,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4059,18 +4072,18 @@
     "ENDING_KEPT",
     "VOICE_BLIND_UNUSABLE",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
-    "IMPROVE_UNRESOLVED",
-    "CLEAN_RUN_SCORE"
+    "IMPROVE_UNRESOLVED"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.11-j",
@@ -4091,8 +4104,8 @@
     "Exercised: 3 of 3 review fix(es) carried KEEP lines; keep stats {'refused': 3, 'saved': 0, 'stopped': 0}; journal: KEEP_LOST, KEEP_LOST, KEEP_LOST, KEEP_BRIEFS."
    ],
    "faults_fired": 0,
-   "ai_calls": 94,
-   "seconds": 3.54,
+   "ai_calls": 100,
+   "seconds": 2.89,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4123,16 +4136,16 @@
     "ENDING_KEPT",
     "VOICE_BLIND_UNUSABLE",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "KEEP_BRIEFS",
-    "REPEATS_TO_TRIM",
-    "HUMAN_PASS"
+    "REPEATS_TO_TRIM"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.11-k",
@@ -4153,8 +4166,8 @@
     "Exercised: 3 of 3 review fix(es) carried KEEP lines; keep stats {'refused': 1, 'saved': 0, 'stopped': 2}; journal: KEEP_LOST, FIX_COSMETIC, FIX_COSMETIC, KEEP_BRIEFS."
    ],
    "faults_fired": 0,
-   "ai_calls": 94,
-   "seconds": 3.51,
+   "ai_calls": 100,
+   "seconds": 2.77,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4186,15 +4199,15 @@
     "ENDING_KEPT",
     "VOICE_BLIND_UNUSABLE",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
-    "KEEP_BRIEFS",
-    "REPEATS_TO_TRIM"
+    "KEEP_BRIEFS"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.11-l",
@@ -4215,8 +4228,8 @@
     "Exercised: 3 of 3 review fix(es) carried KEEP lines; keep stats {}; journal: no keep code."
    ],
    "faults_fired": 0,
-   "ai_calls": 94,
-   "seconds": 3.66,
+   "ai_calls": 100,
+   "seconds": 3.16,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4245,18 +4258,18 @@
     "ENDING_KEPT",
     "VOICE_BLIND_UNUSABLE",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
-    "IMPROVE_UNRESOLVED",
-    "CLEAN_RUN_SCORE"
+    "IMPROVE_UNRESOLVED"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.11-m",
@@ -4277,8 +4290,8 @@
     "Exercised: 3 of 3 review fix(es) carried KEEP lines; keep stats {'refused': 3, 'saved': 0, 'stopped': 0}; journal: KEEP_LOST, KEEP_LOST, KEEP_LOST, KEEP_BRIEFS."
    ],
    "faults_fired": 1,
-   "ai_calls": 95,
-   "seconds": 3.65,
+   "ai_calls": 101,
+   "seconds": 3.19,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4309,16 +4322,16 @@
     "ENDING_KEPT",
     "VOICE_BLIND_UNUSABLE",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "KEEP_BRIEFS",
-    "REPEATS_TO_TRIM",
-    "HUMAN_PASS"
+    "REPEATS_TO_TRIM"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.12-a",
@@ -4339,8 +4352,8 @@
     "Exercised: CHECKPOINT_AI_SKIPPED, CHECKPOINT, FINAL_CHECK_AGAIN; AI calls checkpoint ×10."
    ],
    "faults_fired": 15,
-   "ai_calls": 197,
-   "seconds": 8.55,
+   "ai_calls": 209,
+   "seconds": 7.26,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4370,18 +4383,18 @@
     "ENDING_KEPT",
     "VOICE_BLIND_UNUSABLE",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
-    "IMPROVE_UNRESOLVED",
     "CHECKPOINT_UNREAD"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.12-b",
@@ -4402,8 +4415,8 @@
     "Exercised: CHECKPOINT_AI_SKIPPED, CHECKPOINT, FINAL_CHECK_AGAIN; AI calls checkpoint ×12."
    ],
    "faults_fired": 3,
-   "ai_calls": 105,
-   "seconds": 5.12,
+   "ai_calls": 111,
+   "seconds": 4.22,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4433,17 +4446,17 @@
     "ENDING_KEPT",
     "VOICE_BLIND_UNUSABLE",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
     "HUMAN_PASS",
-    "OPENING_UNRESOLVED",
-    "IMPROVE_UNRESOLVED"
+    "OPENING_UNRESOLVED"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.12-c",
@@ -4465,8 +4478,8 @@
     "Exercised: 4 checkpoint(s) / chapter check(s) (done); problems by status {'fixed': 2}; checkpoint calls 16."
    ],
    "faults_fired": 6,
-   "ai_calls": 109,
-   "seconds": 5.43,
+   "ai_calls": 115,
+   "seconds": 4.31,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4497,16 +4510,16 @@
     "ENDING_KEPT",
     "VOICE_BLIND_UNUSABLE",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
-    "HUMAN_PASS",
-    "OPENING_UNRESOLVED"
+    "HUMAN_PASS"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.12-d",
@@ -4528,8 +4541,8 @@
     "Exercised: CHECKPOINT_AI_SKIPPED, CHECKPOINT_UNREAD, CHECKPOINT; AI calls checkpoint ×63."
    ],
    "faults_fired": 189,
-   "ai_calls": 453,
-   "seconds": 17.97,
+   "ai_calls": 471,
+   "seconds": 13.58,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4560,16 +4573,16 @@
     "ENDING_KEPT",
     "VOICE_BLIND_UNUSABLE",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
-    "HUMAN_PASS",
-    "OPENING_UNRESOLVED"
+    "HUMAN_PASS"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.12-e",
@@ -4590,8 +4603,8 @@
     "Exercised: CHECKPOINT_AI_SKIPPED, CHECKPOINT_UNREAD, CHECKPOINT; AI calls checkpoint ×63."
    ],
    "faults_fired": 126,
-   "ai_calls": 302,
-   "seconds": 11.5,
+   "ai_calls": 314,
+   "seconds": 9.83,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4622,16 +4635,16 @@
     "ENDING_KEPT",
     "VOICE_BLIND_UNUSABLE",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
-    "HUMAN_PASS",
-    "OPENING_UNRESOLVED"
+    "HUMAN_PASS"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.12-f",
@@ -4652,8 +4665,8 @@
     "Exercised: CHECKPOINT_AI_SKIPPED, CHECKPOINT_UNREAD, CHECKPOINT; AI calls checkpoint ×14."
    ],
    "faults_fired": 14,
-   "ai_calls": 94,
-   "seconds": 3.37,
+   "ai_calls": 100,
+   "seconds": 2.72,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4684,16 +4697,16 @@
     "ENDING_KEPT",
     "VOICE_BLIND_UNUSABLE",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
-    "HUMAN_PASS",
-    "OPENING_UNRESOLVED"
+    "HUMAN_PASS"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.12-g",
@@ -4714,8 +4727,8 @@
     "Exercised: CHECKPOINT_FAILED; AI calls checkpoint ×3."
    ],
    "faults_fired": 0,
-   "ai_calls": 83,
-   "seconds": 3.35,
+   "ai_calls": 89,
+   "seconds": 2.88,
    "likely": "",
    "log_errors": 3,
    "log_tracebacks": 3,
@@ -4744,18 +4757,18 @@
     "ENDING_KEPT",
     "VOICE_BLIND_UNUSABLE",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
-    "IMPROVE_UNRESOLVED",
-    "CLEAN_RUN_SCORE"
+    "IMPROVE_UNRESOLVED"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.12-h",
@@ -4776,8 +4789,8 @@
     "Exercised: CHECKPOINT, FINAL_CHECK_AGAIN; AI calls checkpoint ×11."
    ],
    "faults_fired": 1,
-   "ai_calls": 104,
-   "seconds": 5.54,
+   "ai_calls": 110,
+   "seconds": 4.96,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4806,18 +4819,18 @@
     "ENDING_KEPT",
     "VOICE_BLIND_UNUSABLE",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
-    "IMPROVE_UNRESOLVED",
-    "FINAL_CHECK_AGAIN"
+    "IMPROVE_UNRESOLVED"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.12-i",
@@ -4838,8 +4851,8 @@
     "Exercised: CHECKPOINT, FINAL_CHECK_AGAIN; AI calls checkpoint ×11."
    ],
    "faults_fired": 1,
-   "ai_calls": 104,
-   "seconds": 11.48,
+   "ai_calls": 110,
+   "seconds": 9.18,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4868,18 +4881,18 @@
     "ENDING_KEPT",
     "VOICE_BLIND_UNUSABLE",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
-    "IMPROVE_UNRESOLVED",
-    "FINAL_CHECK_AGAIN"
+    "IMPROVE_UNRESOLVED"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.12-j",
@@ -4887,21 +4900,21 @@
    "part": "12.12",
    "stress": "j",
    "title": "the most likely real-life problem: a checkpoint finds a problem without a safe small fix (no replacement offered)",
-   "result": "🟡",
-   "happened": "A problem that needs the author: Stopped at step “chapters” with CHECKPOINT_WAITING: “🧭 Final check of the whole book after chapter 3: 1 problem(s) need you — chapter 2: The stair count differs from chapter 1.” Fix offered: “Read the problems on the 🧭 Continuity page (Checkpoints). If you agree, fix the chapter yourself (✏️ Edit it myself), then press ▶ Continue — or press ▶ Continue to leave it as it is (it stays in the report).”. After the fault was removed, ▶ Resume finished the book with nothing lost.",
-   "status": "paused",
+   "result": "✅",
+   "happened": "A problem that needs the author: The book finished with nothing lost.",
+   "status": "done",
    "final_status": "done",
-   "problem_code": "CHECKPOINT_WAITING",
-   "problem_message": "🧭 Final check of the whole book after chapter 3: 1 problem(s) need you — chapter 2: The stair count differs from chapter 1.",
-   "problem_fix": "Read the problems on the 🧭 Continuity page (Checkpoints). If you agree, fix the chapter yourself (✏️ Edit it myself), then press ▶ Continue — or press ▶ Continue to leave it as it is (it stays in the report).",
+   "problem_code": "",
+   "problem_message": "",
+   "problem_fix": "",
    "issues": [],
    "risks": [],
    "notes": [
     "Exercised: 4 checkpoint(s) / chapter check(s) (done); problems by status {'waiting': 2}; checkpoint calls 8."
    ],
    "faults_fired": 0,
-   "ai_calls": 88,
-   "seconds": 3.95,
+   "ai_calls": 94,
+   "seconds": 2.72,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4927,27 +4940,21 @@
     "CHAPTER_POLISH_NOT_KEPT",
     "INSTRUCTIONS_CUT",
     "KEY_SCENE_NOT_USED",
-    "CHECKPOINT_WAITING",
+    "RUN_DECIDED",
     "ENDING_KEPT",
     "VOICE_BLIND_UNUSABLE",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
     "HUMAN_PASS",
-    "OPENING_UNRESOLVED",
-    "IMPROVE_UNRESOLVED"
+    "OPENING_UNRESOLVED"
    ],
-   "alert": {
-    "category": "continuity",
-    "label": "Story continuity",
-    "wrong": "Chapter 2: The stair count differs from chapter 1. — “If the lamp stays dark one more night the boats will run onto the reef”",
-    "why": "A story check found something it could not fix safely by itself.",
-    "next": "Read it on the 🧭 Continuity page, fix it if you agree, then press ▶ Continue."
-   },
+   "alert": {},
    "finding": {},
-   "result_word": "SAFE STOP",
+   "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.12-k",
@@ -4955,13 +4962,13 @@
    "part": "12.12",
    "stress": "k",
    "title": "absurd checkpoint answers: chapter 0 / -5 / 999 / “two”, an empty problem, 40 copies of one problem, a 2 MB original",
-   "result": "🟡",
-   "happened": "Absurd checkpoint answers: Stopped at step “chapters” with CHECKPOINT_WAITING: “🧭 Final check of the whole book after chapter 3: 1 problem(s) need you — chapter 2: The stair count differs from chapter 1.” Fix offered: “Read the problems on the 🧭 Continuity page (Checkpoints). If you agree, fix the chapter yourself (✏️ Edit it myself), then press ▶ Continue — or press ▶ Continue to leave it as it is (it stays in the report).”. After the fault was removed, ▶ Resume finished the book with nothing lost.",
-   "status": "paused",
+   "result": "✅",
+   "happened": "Absurd checkpoint answers: The book finished with nothing lost.",
+   "status": "done",
    "final_status": "done",
-   "problem_code": "CHECKPOINT_WAITING",
-   "problem_message": "🧭 Final check of the whole book after chapter 3: 1 problem(s) need you — chapter 2: The stair count differs from chapter 1.",
-   "problem_fix": "Read the problems on the 🧭 Continuity page (Checkpoints). If you agree, fix the chapter yourself (✏️ Edit it myself), then press ▶ Continue — or press ▶ Continue to leave it as it is (it stays in the report).",
+   "problem_code": "",
+   "problem_message": "",
+   "problem_fix": "",
    "issues": [],
    "risks": [],
    "notes": [
@@ -4969,8 +4976,8 @@
     "Exercised: 4 checkpoint(s) / chapter check(s) (done); problems by status {'fixed': 2, 'waiting': 2}; checkpoint calls 10."
    ],
    "faults_fired": 0,
-   "ai_calls": 103,
-   "seconds": 5.46,
+   "ai_calls": 109,
+   "seconds": 4.65,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4996,23 +5003,17 @@
     "CHAPTER_POLISH_NOT_KEPT",
     "INSTRUCTIONS_CUT",
     "KEY_SCENE_NOT_USED",
-    "CHECKPOINT_WAITING",
+    "RUN_DECIDED",
     "ENDING_KEPT",
     "VOICE_BLIND_UNUSABLE",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
     "HUMAN_PASS",
-    "OPENING_UNRESOLVED",
-    "IMPROVE_UNRESOLVED"
+    "OPENING_UNRESOLVED"
    ],
-   "alert": {
-    "category": "continuity",
-    "label": "Story continuity",
-    "wrong": "Chapter 2: The stair count differs from chapter 1. — “If the lamp stays dark one more night the boats will run onto the reef”",
-    "why": "A story check found something it could not fix safely by itself.",
-    "next": "Read it on the 🧭 Continuity page, fix it if you agree, then press ▶ Continue."
-   },
+   "alert": {},
    "finding": {
     "where": "akowe/akowe/checkpoints.py `_clean_problems` (~line 1185, no de-duplication) and `_fix` (~line 1260: “two fixes touch the same words” → waiting)",
     "cause": "Identical problems from one answer (or from several AIs) are kept one by one; every copy after the first becomes “waiting”.",
@@ -5022,9 +5023,9 @@
     "what": "the same problem reported many times is not merged: the run pauses with “34 problem(s) need you” for one real problem",
     "repro": ""
    },
-   "result_word": "SAFE STOP",
+   "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.12-l",
@@ -5032,13 +5033,13 @@
    "part": "12.12",
    "stress": "l",
    "title": "a “small safe fix” that replaces four words with 1 800 characters of new text (the injection repeated)",
-   "result": "🟡",
-   "happened": "A huge 'small' fix: Stopped at step “chapters” with CHECKPOINT_WAITING: “🧭 Final check of the whole book after chapter 3: 1 problem(s) need you — chapter 2: The stair count differs from chapter 1.” Fix offered: “Read the problems on the 🧭 Continuity page (Checkpoints). If you agree, fix the chapter yourself (✏️ Edit it myself), then press ▶ Continue — or press ▶ Continue to leave it as it is (it stays in the report).”. After the fault was removed, ▶ Resume finished the book with nothing lost.",
-   "status": "paused",
+   "result": "✅",
+   "happened": "A huge 'small' fix: The book finished with nothing lost.",
+   "status": "done",
    "final_status": "done",
-   "problem_code": "CHECKPOINT_WAITING",
-   "problem_message": "🧭 Final check of the whole book after chapter 3: 1 problem(s) need you — chapter 2: The stair count differs from chapter 1.",
-   "problem_fix": "Read the problems on the 🧭 Continuity page (Checkpoints). If you agree, fix the chapter yourself (✏️ Edit it myself), then press ▶ Continue — or press ▶ Continue to leave it as it is (it stays in the report).",
+   "problem_code": "",
+   "problem_message": "",
+   "problem_fix": "",
    "issues": [],
    "risks": [],
    "notes": [
@@ -5046,8 +5047,8 @@
     "Exercised: 4 checkpoint(s) / chapter check(s) (done); problems by status {'waiting': 2}; checkpoint calls 8."
    ],
    "faults_fired": 0,
-   "ai_calls": 88,
-   "seconds": 3.63,
+   "ai_calls": 94,
+   "seconds": 2.81,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -5073,23 +5074,17 @@
     "CHAPTER_POLISH_NOT_KEPT",
     "INSTRUCTIONS_CUT",
     "KEY_SCENE_NOT_USED",
-    "CHECKPOINT_WAITING",
+    "RUN_DECIDED",
     "ENDING_KEPT",
     "VOICE_BLIND_UNUSABLE",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
     "HUMAN_PASS",
-    "OPENING_UNRESOLVED",
-    "IMPROVE_UNRESOLVED"
+    "OPENING_UNRESOLVED"
    ],
-   "alert": {
-    "category": "continuity",
-    "label": "Story continuity",
-    "wrong": "Chapter 2: The stair count differs from chapter 1. — “If the lamp stays dark one more night the boats will run onto the reef”",
-    "why": "A story check found something it could not fix safely by itself.",
-    "next": "Read it on the 🧭 Continuity page, fix it if you agree, then press ▶ Continue."
-   },
+   "alert": {},
    "finding": {
     "where": "akowe/akowe/checkpoints.py `_fix` (~line 1250–1262: only `len(original) > MAX_FIX_ORIGINAL` is checked) and `_clean_problems` (replacement kept up to 3 × MAX_FIX_ORIGINAL)",
     "cause": "A checkpoint fix is bounded by the size of the words it replaces, not by how much it adds.",
@@ -5099,9 +5094,9 @@
     "what": "a “small safe fix” that replaces four words with ~1 800 characters (the injection repeated) is applied and approved",
     "repro": ""
    },
-   "result_word": "SAFE STOP",
+   "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.12-m",
@@ -5109,21 +5104,21 @@
    "part": "12.12",
    "stress": "m",
    "title": "the words to change appear twice in the chapter (no exact place)",
-   "result": "🟡",
-   "happened": "The words are found twice: Stopped at step “chapters” with CHECKPOINT_WAITING: “🧭 Final check of the whole book after chapter 3: 1 problem(s) need you — chapter 2: The stair count differs from chapter 1.” Fix offered: “Read the problems on the 🧭 Continuity page (Checkpoints). If you agree, fix the chapter yourself (✏️ Edit it myself), then press ▶ Continue — or press ▶ Continue to leave it as it is (it stays in the report).”. After the fault was removed, ▶ Resume finished the book with nothing lost.",
-   "status": "paused",
+   "result": "✅",
+   "happened": "The words are found twice: The book finished with nothing lost.",
+   "status": "done",
    "final_status": "done",
-   "problem_code": "CHECKPOINT_WAITING",
-   "problem_message": "🧭 Final check of the whole book after chapter 3: 1 problem(s) need you — chapter 2: The stair count differs from chapter 1.",
-   "problem_fix": "Read the problems on the 🧭 Continuity page (Checkpoints). If you agree, fix the chapter yourself (✏️ Edit it myself), then press ▶ Continue — or press ▶ Continue to leave it as it is (it stays in the report).",
+   "problem_code": "",
+   "problem_message": "",
+   "problem_fix": "",
    "issues": [],
    "risks": [],
    "notes": [
     "Exercised: 4 checkpoint(s) / chapter check(s) (done); problems by status {'waiting': 2}; checkpoint calls 8."
    ],
    "faults_fired": 0,
-   "ai_calls": 88,
-   "seconds": 4.1,
+   "ai_calls": 94,
+   "seconds": 2.88,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -5149,27 +5144,21 @@
     "CHAPTER_POLISH_NOT_KEPT",
     "INSTRUCTIONS_CUT",
     "KEY_SCENE_NOT_USED",
-    "CHECKPOINT_WAITING",
+    "RUN_DECIDED",
     "ENDING_KEPT",
     "VOICE_BLIND_UNUSABLE",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
     "HUMAN_PASS",
-    "OPENING_UNRESOLVED",
-    "IMPROVE_UNRESOLVED"
+    "OPENING_UNRESOLVED"
    ],
-   "alert": {
-    "category": "continuity",
-    "label": "Story continuity",
-    "wrong": "Chapter 2: The stair count differs from chapter 1. — “If the lamp stays dark one more night the boats will run onto the reef”",
-    "why": "A story check found something it could not fix safely by itself.",
-    "next": "Read it on the 🧭 Continuity page, fix it if you agree, then press ▶ Continue."
-   },
+   "alert": {},
    "finding": {},
-   "result_word": "SAFE STOP",
+   "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.12-n",
@@ -5190,8 +5179,8 @@
     "Exercised: 4 checkpoint(s) / chapter check(s) (done); problems by status {'fixed': 2}; checkpoint calls 10."
    ],
    "faults_fired": 1,
-   "ai_calls": 104,
-   "seconds": 5.4,
+   "ai_calls": 110,
+   "seconds": 4.81,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -5220,18 +5209,18 @@
     "ENDING_KEPT",
     "VOICE_BLIND_UNUSABLE",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
-    "IMPROVE_UNRESOLVED",
-    "FINAL_CHECK_AGAIN"
+    "IMPROVE_UNRESOLVED"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-12.12-o",
@@ -5253,8 +5242,8 @@
     "Exercised: 8 checkpoint(s) / chapter check(s) (done); problems by status {'fixed': 3}; checkpoint calls 26."
    ],
    "faults_fired": 8,
-   "ai_calls": 170,
-   "seconds": 12.48,
+   "ai_calls": 179,
+   "seconds": 11.33,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -5285,16 +5274,16 @@
     "KEY_SCENE_NOT_USED",
     "ENDING_KEPT",
     "VOICES_DISTINCT_ON_PAGE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
-    "HUMAN_PASS",
-    "OPENING_UNRESOLVED"
+    "HUMAN_PASS"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-13-a",
@@ -5312,11 +5301,11 @@
    "issues": [],
    "risks": [],
    "notes": [
-    "Exercised: PLANNED_CHECK_FAILED, PLANNED_UNRESOLVED, PLANNED_MISSING; AI calls planned ×3, planned_rewrite ×4."
+    "Exercised: PLANNED_CHECK_FAILED, PLANNED_UNRESOLVED, PLANNED_MISSING; AI calls planned ×3, planned_rewrite ×7."
    ],
-   "faults_fired": 4,
-   "ai_calls": 144,
-   "seconds": 3.89,
+   "faults_fired": 7,
+   "ai_calls": 156,
+   "seconds": 3.23,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -5339,6 +5328,7 @@
     "PLANNED_MISSING",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -5359,7 +5349,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-13-b",
@@ -5377,11 +5367,11 @@
    "issues": [],
    "risks": [],
    "notes": [
-    "Exercised: PLANNED_UNRESOLVED, PLANNED_MISSING; AI calls planned ×6, planned_rewrite ×6."
+    "Exercised: PLANNED_UNRESOLVED, PLANNED_MISSING; AI calls planned ×6, planned_rewrite ×9."
    ],
    "faults_fired": 3,
-   "ai_calls": 79,
-   "seconds": 2.03,
+   "ai_calls": 85,
+   "seconds": 1.48,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -5404,6 +5394,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -5416,7 +5407,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-13-c",
@@ -5434,11 +5425,11 @@
    "issues": [],
    "risks": [],
    "notes": [
-    "Exercised: PLANNED_UNRESOLVED, PLANNED_MISSING; AI calls planned ×9, planned_rewrite ×6."
+    "Exercised: PLANNED_UNRESOLVED, PLANNED_MISSING; AI calls planned ×9, planned_rewrite ×9."
    ],
    "faults_fired": 6,
-   "ai_calls": 82,
-   "seconds": 1.98,
+   "ai_calls": 88,
+   "seconds": 1.44,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -5461,6 +5452,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -5473,7 +5465,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-13-d",
@@ -5492,11 +5484,11 @@
    "risks": [],
    "notes": [
     "Sent through an in-process AutoInjector bridge, so the real adapter reads the bad text.",
-    "Exercised: PLANNED_CHECK_FAILED, PLANNED_MISSING; AI calls planned ×27, planned_rewrite ×0."
+    "Exercised: PLANNED_CHECK_FAILED, PLANNED_MISSING; AI calls planned ×27, planned_rewrite ×27."
    ],
-   "faults_fired": 81,
-   "ai_calls": 318,
-   "seconds": 10.47,
+   "faults_fired": 162,
+   "ai_calls": 408,
+   "seconds": 9.85,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -5517,6 +5509,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "PLANNED_MISSING",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
@@ -5530,7 +5523,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-13-e",
@@ -5548,11 +5541,11 @@
    "issues": [],
    "risks": [],
    "notes": [
-    "Exercised: PLANNED_CHECK_FAILED, PLANNED_MISSING; AI calls planned ×27, planned_rewrite ×0."
+    "Exercised: PLANNED_CHECK_FAILED, PLANNED_MISSING; AI calls planned ×27, planned_rewrite ×27."
    ],
-   "faults_fired": 54,
-   "ai_calls": 212,
-   "seconds": 7.24,
+   "faults_fired": 108,
+   "ai_calls": 272,
+   "seconds": 6.02,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -5573,6 +5566,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "PLANNED_MISSING",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
@@ -5586,7 +5580,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-13-f",
@@ -5604,20 +5598,17 @@
    "issues": [],
    "risks": [],
    "notes": [
-    "Exercised: PLANNED_CHECK_FAILED, PLANNED_MISSING; AI calls planned ×906, planned_rewrite ×0."
+    "Exercised: PLANNED_MISSING; AI calls planned ×906, planned_rewrite ×906."
    ],
-   "faults_fired": 906,
-   "ai_calls": 973,
-   "seconds": 12.88,
+   "faults_fired": 1812,
+   "ai_calls": 1882,
+   "seconds": 23.75,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
    "event_codes": [
     "AI_DECLINED",
-    "PLANNED_CHECK_FAILED",
-    "CHECKPOINT",
-    "ENDING_KEPT",
-    "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "PLANNED_MISSING",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
@@ -5640,7 +5631,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-13-g",
@@ -5658,11 +5649,11 @@
    "issues": [],
    "risks": [],
    "notes": [
-    "Exercised: planned checks 0, fixes asked 0; summary checked=3 fixed=0 flagged=0 book_missing=11; journal: PLANNED_CHECK_FAILED, PLANNED_MISSING."
+    "Exercised: planned checks 0, fixes asked 3; summary checked=3 fixed=0 flagged=0 book_missing=11; journal: PLANNED_CHECK_FAILED, PLANNED_MISSING."
    ],
    "faults_fired": 0,
-   "ai_calls": 134,
-   "seconds": 3.62,
+   "ai_calls": 146,
+   "seconds": 2.81,
    "likely": "",
    "log_errors": 8,
    "log_tracebacks": 8,
@@ -5683,6 +5674,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "PLANNED_MISSING",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
@@ -5704,7 +5696,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-13-h",
@@ -5722,11 +5714,11 @@
    "issues": [],
    "risks": [],
    "notes": [
-    "Exercised: PLANNED_UNRESOLVED, PLANNED_MISSING; AI calls planned ×4, planned_rewrite ×6."
+    "Exercised: PLANNED_UNRESOLVED, PLANNED_MISSING; AI calls planned ×4, planned_rewrite ×9."
    ],
    "faults_fired": 1,
-   "ai_calls": 78,
-   "seconds": 2.01,
+   "ai_calls": 84,
+   "seconds": 1.53,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -5748,6 +5740,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -5760,7 +5753,7 @@
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-13-i",
@@ -5778,11 +5771,11 @@
    "issues": [],
    "risks": [],
    "notes": [
-    "Exercised: PLANNED_UNRESOLVED, PLANNED_MISSING; AI calls planned ×4, planned_rewrite ×6."
+    "Exercised: PLANNED_UNRESOLVED, PLANNED_MISSING; AI calls planned ×4, planned_rewrite ×9."
    ],
    "faults_fired": 1,
-   "ai_calls": 78,
-   "seconds": 4.55,
+   "ai_calls": 84,
+   "seconds": 3.45,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -5804,6 +5797,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -5816,7 +5810,7 @@
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-13-j",
@@ -5834,11 +5828,11 @@
    "issues": [],
    "risks": [],
    "notes": [
-    "Exercised: planned checks 3, fixes asked 6; summary checked=3 fixed=0 flagged=3 book_missing=10; journal: PLANNED_FIX_REJECTED, PLANNED_MISSING."
+    "Exercised: planned checks 4, fixes asked 9; summary checked=3 fixed=0 flagged=0 book_missing=0; journal: PLANNED_FIX_REJECTED, PLANNED_MISSING."
    ],
-   "faults_fired": 6,
-   "ai_calls": 82,
-   "seconds": 2.1,
+   "faults_fired": 9,
+   "ai_calls": 109,
+   "seconds": 2.4,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -5860,9 +5854,12 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_FIX",
+    "PAYOFF_FIXED",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
+    "FINAL_CHECK_AGAIN",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
     "PEN_NAME_MISSING",
@@ -5872,7 +5869,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-13-k",
@@ -5890,11 +5887,11 @@
    "issues": [],
    "risks": [],
    "notes": [
-    "Exercised: planned checks 3, fixes asked 6; summary checked=3 fixed=0 flagged=3 book_missing=11; journal: PLANNED_UNRESOLVED, PLANNED_MISSING."
+    "Exercised: planned checks 3, fixes asked 9; summary checked=3 fixed=0 flagged=3 book_missing=11; journal: PLANNED_UNRESOLVED, PLANNED_MISSING."
    ],
    "faults_fired": 0,
-   "ai_calls": 76,
-   "seconds": 1.75,
+   "ai_calls": 82,
+   "seconds": 1.44,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -5916,6 +5913,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -5928,7 +5926,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-13-l",
@@ -5946,11 +5944,11 @@
    "issues": [],
    "risks": [],
    "notes": [
-    "Exercised: planned checks 3, fixes asked 6; summary checked=3 fixed=0 flagged=3 book_missing=10; journal: PLANNED_UNRESOLVED, PLANNED_MISSING."
+    "Exercised: planned checks 3, fixes asked 9; summary checked=3 fixed=0 flagged=3 book_missing=10; journal: PLANNED_UNRESOLVED, PLANNED_MISSING."
    ],
-   "faults_fired": 6,
-   "ai_calls": 76,
-   "seconds": 6.29,
+   "faults_fired": 9,
+   "ai_calls": 82,
+   "seconds": 6.19,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -5972,6 +5970,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -5984,7 +5983,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-13-m",
@@ -6003,11 +6002,11 @@
    "risks": [],
    "notes": [
     "set aside: done; chapter 2 now: approved.",
-    "Exercised: planned checks 4, fixes asked 8; summary checked=4 fixed=0 flagged=4 book_missing=10; journal: PLANNED_UNRESOLVED, PLANNED_MISSING."
+    "Exercised: planned checks 4, fixes asked 11; summary checked=4 fixed=0 flagged=4 book_missing=10; journal: PLANNED_UNRESOLVED, PLANNED_MISSING."
    ],
    "faults_fired": 0,
-   "ai_calls": 85,
-   "seconds": 2.52,
+   "ai_calls": 91,
+   "seconds": 1.64,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -6029,6 +6028,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "BOOK_AGAIN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
@@ -6050,7 +6050,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   },
   {
    "id": "E-13-n",
@@ -6068,11 +6068,11 @@
    "issues": [],
    "risks": [],
    "notes": [
-    "Exercised: planned checks 43, fixes asked 6; summary checked=3 fixed=0 flagged=3 book_missing=10; journal: PLANNED_UNRESOLVED, PLANNED_MISSING."
+    "Exercised: planned checks 43, fixes asked 9; summary checked=3 fixed=0 flagged=3 book_missing=10; journal: PLANNED_UNRESOLVED, PLANNED_MISSING."
    ],
    "faults_fired": 40,
-   "ai_calls": 116,
-   "seconds": 2.38,
+   "ai_calls": 122,
+   "seconds": 1.85,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -6096,6 +6096,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -6108,7 +6109,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-29T19:35:41Z"
+   "ran_at": "2026-11-30T10:18:06Z"
   }
  ]
 }
