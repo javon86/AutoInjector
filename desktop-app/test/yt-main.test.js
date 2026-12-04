@@ -88,6 +88,7 @@ async function main() {
   assert(st.folder === process.env.AUTOINJECTOR_YT_DIR, 'the youtube folder');
 
   console.log('\n== a channel ==');
+  await call('yt:schedule', { settings: { scheduler: { make_ahead_days: 7 } } }); // a week ahead, so a Mon/Thu slot always falls inside it whatever today's weekday
   r = await call('yt:channel-save', { channel: { name: 'Lighthouse Tales', niche: 'lighthouses and their keepers', format: 'shorts', target_seconds: 40, writer: 'claude', reviewer: 'gemini', cadence: { days: [1, 4], time: '18:30' }, meta_style: { playlist: 'Tales', tags: ['lighthouse'] } } });
   assert(r.ok && r.created, 'channel created');
   const chId = r.channel.id;

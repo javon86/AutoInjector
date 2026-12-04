@@ -130,6 +130,7 @@ const inv = (ch) => (p) => handlers[ch]({}, p);
   console.log('\n== 🧩 Series & more ==');
   click('yt-sub-content');
   await until(() => $('btn-yt-series-make'));
+  await yt.schedule({ settings: { scheduler: { make_ahead_days: 7 } } }); // a week ahead, so a slot always falls inside it whatever today's weekday
   setVal('yt-sr-title', 'Keepers of the light'); setVal('yt-sr-parts', '3');
   click('btn-yt-series-make');
   await until(() => /3 parts/.test($('yt-sr-msg').textContent));
