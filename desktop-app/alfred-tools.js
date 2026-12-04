@@ -1346,21 +1346,27 @@ function appTool(changes) {
   // Worked out each time the tool list is made (list()), so a switched-off feature's actions (the 📁 AI
   // lockers, hidden by default) are not offered.
   const describeNow = () => (changes
-    ? `Any other control of AutoInjector (changes something). action: ${appActions.catalogText(true)}. args: that action's arguments (app_help shows titles and argument details). 📺 The YouTube channel tab is the yt.* actions (yt.approve / yt.schedule publish on the user's channel: only when the user asked).`
+    ? `Any other control of AutoInjector (changes something). action: ${appActions.catalogText(true)}. args: that action's arguments (app_help shows titles and argument details). 📺 The YouTube channel tab is the yt.* actions (yt.approve / yt.schedule publish on the user's channel: only when the user asked — or on a channel the user put in 🤖 Autopilot / 🗳 Round Table, where your yt.* changes run without a card). ✨ "Set up a channel about X": yt.suggest then yt.autofill_apply. "Stop" about YouTube: yt.autopilot_stop at once.`
     : `Read anything else in AutoInjector (read-only). action: ${appActions.catalogText(false)}. args: that action's arguments (app_help shows titles and argument details). 📺 YouTube: yt.status (connected, quota), yt.review (waiting for the user), yt.week (what's coming), yt.episodes, yt.channels.`);
   return {
     name: changes ? 'app_control' : 'app_info',
     title: changes ? 'Use an app control' : 'Look something up in the app',
     group: 'app', changes, timeoutMs: 180000,
     describeNow, description: describeNow(),
-    args: { type: 'object', required: ['action'], properties: { action: { type: 'string', maxLength: 60 }, args: { type: 'object', 'x-passthrough': true } }, additionalProperties: false },
+    args: { type: 'object', required: ['action'], properties: Object.assign({ action: { type: 'string', maxLength: 60 }, args: { type: 'object', 'x-passthrough': true } }, changes ? { why: { type: 'string', maxLength: 400, description: 'one sentence: why (shown in the 📺 Autopilot activity log)' } } : {}), additionalProperties: false },
     allowAlwaysFor: (a) => { const e = appActions.get(a && a.action); return !!(e && e.allowAlways); },
+    // 🤖 a yt.* change on a channel the USER put in Autopilot / Round Table runs without a card (yt-autopilot.js decides)
+    autoRun: changes ? async (a, ctx) => {
+      if (!a || !/^yt\./.test(String(a.action || '')) || typeof ctx.invoke !== 'function') return null;
+      const r = await ctx.invoke('yt:autopilot-gate', { action: a.action, args: a.args || {} });
+      return r && r.ok !== false && r.auto ? { mode: r.mode, channel_id: r.channel_id } : null;
+    } : undefined,
     allowKey: (a) => `${changes ? 'app_control' : 'app_info'}:${a && a.action}`,
     check(a) {
       const e = appActions.get(a.action);
       if (!e || e.changes !== changes) return { ok: false, error: `there is no ${changes ? 'app_control' : 'app_info'} action "${str(a.action, 60)}"` };
       const e2 = checkValue(a.args || {}, appActions.schemaOf(e), 'args');
-      return e2 ? { ok: false, error: e2 } : { ok: true, args: { action: a.action, args: a.args || {} } };
+      return e2 ? { ok: false, error: e2 } : { ok: true, args: Object.assign({ action: a.action, args: a.args || {} }, a.why ? { why: str(a.why, 400) } : {}) };
     },
     describe: (a) => { const e = appActions.get(a.action); const args = a.args && Object.keys(a.args).length ? ` — ${clip(JSON.stringify(a.args), 300)}` : ''; return `${e ? e.title : a.action}${args}`; },
     async run(a, ctx) {
@@ -1368,7 +1374,9 @@ function appTool(changes) {
       if (!e) return { ok: false, error: 'NOT_AVAILABLE', message: `"${str(a.action, 60)}" is switched off in this app.` };
       if (e.local) { const r = await ctx.local(e.local, a.args || {}); return r && r.ok === false ? r : { ok: true, message: `${e.title}: done.`, data: r }; }
       if (typeof ctx.invoke !== 'function') return { ok: false, error: 'NOT_WIRED', message: 'That control is not available here.' };
-      const r = await ctx.invoke(e.channel, ...e.call(a.args || {}));
+      const r = a.autopilot // 🤖 through the autopilot: the same handler, plus its caps, checks, votes, log and undo
+        ? await ctx.invoke('yt:autopilot-run', { action: e.id, channel: e.channel, payload: e.call(a.args || {})[0], args: a.args || {}, why: a.why || '' })
+        : await ctx.invoke(e.channel, ...e.call(a.args || {}));
       if (r && r.ok === false) return { ok: false, error: str(r.error || 'FAILED', 60), message: r.message ? clip(r.message, 300) : `${e.title} didn't work (${str(r.error || 'failed', 60)}).`, data: r };
       return { ok: true, message: `${e.title}: done.`, data: r === undefined ? null : r };
     },

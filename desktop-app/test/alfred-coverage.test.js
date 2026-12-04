@@ -141,6 +141,7 @@ YT_CHANNELS.push('yt:book', 'yt:book-make', 'yt:lang', 'yt:lang-run'); // 📖 B
 YT_CHANNELS.push('yt:comments', 'yt:comment-draft', 'yt:comment-post', 'yt:comment-update', 'yt:engage-settings'); // 💬 yt-engage.js (feature 7)
 YT_CHANNELS.push('yt:profile', 'yt:profile-save', 'yt:profile-fact', 'yt:profile-sister', 'yt:profile-image', 'yt:profile-copy'); // 🪪 the channel profile (yt-profile.js)
 YT_CHANNELS.push('yt:workflows', 'yt:workflows-rebuild', 'yt:workflow-set', 'yt:workflow-export'); // 🧩 ComfyUI workflows per channel (yt-comfy.js)
+YT_CHANNELS.push('yt:autofill', 'yt:autofill-apply', 'yt:autopilot', 'yt:autopilot-set', 'yt:autopilot-stop', 'yt:autopilot-undo', 'yt:autopilot-gate', 'yt:autopilot-run'); // ✨ 🤖 🗳 (yt-autofill.js, yt-autopilot.js)
 const YT_IN_APP = fs.readdirSync(ROOT).filter((x) => x.endsWith('.js')).some((f) => /ipcMain\.handle\(\s*['"]yt:/.test(fs.readFileSync(path.join(ROOT, f), 'utf8'))); // (main.js or yt-main.js)
 if (YT_IN_APP) IPC_INVENTORY.push(...YT_CHANNELS);
 // Live updates the window listens to (not actions). The ones that matter to the user feed Alfred's watcher.
@@ -341,7 +342,7 @@ async function main() {
     const invoked = [];
     const file = path.join(TMP, 'alfred-a.json');
     fs.writeFileSync(file, JSON.stringify({ enabled: true, brain: 'local', local: { endpoint: llm.base, model: 'fake' } }));
-    const a = createAlfred({ settingsFile: file, noTimers: true, ctx: { invoke: async (ch, ...args) => { invoked.push({ ch, args }); return { ok: true }; }, local: async (w, x) => { invoked.push({ ch: `local:${w}`, args: [x] }); return { ok: true }; } } });
+    const a = createAlfred({ settingsFile: file, noTimers: true, ctx: { invoke: async (ch, ...args) => { if (ch === 'yt:autopilot-gate') return { ok: true, auto: false }; invoked.push({ ch, args }); return { ok: true }; }, local: async (w, x) => { invoked.push({ ch: `local:${w}`, args: [x] }); return { ok: true }; } } });
     let okAll = 0;
     for (const e of appActions.ACTIONS) {
       invoked.length = 0;

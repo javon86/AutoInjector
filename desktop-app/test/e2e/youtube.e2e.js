@@ -128,6 +128,19 @@ async function main() {
     assert(/inauthentic content/.test(await c.textContent('#yt-view-settings')), 'settings carry the help text (monetisation rule, synthetic label)');
     await shot(c, 'yt06-settings');
     assert(await c.evaluate(() => { const b = document.getElementById('yt-body'); return b.scrollWidth <= b.clientWidth + 2; }), 'nothing sticks out sideways');
+    // 🤖 Autopilot: the user's switch (with a confirm), the ⏹ in the bar
+    c.on('dialog', (d) => d.accept().catch(() => {}));
+    await c.click('#yt-sub-autopilot');
+    await c.waitForSelector('#yt-ap-mode-off');
+    assert(await c.isChecked('#yt-ap-mode-off'), '🤖 Autopilot is Off by default');
+    await c.check('#yt-ap-mode-autopilot');
+    await c.waitForFunction(async () => (await window.api.yt.autopilot({})).any_on, null, { timeout: 10000 }).catch(() => {});
+    assert(await c.evaluate(async () => (await window.api.yt.autopilot({})).channels[0].mode === 'autopilot'), 'the user switches it on (after the confirm)');
+    await c.waitForSelector('#btn-yt-ap-stop-bar:not([hidden])', { timeout: 10000 }).catch(() => {});
+    await shot(c, 'yt07-autopilot');
+    await c.click('#btn-yt-ap-stop-bar');
+    await c.waitForFunction(async () => !(await window.api.yt.autopilot({})).any_on, null, { timeout: 10000 }).catch(() => {});
+    assert(await c.evaluate(async () => !(await window.api.yt.autopilot({})).any_on), '⏹ Stop Autopilot in the bar turns it off');
   } catch (e) {
     assert(false, `error: ${e && e.message}`);
   } finally {

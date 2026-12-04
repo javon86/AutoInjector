@@ -11205,6 +11205,13 @@ try {
       return { ok: true, text: String((res.message && res.message.content) || "") };
     },
     localReady: async () => { try { const s = alfred.getSettings() || {}; return !!(s.local && s.local.model); } catch (_) { return false; } },
+    // ✨ what the AIs' suggestions may pick from (yt-autofill.js): installed voices, saved picture recipes, character locks
+    inventory: async () => {
+      const out = { voices: piperVoiceNames() };
+      try { const r = await sdStudio().recipesOp("list", {}); out.recipes = ((r && (r.recipes || r.items)) || []).map((x) => x && (x.name || x.id)).filter(Boolean); } catch (_) { out.recipes = []; }
+      try { const r = sdLibrary().listLocks(); out.locks = ((r && r.locks) || []).map((x) => x && (x.name || x.id)).filter(Boolean); } catch (_) { out.locks = []; }
+      return out;
+    },
     // yt-media.js's deps: the voice, 🎨 Images and 🎬 Video modules and the ffmpeg found like the trailer finds it
     mediaDeps: () => {
       let ffmpegPath = null;

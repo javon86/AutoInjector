@@ -34,6 +34,8 @@ BRIEF.push('yt:workflows', 'yt:workflows-rebuild', 'yt:workflow-set');
 BRIEF.push('yt:comments', 'yt:comment-draft', 'yt:comment-post', 'yt:comment-update', 'yt:engage-settings'); // 💬 yt-engage.js (feature 7)
 // + 🪪 the channel profile (yt-profile.js; yt:profile-image is EXCLUDED — the user's own picture files)
 BRIEF.push('yt:profile', 'yt:profile-save', 'yt:profile-fact', 'yt:profile-sister', 'yt:profile-copy');
+// + 🤖 full coverage of the tab (the host pictures by path, the workflow export) and ✨ autofill / 🤖 Autopilot (the switch itself is the user's: yt:autopilot-set is EXCLUDED)
+BRIEF.push('yt:profile-image', 'yt:workflow-export', 'yt:autofill', 'yt:autofill-apply', 'yt:autopilot', 'yt:autopilot-stop', 'yt:autopilot-undo');
 
 async function main() {
   console.log('\n== the yt.* actions and their channels ==');
@@ -50,6 +52,7 @@ async function main() {
   READS.push('yt.comments', 'yt.engage_settings'); // 💬
   READS.push('yt.profile'); // 🪪
   READS.push('yt.workflows'); // 🧩
+  READS.push('yt.ab_tests', 'yt.suggestion', 'yt.autopilot'); // 📈 the A/B list · ✨ a suggestion · 🤖 the autopilot's modes and log
   assert(reads === READS.slice().sort().join(','), `read-only: ${reads}`);
   assert(['yt.ab_test', 'yt.research', 'yt.trends_scan', 'yt.trend_use', 'yt.insight_settings'].every((id) => appActions.get(id).changes && !appActions.get(id).allowAlways), '📈 A/B tests (they change a live video), research / trend scans (AI panes, search allowance), making a timely episode and settings ask first');
   assert(['yt.shorts_make', 'yt.brand_save', 'yt.host_save', 'yt.host_test', 'yt.cards_save'].every((id) => appActions.get(id).changes && !appActions.get(id).allowAlways), 'the media extras\' changes ask first (never "always allowed")');
@@ -79,7 +82,7 @@ async function main() {
   const invoked = [];
   const file = path.join(TMP, 'alfred.json');
   fs.writeFileSync(file, JSON.stringify({ enabled: true, brain: 'local', local: { endpoint: llm.base, model: 'fake' } }));
-  const a = createAlfred({ settingsFile: file, noTimers: true, ctx: { invoke: async (ch, ...args) => { invoked.push({ ch, args }); return ch === 'yt:approve' ? { ok: false, error: 'NOT_CONNECTED', message: 'YouTube is not connected yet. Press 🔗 Connect YouTube.' } : { ok: true, episodes: [] }; }, local: async () => ({ ok: true }) } });
+  const a = createAlfred({ settingsFile: file, noTimers: true, ctx: { invoke: async (ch, ...args) => { if (ch === 'yt:autopilot-gate') return { ok: true, auto: false }; /* 🤖 Autopilot off: the card as always */ invoked.push({ ch, args }); return ch === 'yt:approve' ? { ok: false, error: 'NOT_CONNECTED', message: 'YouTube is not connected yet. Press 🔗 Connect YouTube.' } : { ok: true, episodes: [] }; }, local: async () => ({ ok: true }) } });
   let good = 0;
   for (const e of yt.filter((x) => x.id !== 'yt.approve')) {
     invoked.length = 0;

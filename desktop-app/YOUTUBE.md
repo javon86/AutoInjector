@@ -28,6 +28,8 @@ tools), but the scheduler runs inside AutoInjector whether Alfred is open or not
 | `yt-comfy.js` · `yt-comfy-ui.js` | 🧩 the pictures and clips through ComfyUI workflows AutoInjector builds per channel from the installed ComfyUI's nodes (the tab's 🧩 Workflows panel) |
 | `yt-phone.js` · `phone-yt.js` · `phone-push.js` · `phone-sw.js` | 📱 the channel in the phone app: review queue with the video, approve / remake / reschedule / drop, the dashboard, push notifications |
 | `yt-profile.js` · `yt-profile-ui.js` | 🪪 a profile per channel (📡 Channels → a channel → 🪪 Profile): about + age profile, the host and their pictures, key facts (continuity), sister channels, duplicate / export / import |
+| `yt-autofill.js` | ✨ fill the tab from the AIs' suggestions: an idea or a channel → a complete set-up (writer AI + a second AI's check, held to what is installed), a per-section preview, apply through the tab's own handlers |
+| `yt-autopilot.js` · `yt-roundtable.js` · `yt-autopilot-ui.js` | 🤖 Autopilot / 🗳 Round Table per channel (switched on by the user only): Alfred's yt.* changes without a card, within caps and the pre-upload checks; the AI panel's votes; the activity log with ↩ undo; ⏹ stop |
 
 ## Folders
 
@@ -303,6 +305,61 @@ channel (the translated script, the same pictures copied, a new voice and video)
 API cannot add an extra (dubbed) audio track to a video — the tab says that too. `auto`: translate at review, sister
 copies on approval, push after the upload.
 
+## 🤖 Autopilot, 🗳 Round Table and ✨ suggestions (`yt-autopilot.js`, `yt-roundtable.js`, `yt-autofill.js`; the view: `yt-autopilot-ui.js`)
+
+**Full coverage.** Every field and button of every 📺 page reaches a `yt:*` channel that one of Alfred's `yt.*` actions sends
+(`test/yt-dom-coverage.test.js` walks the real tab in jsdom and proves it). The only things that stay the person's own:
+the OAuth client (id + secret) and the Google sign-in in the browser, picking a file from the disk when no path is given
+(Alfred passes paths / 🎨 gallery items: `yt.host_picture from`, `yt.workflow_set import_file`, `yt.profile_copy file`),
+Remove channel (`yt.channel_remove` — always an "I will" card, also on Autopilot), and the Autopilot switch itself.
+
+**✨ Suggest** (`yt.suggest` → `yt:autofill`): `{ idea }` (a new channel) or `{ channel_id }` (improve it), `note?` → the
+channel's writer AI answers one JSON set-up, a second AI checks / corrects it, then it is held to what exists:
+voice ∈ installed piper voices, recipe ∈ saved 💾 recipes, character lock ∈ saved locks, font ∈ installed .ttf/.otf, music ∈
+the user's own audio files ("stuff and thing"/music, ~/Music) — else left out and said; category / format / language /
+days only from the app's lists; made for kids follows the age rating. Saved as `<youtube>/autofill/sg-….json` with
+`diff: { <section>: [{ path, before, after }] }`. **Apply** (`yt.autofill_apply` → `yt:autofill-apply { suggestion_id,
+sections?, pictures? }`) goes through the tab's handlers: channel-save (a new channel when there is none), profile-save,
+host (+ 🧪 two test pictures, the first becomes ⭐ main), profile-fact, content, brand / cards / Shorts, workflow-set (+ rebuild),
+languages, insight-settings, engage-settings. Its answer says what the user still does once (switch Autopilot on,
+connect YouTube) — Alfred asks for exactly that when told "set up a channel about X and run it".
+
+**Modes** (per channel, `<channel>/autopilot.json`; Off by default): Off — every change is an "I will" card; 🤖 Autopilot —
+Alfred's yt.* changes for that channel run without a card; 🗳 Round Table — only what at least 2 AIs agree on. Only the
+user switches it (`yt:autopilot-set` is EXCLUDED for Alfred and refuses a call carrying Alfred's event; the mode is not a
+channel field, so `yt.channel_save` cannot set it). In a mode, `app_control` asks `yt:autopilot-gate` and runs the change
+through `yt:autopilot-run`, which:
+* checks the daily caps (`uploads_per_day` 1 — never more than today's quota leaves room for, `replies_per_day` 20,
+  `remakes_per_day` 3, `ai_calls_per_day` 80 — votes count, `changes_per_day` 60);
+* for approving: `pipeline.preflight` problems + the synthetic label on + made for kids set and equal to the channel's (and
+  true for a "kids" rating) + no key-fact contradiction + no unsupported fact when the channel blocks them — before any
+  vote, so no vote can override them;
+* 🗳: `decide` (each AI, blind, in a fresh chat through the pipeline's own ask path: `{"vote":"agree|disagree","reason"}`;
+  2+ agree = done) or, for a title, `pick` (each AI proposes; each picks among the OTHERS' proposals; 2 votes for one =
+  that title; else the title stays). A down / busy / nonsense AI counts as no; fewer than 2 available → paused + notice.
+  Alfred's local AI votes only when the user ticks it. An autofill is voted section by section;
+* keeps a snapshot and writes the activity log (`autopilot-log.json`: action, why, suggested by, votes / proposals,
+  before → after, outcome done / failed / blocked / no-agreement / paused / cap / undone).
+Never without a card, whatever the mode: connect / disconnect, removing a channel, the app-wide scheduler settings,
+duplicating / importing channels, and anything not in `POLICY`.
+
+**↩ Undo** (`yt.autopilot_undo` → `yt:autopilot-undo { channel_id, entry_id, private? }`): settings → the channel (and its
+comment settings) as they were; edit / drop → the episode as it was; remake → the old files copied back; made episodes →
+dropped again; an A/B test → stopped; an uploaded video → `private: true` sets it private (`videos.list` + `videos.update
+part=status`, 51 units) — a video is never deleted. **⏹ Stop** (`yt:autopilot-stop`; the tab, its bar, the phone, or
+saying "stop" to Alfred) switches every channel Off and stops what was being made. Every published / scheduled video of a
+channel in a mode is logged and Alfred tells the user (with the link).
+
+| Channel | Changes? | Payload → answer |
+|---|---|---|
+| `yt:autofill` | AI only (nothing saved) | `{ idea \| channel_id, note? }` → `{ suggestion: { id, by, reviewed_by, why, notes, suggestion, current, diff } }`; `{ suggestion_id }` reads one |
+| `yt:autofill-apply` | yes | `{ suggestion_id, sections?, pictures? }` → `{ channel_id, applied: [{ section, ok, message }], next }` |
+| `yt:autopilot` | no | `{ channel_id?, limit? }` → `{ channels: [{ id, name, mode, caps, used, limits, roundtable, voters }], log, any_on }` |
+| `yt:autopilot-set` | yes — **the user only** | `{ channel_id, mode?: off\|autopilot\|roundtable, caps?, roundtable?: { local_voter }, notify_published? }` |
+| `yt:autopilot-stop` | yes | `{ channel_id? }` → `{ stopped: [ids] }` |
+| `yt:autopilot-undo` | yes | `{ channel_id, entry_id, private? }` |
+| `yt:autopilot-gate` / `-run` | internal | used by `app_control` only |
+
 ## Live events (to the window; Alfred's watcher listens too)
 
 * `yt` — `{ type: 'episode', id, state }`, `{ type: 'channel', id }`, `{ type: 'settings' }`,
@@ -399,7 +456,7 @@ ids, steps, codes and numbers only (`yt-*` kinds, tag *media*) — never a scrip
 
 ## Tests
 
-`test/yt-insight.test.js` (📈 against a fake Google), `test/yt-insight-main.test.js` (📈 through yt-main + the view),
+`test/yt-dom-coverage.test.js` (every button / input of the tab → an Alfred action), `test/yt-autopilot.test.js` and `test/yt-autopilot-tab.test.js` (✨ 🤖 🗳), `test/yt-insight.test.js` (📈 against a fake Google), `test/yt-insight-main.test.js` (📈 through yt-main + the view),
 `test/yt-media-extras.test.js` and `test/yt-media-tab.test.js` (the extras), `test/yt-profile.test.js` and `test/yt-profile-tab.test.js` (🪪), `test/yt-engage.test.js`, `test/yt-phone.test.js`, `test/yt-store.test.js`, `test/yt-pipeline.test.js`, `test/yt-content.test.js`, `test/yt-content-main.test.js`, `test/yt-scheduler.test.js`, `test/yt-main.test.js` (and
 `--upload`), `test/yt-tab.test.js`; `test/e2e/youtube.e2e.js` (`xvfb-run -a`). Until the media and upload branches
 are merged, the tests use the stand-ins in `test/fixtures/yt-fakes.js` (real tiny ffmpeg files when ffmpeg is there).

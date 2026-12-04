@@ -22,6 +22,8 @@ const langLib = require('./yt-lang'); // 🌍 more languages (translated titles,
 const engageLib = require('./yt-engage'); // 💬 pinned comment & reply drafts (feature 7)
 const profileLib = require('./yt-profile'); // 🪪 a profile per channel: about, the host, key facts (continuity), sister channels
 const comfyLib = require('./yt-comfy'); // 🧩 pictures / clips through ComfyUI workflows built per channel
+const autofillLib = require('./yt-autofill'); // ✨ fill the tab from the AIs' suggestions
+const autopilotLib = require('./yt-autopilot'); // 🤖 Autopilot / 🗳 Round Table for Alfred (per channel, switched on by the user)
 
 const SITES = ['chatgpt', 'claude', 'gemini'];
 const AUTO_ORDER = { writer: ['local', 'claude', 'chatgpt', 'gemini'], reviewer: ['claude', 'gemini', 'chatgpt', 'local'] };
@@ -68,7 +70,9 @@ function sealedSecrets(secretStore, file) {
 }
 
 function installYouTube(h) {
-  const { ipcMain } = h;
+  // every yt:* handler is also kept here, so 🤖 Autopilot and ✨ autofill call the very same handlers the tab does
+  const handlers = {};
+  const ipcMain = { handle: (ch, fn) => { handlers[ch] = fn; return h.ipcMain.handle(ch, fn); } };
   const log = (k, d) => { try { h.logEvent(k, d); } catch (_) {} };
   const root = h.root();
   const store = storeLib.createYtStore({ root, log });
@@ -138,6 +142,7 @@ function installYouTube(h) {
   const mediaDeps = () => Object.assign({}, typeof h.mediaDeps === 'function' ? h.mediaDeps() : {}, { ytComfy: comfy });
   const pipelineHooks = [...content.extensions, comfy.extension]; // + 🧩 the ComfyUI review notes; the content hooks, then 🪪 yt-profile.js adds its own (installed below)
   let insight = null;
+  let autopilot = null; // 🤖 (installed with the IPC below)
   let book = null; // 📖 (made just below; the pipeline asks it for a book episode's script)
   const pipeline = pipelineLib.createYtPipeline({
     store, ai, media, uploader, log, notify, extensions: pipelineHooks, // (yt-media judges the thumbnails itself with deps.images)
@@ -146,6 +151,7 @@ function installYouTube(h) {
     // the three moments Alfred tells the user about (his wording: yt-notices.js) and the tab shows live
     onEpisodeEvent: (type, ep, error) => {
       const ch = store.getChannel(ep.channel_id);
+      try { if (autopilot) autopilot.onEpisodeEvent(type, ep); } catch (_) {} // 🤖 logged + Alfred's notice
       try { h.broadcast('yt-episode', { type, episode: decorate(ep, true), channel: { id: ep.channel_id, name: ch ? ch.name : '' }, error: error || undefined }); } catch (_) {}
     },
     mediaDeps,
@@ -357,6 +363,11 @@ function installYouTube(h) {
   // 🪪 yt:profile, yt:profile-save, yt:profile-fact, yt:profile-sister, yt:profile-image, yt:profile-copy (older channels are brought up to date here)
   profile = profileLib.installProfile({ ipcMain, store, safe, log, mediaDeps: () => (typeof h.mediaDeps === 'function' ? h.mediaDeps() : {}), broadcast: h.broadcast, extensions: pipelineHooks });
 
+  // ✨ yt:autofill, yt:autofill-apply · 🤖 yt:autopilot, yt:autopilot-set (the user's switch), -stop, -undo, -gate, -run
+  const available = (who) => (who === 'local' ? typeof h.localAsk === 'function' : SITES.includes(who) && !(h.paneProblem && h.paneProblem(who)));
+  const autofill = autofillLib.installAutofill({ ipcMain, safe, store, ai, handlers, log, inventory: h.inventory });
+  autopilot = autopilotLib.installAutopilot({ ipcMain, safe, store, pipeline, handlers, log, notify, broadcast: h.broadcast, client: ytClient, askOne: (who, prompt, signal) => askOne(who, prompt, signal), available, autofill: () => autofill });
+
   if (process.env.AUTOINJECTOR_YT_SCHEDULER !== '0') {
     scheduler.start();
     insight.start();
@@ -364,7 +375,7 @@ function installYouTube(h) {
     const first = setTimeout(() => { scheduler.tick().catch(() => {}); }, Number(process.env.AUTOINJECTOR_YT_FIRST_TICK_MS) || 90000);
     if (first.unref) first.unref();
   }
-  return { store, pipeline, scheduler, uploader, ai, insight, content, book, lang, engage, profile, comfy, stop: () => { scheduler.stop(); insight.stop(); engage.stop(); } };
+  return { store, pipeline, scheduler, uploader, ai, insight, content, book, lang, engage, profile, comfy, autofill, autopilot, handlers, stop: () => { scheduler.stop(); insight.stop(); engage.stop(); } };
 }
 
 module.exports = { installYouTube, fallbackExport, sealedSecrets, AUTO_ORDER };

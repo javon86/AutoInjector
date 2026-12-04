@@ -18,7 +18,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const ACTIONS = ['approve', 'remake', 'reschedule', 'drop'];
+const ACTIONS = ['approve', 'remake', 'reschedule', 'drop']; // (+ autopilot_stop / autopilot_undo, handled first)
 const PARTS = ['script', 'voice', 'visuals', 'video', 'thumbnail', 'metadata'];
 const LINK_MS = 6 * 3600 * 1000; // a media link lives 6 hours (the queue is re-read long before)
 const TYPES = { '.mp4': 'video/mp4', '.webm': 'video/webm', '.mov': 'video/quicktime', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp' };
@@ -139,8 +139,26 @@ function createYtPhone(deps) {
     }
     if (!dashboard) dashboard = await basicDashboard(channels);
     return {
-      ok: true, available: true, queue, dashboard, channels: Object.values(channels).map((c) => ({ id: c.id, name: clip(c.name, 80) })),
+      ok: true, available: true, queue, dashboard, autopilot: await autopilot(), channels: Object.values(channels).map((c) => ({ id: c.id, name: clip(c.name, 80) })),
       push: d.push ? { key: d.push.publicKey(), phones: d.push.count(), saved: d.push.saved() } : null,
+    };
+  }
+
+  /** 🤖 Autopilot / 🗳 Round Table on the phone: which channels are on, and what Alfred did (yt-autopilot.js). */
+  async function autopilot() {
+    if (!has('yt:autopilot')) return null;
+    const r = await call('yt:autopilot', { limit: 15 });
+    if (!r || !r.ok) return null;
+    return {
+      any_on: !!r.any_on,
+      channels: (r.channels || []).filter((c) => c.mode !== 'off').map((c) => ({ id: c.id, name: clip(c.name, 80), mode: clip(c.mode_label, 30) })),
+      log: (r.log || []).map((e) => ({
+        id: e.id, channel_id: e.channel_id, channel: clip(e.channel || '', 60), at: e.at, title: clip(e.title || e.action || '', 120), outcome: e.outcome,
+        message: clip(e.message || '', 240), why: e.why ? clip(e.why, 200) : null, by: e.suggested_by ? clip(e.suggested_by, 60) : null,
+        changes: (e.changes || []).slice(0, 5).map((x) => ({ path: clip(x.path, 60), before: clip(x.before, 80), after: clip(x.after, 80) })),
+        votes: (e.votes || []).slice(0, 8).map((v) => clip(`${v.label || v.who}: ${v.vote || v.pick || 'no vote'}${v.reason ? ` — ${v.reason}` : ''}`, 160)),
+        undo: e.undo && e.undo.can && !e.undone_at ? (e.undo.kind === 'approve' ? 'private' : 'undo') : null,
+      })),
     };
   }
 
@@ -171,6 +189,14 @@ function createYtPhone(deps) {
     const b = body && typeof body === 'object' ? body : {};
     const id = String(b.id || '');
     const action = String(b.action || '');
+    // ⏹ stop the autopilot / ↩ undo one of its changes (the same handlers as the 📺 tab)
+    if (action === 'autopilot_stop') { const r = await call('yt:autopilot-stop', { by: 'phone' }); log('phone-yt', { step: action, outcome: r && r.ok ? 'ok' : 'failed' }); return r && r.ok ? { ok: true, words: clip(r.message, 300) } : { ok: false, error: (r && r.error) || 'FAILED', words: words(r, 'It could not be stopped from here — use ⏹ in the 📺 tab.') }; }
+    if (action === 'autopilot_undo') {
+      if (b.confirm !== true) return { ok: false, error: 'CONFIRM_NEEDED', words: 'Please confirm.' };
+      const r = await call('yt:autopilot-undo', { channel_id: String(b.channel_id || ''), entry_id: String(b.entry_id || ''), private: b.private === true });
+      log('phone-yt', { step: action, outcome: r && r.ok ? 'ok' : String((r && r.error) || 'failed').slice(0, 40) });
+      return r && r.ok ? { ok: true, words: clip(r.message || 'Undone.', 300) } : { ok: false, error: (r && r.error) || 'FAILED', words: words(r, 'That could not be undone.') };
+    }
     if (!/^ep-[a-z0-9-]{4,60}$/.test(id)) return { ok: false, error: 'NO_EPISODE', words: 'Which episode?' };
     if (!ACTIONS.includes(action)) return { ok: false, error: 'BAD_ACTION', words: 'The phone can approve, remake, reschedule or drop.' };
     const cur = await call('yt:episodes', { id });
@@ -254,7 +280,7 @@ function createYtPhone(deps) {
     return { ok: true, pushed };
   }
 
-  return { view, episode, act, media, onBroadcast, mediaUrl, basicDashboard };
+  return { view, episode, act, media, onBroadcast, mediaUrl, basicDashboard, autopilot };
 }
 
 module.exports = { createYtPhone, sign, ACTIONS, PARTS };
