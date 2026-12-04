@@ -556,6 +556,10 @@ contextBridge.exposeInMainWorld("api", {
     commentPost: (req) => ipcRenderer.invoke("yt:comment-post", req || {}),
     commentUpdate: (req) => ipcRenderer.invoke("yt:comment-update", req || {}),
     engageSettings: (req) => ipcRenderer.invoke("yt:engage-settings", req || {}),
+    // ✨ fill the tab from the AIs' suggestions (yt-autofill.js) · 🤖 Autopilot / 🗳 Round Table (yt-autopilot.js; the switch is yours)
+    autofill: (req) => ipcRenderer.invoke("yt:autofill", req || {}), autofillApply: (req) => ipcRenderer.invoke("yt:autofill-apply", req || {}),
+    autopilot: (req) => ipcRenderer.invoke("yt:autopilot", req || {}), autopilotSet: (req) => ipcRenderer.invoke("yt:autopilot-set", req || {}),
+    autopilotStop: (req) => ipcRenderer.invoke("yt:autopilot-stop", req || {}), autopilotUndo: (req) => ipcRenderer.invoke("yt:autopilot-undo", req || {}),
   }
   // ==== end 📺 YouTube ====
 });

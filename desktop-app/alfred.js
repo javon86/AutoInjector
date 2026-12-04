@@ -1,4 +1,6 @@
 'use strict';
+// ⏹ the words that stop a 📺 channel's 🤖 Autopilot / 🗳 Round Table at once (only when one is on)
+const STOP_WORDS = /^\s*(?:please\s+)?(?:stop|halt|⏹)(?:\s+(?:it|now|everything|all|the\s+autopilot|autopilot|the\s+round\s*table|round\s*table|youtube|the\s+channel|posting|uploading))*\s*(?:please|now)?\s*[.!]*\s*$/i;
 /*
  * alfred.js — 🎩 Alfred, the user's assistant (the butler grown up): he can use everything in the
  * app through a FIXED tool registry (alfred-tools.js), asks before he changes anything, and keeps
@@ -869,6 +871,16 @@ function createAlfred(deps = {}) {
     if (!t) return { ok: false, error: 'EMPTY' };
     const busy = busyAnswer(); if (busy) return busy;
     if (t.length > 6000) return { ok: false, error: 'TOO_LONG', message: 'That message is too long for me (6000 characters at most).' };
+    // ⏹ "stop" while a 📺 channel is on 🤖 Autopilot / 🗳 Round Table: stopped at once, without asking his AI
+    if (!opts.quick && STOP_WORDS.test(t) && deps.ctx && typeof deps.ctx.invoke === 'function') {
+      let ap = null; try { ap = await deps.ctx.invoke('yt:autopilot', { limit: 1 }); } catch (_) {}
+      if (ap && ap.ok && ap.any_on) {
+        const r = startRequest(t, null); r.brain = 'direct';
+        let s = null; try { s = await deps.ctx.invoke('yt:autopilot-stop', { by: 'alfred' }); } catch (_) {}
+        log('alfred-tool', { req: r.id, tool: 'app_control', action: 'yt.autopilot_stop', changes: true, ok: !!(s && s.ok) });
+        return quickReply(r, s && s.ok ? `⏹ ${s.message} Nothing more happens on YouTube without your OK.` : 'I could not stop the YouTube autopilot — press ⏹ Stop Autopilot in the 📺 tab.', s && s.ok ? 'done' : 'error');
+      }
+    }
     const mine = startRequest(t, opts.quick && QUICK_KINDS.includes(opts.quick) ? opts.quick : null);
     // 👥 the words choose the role: named ("bad boy, …", "director, …") or by intent (a picture / video → the Prompt
     // writer, "step by step" → the Director) — by intent only when that role has a model of its own; else the Butler
@@ -1213,6 +1225,17 @@ function createAlfred(deps = {}) {
         }
         let changes = !!tool.changes;
         if (typeof tool.dynamicChanges === 'function') { try { changes = !!(await tool.dynamicChanges(v.args, deps.ctx || {})); } catch (_) { changes = true; } }
+        // 🤖 a channel the user put in Autopilot / Round Table: his yt.* change runs without a card (the guard rails are in main)
+        if (changes && typeof tool.autoRun === 'function') {
+          let auto = null; try { auto = await tool.autoRun(v.args, deps.ctx || {}); } catch (_) { auto = null; }
+          if (auto) {
+            ranHere++;
+            const out = await execute(tool, Object.assign({}, v.args, { autopilot: auto }), { auto: true });
+            history.push(toolMessage(call, resultForAi(out)));
+            if (r.cancelled) break;
+            continue;
+          }
+        }
         if (!changes) {
           ranHere++;
           const out = await execute(tool, v.args, { readOnly: true });

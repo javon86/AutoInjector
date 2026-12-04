@@ -155,10 +155,29 @@
       if (!r.available) { fill($('yt-dash'), el(doc, 'div', { class: 'card' }, [el(doc, 'div', { class: 'card-head', text: '📺 YouTube' }), el(doc, 'p', { class: 'dim', text: r.words || 'YouTube isn\'t set up on this PC.' })])); fill($('yt-queue'), null); return; }
       const d = r.dashboard || {};
       fill($('yt-dash'), d.source === 'insight' && d.data ? insight(d.data) : basic(d));
+      if (r.autopilot && (r.autopilot.any_on || (r.autopilot.log || []).length)) { const dash = $('yt-dash'); dash.insertBefore(autopilotCard(r.autopilot), dash.firstChild); }
       if (!S.pushPainted) { fill($('yt-push'), pushCard(r.push)); S.pushPainted = true; }
       if (!S.open) fill($('yt-queue'), queueCard(r.queue || []));
       const b = $('yt-badge');
       if (b) { const n = (r.queue || []).length; b.hidden = !n; b.textContent = n > 9 ? '9+' : String(n); }
+    }
+
+    // ---------------------------------------------------------- 🤖 Autopilot: ⏹ Stop and what Alfred did (↩ undo)
+    const OUT = { done: '✅', failed: '⚠️', blocked: '⛔', 'no-agreement': '🗳✖', paused: '⏸', cap: '🧢', undone: '↩', switched: '🔀', stopped: '⏹' };
+    function autopilotCard(a) {
+      const kids = [el(doc, 'div', { class: 'card-head', text: a.any_on ? `🤖 Autopilot on: ${a.channels.map((c) => `${c.name} (${c.mode})`).join(', ')}` : '🤖 Autopilot is off' })];
+      if (a.any_on) kids.push(el(doc, 'button', { class: 'btn danger', type: 'button', 'data-testid': 'yt-ap-stop', text: '⏹ Stop Autopilot', onclick: async () => { if (!(await confirmBox('Stop Autopilot on every channel? Alfred asks first again.'))) return; const r = await api('POST', '/api/yt/action', { action: 'autopilot_stop' }); toast((r && r.words) || 'Done.'); load(); } }));
+      kids.push(el(doc, 'div', { class: 'list', 'data-testid': 'yt-ap-log' }, (a.log || []).map((e) => el(doc, 'div', { class: 'item' }, [
+        el(doc, 'div', { class: 'grow' }, [
+          el(doc, 'div', { class: 't', text: `${OUT[e.outcome] || '•'} ${e.title}` }),
+          el(doc, 'div', { class: 's', text: [e.channel, when(e.at), e.by ? `by ${e.by}` : ''].filter(Boolean).join(' · ') }),
+          e.message ? el(doc, 'div', { class: 's', text: e.message }) : null,
+          ...(e.changes || []).map((x) => el(doc, 'div', { class: 's', text: `${x.path}: ${x.before} → ${x.after}` })),
+          ...(e.votes || []).map((v) => el(doc, 'div', { class: 's', text: `🗳 ${v}` })),
+        ].filter(Boolean)),
+        e.undo ? el(doc, 'button', { class: 'btn', type: 'button', text: e.undo === 'private' ? '🔒 Set private' : '↩ Undo', onclick: async () => { if (!(await confirmBox(e.undo === 'private' ? 'Set this video private on YouTube? (It is not deleted.)' : 'Undo this change?'))) return; const r = await api('POST', '/api/yt/action', { action: 'autopilot_undo', channel_id: e.channel_id, entry_id: e.id, private: e.undo === 'private', confirm: true }); toast((r && r.words) || 'Done.'); load(); } }) : null,
+      ].filter(Boolean)))));
+      return el(doc, 'div', { class: 'card', 'data-testid': 'yt-autopilot' }, kids);
     }
 
     // ---------------------------------------------------------- one episode
