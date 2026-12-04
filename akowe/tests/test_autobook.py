@@ -52,8 +52,10 @@ def make_app(tmp_path, name="data", fake=None, second_ai=True):
 
 def run_book(app, body=None, timeout=120, trust_one_ai=True):
     """``trust_one_ai``: when only one AI works the run pauses at its first draft (H6: nobody else checked it); the
-    test then answers like an author would — ✔ approve it yourself, and the rest of this run too."""
-    r = app.autobook.start("author", dict({"author_confirms": True}, **(body or {})))
+    test then answers like an author would — ✔ approve it yourself, and the rest of this run too.
+    ⚖️ The tests built on this helper exercise the author's own decisions, so the run is started with "Show me first"
+    (``review_decide``) unless ``body`` names it; the run's own decisions are tested in test_q3_rev.py."""
+    r = app.autobook.start("author", dict({"author_confirms": True, "review_decide": "show_me"}, **(body or {})))
     app.autobook.wait_for(r["id"], timeout)
     if trust_one_ai:
         trust_one_ai_(app, r["id"], timeout)

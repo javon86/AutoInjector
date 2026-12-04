@@ -22,6 +22,9 @@
 //   POST /api/ipc {channel, args}  one of the panel's own actions (only the channels its preload.js uses)
 //   GET  /api/ipc/events?since=n&wait=ms   the panel's live updates (long-poll)
 //   GET  /api/akowe/link           📚 the book app (Akọwe) on the phone: its address + a cookie the book door checks
+//   📺 YouTube (yt-phone.js): GET /api/yt (queue + dashboard) · GET /api/yt/episode/<id> · POST /api/yt/action
+//   GET  /ytmedia/<id>/<video|thumb>?e=&s=   an episode's video / thumbnail (a signed link, no key: <video> can't send it)
+//   🔔 push (phone-push.js): GET /api/push/key · POST /api/push/subscribe {subscription} · POST /api/push/unsubscribe {endpoint}
 
 const http = require('http');
 const core = require('./phone-core');
@@ -146,6 +149,18 @@ function createPhoneServer(deps) {
       }
       return out(r);
     }
+    // 📺 the YouTube channel (yt-phone.js) and 🔔 push notifications (phone-push.js)
+    if (path === '/api/yt' || path.startsWith('/api/yt/') || path.startsWith('/api/push/')) {
+      const y = path.startsWith('/api/push/') ? d.push : d.yt;
+      if (!y) return fail(res, 404, 'NOT_HERE', path.startsWith('/api/push/') ? 'Notifications aren\'t set up on this PC.' : 'YouTube isn\'t on this PC.');
+      if (m === 'GET' && path === '/api/yt') return out(await call(y.view));
+      const ye = /^\/api\/yt\/episode\/(ep-[a-z0-9-]{4,60})$/.exec(path);
+      if (m === 'GET' && ye) return out(await call(y.episode, ye[1]));
+      if (m === 'POST' && path === '/api/yt/action') return out(await call(y.act, body));
+      if (m === 'GET' && path === '/api/push/key') return out({ ok: true, key: y.publicKey(), phones: y.count() });
+      if (m === 'POST' && path === '/api/push/subscribe') return out(await call(y.subscribe, body.subscription, { agent: String(req.headers['user-agent'] || '').slice(0, 60) }));
+      if (m === 'POST' && path === '/api/push/unsubscribe') return out(await call(y.unsubscribe, String(body.endpoint || '')));
+    }
     return fail(res, 404, 'NOT_FOUND', 'The phone app asked for something this PC does not have — update both.');
   }
 
@@ -154,6 +169,8 @@ function createPhoneServer(deps) {
     try { path = new URL(req.url, 'http://phone').pathname; } catch (_) { return fail(res, 400, 'BAD_REQUEST', 'Bad address.'); }
     if (req.method === 'OPTIONS') return send(res, 204, '', { 'Content-Type': 'text/plain' });
     if (path.startsWith('/api/')) return api(req, res, path);
+    // 📺 an episode's video / thumbnail for the phone's player: a signed, short-lived link (yt-phone.js checks it)
+    if (path.startsWith('/ytmedia/') && d.ytMedia && (req.method === 'GET' || req.method === 'HEAD')) return d.ytMedia(req, res, path, new URL(req.url, 'http://phone').searchParams);
     if (req.method !== 'GET' && req.method !== 'HEAD') return fail(res, 405, 'NOT_ALLOWED', 'Not allowed.');
     if (path === '/pc' || path.startsWith('/pc/')) {
       if (path === '/pc') return send(res, 302, '', { Location: '/pc/', 'Content-Type': 'text/plain' });

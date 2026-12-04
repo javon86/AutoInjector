@@ -455,3 +455,30 @@ AutoInjector's bridge now implements both optional fields above.
   about the last one: a fresh chat), with the same holds as the other fresh chats (never mid-answer, never in a pane
   the user used in the last few minutes). A follow-up never gets one. The ids are never logged.
 
+
+## Round-2 fixes (FIX2, backward compatible): a stuck pane is handed back, the author's own chat is never Akọwe's
+
+* **`504` `"error": "CAPTURE_STALLED"`** (FIX2 1.3). When pane health reports a stall for the site of a typed request
+  (3 min with no captured reply: the reply selector matches nothing, the reader only sees the start, the page keeps
+  saying it is writing while nothing changes, a reply without its closing tag, …), the request is handed back at once
+  instead of running into its timeout and the late window:
+  `{"ok": false, "error": "CAPTURE_STALLED", "typed": true, "seq": "0042", "late_expired": true, "released": true,
+  "capture_stalled": true, "reason": "unreadable" | "writing" | "duplicate" | "other", "state": "repairing",
+  "problem": "NO_REPLY_FOUND" | "STUCK_GENERATING" | "FALSE_DUPLICATE", "delivered": …, "ambiguous": true}`.
+  An older Akọwe reads it as a typed 504 with `late_expired` (TIMEOUT, no re-collect); a newer one matches
+  `error == "CAPTURE_STALLED"` (or `capture_stalled`) and moves to another working AI. A prompt that was still
+  waiting to be typed is withdrawn: `503 SITE_NOT_READY` `{typed: false, released: true, state: "repairing"}`.
+* **`/v1/health` after a stall.** The site shows `ready: false`, `state: "repairing"`, `problem` as above, and
+  `POST /v1/complete` gets `503 SITE_NOT_READY` (`state: "repairing"`) — until a check-in proves the site works
+  (`last_probe_ok_at` after the stall), a reply is captured on that page, or 30 minutes pass. A site that self-repair
+  calls `needs_user` / `broken` keeps that state.
+* **A repair that does not make way** (FIX2 1.4). A check-in started by a stall or by an Akọwe `TIMEOUT`,
+  `LATE_EXPIRED` or `CAPTURE_STALLED` (queued for at most 5 min, or running) no longer gives way to the next Akọwe
+  request: meanwhile the site is `state: "repairing"` in `/v1/health` and a request gets `503 SITE_NOT_READY`
+  (`state: "repairing"`), nothing typed — also when the repair starts between the health check and the send.
+* **`409 SITE_BUSY` with `"user_used_pane": true`** (FIX2 3.1). When the author typed in the pane after Akọwe's
+  prompt went in, no reply there is handed to Akọwe (it may answer the author's own question): the reply stays the
+  author's and the request ends `{"error": "SITE_BUSY", "typed": true, "seq": …, "released": true,
+  "user_used_pane": true, "ambiguous": false}`. The site is free again; Akọwe asks again or uses another AI.
+* Activity events: outcome `CAPTURE_STALLED` (http 504, counted with the timeouts; `reason` = the kind above),
+  `SITE_NOT_READY` with `state: "repairing"`, `SITE_BUSY` with `reason: "user"`.

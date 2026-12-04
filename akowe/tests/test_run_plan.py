@@ -101,8 +101,10 @@ def test_usage_limits_forecast_pause_and_chapter(app):
     assert novel["will_hit_limit"] and claude["status"] == "limit" and claude["pauses"]
     assert any("Claude will probably" in x and "chapter" in x for x in novel["limits"])
     assert 1 <= claude["pauses"][0]["chapter"] <= novel["chapters"]
-    # (without 🎭 the key scene's second version: that extra writer answer puts the writer right at its guessed limit)
-    short = run_forecast.estimate(app, {"length": "short_story", "key_scene_versions": False})
+    # (without 🎭 the key scene's second version and ⚖️ the run's own review decisions: those few extra answers put the
+    # writer right at its guessed limit)
+    short = run_forecast.estimate(app, {"length": "short_story", "key_scene_versions": False,
+                                        "review_decide": "show_me"})
     assert not any(a["status"] == "limit" for a in short["ais"])
     # "wait for a second AI" + a picked writer: the pauses make the run as long as they are
     wait = run_forecast.estimate(app, {"length": "novel", "single_ai": "wait", "slot_id": "AI-1"})
@@ -140,7 +142,8 @@ def _measured_job(app, per_call_s=12.0, checkers="one", chapters=3, calls=40):
 
 
 def test_calibrated_from_this_pcs_runs(app):
-    new = {"predictability_probe": False, "key_scene_versions": False, "pairwise": False}  # 🔮 🎭 ⚖ not measured here
+    new = {"predictability_probe": False, "key_scene_versions": False, "pairwise": False,  # 🔮 🎭 ⚖ not measured here
+           "tally_check": False, "realism_check": False, "payoff_fix": False}  # 🔢 🔧 📜 (Q3) neither
     first = est(app, length="short_story", chapters=3, **new)
     _measured_job(app, per_call_s=12.0, checkers="one")
     e = est(app, length="short_story", chapters=3, checkers="one", **new)

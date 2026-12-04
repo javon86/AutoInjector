@@ -1698,7 +1698,7 @@ class ReviewService:
         if not review.get("verdict") and isinstance(getattr(job, "carry_review", None), dict):
             review = job.carry_review  # 🩹 a repair: this version has no review of its own; the earlier one's points
         checks = [str(p)[:400] for p in (getattr(job, "check_problems", None) or [])][:MAX_CHECK_PROBLEMS]
-        if not job.slot_pref:
+        if not job.slot_pref and not getattr(job, "fixer_chosen", False):  # ⚖️ run_decides picks another AI itself
             # The fix goes back to the AI that wrote the draft (when it works), else any working AI that is not
             # the reviewer; only when no other AI works does the reviewer fix it.
             writer = self.writer_of(pid, branch, rec)

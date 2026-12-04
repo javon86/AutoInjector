@@ -10,12 +10,12 @@ Re-run: `cd akowe && python -m tools.stress.run --section B` (one part: `--parts
 
 | ID | Part | ✅ | 🟡 | ❌ | ⚠️ |
 |---|---|---|---|---|---|
-| B-3 | canon (characters & places) | 7 | 9 | 0 | 0 |
+| B-3 | canon (characters & places) | 8 | 8 | 0 | 0 |
 | B-4 | characters (sheets & voices) | 9 | 5 | 0 | 0 |
 | B-5 | looks | 13 | 2 | 0 | 0 |
 | B-6 | pictures | 12 | 3 | 0 | 0 |
 | B-7 | world (story rules & world texture) | 12 | 5 | 0 | 0 |
-| **all** | | **53** | **24** | **0** | **0** |
+| **all** | | **54** | **23** | **0** | **0** |
 
 ## B-3 canon (characters & places)
 
@@ -32,7 +32,7 @@ Re-run: `cd akowe && python -m tools.stress.run --section B` (one part: `--parts
 | B-3-g | the part's own code raises an unexpected Python exception | 🟡 | The part's own code raises: Stopped at step “canon” with INTERNAL_ERROR: “Akọwe hit an unexpected error in “Characters and places” — press ▶ Resume to try again.” Fix offered: “Press ▶ Resume to try this step again — nothing written so far is lost. If it happens again, use 📋 Copy diagnostics and send it in.”. After the fault was removed, ▶ Resume finished the book with nothing lost. |
 | B-3-h | the program restarts during this part (new App on the same data, resume) | 🟡 | Stopped during the sketch: The program stopped in step “canon”; after the restart the run read “interrupted” (Stopped because Akọwe was closed while it worked. Press ▶ Resume.). ▶ Resume finished the book with nothing lost. — Stopped at the 2nd entry's review (entries already saved): The program stopped in step “canon”; after the restart the run read “interrupted” (Stopped because Akọwe was closed while it worked. Press ▶ Resume.). ▶ Resume finished the book with nothing lost. |
 | B-3-i | pause then resume during this part; cancel during it then start a new book | 🟡 | Pause pressed in “canon”: the run stopped as paused (“Paused by you. Press ▶ Resume to continue.”). ▶ Resume finished the book. Cancel pressed in “canon”: the run ended as cancelled. A new book started afterwards finished. |
-| B-3-j | the most likely real-life problem: the AI reviewer keeps asking for changes (REVISE) on every character and place | 🟡 | REVISE on every canon review: Stopped at step “canon” with REVIEW_NOT_PASSED: “The AI reviewer still says REVISE for the entry “‹book text› Harbor” after 2 fixes.” Fix offered: “Decide: ✔ Approve anyway (your own approval), ✏️ Edit it yourself and then press Continue, or 🔁 Try again (the AI gets two more fixes).”. After the fault was removed, ▶ Resume finished the book with nothing lost. Note: Canon review calls: 6. |
+| B-3-j | the most likely real-life problem: the AI reviewer keeps asking for changes (REVISE) on every character and place | ✅ | REVISE on every canon review: The book finished with nothing lost. Note: Canon review calls: 12. |
 | B-3-k | everyone in the sketch has the same name (the villain named like the hero) *(unlikely but dangerous)* | ✅ | Every sketched character named alike: The book finished with nothing lost. Note: Approved characters: 2, different names: 2. |
 | B-3-l | absurd sizes: the sketch lists 0 entries; and 60 characters *(unlikely but dangerous)* | ✅ | An empty sketch (every time): The book finished with nothing lost. — A sketch of 60+ characters: The book finished with nothing lost. Note: 60-name sketch: 2 approved characters, 7 AI calls in canon. |
 | B-3-m | names with `../`, CON, a right-to-left override, a NUL byte, emoji and HTML / prompt injection *(unlikely but dangerous)* | ✅ | Weird character names: The book finished with nothing lost. Note: Approved names: '../../CON'; 'Ka Lo'; '‹book text›' |

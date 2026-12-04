@@ -233,7 +233,8 @@ async function main() {
   const sp4 = fakeSpawn({ lines: ['Traceback (most recent call last):', '  File "main.py", line 1', 'RuntimeError: CUDA error: no kernel image is available for execution on the device'], code: 1 });
   const r4b = R.createSdRunner({ spawn: sp4, identify: async () => null, logger: (k, d) => ev4.push([k, d]), healthPollMs: 10, backoffMs: [5, 5, 5], maxRestarts: 3 });
   s = await r4b.start(portableT, { port: await freePort() });
-  assert(sp4.calls.length === 4 && s.phase === 'failed' && s.error === 'CRASHED' && !sp4.calls.some((x) => x.args.includes('--disable-cuda-malloc')), 'a non-access-violation crash: 4 starts at most, no safer-flags retry');
+  // (q3-sd: the same deterministic start crash twice in a row now stops at once — a 3rd and 4th start would only repeat it.)
+  assert(sp4.calls.length === 2 && s.phase === 'failed' && s.error === 'CRASHED' && /same way 2 times/.test(s.message) && !sp4.calls.some((x) => x.args.includes('--disable-cuda-malloc')), 'a non-access-violation crash that repeats identically: stops after the 2nd, no safer-flags retry');
   assert(s.cause === 'WRONG_BUILD' && /no kernel image/.test(s.message) && /build/.test(s.fix), `exit 1 + "no kernel image" → the wrong ComfyUI build for this card ("${s.message.slice(0, 80)}…")`);
   const own = Object.assign({}, portableT, { extraArgs: ['--disable-cuda-malloc', '--lowvram'] });
   assert(R.safeFlagsFor(own).length === 0 && R.launchSpec(own, 8188, { safe: true }).args.join(' ') === `-s ${own.launchCommand} --windows-standalone-build --port 8188 --disable-cuda-malloc --lowvram`, 'the user\'s own launch options are kept and never doubled');

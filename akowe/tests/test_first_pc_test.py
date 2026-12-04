@@ -24,11 +24,12 @@ def test_report_counts_the_editor_read_before_the_planned_fix(tmp_path):
     rep = app.reports.make("author", pid, "main", ai=False)
     ed = rep["editor"]
     assert ed["read"] == ed["of"] == 3, ed
-    assert ed["earlier"] and all(e["read_version"] < e["version"] for e in ed["earlier"])
+    # round 2 (4.4): the editor reads the approved version again after the planned fix, so no read is of an earlier one
+    assert not ed["earlier"], ed["earlier"]
     rows = rep["usage"]["chapters"]
     assert all(r["reviewer"] and r["editor"] for r in rows), rows
     md = br.render_markdown(rep)
-    assert "The editor did not read these chapter versions" not in md and "not read again" in md
+    assert "The editor did not read these chapter versions" not in md and "not read again" not in md
     assert "| – |" not in md.split("## AI usage", 1)[1]
     files, _info = app.saver.collect(pid, "main")
     assert "not read |" not in files["Reports/Editor summary.md"].decode()

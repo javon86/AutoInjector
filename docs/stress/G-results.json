@@ -2,7 +2,7 @@
  "section": "G",
  "name": "Quality at the end",
  "slug": "quality-at-the-end",
- "generated_at": "2026-11-26T01:26:36Z",
+ "generated_at": "2026-11-30T10:20:33Z",
  "legend": {
   "✅": "HANDLED",
   "🟡": "SAFE STOP",
@@ -61,8 +61,8 @@
     "End state of “report”: done — “1 AI(s) read the whole book · overall 7.0/10” (journal: HUMAN_PASS, QUALITY_TREND)."
    ],
    "faults_fired": 6,
-   "ai_calls": 148,
-   "seconds": 2.55,
+   "ai_calls": 166,
+   "seconds": 3.11,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -84,11 +84,13 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND",
     "REPORT_NO_REVIEW",
     "OPENING_SKIPPED",
@@ -106,7 +108,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-18-b",
@@ -127,8 +129,8 @@
     "End state of “report”: done — “1 AI(s) read the whole book · overall 7.0/10” (journal: HUMAN_PASS, QUALITY_TREND, RATE_LIMITED)."
    ],
    "faults_fired": 3,
-   "ai_calls": 76,
-   "seconds": 1.53,
+   "ai_calls": 85,
+   "seconds": 1.57,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -150,12 +152,14 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "RATE_LIMITED",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -170,7 +174,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-18-c",
@@ -191,8 +195,8 @@
     "End state of “report”: done — “1 AI(s) read the whole book · overall 7.0/10” (journal: HUMAN_PASS, QUALITY_TREND, USAGE_LIMIT_WAIT)."
    ],
    "faults_fired": 6,
-   "ai_calls": 79,
-   "seconds": 1.42,
+   "ai_calls": 88,
+   "seconds": 1.59,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -214,12 +218,14 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "USAGE_LIMIT_WAIT",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -234,7 +240,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-18-d",
@@ -256,8 +262,8 @@
     "End state of “report”: done — “⚠️ Report made without an AI review: the reviewer AI could not review it (AI-2 · ChatGPT, AI-3 · Gemini, AI-1 · Claude: its answer could not be used) — 📨 Ask the other AIs on the report page” (journal: HUMAN_PASS, REPORT_NO_REVIEW)."
    ],
    "faults_fired": 63,
-   "ai_calls": 303,
-   "seconds": 7.56,
+   "ai_calls": 330,
+   "seconds": 7.78,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -279,12 +285,14 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "REPORT_NO_REVIEW",
     "HUMAN_PASS",
     "OPENING_SKIPPED",
     "IMPROVE_SKIPPED",
     "CLEAN_RUN_SCORE",
-    "BOOK_TOO_SHORT"
+    "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING"
    ],
    "alert": {},
    "finding": {
@@ -298,7 +306,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-18-e",
@@ -319,8 +327,8 @@
     "End state of “report”: done — “⚠️ Report made without an AI review: the reviewer AI could not review it (AI-2 · ChatGPT, AI-3 · Gemini, AI-1 · Claude: its answer could not be used) — 📨 Ask the other AIs on the report page” (journal: HUMAN_PASS, REPORT_NO_REVIEW)."
    ],
    "faults_fired": 42,
-   "ai_calls": 202,
-   "seconds": 5.09,
+   "ai_calls": 220,
+   "seconds": 5.46,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -342,12 +350,14 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "REPORT_NO_REVIEW",
     "HUMAN_PASS",
     "OPENING_SKIPPED",
     "IMPROVE_SKIPPED",
     "CLEAN_RUN_SCORE",
-    "BOOK_TOO_SHORT"
+    "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING"
    ],
    "alert": {},
    "finding": {
@@ -361,7 +371,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-18-f",
@@ -382,8 +392,8 @@
     "End state of “report”: done — “⚠️ Report made without an AI review: the reviewer AI could not review it (AI-2, AI-1 · Claude (API): it refused to review the book) — 📨 Ask the other AIs on the report page” (journal: HUMAN_PASS, REPORT_NO_REVIEW)."
    ],
    "faults_fired": 155,
-   "ai_calls": 224,
-   "seconds": 4.53,
+   "ai_calls": 233,
+   "seconds": 4.57,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -405,12 +415,14 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "REPORT_NO_REVIEW",
     "HUMAN_PASS",
     "OPENING_SKIPPED",
     "IMPROVE_SKIPPED",
     "CLEAN_RUN_SCORE",
-    "BOOK_TOO_SHORT"
+    "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING"
    ],
    "alert": {},
    "finding": {
@@ -424,7 +436,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-18-g",
@@ -445,8 +457,8 @@
     "End state of “report”: done — “⚠️ The report could not be made (KeyError); make it on the book's 📊 report page” (journal: HUMAN_PASS, REPORT_FAILED)."
    ],
    "faults_fired": 0,
-   "ai_calls": 70,
-   "seconds": 1.32,
+   "ai_calls": 79,
+   "seconds": 1.43,
    "likely": "",
    "log_errors": 1,
    "log_tracebacks": 1,
@@ -468,18 +480,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "REPORT_FAILED",
     "HUMAN_PASS",
     "OPENING_SKIPPED",
     "IMPROVE_SKIPPED",
     "CLEAN_RUN_SCORE",
-    "BOOK_TOO_SHORT"
+    "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-18-h",
@@ -500,8 +514,8 @@
     "End state of “report”: done — “1 AI(s) read the whole book · overall 7.0/10” (journal: HUMAN_PASS, QUALITY_TREND)."
    ],
    "faults_fired": 1,
-   "ai_calls": 74,
-   "seconds": 1.62,
+   "ai_calls": 83,
+   "seconds": 1.5,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -523,18 +537,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-18-i",
@@ -555,8 +571,8 @@
     "End state of “report”: done — “1 AI(s) read the whole book · overall 7.0/10” (journal: HUMAN_PASS, QUALITY_TREND)."
    ],
    "faults_fired": 1,
-   "ai_calls": 74,
-   "seconds": 4.26,
+   "ai_calls": 83,
+   "seconds": 4.22,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -578,18 +594,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-18-j",
@@ -611,8 +629,8 @@
     "End state of “report”: done — “1 AI(s) read the whole book · overall 7.0/10” (journal: HUMAN_PASS, QUALITY_TREND)."
    ],
    "faults_fired": 2,
-   "ai_calls": 73,
-   "seconds": 1.45,
+   "ai_calls": 82,
+   "seconds": 1.47,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -634,18 +652,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_NOTHING",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-18-k",
@@ -666,8 +686,8 @@
     "End state of “report”: done — “⚠️ Report made without an AI review: AI-2 gave the book very low scores without quoting it to back them, even after Akọwe asked once more, so they are not counted — 📨 Ask the other AIs on the report page” (journal: HUMAN_PASS, REPORT_NO_REVIEW)."
    ],
    "faults_fired": 2,
-   "ai_calls": 72,
-   "seconds": 1.42,
+   "ai_calls": 81,
+   "seconds": 1.35,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -689,12 +709,14 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "REPORT_NO_REVIEW",
     "HUMAN_PASS",
     "OPENING_SKIPPED",
     "IMPROVE_SKIPPED",
     "CLEAN_RUN_SCORE",
-    "BOOK_TOO_SHORT"
+    "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING"
    ],
    "alert": {},
    "finding": {
@@ -708,7 +730,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-18-l",
@@ -731,8 +753,8 @@
     "End state of “report”: done — “1 AI(s) read the whole book · overall 4.9/10” (journal: HUMAN_PASS, QUALITY_TREND)."
    ],
    "faults_fired": 20,
-   "ai_calls": 172,
-   "seconds": 4.15,
+   "ai_calls": 190,
+   "seconds": 4.11,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -754,11 +776,13 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_NOTHING",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND",
     "SECOND_REVIEW",
     "REPORT_NO_REVIEW",
@@ -769,7 +793,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-18-m",
@@ -790,8 +814,8 @@
     "End state of “report”: done — “1 AI(s) read the whole book · overall 6.7/10” (journal: HUMAN_PASS, QUALITY_TREND)."
    ],
    "faults_fired": 2,
-   "ai_calls": 73,
-   "seconds": 1.56,
+   "ai_calls": 82,
+   "seconds": 1.63,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -813,18 +837,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_NOTHING",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-18-n",
@@ -846,8 +872,8 @@
     "End state of “report”: done — “1 AI(s) read the whole book · overall 7.0/10 · ⚠️ Chapter 3 has no text: the report is of an incomplete book” (journal: HUMAN_PASS, QUALITY_TREND, REPORT_INCOMPLETE)."
    ],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 1.47,
+   "ai_calls": 82,
+   "seconds": 1.5,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -869,12 +895,14 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "REPORT_INCOMPLETE",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -889,7 +917,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-18-o",
@@ -911,8 +939,8 @@
     "End state of “report”: done — “⚠️ Report made without an AI review: no independent AI was working (📨 Ask the other AIs on the report page later)” (journal: HUMAN_PASS, REPORT_NOT_INDEPENDENT)."
    ],
    "faults_fired": 0,
-   "ai_calls": 60,
-   "seconds": 1.4,
+   "ai_calls": 69,
+   "seconds": 1.65,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -935,18 +963,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "REPORT_NOT_INDEPENDENT",
     "HUMAN_PASS",
     "OPENING_SKIPPED",
     "IMPROVE_SKIPPED",
     "CLEAN_RUN_SCORE",
-    "BOOK_TOO_SHORT"
+    "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-18-p",
@@ -967,8 +997,8 @@
     "End state of “report”: done — “1 AI(s) read the whole book · overall 7.0/10” (journal: HUMAN_PASS, QUALITY_TREND)."
    ],
    "faults_fired": 1,
-   "ai_calls": 73,
-   "seconds": 1.59,
+   "ai_calls": 82,
+   "seconds": 1.68,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -991,18 +1021,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-18-q",
@@ -1023,8 +1055,8 @@
     "End state of “report”: done — “2 AI(s) read the whole book · overall 7.0/10” (journal: HUMAN_PASS, QUALITY_TREND)."
    ],
    "faults_fired": 2,
-   "ai_calls": 85,
-   "seconds": 2.64,
+   "ai_calls": 94,
+   "seconds": 2.85,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1046,18 +1078,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-19-a",
@@ -1078,8 +1112,8 @@
     "End state of “beta”: done — “AI-2 read it as an adult reader of mystery · interest 6.0/10 · ⚠️ Where the reader's interest sagged; Twists the reader saw coming” (journal: BETA_NOTES)."
    ],
    "faults_fired": 3,
-   "ai_calls": 152,
-   "seconds": 2.85,
+   "ai_calls": 170,
+   "seconds": 3.44,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1101,12 +1135,14 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "BETA_NOTES",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND",
     "BETA_FAILED"
    ],
@@ -1122,7 +1158,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-19-b",
@@ -1143,8 +1179,8 @@
     "End state of “beta”: done — “AI-2 read it as an adult reader of mystery · interest 6.0/10 · ⚠️ Where the reader's interest sagged; Twists the reader saw coming” (journal: BETA_NOTES, RATE_LIMITED)."
    ],
    "faults_fired": 3,
-   "ai_calls": 79,
-   "seconds": 1.43,
+   "ai_calls": 88,
+   "seconds": 1.48,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1166,6 +1202,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "RATE_LIMITED",
     "BETA_NOTES",
@@ -1173,13 +1210,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-19-c",
@@ -1200,8 +1238,8 @@
     "End state of “beta”: done — “AI-2 read it as an adult reader of mystery · interest 6.0/10 · ⚠️ Where the reader's interest sagged; Twists the reader saw coming” (journal: BETA_NOTES, USAGE_LIMIT_WAIT)."
    ],
    "faults_fired": 6,
-   "ai_calls": 82,
-   "seconds": 1.62,
+   "ai_calls": 91,
+   "seconds": 1.65,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1223,6 +1261,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "USAGE_LIMIT_WAIT",
     "BETA_NOTES",
@@ -1230,6 +1269,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -1244,7 +1284,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-19-d",
@@ -1266,8 +1306,8 @@
     "End state of “beta”: done — “⚠️ The beta reader could not read the book (INTERNAL_ERROR); ask one on the 📊 report page” (journal: BETA_FAILED)."
    ],
    "faults_fired": 9,
-   "ai_calls": 264,
-   "seconds": 7.53,
+   "ai_calls": 291,
+   "seconds": 9.19,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1289,19 +1329,21 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "BETA_FAILED",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-19-e",
@@ -1322,8 +1364,8 @@
     "End state of “beta”: done — “⚠️ The beta reader could not read the book (INTERNAL_ERROR); ask one on the 📊 report page” (journal: BETA_FAILED)."
    ],
    "faults_fired": 6,
-   "ai_calls": 176,
-   "seconds": 5.14,
+   "ai_calls": 194,
+   "seconds": 5.43,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1345,19 +1387,21 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "BETA_FAILED",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-19-f",
@@ -1378,8 +1422,8 @@
     "End state of “beta”: done — “⚠️ The beta reader could not read the book (AI_DECLINED); ask one on the 📊 report page” (journal: AI_DECLINED, BETA_FAILED)."
    ],
    "faults_fired": 151,
-   "ai_calls": 224,
-   "seconds": 5.04,
+   "ai_calls": 233,
+   "seconds": 4.99,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1401,6 +1445,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "AI_DECLINED",
     "BETA_FAILED",
@@ -1408,13 +1453,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-19-g",
@@ -1435,8 +1481,8 @@
     "End state of “beta”: done — “⚠️ The beta reader could not read the book (ValueError); ask one on the 📊 report page” (journal: BETA_FAILED)."
    ],
    "faults_fired": 0,
-   "ai_calls": 74,
-   "seconds": 1.56,
+   "ai_calls": 83,
+   "seconds": 1.41,
    "likely": "",
    "log_errors": 1,
    "log_tracebacks": 1,
@@ -1458,19 +1504,21 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "BETA_FAILED",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-19-h",
@@ -1491,8 +1539,8 @@
     "End state of “beta”: done — “AI-2 read it as an adult reader of mystery · interest 6.0/10 · ⚠️ Where the reader's interest sagged; Twists the reader saw coming” (journal: BETA_NOTES)."
    ],
    "faults_fired": 1,
-   "ai_calls": 77,
-   "seconds": 1.54,
+   "ai_calls": 86,
+   "seconds": 1.53,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1514,19 +1562,21 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "BETA_NOTES",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-19-i",
@@ -1547,8 +1597,8 @@
     "End state of “beta”: done — “AI-2 read it as an adult reader of mystery · interest 6.0/10 · ⚠️ Where the reader's interest sagged; Twists the reader saw coming” (journal: BETA_NOTES)."
    ],
    "faults_fired": 1,
-   "ai_calls": 76,
-   "seconds": 4.34,
+   "ai_calls": 85,
+   "seconds": 4.57,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1570,19 +1620,21 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "BETA_NOTES",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-19-j",
@@ -1603,8 +1655,8 @@
     "End state of “beta”: done — “AI-2 read it as an adult reader of mystery · interest 6.0/10 · ⚠️ Where the reader's interest sagged” (journal: BETA_NOTES)."
    ],
    "faults_fired": 1,
-   "ai_calls": 76,
-   "seconds": 1.42,
+   "ai_calls": 85,
+   "seconds": 1.59,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1626,12 +1678,14 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "BETA_NOTES",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -1646,7 +1700,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-19-k",
@@ -1667,8 +1721,8 @@
     "End state of “beta”: done — “AI-2 read it as an adult reader of mystery · interest 6.0/10 · ⚠️ Where the reader's interest sagged” (journal: BETA_NOTES)."
    ],
    "faults_fired": 2,
-   "ai_calls": 93,
-   "seconds": 3.17,
+   "ai_calls": 102,
+   "seconds": 3.64,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1690,6 +1744,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "BETA_NOTES",
     "OPENING_KEPT",
@@ -1698,6 +1753,7 @@
     "BETA_AGAIN",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -1712,7 +1768,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-19-l",
@@ -1733,8 +1789,8 @@
     "End state of “beta”: done — “⚠️ The beta reader could not read the book (INVALID_INPUT); ask one on the 📊 report page” (journal: BETA_FAILED)."
    ],
    "faults_fired": 1,
-   "ai_calls": 74,
-   "seconds": 1.5,
+   "ai_calls": 83,
+   "seconds": 1.57,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1756,19 +1812,21 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "BETA_FAILED",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-19-m",
@@ -1790,8 +1848,8 @@
     "End state of “beta”: done — “2 beta readers (AI-2, AI-1 · Claude (API) (wrote most of the book)): 2 of 2 would finish it, 1 of 2 would recommend it, average score 5.5/10. 2 strong signals (2 or more readers agree). AI-1 · Claude (API) (wrote most of” (journal: BETA_NOTES, BETA_SKIPPED)."
    ],
    "faults_fired": 0,
-   "ai_calls": 77,
-   "seconds": 1.48,
+   "ai_calls": 86,
+   "seconds": 1.72,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1813,6 +1871,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "BETA_SKIPPED",
     "BETA_NOTES",
@@ -1820,13 +1879,14 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-19-n",
@@ -1847,8 +1907,8 @@
     "End state of “beta”: done — “AI-2 read it as an adult reader of mystery · interest 6.0/10 · ⚠️ Where the reader's interest sagged; Twists the reader saw coming” (journal: BETA_NOTES)."
    ],
    "faults_fired": 1,
-   "ai_calls": 76,
-   "seconds": 1.56,
+   "ai_calls": 85,
+   "seconds": 1.54,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1870,19 +1930,21 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "BETA_NOTES",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-19-o",
@@ -1904,8 +1966,8 @@
     "End state of “beta”: done — “AI-1 · Claude (API) read it as an adult reader of mystery · interest 6.0/10 · ⚠️ Where the reader's interest sagged; Twists the reader saw coming · ⚠️ not independent” (journal: BETA_NOTES)."
    ],
    "faults_fired": 0,
-   "ai_calls": 61,
-   "seconds": 1.4,
+   "ai_calls": 70,
+   "seconds": 1.46,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1928,19 +1990,21 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "REPORT_NOT_INDEPENDENT",
     "HUMAN_PASS",
     "BETA_NOTES",
     "OPENING_SKIPPED",
     "IMPROVE_SKIPPED",
     "CLEAN_RUN_SCORE",
-    "BOOK_TOO_SHORT"
+    "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-20-a",
@@ -1961,8 +2025,8 @@
     "End state of “opening”: done — “✍ Chapter 1 rewritten with the whole book in view: not kept, the original chapter 1 stays (the writer could not rework it (TIMEOUT))” (journal: OPENING_PROPOSE_FAILED)."
    ],
    "faults_fired": 2,
-   "ai_calls": 160,
-   "seconds": 4.1,
+   "ai_calls": 178,
+   "seconds": 4.99,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1984,19 +2048,21 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_PROPOSE_FAILED",
     "IMPROVE_KEPT",
     "FINAL_CHECK_AGAIN",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-20-b",
@@ -2017,8 +2083,8 @@
     "End state of “opening”: done — “✍ Chapter 1 rewritten with the whole book in view: kept (7 → 7.8/10)” (journal: OPENING_KEPT, PLANNED_MISSING, RATE_LIMITED)."
    ],
    "faults_fired": 3,
-   "ai_calls": 88,
-   "seconds": 2.63,
+   "ai_calls": 97,
+   "seconds": 2.74,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2040,6 +2106,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "RATE_LIMITED",
     "OPENING_KEPT",
@@ -2047,13 +2114,14 @@
     "FINAL_CHECK_AGAIN",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-20-c",
@@ -2074,8 +2142,8 @@
     "End state of “opening”: done — “✍ Chapter 1 rewritten with the whole book in view: kept (7 → 7.8/10)” (journal: OPENING_KEPT, PLANNED_MISSING, USAGE_LIMIT_WAIT)."
    ],
    "faults_fired": 6,
-   "ai_calls": 91,
-   "seconds": 2.84,
+   "ai_calls": 100,
+   "seconds": 3.16,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2097,6 +2165,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "USAGE_LIMIT_WAIT",
     "OPENING_KEPT",
@@ -2104,13 +2173,14 @@
     "FINAL_CHECK_AGAIN",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-20-d",
@@ -2132,8 +2202,8 @@
     "End state of “opening”: done — “✍ Chapter 1 rewritten with the whole book in view: not kept, the original chapter 1 stays (the writer could not rework it (INTERNAL_ERROR))” (journal: OPENING_PROPOSE_FAILED)."
    ],
    "faults_fired": 27,
-   "ai_calls": 312,
-   "seconds": 10.37,
+   "ai_calls": 339,
+   "seconds": 10.72,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2155,19 +2225,21 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_PROPOSE_FAILED",
     "IMPROVE_KEPT",
     "FINAL_CHECK_AGAIN",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-20-e",
@@ -2188,8 +2260,8 @@
     "End state of “opening”: done — “✍ Chapter 1 rewritten with the whole book in view: not kept, the original chapter 1 stays (the writer could not rework it (INTERNAL_ERROR))” (journal: OPENING_PROPOSE_FAILED)."
    ],
    "faults_fired": 18,
-   "ai_calls": 208,
-   "seconds": 6.44,
+   "ai_calls": 226,
+   "seconds": 7.18,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2211,19 +2283,21 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_PROPOSE_FAILED",
     "IMPROVE_KEPT",
     "FINAL_CHECK_AGAIN",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-20-f",
@@ -2244,8 +2318,8 @@
     "End state of “opening”: done — “✍ Chapter 1 rewritten with the whole book in view: not kept, the original chapter 1 stays (the writer could not rework it (AI_DECLINED))” (journal: AI_DECLINED, OPENING_PROPOSE_FAILED)."
    ],
    "faults_fired": 302,
-   "ai_calls": 381,
-   "seconds": 5.77,
+   "ai_calls": 390,
+   "seconds": 5.85,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2267,6 +2341,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "AI_DECLINED",
     "OPENING_PROPOSE_FAILED",
@@ -2274,13 +2349,14 @@
     "FINAL_CHECK_AGAIN",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-20-g",
@@ -2301,8 +2377,8 @@
     "End state of “opening”: done — “⚠️ Chapter 1 could not be rewritten (KeyError); the book stays as it was made” (journal: OPENING_FAILED)."
    ],
    "faults_fired": 0,
-   "ai_calls": 81,
-   "seconds": 2.0,
+   "ai_calls": 90,
+   "seconds": 2.15,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2324,19 +2400,21 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_FAILED",
     "IMPROVE_KEPT",
     "FINAL_CHECK_AGAIN",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-20-h",
@@ -2357,8 +2435,8 @@
     "End state of “opening”: done — “✍ Chapter 1 rewritten with the whole book in view: kept (7 → 7.8/10)” (journal: OPENING_KEPT, PLANNED_MISSING)."
    ],
    "faults_fired": 2,
-   "ai_calls": 172,
-   "seconds": 6.04,
+   "ai_calls": 190,
+   "seconds": 5.75,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2380,19 +2458,21 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_KEPT",
     "IMPROVE_KEPT",
     "FINAL_CHECK_AGAIN",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-20-i",
@@ -2413,8 +2493,8 @@
     "End state of “opening”: done — “✍ Chapter 1 rewritten with the whole book in view: kept (7 → 7.8/10)” (journal: OPENING_KEPT, PLANNED_MISSING)."
    ],
    "faults_fired": 1,
-   "ai_calls": 86,
-   "seconds": 7.58,
+   "ai_calls": 95,
+   "seconds": 7.66,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2436,19 +2516,21 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_KEPT",
     "IMPROVE_KEPT",
     "FINAL_CHECK_AGAIN",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-20-j",
@@ -2470,8 +2552,8 @@
     "End state of “opening”: done — “✍ Chapter 1 rewritten with the whole book in view: not kept, the original chapter 1 stays (7 → 5.3/10: Plot continuity dropped 7→5; Structure dropped 7→5; Prose clarity dropped 7→5; World distinctiveness dropped 7→5; Cha” (journal: OPENING_NOT_KEPT)."
    ],
    "faults_fired": 0,
-   "ai_calls": 74,
-   "seconds": 1.54,
+   "ai_calls": 83,
+   "seconds": 1.64,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2493,18 +2575,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_NOT_KEPT",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-20-k",
@@ -2529,8 +2613,8 @@
     "End state of “opening”: done — “✍ Chapter 1 rewritten with the whole book in view: not kept, the original chapter 1 stays (the rewrite dropped a set-up the ending needs: “Tom Reed's logbook ends with a final line written in a stranger's hand”)” (journal: OPENING_SETUP_LOST)."
    ],
    "faults_fired": 0,
-   "ai_calls": 153,
-   "seconds": 3.61,
+   "ai_calls": 171,
+   "seconds": 4.0,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2552,11 +2636,13 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_SETUP_LOST",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND",
     "LEDGER_EMPTY",
     "OPENING_KEPT",
@@ -2575,7 +2661,7 @@
    },
    "result_word": "WORKED BUT RISKY",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-20-l",
@@ -2594,12 +2680,12 @@
    "risks": [],
    "notes": [
     "The 1-chapter book is simulated for the opening step only (book_report.book_chapters returns chapter 1 alone): the Practice AI's outline check refuses a 1-chapter outline for the shortest length (TARGET_LENGTH: 3 chapters), so a real 1-chapter book cannot be made with the presets.",
-    "Novelette: 6 chapters; opening: “✍ Chapter 1 rewritten with the whole book in view: kept (7 → 7.8/10)”.",
+    "Novelette: 6 chapters; opening: “✍ Chapter 1 rewritten with the whole book in view: not kept, the original chapter 1 stays (7 → 6.8/10: the overall score went down)”.",
     "End state of “opening”: done — “Not needed: the book has one chapter” (journal: OPENING_SKIPPED)."
    ],
    "faults_fired": 0,
-   "ai_calls": 202,
-   "seconds": 5.55,
+   "ai_calls": 223,
+   "seconds": 5.07,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2621,28 +2707,29 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_SKIPPED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND",
-    "CHAPTER_POLISH_NOT_KEPT",
     "EDITOR_UNRESOLVED",
     "EDITOR_NOTES",
-    "INSTRUCTIONS_CUT",
+    "CHAPTER_TIDY_KEPT",
     "STRETCH_REVIEW",
-    "CHAPTER_POLISH_KEPT",
+    "CHAPTER_POLISH_NOT_KEPT",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
-    "OPENING_KEPT",
-    "FINAL_CHECK_AGAIN"
+    "CHAPTER_NEARLY_EMPTY",
+    "OPENING_NOT_KEPT"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-20-m",
@@ -2664,8 +2751,8 @@
     "End state of “opening”: done — “✍ Chapter 1 rewritten with the whole book in view: not kept (you edited chapter 1 meanwhile, so the rewrite was not used; your version stays as you left it)” (journal: OPENING_KEPT, OPENING_SKIPPED_EDITED)."
    ],
    "faults_fired": 1,
-   "ai_calls": 74,
-   "seconds": 1.27,
+   "ai_calls": 83,
+   "seconds": 1.58,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2687,6 +2774,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_KEPT",
     "OPENING_SKIPPED_EDITED",
@@ -2694,6 +2782,7 @@
     "DRAFT_WAITING",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -2708,7 +2797,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-20-n",
@@ -2729,8 +2818,8 @@
     "End state of “opening”: done — “✍ Chapter 1 rewritten with the whole book in view: not kept, the original chapter 1 stays (the rewrite would make chapter 1 longer than the book's word budget allows)” (journal: OPENING_UNRESOLVED)."
    ],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 1.52,
+   "ai_calls": 82,
+   "seconds": 1.47,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2752,11 +2841,13 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -2771,7 +2862,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-20-o",
@@ -2792,8 +2883,8 @@
     "End state of “opening”: done — “✍ Chapter 1 rewritten with the whole book in view: not kept, the original chapter 1 stays (the AI's “original” appears more than once in the chapter, so Akọwe did not guess which)” (journal: OPENING_UNRESOLVED)."
    ],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 1.45,
+   "ai_calls": 82,
+   "seconds": 1.89,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2815,18 +2906,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-21-a",
@@ -2847,8 +2940,8 @@
     "End state of “improve”: done — “🎯 Weakest scenes: 7.8/10 — the rewritten scenes did not pass Akọwe's checks (the AI could not answer)” (journal: IMPROVE_UNRESOLVED)."
    ],
    "faults_fired": 2,
-   "ai_calls": 160,
-   "seconds": 4.43,
+   "ai_calls": 178,
+   "seconds": 4.46,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2870,19 +2963,21 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_KEPT",
     "IMPROVE_UNRESOLVED",
     "FINAL_CHECK_AGAIN",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-21-b",
@@ -2903,8 +2998,8 @@
     "End state of “improve”: done — “🎯 Rewrote 1 weakest scene (ch2 mara questions the harbor): 7.8 → 8 (kept)” (journal: IMPROVE_KEPT, PLANNED_MISSING, RATE_LIMITED)."
    ],
    "faults_fired": 3,
-   "ai_calls": 88,
-   "seconds": 2.76,
+   "ai_calls": 97,
+   "seconds": 3.0,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2926,6 +3021,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_KEPT",
     "RATE_LIMITED",
@@ -2933,13 +3029,14 @@
     "FINAL_CHECK_AGAIN",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-21-c",
@@ -2960,8 +3057,8 @@
     "End state of “improve”: done — “🎯 Rewrote 1 weakest scene (ch2 mara questions the harbor): 7.8 → 8 (kept)” (journal: IMPROVE_KEPT, PLANNED_MISSING, USAGE_LIMIT_WAIT)."
    ],
    "faults_fired": 6,
-   "ai_calls": 91,
-   "seconds": 2.85,
+   "ai_calls": 100,
+   "seconds": 3.06,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2983,6 +3080,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_KEPT",
     "USAGE_LIMIT_WAIT",
@@ -2990,13 +3088,14 @@
     "FINAL_CHECK_AGAIN",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-21-d",
@@ -3018,8 +3117,8 @@
     "End state of “improve”: done — “🎯 Weakest scenes: 7.8/10 — the rewritten scenes did not pass Akọwe's checks (the AI could not answer)” (journal: IMPROVE_UNRESOLVED)."
    ],
    "faults_fired": 27,
-   "ai_calls": 312,
-   "seconds": 10.35,
+   "ai_calls": 339,
+   "seconds": 11.7,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3041,19 +3140,21 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_KEPT",
     "IMPROVE_UNRESOLVED",
     "FINAL_CHECK_AGAIN",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-21-e",
@@ -3074,8 +3175,8 @@
     "End state of “improve”: done — “🎯 Weakest scenes: 7.8/10 — the rewritten scenes did not pass Akọwe's checks (the AI could not answer)” (journal: IMPROVE_UNRESOLVED)."
    ],
    "faults_fired": 18,
-   "ai_calls": 208,
-   "seconds": 7.08,
+   "ai_calls": 226,
+   "seconds": 7.32,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3097,19 +3198,21 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_KEPT",
     "IMPROVE_UNRESOLVED",
     "FINAL_CHECK_AGAIN",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-21-f",
@@ -3130,8 +3233,8 @@
     "End state of “improve”: done — “🎯 Weakest scenes: 7.8/10 — the rewritten scenes did not pass Akọwe's checks (the AI could not answer)” (journal: AI_DECLINED, IMPROVE_UNRESOLVED)."
    ],
    "faults_fired": 302,
-   "ai_calls": 381,
-   "seconds": 5.55,
+   "ai_calls": 390,
+   "seconds": 6.59,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3153,6 +3256,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_KEPT",
     "AI_DECLINED",
@@ -3160,13 +3264,14 @@
     "FINAL_CHECK_AGAIN",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-21-g",
@@ -3187,8 +3292,8 @@
     "End state of “improve”: done — “⚠️ The improve pass could not finish (KeyError); the book stays as it was made” (journal: IMPROVE_FAILED)."
    ],
    "faults_fired": 0,
-   "ai_calls": 75,
-   "seconds": 1.44,
+   "ai_calls": 84,
+   "seconds": 1.76,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3210,18 +3315,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_FAILED",
     "IMPROVE_FAILED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-21-h",
@@ -3242,8 +3349,8 @@
     "End state of “improve”: done — “🎯 Rewrote 1 weakest scene (ch2 mara questions the harbor): 7 → 7.8 (kept)” (journal: IMPROVE_KEPT, PLANNED_MISSING)."
    ],
    "faults_fired": 2,
-   "ai_calls": 162,
-   "seconds": 4.27,
+   "ai_calls": 180,
+   "seconds": 4.91,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3265,19 +3372,21 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_KEPT",
     "FINAL_CHECK_AGAIN",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-21-i",
@@ -3298,8 +3407,8 @@
     "End state of “improve”: done — “🎯 Rewrote 1 weakest scene (ch2 mara questions the harbor): 7.8 → 8 (kept)” (journal: IMPROVE_KEPT, PLANNED_MISSING)."
    ],
    "faults_fired": 1,
-   "ai_calls": 86,
-   "seconds": 8.16,
+   "ai_calls": 95,
+   "seconds": 8.5,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3321,19 +3430,21 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_KEPT",
     "IMPROVE_KEPT",
     "FINAL_CHECK_AGAIN",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-21-j",
@@ -3355,8 +3466,8 @@
     "End state of “improve”: done — “🎯 Rewrote 1 weakest scene (ch2 mara questions the harbor): 7 → 5.3 (not kept, the original book stays: Plot continuity dropped 7→5; Structure dropped 7→5; Prose clarity dropped 7→5; World distinctiveness dropped 7→5; Cha” (journal: IMPROVE_NOT_KEPT)."
    ],
    "faults_fired": 0,
-   "ai_calls": 74,
-   "seconds": 1.53,
+   "ai_calls": 83,
+   "seconds": 1.64,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3378,18 +3489,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_NOT_KEPT",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-21-k",
@@ -3412,8 +3525,8 @@
     "End state of “improve”: done — “🎯 Rewrote 2 weakest scenes (ch2 mara questions the harbor, ch2 mara questions the harbor): 7 → 8 (kept) · 2 rounds” (journal: IMPROVE_KEPT, PLANNED_MISSING)."
    ],
    "faults_fired": 3,
-   "ai_calls": 178,
-   "seconds": 7.03,
+   "ai_calls": 196,
+   "seconds": 7.19,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3435,19 +3548,21 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_KEPT",
     "FINAL_CHECK_AGAIN",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-21-l",
@@ -3471,8 +3586,8 @@
     "End state of “improve”: done — “🎯 Weakest scenes: 7/10 — the rewritten scenes did not pass Akọwe's checks (it adds a death the scene did not have, and what happens may not change)” (journal: IMPROVE_UNRESOLVED)."
    ],
    "faults_fired": 0,
-   "ai_calls": 219,
-   "seconds": 4.88,
+   "ai_calls": 246,
+   "seconds": 5.11,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3494,11 +3609,13 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -3513,7 +3630,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-21-m",
@@ -3535,8 +3652,8 @@
     "End state of “improve”: done — “🎯 Rewrote 1 weakest scene (ch2 mara questions the harbor): 7 → 7.8 (not kept: you edited chapter 2 meanwhile, so the rewrite was not used; your version stays as you left it)” (journal: IMPROVE_KEPT, IMPROVE_SKIPPED_EDITED)."
    ],
    "faults_fired": 1,
-   "ai_calls": 74,
-   "seconds": 1.56,
+   "ai_calls": 83,
+   "seconds": 1.55,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3558,6 +3675,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_KEPT",
@@ -3565,6 +3683,7 @@
     "DRAFT_WAITING",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -3579,7 +3698,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-21-n",
@@ -3600,9 +3719,9 @@
     "Improve step: “🎯 Rewrote 1 weakest scene (ch2 mara questions the harbor): 7 → 7.8 (not kept, the original book stays: not every reviewer could read the rewritten book, so the scores do not compare)”; reviewers in the report: 2.",
     "End state of “improve”: done — “🎯 Rewrote 1 weakest scene (ch2 mara questions the harbor): 7 → 7.8 (not kept, the original book stays: not every reviewer could read the rewritten book, so the scores do not compare)” (journal: IMPROVE_NOT_KEPT)."
    ],
-   "faults_fired": 2,
-   "ai_calls": 88,
-   "seconds": 2.69,
+   "faults_fired": 1,
+   "ai_calls": 96,
+   "seconds": 2.84,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3624,18 +3743,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_NOT_KEPT",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-22-a",
@@ -3656,8 +3777,8 @@
     "End state of “reread”: done — “🧭 Final check of the whole book after chapter 3 (read again after Akọwe's own rewrites): no problems found · 📖 The beta reader(s) read the final book again: AI-2 read it as an adult reader of mystery · interest 6.0/10 · ” (journal: BETA_AGAIN, FINAL_CHECK_AGAIN)."
    ],
    "faults_fired": 5,
-   "ai_calls": 179,
-   "seconds": 5.83,
+   "ai_calls": 197,
+   "seconds": 6.33,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3679,6 +3800,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "BETA_NOTES",
     "OPENING_KEPT",
@@ -3688,6 +3810,7 @@
     "BETA_AGAIN",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND",
     "CHECKPOINT_UNREAD",
     "BETA_FAILED"
@@ -3696,7 +3819,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-22-b",
@@ -3717,8 +3840,8 @@
     "End state of “reread”: done — “🧭 Final check of the whole book after chapter 3 (read again after Akọwe's own rewrites): no problems found, checked by AI-2, Claude · 📖 The beta reader(s) read the final book again: AI-2 read it as an adult reader of mys” (journal: BETA_AGAIN, FINAL_CHECK_AGAIN, RATE_LIMITED)."
    ],
    "faults_fired": 3,
-   "ai_calls": 92,
-   "seconds": 2.96,
+   "ai_calls": 101,
+   "seconds": 3.04,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3740,6 +3863,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "BETA_NOTES",
     "OPENING_KEPT",
@@ -3749,13 +3873,14 @@
     "BETA_AGAIN",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-22-c",
@@ -3776,8 +3901,8 @@
     "End state of “reread”: done — “🧭 Final check of the whole book after chapter 3 (read again after Akọwe's own rewrites): no problems found, checked by AI-2, Claude · 📖 The beta reader(s) read the final book again: AI-2 read it as an adult reader of mys” (journal: BETA_AGAIN, FINAL_CHECK_AGAIN, USAGE_LIMIT_WAIT)."
    ],
    "faults_fired": 6,
-   "ai_calls": 95,
-   "seconds": 2.9,
+   "ai_calls": 104,
+   "seconds": 3.04,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3799,6 +3924,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "BETA_NOTES",
     "OPENING_KEPT",
@@ -3808,6 +3934,7 @@
     "BETA_AGAIN",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -3822,7 +3949,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-22-d",
@@ -3844,8 +3971,8 @@
     "End state of “reread”: done — “🧭 Final check of the whole book after chapter 3 (read again after Akọwe's own rewrites): no problems found, ⚠️ part of it could not be read (no AI was free) — read again at the next checkpoint · ⚠️ The beta reader(s) cou” (journal: BETA_AGAIN, FINAL_CHECK_AGAIN)."
    ],
    "faults_fired": 36,
-   "ai_calls": 348,
-   "seconds": 13.53,
+   "ai_calls": 375,
+   "seconds": 14.65,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3867,6 +3994,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "BETA_NOTES",
     "OPENING_KEPT",
@@ -3878,13 +4006,13 @@
     "BETA_AGAIN",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
-    "QUALITY_TREND"
+    "PEN_NAME_MISSING"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-22-e",
@@ -3905,8 +4033,8 @@
     "End state of “reread”: done — “🧭 Final check of the whole book after chapter 3 (read again after Akọwe's own rewrites): no problems found, ⚠️ part of it could not be read (no AI was free) — read again at the next checkpoint · ⚠️ The beta reader(s) cou” (journal: BETA_AGAIN, FINAL_CHECK_AGAIN)."
    ],
    "faults_fired": 24,
-   "ai_calls": 232,
-   "seconds": 8.46,
+   "ai_calls": 250,
+   "seconds": 9.3,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3928,6 +4056,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "BETA_NOTES",
     "OPENING_KEPT",
@@ -3939,13 +4068,13 @@
     "BETA_AGAIN",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
-    "QUALITY_TREND"
+    "PEN_NAME_MISSING"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-22-f",
@@ -3966,8 +4095,8 @@
     "End state of “reread”: done — “🧭 Final check of the whole book after chapter 3 (read again after Akọwe's own rewrites): no problems found, ⚠️ part of it could not be read (no AI was free) — read again at the next checkpoint · ⚠️ The beta reader(s) cou” (journal: AI_DECLINED, BETA_AGAIN, FINAL_CHECK_AGAIN)."
    ],
    "faults_fired": 453,
-   "ai_calls": 539,
-   "seconds": 13.49,
+   "ai_calls": 548,
+   "seconds": 14.16,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3983,13 +4112,14 @@
     "CLEAN_RUN_SCORE",
     "PLANNED_MISSING",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-22-g",
@@ -4010,8 +4140,8 @@
     "End state of “reread”: done — “⚠️ A second read could not be finished (KeyError) · 📖 The beta reader(s) read the final book again: AI-2 read it as an adult reader of mystery · interest 6.0/10 · ⚠️ Where the reader's interest sagged; Twists the reader ” (journal: BETA_AGAIN, REREAD_FAILED)."
    ],
    "faults_fired": 0,
-   "ai_calls": 87,
-   "seconds": 3.27,
+   "ai_calls": 96,
+   "seconds": 2.98,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4033,6 +4163,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "BETA_NOTES",
     "OPENING_KEPT",
@@ -4041,13 +4172,14 @@
     "BETA_AGAIN",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-22-h",
@@ -4068,8 +4200,8 @@
     "End state of “reread”: done — “🧭 Final check of the whole book after chapter 3 (read again after Akọwe's own rewrites): no problems found, checked by AI-2, Claude · 📖 The beta reader(s) read the final book again: AI-2 read it as an adult reader of mys” (journal: BETA_AGAIN, FINAL_CHECK_AGAIN)."
    ],
    "faults_fired": 1,
-   "ai_calls": 90,
-   "seconds": 3.21,
+   "ai_calls": 99,
+   "seconds": 3.06,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4091,6 +4223,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "BETA_NOTES",
     "OPENING_KEPT",
@@ -4099,13 +4232,14 @@
     "BETA_AGAIN",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-22-i",
@@ -4126,8 +4260,8 @@
     "End state of “reread”: done — “🧭 Final check of the whole book after chapter 3 (read again after Akọwe's own rewrites): no problems found, checked by AI-2, Claude · 📖 The beta reader(s) read the final book again: AI-2 read it as an adult reader of mys” (journal: BETA_AGAIN, FINAL_CHECK_AGAIN)."
    ],
    "faults_fired": 1,
-   "ai_calls": 90,
-   "seconds": 8.67,
+   "ai_calls": 99,
+   "seconds": 9.47,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4149,6 +4283,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "BETA_NOTES",
     "OPENING_KEPT",
@@ -4157,13 +4292,14 @@
     "BETA_AGAIN",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-22-j",
@@ -4184,8 +4320,8 @@
     "End state of “reread”: done — “🧭 Final check of the whole book after chapter 3 (read again after Akọwe's own rewrites): no problems found, checked by AI-2, Claude · 📖 The beta reader(s) read the final book again: AI-2 read it as an adult reader of mys” (journal: BETA_AGAIN, BETA_WORSE, FINAL_CHECK_AGAIN)."
    ],
    "faults_fired": 1,
-   "ai_calls": 89,
-   "seconds": 2.71,
+   "ai_calls": 98,
+   "seconds": 3.12,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4207,6 +4343,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "BETA_NOTES",
     "OPENING_KEPT",
@@ -4216,6 +4353,7 @@
     "BETA_AGAIN",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -4230,7 +4368,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-22-k",
@@ -4252,8 +4390,8 @@
     "End state of “reread”: done — “📏 Length: 186 words (5% of the 4,000-word target) ⚠️ shorter than planned · chapters against their ~1,333-word share: ch1 62 (5%), ch2 60 (5%), ch3 64 (5%)”."
    ],
    "faults_fired": 0,
-   "ai_calls": 76,
-   "seconds": 1.43,
+   "ai_calls": 85,
+   "seconds": 1.5,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4275,19 +4413,21 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "BETA_NOTES",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-22-l",
@@ -4308,8 +4448,8 @@
     "End state of “reread”: done — “📖 The beta read is for an earlier version of the book, before the end rewrites (re-reading is switched off: ask a beta reader again on the 📊 report page) · 📏 Length: 195 words (5% of the 4,000-word target) ⚠️ shorter tha” (journal: BETA_OUT_OF_DATE)."
    ],
    "faults_fired": 0,
-   "ai_calls": 86,
-   "seconds": 3.25,
+   "ai_calls": 95,
+   "seconds": 3.05,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4331,6 +4471,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "BETA_NOTES",
     "OPENING_KEPT",
@@ -4338,6 +4479,7 @@
     "BETA_OUT_OF_DATE",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -4352,7 +4494,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-22-m",
@@ -4374,7 +4516,7 @@
     "End state of “reread”: done — “🧭 Final check of the whole book after chapter 3 (read again after Akọwe's own rewrites): no problems found, checked by AI-2, Claude · 📖 The beta reader(s) read the final book again: AI-2 read it as an adult reader of mys” (journal: BETA_AGAIN, FINAL_CHECK_AGAIN)."
    ],
    "faults_fired": 1,
-   "ai_calls": 89,
+   "ai_calls": 98,
    "seconds": 3.12,
    "likely": "likely in real use",
    "log_errors": 0,
@@ -4397,6 +4539,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "BETA_NOTES",
     "OPENING_KEPT",
@@ -4406,13 +4549,14 @@
     "DRAFT_WAITING",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   },
   {
    "id": "G-22-n",
@@ -4433,8 +4577,8 @@
     "End state of “reread”: done — “🧭 Final check of the whole book after chapter 3 (read again after Akọwe's own rewrites): no problems found, checked by AI-2, Claude · 📖 The beta reader(s) read the final book again: AI-2 read it as an adult reader of mys” (journal: BETA_AGAIN, FINAL_CHECK_AGAIN)."
    ],
    "faults_fired": 1,
-   "ai_calls": 90,
-   "seconds": 6.14,
+   "ai_calls": 99,
+   "seconds": 6.04,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4456,6 +4600,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "BETA_NOTES",
     "OPENING_KEPT",
@@ -4464,6 +4609,7 @@
     "BETA_AGAIN",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -4478,7 +4624,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:26:36Z"
+   "ran_at": "2026-11-30T10:20:33Z"
   }
  ]
 }

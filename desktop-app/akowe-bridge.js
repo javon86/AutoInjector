@@ -131,6 +131,17 @@
  *   sendToSite then gets meta.book = { id, run } so the host can start a NEW book in a fresh chat (fresh-chat.js
  *   noteBook). Missing = unknown (nothing changes); a malformed one is 400 BAD_REQUEST. Never logged.
  *
+ * Round-2 fixes (FIX2, backward compatible; docs/AKOWE_AUTOINJECTOR_BRIDGE.md "Round-2 fixes"):
+ *   captureStalled(site, { problem, minutes, kind })  the host saw a capture stall (capture-stall.js): a typed request
+ *                   ends now with 504 error CAPTURE_STALLED (late_expired, released, capture_stalled, reason = kind,
+ *                   state "repairing", problem); one not typed yet is withdrawn (503 SITE_NOT_READY, repairing); the
+ *                   site is "repairing" (ready false) in /v1/health and refused with 503 until a check-in proves it
+ *                   works (last_probe_ok_at after the stall), a reply is captured there, or STALL_HOLD_MAX_MS.
+ *   repairBusy(site)?  -> bool: a repair that does not make way for Akọwe runs / is queued: "repairing" + 503 meanwhile;
+ *                   sendToSite may answer error 'SITE_REPAIRING' (nothing typed) -> 503 repairing.
+ *   the author typed in the pane after the prompt was typed (userActedSince(site, typedAt)): the next reply is never
+ *                   handed to Akọwe — 409 SITE_BUSY { typed, seq, released, user_used_pane: true }.
+ *
  * timeScale (default 1) multiplies every real wait (request timeout and the
  * post-504 late window). It exists only so tests / the fake host can exercise
  * timeout behaviour quickly; validation of timeout_ms still uses the contract's
@@ -178,7 +189,7 @@ const MAX_STATUS_BYTES = 32 * 1024; // POST /v1/status bodies over this -> 413
 const BF_STATUS_STALE_MS = 90 * 1000;
 // outcome -> the HTTP status Akọwe saw (or would see) for it.
 const OUTCOME_HTTP = {
-  OK: 200, CACHED: 200, LATE_REPLY_STORED: 200, TIMEOUT: 504, LATE_EXPIRED: 504,
+  OK: 200, CACHED: 200, LATE_REPLY_STORED: 200, TIMEOUT: 504, LATE_EXPIRED: 504, CAPTURE_STALLED: 504,
   SITE_NOT_READY: 503, SEND_FAILED: 502, TOO_LARGE: 413, SITE_BUSY: 409, FOLLOWUP_UNAVAILABLE: 409, SITE_ERROR: 503,
   BAD_REQUEST: 400, UNKNOWN_SITE: 404, NOT_FOUND: 404, UNAUTHORIZED: 401,
   PAIRED: 200, PAIRING_CODE_INVALID: 401, PAIRING_CODE_EXPIRED: 410, TOO_MANY_ATTEMPTS: 429, NOT_READY: 503
@@ -189,6 +200,10 @@ const SITE_STATES = ['ok', 'repairing', 'needs_user', 'broken', 'unknown'];
 const NOT_USABLE_STATES = new Set(['repairing', 'needs_user', 'broken']);
 const PROBLEM_RE = /^[A-Z][A-Z0-9_]{1,40}$/;
 const RECENT_DECLINED_MS = 2 * 60 * 1000; // P18.5: declined captures kept this long for a send that confirms late
+// FIX2 1.3: after a capture stall ("the reply cannot be read") the site shows as repairing until a check-in (or any
+// captured reply) proves the reader works again — at most this long, so a check-in that can never run (automatic
+// check-ins turned off) does not hold the site for ever.
+const STALL_HOLD_MAX_MS = 30 * 60 * 1000;
 const MAX_PROBE_BODY_BYTES = 4096;
 // v1.2 "skipped" reasons a check-in can report (anything else becomes "busy").
 const PROBE_SKIP_REASONS = new Set(['inactive', 'busy', 'typing', 'checking', 'teaching', 'akowe', 'relay', 'test', 'waiting', 'sending', 'recent', 'not_ready', 'unknown_site', 'unsupported', 'off']);
@@ -372,6 +387,8 @@ function createBridge(opts) {
   if (typeof sendToSite !== 'function') throw new Error('akowe-bridge: sendToSite is required');
   const chatKeyOf = (site) => { if (typeof o.chatKey !== 'function') return null; try { const k = o.chatKey(site); return typeof k === 'string' && k ? k : null; } catch (_) { return null; } };
   const userActedSince = (site, t) => { if (typeof o.userActedSince !== 'function') return false; try { return !!o.userActedSince(site, t); } catch (_) { return true; } };
+  // FIX2 1.4: a repair of this site that does not make way for Akọwe is running (or about to run).
+  const repairBusy = (site) => { if (typeof o.repairBusy !== 'function') return false; try { return !!o.repairBusy(site); } catch (_) { return false; } };
   // PR #123: site -> the last request answered OK there ({ requestId, chatKey, at }) — what a follow-up may continue.
   const lastOk = new Map();
   // PR #123: site -> epoch ms when its usage limit resets (from the site's own notice).
@@ -397,6 +414,26 @@ function createBridge(opts) {
     const lr = num(r && r.limit_reset_at);
     if (lr) Object.defineProperty(out, 'limit_reset_at', { value: lr, enumerable: false }); // folded into limit_reset_at (ISO) by siteStatus()
     return out;
+  }
+  // FIX2 1.3: site -> { since, problem } after a capture stall that means "the reply cannot be read". Ends when a
+  // check-in proves the site works (last_probe_ok_at after the stall), when a reply is captured there, or after
+  // STALL_HOLD_MAX_MS.
+  const stallHolds = new Map();
+  function holdOf(site, st) {
+    const h = stallHolds.get(site);
+    if (!h) return null;
+    const okAt = st && st.last_probe_ok_at;
+    if (now() - h.since >= STALL_HOLD_MAX_MS || (typeof okAt === 'number' && okAt >= h.since)) { stallHolds.delete(site); return null; }
+    return h;
+  }
+  // The state Akọwe is told: the self-repair state, but "repairing" while a stall hold or a repair that does not
+  // make way for Akọwe (FIX2 1.4) is on. A state that is already not usable (needs_user / broken) stays as it is.
+  function effectiveState(site) {
+    const st = stateOf(site);
+    if (NOT_USABLE_STATES.has(st.state)) return st;
+    const h = holdOf(site, st);
+    if (!h && !repairBusy(site)) return st;
+    return Object.assign({}, st, { state: 'repairing', problem: st.problem || (h ? h.problem : null) });
   }
 
   // --- activity: counters, last contact, per-site last result, event ring ----
@@ -429,7 +466,7 @@ function createBridge(opts) {
   }
   function countOutcome(outcome) {
     if (outcome === 'OK' || outcome === 'LATE_REPLY_STORED') counters.answered++;
-    else if (outcome === 'TIMEOUT') counters.timeouts++;
+    else if (outcome === 'TIMEOUT' || outcome === 'CAPTURE_STALLED') counters.timeouts++;
     else if (outcome === 'SEND_FAILED' || outcome === 'SITE_NOT_READY') counters.failed++;
     else if (outcome === 'SITE_BUSY' || outcome === 'SITE_ERROR') counters.busy++;
     else if (outcome === 'BAD_REQUEST' || outcome === 'TOO_LARGE' || outcome === 'UNKNOWN_SITE' || outcome === 'NOT_FOUND' || outcome === 'FOLLOWUP_UNAVAILABLE') counters.rejected++;
@@ -563,6 +600,10 @@ function createBridge(opts) {
       if (code === 'FOLLOWUP_STALE') { // the chat changed while the follow-up waited its turn (a check-in went in): nothing typed
         log('outcome', { site, request_id: requestId, outcome: 'FOLLOWUP_UNAVAILABLE', elapsed_ms: now() - entry.startedAt });
         finish(entry, { status: 409, body: errBody('FOLLOWUP_UNAVAILABLE', `something else went into ${site}'s chat just before the correction could be typed; nothing was typed — send the whole prompt instead`, false) });
+      } else if (code === 'SITE_REPAIRING') { // FIX2 1.4: a repair of this site started first and does not make way
+        log('outcome', { site, request_id: requestId, outcome: 'SITE_NOT_READY', state: 'repairing', elapsed_ms: now() - entry.startedAt });
+        const sst = effectiveState(site);
+        finish(entry, { status: 503, body: Object.assign(errBody('SITE_NOT_READY', `${site} is being repaired automatically${sst.problem ? ` (${sst.problem})` : ''}; nothing was typed — use another AI meanwhile`, false), { state: 'repairing', problem: sst.problem }) });
       } else if (code === 'NO_VIEW' || code === 'SITE_NOT_READY') {
         log('outcome', { site, request_id: requestId, outcome: 'SITE_NOT_READY', elapsed_ms: now() - entry.startedAt });
         finish(entry, { status: 503, body: errBody('SITE_NOT_READY', `${site} pane is missing or not loaded`, false) });
@@ -699,6 +740,8 @@ function createBridge(opts) {
   // Relay Trace already says this reply answers its [MSG #] (cancelToken.seq).
   function onCaptured(turn) {
     if (!turn || typeof turn.site !== 'string') return false;
+    // FIX2 1.3: a reply was read on this page, so the reader works again
+    if (stallHolds.has(turn.site) && String(turn.text == null ? '' : turn.text).trim()) stallHolds.delete(turn.site);
     const entry = active.get(turn.site);
     if (!entry || entry.done) return false;
     if (!entry.typed) {
@@ -717,9 +760,55 @@ function createBridge(opts) {
     if (Array.isArray(turn.answers)) {
       if (entry.seq == null || !turn.answers.map(String).includes(entry.seq)) { rememberDeclined(turn); return false; }
     } else if (typeof turn.ts === 'number' && entry.typedAt != null && turn.ts < entry.typedAt) return false;
+    // FIX2 3.1 (RD-5-b): the author typed in this pane after the prompt was typed. The reply may answer the
+    // author's own message (the Relay Trace only knows Akọwe's [MSG #]), so it is never handed to Akọwe: it stays
+    // the author's, and the request ends "busy" so Akọwe asks again or uses another AI.
+    if (entry.typedAt != null && userActedSince(turn.site, entry.typedAt)) { authorUsedPane(entry); return false; }
     ownTurn(entry, turn);
     return true;
   }
+  function authorUsedPane(entry) {
+    const site = entry.site;
+    log('outcome', { site, request_id: entry.requestId, outcome: 'SITE_BUSY', reason: 'user', elapsed_ms: now() - entry.startedAt });
+    finish(entry, { status: 409, body: Object.assign(errBody('SITE_BUSY',
+      `you typed in ${site}'s pane after Akọwe's prompt [MSG #${entry.seq}] went in, so the reply there may answer you, not Akọwe; AutoInjector did not use it and ${site} is free again — ask again, or use another AI`, false),
+      { typed: true, seq: entry.seq, released: true, user_used_pane: true }) });
+  }
+
+  // FIX2 1.3: pane health says the reply on this site's page cannot be read ("the reply selector matches nothing",
+  // "the reader only sees the start"). Waiting on would only run into the timeout and the late window (~20 + 10 min),
+  // so a request waiting there is handed back now — typed: 504 error CAPTURE_STALLED (late_expired, released,
+  // capture_stalled, state "repairing"); not typed yet: withdrawn, 503 SITE_NOT_READY (state "repairing") — and the
+  // site shows as repairing in /v1/health until a check-in proves it works. Returns what was handed back, or null.
+  function captureStalled(site, info) {
+    if (!sites.includes(site)) return null;
+    const i = info || {};
+    const problem = typeof i.problem === 'string' && PROBLEM_RE.test(i.problem) ? i.problem : 'NO_REPLY_FOUND';
+    stallHolds.set(site, { since: now(), problem });
+    const entry = active.get(site);
+    if (!entry || entry.done) return null;
+    const phase = entry.phase;
+    const mins = Number(i.minutes) > 0 ? ` after ${Math.round(Number(i.minutes))} min` : '';
+    // why it is stuck, in plain words (capture-stall.js stallKind): the reply cannot be read (default), the page keeps
+    // saying it is writing, or the reply was taken for an old one / has no closing tag
+    const kind = ['unreadable', 'writing', 'duplicate', 'other'].includes(i.kind) ? i.kind : 'unreadable';
+    const what = kind === 'writing' ? `${site}'s page keeps saying it is writing but nothing changes${mins}`
+      : kind === 'unreadable' ? `${site} seems to have answered${mins}, but AutoInjector cannot read the reply on its page`
+        : `${site} seems to have answered${mins}, but AutoInjector could not accept the reply on its page`;
+    if (!entry.typed) {
+      entry.cancelToken.cancelled = true;
+      log('outcome', { site, request_id: entry.requestId, outcome: 'SITE_NOT_READY', state: 'repairing', problem, reason: 'stalled', elapsed_ms: now() - entry.startedAt });
+      finish(entry, { status: 503, body: Object.assign(errBody('SITE_NOT_READY', `${site} is being repaired automatically (its pane is stuck right now); the prompt was withdrawn before it was typed — use another AI meanwhile`, false),
+        { typed: false, released: true, state: 'repairing', problem }) });
+      return { site, request_id: entry.requestId, phase, typed: false };
+    }
+    log('outcome', { site, request_id: entry.requestId, outcome: 'CAPTURE_STALLED', state: 'repairing', problem, reason: kind, elapsed_ms: now() - entry.startedAt, delivered: entry.delivered === false ? 'no' : undefined });
+    finish(entry, { status: 504, body: Object.assign(errBody('CAPTURE_STALLED',
+      `the prompt was typed into ${site} as [MSG #${entry.seq}]; ${what}. AutoInjector stopped waiting and is repairing ${site} — use another AI meanwhile`, true),
+      { typed: true, seq: entry.seq, late_expired: true, released: true, capture_stalled: true, reason: kind, state: 'repairing', problem, delivered: entry.delivered }) });
+    return { site, request_id: entry.requestId, phase, typed: true };
+  }
+  function stallHold(site) { const h = holdOf(site, stateOf(site)); return h ? Object.assign({}, h) : null; }
 
   // PC test 2026-10-28: the user is setting this AI up (🔢 number teach) — stop
   // waiting for an answer here, so nothing the user types (or the AI answers to
@@ -756,9 +845,10 @@ function createBridge(opts) {
       let ready = false;
       try { ready = !!siteReady(s); } catch (_) { ready = false; }
       const st = stateOf(s);
+      const eff = effectiveState(s); // FIX2 1.3 / 1.4: "repairing" during a stall hold or a repair that does not make way
       // v1.2: ready stays as before, but is false whenever the AI is being repaired / needs you / is broken.
-      if (NOT_USABLE_STATES.has(st.state)) ready = false;
-      out[s] = Object.assign({ ready, busy: active.has(s) }, st);
+      if (NOT_USABLE_STATES.has(eff.state)) ready = false;
+      out[s] = Object.assign({ ready, busy: active.has(s) }, eff);
       const lr = limitResetIso(s, st);
       if (lr) out[s].limit_reset_at = lr;
     }
@@ -949,7 +1039,7 @@ function createBridge(opts) {
           : `another bridge request for ${site} (request ${busy.requestId}) is waiting to be typed`;
       return refuse(res, 409, 'SITE_BUSY', why, site, requestId);
     }
-    const sst = stateOf(site);
+    const sst = effectiveState(site); // FIX2 1.3 / 1.4: includes a stall hold and a repair that does not make way
     if (NOT_USABLE_STATES.has(sst.state)) {
       log('outcome', { site, request_id: requestId, outcome: 'SITE_NOT_READY', state: sst.state, problem: sst.problem || undefined });
       let why = null;
@@ -1134,7 +1224,7 @@ function createBridge(opts) {
     });
   }
 
-  return { start, stop, onCaptured, awaitingReply, release, noteLimitReset, status, recordEvent, createPairingCode, akoweStatus, pairingStatus, address: () => (server ? server.address() : null) };
+  return { start, stop, onCaptured, awaitingReply, release, captureStalled, stallHold, noteLimitReset, status, recordEvent, createPairingCode, akoweStatus, pairingStatus, address: () => (server ? server.address() : null) };
 }
 
 // --- plain-English activity lines (for the desktop panel + link-test report) ---
@@ -1189,10 +1279,17 @@ function describeEvent(ev, label) {
       : e.delivered === 'no'
         ? { say: `The message${id} never arrived in ${L}'s chat, so ${L} never answered; ${L} is free again`, tone: 'warn' }
         : { say: `${L} never answered${id}; ${L} is free again`, tone: 'warn' };
+    case 'CAPTURE_STALLED': return { say: e.reason === 'writing'
+      ? `${L}'s page kept saying it was writing but nothing changed${id} — AutoInjector stopped waiting, told ${who} to use another AI, and is repairing ${L}`
+      : `${L} seems to have answered${id}, but AutoInjector can't read the reply on its page — it stopped waiting, told ${who} to use another AI, and is repairing ${L}`, tone: 'warn' };
     case 'CACHED': return { say: `${who} collected ${L}'s earlier answer again (nothing re-sent)`, tone: 'info' };
-    case 'SITE_NOT_READY': return { say: `${L}'s window isn't loaded, so the request was turned away`, tone: 'error' };
+    case 'SITE_NOT_READY': return e.state === 'repairing'
+      ? { say: `${L} is being repaired, so ${who}'s request was turned away — ${who} uses another AI meanwhile`, tone: 'warn' }
+      : { say: `${L}'s window isn't loaded, so the request was turned away`, tone: 'error' };
     case 'SEND_FAILED': return { say: `Couldn't type the prompt into ${L}'s window`, tone: 'error' };
-    case 'SITE_BUSY': return { say: `${L} was still busy with another request — ${who} was told to wait`, tone: 'warn' };
+    case 'SITE_BUSY': return e.reason === 'user'
+      ? { say: `You typed in ${L}'s pane while ${who} waited for its answer${id}, so the next reply was left to you — ${who} asks again or uses another AI`, tone: 'warn' }
+      : { say: `${L} was still busy with another request — ${who} was told to wait`, tone: 'warn' };
     case 'SITE_ERROR': return e.error === 'rate-limit'
       ? { say: `${L} showed a usage-limit message instead of an answer — ${who} waits and tries again (or uses another AI)`, tone: 'warn' }
       : e.error === 'refused'
@@ -1236,5 +1333,6 @@ module.exports = {
   MAX_STATUS_BYTES,
   BF_STATUS_STALE_MS,
   LATE_WINDOW_MAX_MS,
+  STALL_HOLD_MAX_MS,
   BODY_TIME_LIMIT_MS
 };

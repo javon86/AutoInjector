@@ -357,6 +357,22 @@ async function pickerNumber(site) {
   else pickerSay(site, r && r.error === "INACTIVE" ? `${SITE_LABELS[site]} isn't Active — tick it first.` : r && r.error === "CHECKING" ? `AutoInjector is checking ${SITE_LABELS[site]} right now — try again in a moment.` : `Couldn't start (${(r && r.error) || "error"}).`, "err");
   await refreshPicker(site);
 }
+// 🎯 Reconnect from Akọwe: the 🤖 AutoInjector tab, that AI's pane open and its 🎯 card forward (an open card is
+// just brought forward), with one plain line on it saying what to do next.
+function akoweReconnectShow(p, setTab) {
+  const site = p && p.site;
+  if (!SITE_LABELS[site]) return false;
+  const L = SITE_LABELS[site];
+  if (typeof setTab === "function") setTab("main");
+  if (!openPicker(site)) { setStatus(`Couldn't open ${L}'s 🎯 card — press 🎯 on ${L}'s pane.`); return false; }
+  if (p.error === "INACTIVE") pickerSay(site, `${L} isn't Active — tick it first, then press 🔢 Do it for me with a number.`, "warn");
+  else if (p.error === "CHECKING") pickerSay(site, `AutoInjector is checking ${L} right now — press 🔢 Do it for me with a number in a moment.`, "warn");
+  else if (p.error) pickerSay(site, `Press 🔢 Do it for me with a number to set ${L} up.`, "warn");
+  else if (p.number) pickerSay(site, `🔢 Type ${p.number} into ${L}'s message box and press Send.`);
+  else pickerSay(site, `🔢 Follow the steps below for ${L}.`);
+  setStatus(`Setting ${L} up again (from Akọwe): see ${L}'s 🎯 card.`);
+  return true;
+}
 // Old entry point kept for the Akọwe panel's buttons and older callers.
 async function clearPickOverrides(site) {
   for (const role of PICK_ROLES) await window.api.clearSelectorOverride(site, role);
@@ -5492,6 +5508,9 @@ function wireAkoweTab() {
     // …and the 🎬 Video tab (videos-studio.js).
     if (el("tab-app-video")) el("tab-app-video").setAttribute("aria-selected", "false");
     if (el("video-tab")) el("video-tab").hidden = true;
+    // …and the 📺 YouTube tab (yt-studio.js).
+    if (el("tab-app-youtube")) el("tab-app-youtube").setAttribute("aria-selected", "false");
+    if (el("youtube-tab")) el("youtube-tab").hidden = true;
     try { if (api.akoweTab) api.akoweTab(ak); } catch (_) {}
     try { localStorage.setItem("akoweTab", ak ? "akowe" : "main"); } catch (_) {}
   }
@@ -5565,6 +5584,9 @@ function wireAkoweTab() {
   el("akowe-autostart").onchange = async (e) => { render(await api.akoweServerSetAutostart(!!e.target.checked)); };
   if (api.onAkoweServer) api.onAkoweServer((st) => render(st));
   if (api.onAkoweTabShow) api.onAkoweTabShow(() => setTab("akowe"));
+  // 🎯 Reconnect pressed in Akọwe's ⚡ Make-a-book window (akowe-reconnect.js): show the 🤖 tab and that AI's 🎯
+  // card; main already started 🔢 Do it for me with a number (its progress shows on the card).
+  if (api.onAkoweReconnect) api.onAkoweReconnect((p) => { try { akoweReconnectShow(p, setTab); } catch (e) { console.error("akowe reconnect failed", e); } });
   // Arrow keys move between the two tabs (tablist pattern).
   el("app-tabs").addEventListener("keydown", (e) => {
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
@@ -5572,9 +5594,10 @@ function wireAkoweTab() {
     const order = ["main", "akowe"];
     if (el("tab-app-images") && typeof window.sdShowImagesTab === "function") order.push("images");
     if (el("tab-app-video") && typeof window.vdShowVideoTab === "function") order.push("video");
+    if (el("tab-app-youtube") && typeof window.ytShowTab === "function") order.push("youtube");
     const cur = Math.max(0, order.indexOf(document.body.dataset.appTab || "main"));
     const next = order[(cur + (e.key === "ArrowRight" ? 1 : order.length - 1)) % order.length];
-    if (next === "images") window.sdShowImagesTab(); else if (next === "video") window.vdShowVideoTab(); else setTab(next);
+    if (next === "images") window.sdShowImagesTab(); else if (next === "video") window.vdShowVideoTab(); else if (next === "youtube") window.ytShowTab(); else setTab(next);
     el(`tab-app-${next}`).focus();
     e.preventDefault();
   });

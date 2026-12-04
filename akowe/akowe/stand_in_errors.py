@@ -172,7 +172,7 @@ def decide(app, run: dict, prob: dict, key: str, stg: dict, now: float) -> dict:
     if why:
         return si._tried(ab, run, key, "AUTHOR_ONLY:" + why, "Only you can decide this one: "  # noqa: SLF001
                          + si.AUTHOR_ONLY_WORDS.get(why, why))
-    vs = si.voters(app, run, prob)
+    vs = error_voters(app, run, prob)
     few = si.too_few(vs)
     if few:
         return si._tried(ab, run, key, few, si.wait_words(few, [], vs))  # noqa: SLF001
@@ -200,6 +200,18 @@ def decide(app, run: dict, prob: dict, key: str, stg: dict, now: float) -> dict:
     if kind == "trust" and pick == "approve_anyway":  # the same as the review decisions (Undo included)
         return si.apply(app, run["id"], prob, pick, votes, now=now, waited_min=stg["wait_min"])
     return apply(app, run["id"], prob, kind, pick, votes, now=now, waited_min=stg["wait_min"])
+
+
+def error_voters(app, run: dict, prob: dict) -> list[dict]:
+    """stand_in.voters for an error stop. Round 2 (1.5): an AI known not to answer — the stop's ``dead_slots`` (its
+    prompt was typed and nothing came, autobook._pause_problem / timeout_retry.py) — and any AI the run moved away
+    from do not vote: their vote would time out too, and then no vote could ever decide (VOTE_MISSING). Fewer than
+    ``stand_in.MIN_VOTERS`` left: it waits for the author (ONE_AI), as always. AIs held down right now are not
+    "working" anyway (slot_down.py)."""
+    vs = si.voters(app, run, prob)
+    gone = set(((run.get("settings") or {}).get("avoid_slots")) or []) | {
+        x for x in prob.get("dead_slots") or [] if isinstance(x, str)}
+    return [v for v in vs if v.get("who") != "ai" or v.get("slot") not in gone] if gone else vs
 
 
 def decided_line(app, run: dict, prob: dict, votes: list[dict], pick: str, now: float, waited_min: int) -> str:

@@ -377,7 +377,8 @@ def test_pinned_run_still_gets_an_independent_reviewer(tmp_path):
     writes = {s for s, k in fake.per_slot if k not in ("review", "fail", "craft", "scene_review", "planned", "ending",
                                                        "book_review", "checkpoint", "originality",
                                                        "human_rewrite", "first_page_pick", "plan_review",
-                                                           "predictability_probe", "pairwise")}  # 🔮 ⚖ checks too  # P13: the whole-book read is a review; PR #117: every AI checks
+                                                           "predictability_probe", "pairwise",
+                                                           "craft_check")}  # 🔮 ⚖ 🔢🔧 checks too  # P13: the whole-book read is a review; PR #117: every AI checks
     #                                                                          (a checkpoint read is a check); ✍ the
     #                                                                          end-of-book read and its suggestions
     #                                                                          come from the AI that did not write
@@ -391,6 +392,7 @@ def test_pinned_run_still_gets_an_independent_reviewer(tmp_path):
     assert {s for s, k in fake.per_slot if k in ("originality", "human_rewrite")} == {"AI-1"}  # ✍ and the end pass
     assert "AI-1" in {s for s, k in fake.per_slot if k == "plan_review"}  # 🩺 the plan check: the other AI scores too
     assert {s for s, k in fake.per_slot if k == "first_page_pick"} == {"AI-1"}  # ✍ and the first-page pick
+    assert {s for s, k in fake.per_slot if k == "craft_check"} <= {"AI-1"}  # 🔢🔧 and the counts / realism check
     assert {s for s, k in fake.per_slot if k in ("openings", "opening_rewrite")} == {"AI-2"}  # the writer drafts
 
 

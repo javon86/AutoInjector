@@ -61,6 +61,7 @@ from . import planned as planned_mod
 from . import alerts as alerts_mod
 from . import protagonist
 from . import review_loop
+from . import run_decides  # ⚖️ the run decides when the AI reviewers will not approve (run_decides.py)
 from . import run_clock
 from . import scenes as scenes_mod
 from . import story_choices
@@ -1201,7 +1202,8 @@ class AutoBookService(_Runner):
         out["improve_mode"] = im
         for k in ("opening_pass", "first_page", "chapter_polish", "length_guard", "chapter_trim",  # ✍ / 📏 on
                   "scene_cut_retry",  # 📏 weak_scenes.py: one "cut it to N words" request before a scene is refused
-                  "reread_after_rewrites", "beta_reread"):  # 🔁 final_reads.py
+                  "reread_after_rewrites", "beta_reread",  # 🔁 final_reads.py
+                  "fit_prompts"):  # 📏 prompt_budget.py: checker prompts cut to size, a shorter wait on a silent AI
             v = body.get(k, True)
             if not isinstance(v, bool):
                 raise AkoweError("INVALID_INPUT", f"/{k}", f"{k} must be true or false", status="REJECTED")
@@ -1254,6 +1256,9 @@ class AutoBookService(_Runner):
         out.update(ending_writer.clean_run_option(body))
         from . import story_guards  # noqa: PLC0415 - 🧭 scope guard / 🤫 who knows what (both on)
         out.update(story_guards.clean_run_option(body))
+        out.update(run_decides.clean_run_option(body))  # ⚖️ when the AI reviewers won't approve something
+        from . import craft_check  # noqa: PLC0415 - 🔢 counts / 🔧 technical realism / 📜 payoffs still owed (on)
+        out.update(craft_check.clean_run_option(body))
         n = body.get("beta_readers", 1)  # 👥 idea #14: how many beta readers (1 = one AI; 2-3 = a panel)
         if isinstance(n, bool) or not isinstance(n, int) or not 1 <= n <= 3:
             raise AkoweError("INVALID_INPUT", "/beta_readers", "beta_readers: 1, 2 or 3", status="REJECTED")
@@ -1414,6 +1419,8 @@ class AutoBookService(_Runner):
         run["status"] = "running"
         run_clock.clock_start(run)  # ⏳ the run's working clock (the author's waiting time is never counted)
         run_clock.plan_run(self.app, run)  # ⏳ the plan's estimate, kept on the run once
+        from . import clean_run as _clean  # noqa: PLC0415 - 🧼 count this run's timed-out / failed AI calls
+        _clean.track()
         self.save(run)
         health = self.app.engine.providers.health
         health.set_listener(lambda info: self.on_failover(run, info))
@@ -1484,6 +1491,7 @@ class AutoBookService(_Runner):
                            "text that tests Akọwe, not a real book.", code="PRACTICE_AI")
             try:  # 🧼 how cleanly it went: one journal line for the author, one code-only line for akowe.log
                 from . import clean_run  # noqa: PLC0415
+                clean_run.collect(run)  # the timed-out / failed AI calls and the time lost on them
                 sc = clean_run.score(run)
                 self.event(run, "note", sc["line"], code="CLEAN_RUN_SCORE", score=sc["score"])
                 log.info(clean_run.log_line(run))
@@ -1508,6 +1516,7 @@ class AutoBookService(_Runner):
                            " AI review(s) were made by the AI that wrote the draft (only one AI worked then)",
                            code="REVIEW_NOT_INDEPENDENT")
             self._length_warning(run)
+            self._pen_name_note(run)
             self._series_changes(run)
             self._record_quality(run)  # 📈 the trend over the author's books, and the lessons for the next one
             self.save(run)
@@ -1568,6 +1577,18 @@ class AutoBookService(_Runner):
                               "target_words": words["target_words"], "step": "chapters", "at": now_iso()}
             self.event(run, "note", words["warning"], step="chapters", code="BOOK_TOO_SHORT")
 
+    def _pen_name_note(self, run):
+        """⚠️ No pen name: the files carry no author name (never a placeholder); the journal says how to add one."""
+        try:
+            from .exporters.book import NO_AUTHOR  # noqa: PLC0415
+            if self.bp(run).title_author()[1] != NO_AUTHOR:
+                return
+        except Exception:  # noqa: BLE001 - a note must never break a finished run
+            return
+        self.event(run, "note", "⚠️ No pen name: the book's files carry no author name (title page, running heads and "
+                   "file details). Type one in 📝 Book profile, then make the files again in 📖 Book home.",
+                   step="export", code="PEN_NAME_MISSING")
+
     def _pause_problem(self, run, problem: dict):
         sid = run.get("current") or "backup"
         st = self._step(run, sid)
@@ -1592,6 +1613,8 @@ class AutoBookService(_Runner):
         problem = dict(problem, where=where, step=sid, at=now_iso())
         if problem.get("code") == "TIMEOUT":
             problem.setdefault("options", ["retry"])
+            from . import timeout_retry  # noqa: PLC0415 - round 2 (1.5): the AIs known not to answer, for the retry
+            problem.setdefault("dead_slots", timeout_retry.dead_slots(self.app))
         if not problem.get("subject") and (problem.get("record_id") or problem.get("chapter_id")):
             try:  # what it is about, in plain words (the alert says it: "Ansel Marrant (character)", "Chapter 3")
                 head = self.bp(run).rec(problem["record_id"]) if problem.get("record_id") else None
@@ -1832,9 +1855,14 @@ class AutoBookService(_Runner):
                 if head["module_id"] == "C02":  # 💬 lines that say a feeling outright (subtext_check.py, ≤ 1 AI check)
                     from . import subtext_check  # noqa: PLC0415
                     head = subtext_check.chapter_pass(self, run, st, rid, label, chapter_id)
+                if head["module_id"] == "C02":  # 🧹 a sentence copied from an earlier chapter, "Crewman Two" names
+                    from . import chapter_tidy  # noqa: PLC0415
+                    head = chapter_tidy.run_pass(self, run, st, rid, label, chapter_id)
                 if head["module_id"] == "C02" and run["settings"].get("cut_pass") is not False:
                     from . import cut_pass  # noqa: PLC0415 - ✂ cut about 10% and label every cut (≤ 1 AI call)
                     head = cut_pass.run_pass(self, run, st, rid, label, chapter_id)
+                if editor_next:  # 🖋 the editor's notes are about the version that is approved (R-8)
+                    head = self._editor_reread(run, st, rid, label, head)
                 self._approve(run, head["ref"], why=why, verdict="APPROVE", slot=rj.slot)
                 checker_record.settle(self.store, run, rid, head["version"], chapter_id=chapter_id)
                 if trust:
@@ -1862,6 +1890,8 @@ class AutoBookService(_Runner):
                     if took is not None:
                         return took
                 else:
+                    if run_decides.after_stop(self, run, st, head, label, res["review"], chapter_id, loop):
+                        continue  # ⚖️ the run decided (approved with the notes kept, or one more fix by another AI)
                     raise loop
             n = int(counts.get(rid, 0))
             if n >= MAX_FIXES and head["module_id"] in ("B03", "B11"):
@@ -1870,7 +1900,10 @@ class AutoBookService(_Runner):
                     return took
             if n >= MAX_FIXES:
                 self._loop_log(run, head, "fixes_used_up", verdict=verdict)
-                raise self._not_passed(head, label, verdict, res["review"], chapter_id)
+                stop = self._not_passed(head, label, verdict, res["review"], chapter_id)
+                if run_decides.after_stop(self, run, st, head, label, res["review"], chapter_id, stop):
+                    continue  # ⚖️ the run decided (approved with the notes kept, or one more fix by another AI)
+                raise stop
             counts[rid] = n + 1
             st["message"] = f"AI is fixing the {label} (fix {n + 1} of {MAX_FIXES})"
             run["phase"] = st["message"]
@@ -2022,7 +2055,10 @@ class AutoBookService(_Runner):
             took = story_doctor.take_objections(self, run, st, back, label, review, None)
             if took is not None:
                 return True  # approved for the doctor's revision: the loop returns it
-        raise self._not_passed(back, label, review.get("verdict") or "REVISE", review, chapter_id)
+        stop = self._not_passed(back, label, review.get("verdict") or "REVISE", review, chapter_id)
+        if run_decides.after_stop(self, run, st, back, label, review, chapter_id, stop):
+            return True  # ⚖️ the run decided: the loop goes on
+        raise stop
 
     def _loop_decision(self, run, head, label: str, review: dict, chapter_id: str | None) -> StepProblem | None:
         """🔁 Loop detection (review_loop.py). Remembers each record's last review; when the same finding comes back
@@ -2277,6 +2313,48 @@ class AutoBookService(_Runner):
             return self._editor_flag(run, st, ed, craft, self.bp(run).rec(rid), f"rewrite not kept — {why}",
                                      "EDITOR_NOTES")
 
+    def _editor_reread(self, run, st, rid: str, label: str, head: dict) -> dict:
+        """🖋 R-8: the chapter changed after the editor read it (planned details worked in, the tidy-up, cuts kept): the
+        editor reads the version that is approved once more — notes only, nothing is rewritten — so the notes and the
+        report describe the final text. When that read fails, the earlier notes stay, labelled with the version they
+        are about ("read version N of M"). Never blocks the book."""
+        ed = (run.get("editor") or {}).get(rid)
+        if not ed or head is None or not ed.get("version") or ed.get("version") == head["version"]:
+            return head
+        was = int(ed["version"])
+        bp = self.bp(run)
+        now_text = (head.get("data") or {}).get("text")
+        for v in {was} | {int(x["version"]) for x in ed.get("history") or [] if isinstance(x.get("version"), int)}:
+            read = bp.rec(rid, v)
+            if read is not None and (read.get("data") or {}).get("text") == now_text:
+                return head  # the editor read this very text (an earlier version put back): its notes are about it
+        prev = (self._review.editor.crafts(run["project_id"], run["branch_id"]) or {}).get(f"{rid}:{was}")
+        try:
+            craft = self._craft(run, st, rid, label, ed, ed.get("rounds") or 0, prev=prev)
+        except (RunPaused, RunCancelled, Cancelled):
+            raise
+        except Exception as exc:  # noqa: BLE001 - notes only: never a reason to stop the book
+            if getattr(exc, "control", False):
+                raise
+            log.warning("make-a-book run %s: editor re-read failed (%s)", run["id"], type(exc).__name__)
+            craft = None
+        if craft is None:  # the earlier notes stay, about the version the editor read
+            ed["read_version"] = {"read": was, "final": head["version"]}
+            st["editor_note"] = self._editor_line(ed)
+            self.save(run)
+            return self.bp(run).rec(rid)
+        ed.pop("read_version", None)
+        ed["reread"] = {"from": was, "to": craft["version"]}
+        if craft["verdict"] == "PASS":
+            ed.update(flagged=False, notes=[], flag_reason=None, done_version=craft["version"])
+            self._must_fix_left(ed, self.bp(run).rec(rid))
+            st["editor_note"] = self._editor_line(ed)
+            self._editor_summary(run)
+            self.save(run)
+            return self.bp(run).rec(rid)
+        return self._editor_flag(run, st, ed, craft, self.bp(run).rec(rid), "notes on the final version (read again "
+                                 "after the later changes; nothing more is rewritten)", "EDITOR_NOTES")
+
     def _craft(self, run, st, rid, label, ed, round_no, prev=None):
         st["message"] = f"The editor is reading the {label}" + (f" again (after round {round_no})" if round_no else "")
         run["phase"] = st["message"]
@@ -2431,6 +2509,9 @@ class AutoBookService(_Runner):
         mf = ed.get("must_fix") or {}
         if mf.get("targets"):
             bits.append(f"{mf['targets']} must-fix habit(s), {mf.get('remained', 0)} still there")
+        rv_ = ed.get("read_version") or {}
+        if rv_.get("read") and rv_.get("final") and rv_["read"] != rv_["final"]:
+            bits.append(f"read version {rv_['read']} of {rv_['final']} (the chapter changed after the editor read it)")
         cal = ed.get("calibration") or {}
         if cal.get("flagged"):
             bits.append("⚠️ review too clean to trust (capped)")
@@ -2460,7 +2541,8 @@ class AutoBookService(_Runner):
     def _planned_work(self, run, st, rid: str, label: str, chapter_id: str | None) -> dict:
         """After the editor: did what was planned reach the page? Deterministic check, then one independent AI check
         of what is unclear or missing; missing items go to the writer as targeted findings (P5 machinery) for at
-        most ``planned.ROUNDS`` round(s); the fix is kept only if Akọwe's checks and the consistency reviewer
+        most ``planned.ROUNDS`` round(s) (after a round whose changes did not work, the next one asks another working
+        AI, and its replacements are matched after normalising quotes and dashes); the fix is kept only if Akọwe's checks and the consistency reviewer
         pass it and fewer items are missing, else the earlier text is put back. Never blocks the book: what is still
         missing is flagged ⚠️ (PLANNED_MISSING) and listed in the run summary. Returns the head revision."""
         bp = self.bp(run)
@@ -2493,16 +2575,25 @@ class AutoBookService(_Runner):
         # Settings › Editor › rounds 0 means "notes only": then the planned items are only flagged, not rewritten.
         es = self._editor_settings(run)
         max_rounds = 0 if es.get("enabled") and int(es.get("rounds") or 0) == 0 else planned_mod.ROUNDS
+        tried: list = []  # ✅ the AIs whose fix did not work: the next round asks another one (when one works)
         while self._open(res) and pl["rounds"] < max_rounds:
             pl["rounds"] += 1
             n = pl["rounds"]
             old = bp.rec(rid)
-            st["message"] = f"The writer is working the missing planned details into the {label}"
+            st["message"] = (f"The writer is working the missing planned details into the {label}" if not tried else
+                             f"Another AI is working the missing planned details into the {label} (try {n} of "
+                             f"{max_rounds})")
             run["phase"] = st["message"]
             self.save(run)
+            fj = self._sub_job(run, "planned_fix", rid, run["settings"].get("slot_id"))
+            # the second try: not the AI(s) that already tried, nor one whose calls failed in this run (when another
+            # works: the avoid list is only a preference)
+            failing = [k for k, v in ((run.get("timing") or {}).get("by_ai") or {}).items()
+                       if isinstance(v, dict) and int(v.get("failed") or 0)]
+            fj.other_than = [x for x in dict.fromkeys(tried + failing + [run.get("last_failed_slot")]) if x] \
+                if tried else []
             try:
-                prop = checker.propose_fix(self._sub_job(run, "planned_fix", rid, run["settings"].get("slot_id")),
-                                           rid, res)
+                prop = checker.propose_fix(fj, rid, res)
             except (RunPaused, RunCancelled, Cancelled):
                 raise
             except Exception as exc:  # noqa: BLE001 - never holds up the book: the missing items stay flagged ⚠️
@@ -2511,13 +2602,19 @@ class AutoBookService(_Runner):
                 ecode = exc.code if isinstance(exc, AkoweError) else "INTERNAL_ERROR"
                 if not isinstance(exc, AkoweError):
                     log.exception("make-a-book run %s: planned-details fix", run["id"])
-                pl["history"].append({"round": n, "fix": "failed", "code": ecode, "at": now_iso()})
-                break
+                pl["history"].append({"round": n, "fix": "failed", "code": ecode, "slot": fj.slot, "at": now_iso()})
+                tried.append(fj.slot)
+                continue
             if not prop["applied"]:
-                pl["history"].append({"round": n, "fix": "nothing applied", "at": now_iso()})
-                self.event(run, "note", f"⚠️ None of the writer's changes for the planned details of the {label} "
-                           "matched the text word for word; nothing was guessed", code="PLANNED_UNRESOLVED",
-                           record_id=rid)
+                pl["history"].append({"round": n, "fix": "nothing applied", "slot": prop.get("slot"),
+                                      "at": now_iso()})
+                tried.append(prop.get("slot"))
+                if pl["rounds"] < max_rounds:
+                    continue  # one more try, by another AI when one works
+                self.event(run, "note", f"⚠️ None of the changes for the planned details of the {label} matched the "
+                           f"text ({n} tr{'ies' if n != 1 else 'y'}" + (", by different AIs" if len(set(tried)) > 1
+                                                                        else "") + "); nothing was guessed",
+                           code="PLANNED_UNRESOLVED", record_id=rid, tries=n, ais=len(set(tried)))
                 break
             try:
                 self._review.editor.apply(run["principal"], run["project_id"], run["branch_id"], rid, old["version"],
@@ -2543,7 +2640,7 @@ class AutoBookService(_Runner):
                     new_res = None
             ok = new_res is not None and self._open(new_res) < self._open(res)
             pl["history"].append({"round": n, "fix": "kept" if ok else "not kept", "applied": prop["applied"],
-                                  "consistency": cons, "at": now_iso()})
+                                  "consistency": cons, "slot": prop.get("slot"), "at": now_iso()})
             if ok:
                 res = new_res
                 self._made(run, bp.rec(rid)["ref"])
@@ -2562,7 +2659,7 @@ class AutoBookService(_Runner):
             self.event(run, "note", f"⚠️ The fix for the planned details of the {label} was not kept (consistency: "
                        f"{cons or 'not reviewed'}); the earlier text is used", code="PLANNED_FIX_REJECTED",
                        record_id=rid)
-            break
+            tried.append(prop.get("slot"))  # the next round (if any) asks another AI
         head = bp.rec(rid)
         missing = [i for i in res["items"] if i.get("required") and i["status"] != "on_page"]
         pl.update(done_version=head["version"], counts=res["counts"], flagged=bool(missing),
@@ -4323,6 +4420,8 @@ class AutoBookService(_Runner):
                 if appr:
                     from . import story_guards  # noqa: PLC0415 - 🧭 a guard fix paused before its review: review it now
                     appr = story_guards.resume(self, run, st, cid, appr) or appr
+                    from . import craft_check  # noqa: PLC0415 - 🔢🔧 a craft fix paused before its review
+                    appr = craft_check.resume(self, run, st, cid, appr) or appr
                     from . import continuity  # noqa: PLC0415
                     if not continuity.tracked(self.store, run["project_id"], run["branch_id"], cid, appr):
                         # approved, but a Pause / Cancel came before its continuity was tracked, or the author changed
@@ -4443,6 +4542,8 @@ class AutoBookService(_Runner):
                     first_page.after_first_chapter(self, run, cid, rec)
                 from . import story_guards  # noqa: PLC0415 - 🧭🤫 scope creep / knowing too early: ≤ 1 check, ≤ 1 fix
                 rec = story_guards.after_chapter(self, run, st, outline, chapters, idx, rec)
+                from . import craft_check  # noqa: PLC0415 - 🔢🔧 counts / technical claims: ≤ 1 check, ≤ 1 fix
+                rec = craft_check.after_chapter(self, run, st, outline, chapters, idx, rec)
                 if rec:
                     continuity.note_written(self.store, run["project_id"], run["branch_id"], cid, rec, idx + 1)
                     continuity.recheck_done(self.store, run["project_id"], run["branch_id"], cid)
@@ -4487,6 +4588,8 @@ class AutoBookService(_Runner):
         self._ending_pass(run, st, outline, chapters)
         from . import voice_test  # noqa: PLC0415 - 🗣 the finished book's voices: on the page + one blind test
         voice_test.end_pass(self, run, st, outline, chapters)
+        from . import craft_check  # noqa: PLC0415 - 📜 payoffs still owed, ✂ every long chapter cut (before assembly)
+        craft_check.before_book(self, run, st)
         from . import chapter_polish  # noqa: PLC0415 - 📏 both numbers in the run window
         pl = chapter_polish.to_report(self, run)
         if pl:
@@ -4837,7 +4940,8 @@ class AutoBookService(_Runner):
     def _s_improve(self, run, st):
         """🔁 Improve until better (improve_pass.py): targeted rewrites, the same reviewers re-read, kept only when the
         score went up and nothing dropped."""
-        from . import improve_pass  # noqa: PLC0415
+        from . import improve_pass, realism  # noqa: PLC0415 - 🔧 the reviewers' realism notes join the pass first
+        realism.route_report(self, run)
         improve_pass.run_step(self, run, st)
 
     def _s_reread(self, run, st):

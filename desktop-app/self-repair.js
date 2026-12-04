@@ -380,18 +380,60 @@ function pageKit(rk) {
     const minCount = peers >= 2 ? 2 : 0;
     const info = RK.enabled ? RK.classify(doc) : NO_ROWS;
     const baseLen = textOf(base).trim().length;
-    let best = null; let tried = 0; let narrow = 0;
+    let best = null; let tried = 0; let narrow = 0; let avoided = null;
+    const avoid = new Set((o.avoid || []).filter((x) => typeof x === 'string'));
+    // RD-2 (fix 2.1): a selector that matches SEVERAL blocks inside one message (the page splits a long reply into
+    // one block per paragraph; a one-block check-in answer hides that) reads only part of each long reply. It is
+    // ranked below one that names the whole message, e.g. the turn that holds such blocks ("turn:has(block)").
+    // Split = one reply's envelope ([TO: …] … ONE [FROM: …]) spans two or more of its matches.
+    const textMemo = new Map();
+    const splitBy = (sel) => {
+      const l = (qsa(doc, sel) || []).filter((x) => !inOverlay(x));
+      if (l.length < 2) return false;
+      for (const x of l) {
+        let p = x.parentElement;
+        for (let i = 0; p && i < 6 && p.tagName !== 'BODY' && p.tagName !== 'HTML'; i++, p = p.parentElement) {
+          let t = textMemo.get(p);
+          if (t === undefined) { t = textOf(p); textMemo.set(p, t); }
+          const froms = (t.match(/\[\s*FROM\s*:/gi) || []).length;
+          if (froms > 1) break;
+          if (froms === 1 && /(^|\n)[ \t]*\[\s*TO\s*:/i.test(t) && l.filter((y) => y !== p && p.contains(y)).length >= 2) return true;
+        }
+      }
+      return false;
+    };
+    const consider = (sel, baseScore, li, tight) => {
+      tried++;
+      const v = validateBlocks(doc, sel, { word, isUser, cover: o.cover || null, minCount, info });
+      if (!v.ok) { if (v.reason === 'TOO_NARROW') narrow++; return null; }
+      const split = splitBy(sel);
+      const score = baseScore + (tight ? li * 3 : -40) - (split ? 60 : 0);
+      const cand = { selector: sel, score, count: v.count, level: li, split };
+      // a reader retired a short while ago is not learned again while anything else fits (fix 2.1)
+      if (avoid.has(sel)) { if (!avoided || score > avoided.score) avoided = cand; return null; }
+      if (!best || score > best.score) best = cand;
+      return cand;
+    };
+    const blockCands = [];
     levels.forEach((node, li) => {
       const t = textOf(node);
       const tight = t.trim().length <= baseLen + 160 && (t.match(/\[\s*FROM\s*:/gi) || []).length <= 1;
       for (const c of withAncestors(node, candidatesFor(node, 'assistant'))) {
-        tried++;
-        const v = validateBlocks(doc, c.sel, { word, isUser, cover: o.cover || null, minCount, info });
-        if (!v.ok) { if (v.reason === 'TOO_NARROW') narrow++; continue; }
-        const score = c.score + (tight ? li * 3 : -40);
-        if (!best || score > best.score) best = { selector: c.sel, score, count: v.count, level: li };
+        const r = consider(c.sel, c.score, li, tight);
+        if (r && r.split) blockCands.push(r);
       }
     });
+    // the whole message instead of one of its blocks: the message's own top element, named by what it holds
+    if (blockCands.length && (!best || best.split)) {
+      const turn = turnOf(base, isUser);
+      const li = Math.max(0, levels.indexOf(turn));
+      const blocks = blockCands.slice().sort((a, b) => b.score - a.score).slice(0, 3);
+      for (const tc of candidatesFor(turn, 'assistant').slice(0, 6)) {
+        if (tc.sel.indexOf(':') !== -1) continue;
+        for (const b of blocks) consider(tc.sel + ':has(' + b.selector + ')', Math.round((tc.score + b.score) / 2) + 10, li, true);
+      }
+    }
+    if (!best && avoided) return { ok: true, selector: avoided.selector, count: avoided.count, level: avoided.level, score: avoided.score, tried, peers, again: true };
     if (!best) {
       // 2026-10-29: Claude's rows look exactly alike for both roles (same row, same
       // text block) — no CSS selector can name only Claude's. Then the ROW selector
@@ -405,15 +447,15 @@ function pageKit(rk) {
       }
       return { ok: false, reason: narrow ? 'ONLY_ONE_MESSAGE' : 'NO_STABLE_SELECTOR', tried, peers };
     }
-    return { ok: true, selector: best.selector, count: best.count, level: best.level, score: best.score, tried, peers };
+    return { ok: true, selector: best.selector, count: best.count, level: best.level, score: best.score, tried, peers, split: !!best.split };
   }
   // P18.4: the check-in word in a NEW element that is not the user's message (which
   // holds `phrase`, e.g. "reply with only this word") and not the message box.
-  function learnReply(doc, word, phrase, userSel) {
+  function learnReply(doc, word, phrase, userSel, avoid) {
     const isUser = rowAware(doc, userTest(phrase, userSel));
     const bases = findText(doc, word, (e) => !isUser(e) && !inEditable(e) && !inOverlay(e) && !RK.inChrome(e));
     if (!bases.length) return { ok: false, reason: 'WORD_NOT_FOUND' };
-    return learnReplyFrom(doc, bases[bases.length - 1], word, isUser);
+    return learnReplyFrom(doc, bases[bases.length - 1], word, isUser, { avoid });
   }
   // P37.2: the whole text of the message an element belongs to (its top element).
   function wholeText(base) { return base ? String(base.innerText || textOf(base) || '') : ''; }
@@ -904,8 +946,10 @@ function buildAlternativesScript(site, SITES, overrides, roles, word, phrase) {
   return kitScript(`const CFG = ${cfgJson({ alts, roles, word: word || '', phrase: phrase || '', skip })}; return K.tryAlternatives(document, CFG.alts, CFG.roles, CFG.word, CFG.phrase, CFG.skip);`, site, SITES);
 }
 function userSelFor(site) { return altsFor(site || 'generic', 'user').join(', '); }
-function buildLearnReplyScript(word, phrase, site) {
-  return kitScript(`const CFG = ${cfgJson({ word, phrase, user: site ? userSelFor(site) : '' })}; return K.learnReply(document, CFG.word, CFG.phrase, CFG.user);`, site);
+// avoid: reply readers not to learn again (retired a short while ago) while anything else fits (fix 2.1)
+function buildLearnReplyScript(word, phrase, site, avoid) {
+  const av = (Array.isArray(avoid) ? avoid : []).filter((x) => typeof x === 'string' && x.length <= 300).slice(0, 5);
+  return kitScript(`const CFG = ${cfgJson({ word, phrase, user: site ? userSelFor(site) : '', avoid: av })}; return K.learnReply(document, CFG.word, CFG.phrase, CFG.user, CFG.avoid);`, site);
 }
 function buildUnfreezeScript(site, SITES, overrides) {
   const lists = currentLists(SITES, site, overrides);
@@ -1577,10 +1621,12 @@ function createSelfRepair(deps) {
     }
     if (step === 'page_search') {
       if (!word) return { applied: false, outcome: 'NO_WORD' };
-      const r = await page(site, buildLearnReplyScript(word, PROBE_PHRASE, site));
+      let avoid = [];
+      try { avoid = typeof d.avoidSelectors === 'function' ? (d.avoidSelectors(site, 'assistant') || []) : []; } catch (_) { avoid = []; }
+      const r = await page(site, buildLearnReplyScript(word, PROBE_PHRASE, site, avoid));
       if (!r || !r.ok || !r.selector) return { applied: false, outcome: (r && r.reason) || 'NOT_FOUND' };
-      try { d.saveLearned(site, 'assistant', r.selector, 'page-search'); } catch (_) {}
-      event('learned', { site, role: 'assistant', how: 'page-search' });
+      try { d.saveLearned(site, 'assistant', r.selector, 'page-search', r.again ? { again: true } : undefined); } catch (_) {}
+      event('learned', { site, role: 'assistant', how: 'page-search', again: r.again ? true : undefined });
       return { applied: true, outcome: 'LEARNED' };
     }
     if (step === 'unfreeze') {
@@ -1624,6 +1670,7 @@ function createSelfRepair(deps) {
   async function runCheckNow(site, reason, o) {
     const x = S[site];
     x.running = true; x.step = 'check'; x.pending = null; x.yieldReq = false;
+    x.firm = isFirmReason(reason); // FIX2 1.4: a repair after a stall / an Akọwe timeout does not make way for Akọwe
     const prev = { state: x.state, problem: x.problem };
     x.checkPrev = prev.state; // PR #120: a late answer during a repair is "slow", not "fixed", only when the AI was fine before
     emit(site);
@@ -1684,16 +1731,20 @@ function createSelfRepair(deps) {
     } catch (e) {
       event('error', { site, outcome: 'EXCEPTION' });
       return broken(site, 'UNKNOWN');
-    } finally { x.running = false; x.step = null; x.yieldReq = false; emit(site); }
+    } finally { x.running = false; x.step = null; x.yieldReq = false; x.firm = false; emit(site); }
   }
 
   // An Akọwe request wants this AI (main.js calls this before typing the prompt).
   // A check-in that is not typed yet is withdrawn; one already typed is left to
   // settle (the caller waits, bounded, until busyWithSite() is false) and the
   // repair steps after it are put off. Returns 'none' | 'withdrawn' | 'wait'.
-  function makeWay(site) {
+  // FIX2 1.4: for an Akọwe request (o.akowe) a repair started by a stall or an
+  // Akọwe timeout does NOT make way — the next prompt would fail the same way —
+  // and 'repairing' is returned: the bridge answers 503 "repairing" meanwhile.
+  function makeWay(site, o) {
     const x = S[site];
     if (!x) return 'none';
+    if (o && o.akowe && firmRepair(site)) { event('yield', { site, outcome: 'REFUSED', reason: x.running ? x.lastCheckReason : x.pending && x.pending.reason }); return 'repairing'; }
     const a = awaiting[site];
     if (!x.running && !a) return 'none';
     x.yieldReq = true;
@@ -1707,6 +1758,14 @@ function createSelfRepair(deps) {
   }
   // A check-in (or its repair steps) is under way on this AI.
   function busyWithSite(site) { const x = S[site]; return !!(x && (x.running || awaiting[site])); }
+  // FIX2 1.4: a repair that does not make way for Akọwe is running on this AI, or
+  // is queued to start as soon as the AI is free (for at most FIRM_PENDING_MAX_MS).
+  function firmRepair(site) {
+    const x = S[site];
+    if (!x || teachActive(site)) return false;
+    if (x.running) return !!x.firm;
+    return !!(x.pending && isFirmReason(x.pending.reason) && opt.autoChecks && now() - (x.pending.at || 0) < FIRM_PENDING_MAX_MS);
+  }
 
   // ---- P38 🔢 number teach (replaces the P18.7 "Repeat this number" box) ----------------
   // 1. the user types the shown 4 digits into the AI's box and presses Send — the
@@ -1891,6 +1950,10 @@ function createSelfRepair(deps) {
   // While an AI is "not working" (P37.3) only the user's own actions check it at
   // once; automatic reasons (a stall, an Akọwe timeout) wait for the back-off.
   const USER_REASON = /^(?:after-|you-asked|user|picked|saved|number)/;
+  // FIX2 1.4: reasons whose check-in (and repairs) do not make way for the next Akọwe request
+  const FIRM_REASON = /^(?:stalled|akowe-(?:timeout|late_expired|capture_stalled))$/;
+  const FIRM_PENDING_MAX_MS = 5 * 60000;
+  function isFirmReason(r) { return FIRM_REASON.test(String(r || '')); }
   function requestCheck(site, reason) {
     const x = S[site];
     if (!opt.autoChecks || !x || x.running || teachActive(site)) return false;
@@ -1966,7 +2029,7 @@ function createSelfRepair(deps) {
 
   return {
     runCheck, probeMany, requestCheck, startup, tick, onPageChanged, noteWorking,
-    onCaptured, noteProbeAnswer, noteReplyMs, probeWaitMs, expects, probeReplyKind, noteForeignReply, awaitingReply, teachActive, startTeach, cancelTeach, makeWay, busyWithSite, userActed,
+    onCaptured, noteProbeAnswer, noteReplyMs, probeWaitMs, expects, probeReplyKind, noteForeignReply, awaitingReply, teachActive, startTeach, cancelTeach, makeWay, busyWithSite, firmRepair, userActed,
     noteContinueSeq, isContinueSeq, isProbeSeq,
     state: snap, snapshot: () => Object.fromEntries(sites.map((s) => [s, snap(s)])), health, isUsable,
     events: () => events.map((e) => Object.assign({}, e)), setIntervalMs, options: opt, lastTick: () => lastTick

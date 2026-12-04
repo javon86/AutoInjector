@@ -2,7 +2,7 @@
  "section": "F",
  "name": "Putting the book together",
  "slug": "putting-the-book-together",
- "generated_at": "2026-11-26T01:14:49Z",
+ "generated_at": "2026-11-30T10:15:21Z",
  "legend": {
   "✅": "HANDLED",
   "🟡": "SAFE STOP",
@@ -57,8 +57,8 @@
     "During the stall the run window said: “Book format…”."
    ],
    "faults_fired": 0,
-   "ai_calls": 146,
-   "seconds": 8.96,
+   "ai_calls": 164,
+   "seconds": 9.65,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -80,18 +80,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:14:49Z"
+   "ran_at": "2026-11-30T10:15:21Z"
   },
   {
    "id": "F-14-b",
@@ -113,8 +115,8 @@
     "Lock taken: True; the part waited and finished after 3.1 s."
    ],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 4.49,
+   "ai_calls": 82,
+   "seconds": 5.13,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -136,18 +138,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:14:49Z"
+   "ran_at": "2026-11-30T10:15:21Z"
   },
   {
    "id": "F-14-c",
@@ -169,8 +173,8 @@
     "The engine logged the storage failure with its traceback (ERROR “storage unavailable”, on purpose; no book text)."
    ],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 1.65,
+   "ai_calls": 82,
+   "seconds": 1.72,
    "likely": "",
    "log_errors": 1,
    "log_tracebacks": 1,
@@ -192,12 +196,14 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "UPSTREAM_UNAVAILABLE",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {
@@ -218,7 +224,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:14:49Z"
+   "ran_at": "2026-11-30T10:15:21Z"
   },
   {
    "id": "F-14-d",
@@ -239,8 +245,8 @@
     "This part makes no AI call; the stress is mapped to the closest real failure of the part's own work: garbage input (the remembered format record references are wrong types)."
    ],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 1.52,
+   "ai_calls": 82,
+   "seconds": 1.59,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -262,11 +268,13 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -281,7 +289,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:14:49Z"
+   "ran_at": "2026-11-30T10:15:21Z"
   },
   {
    "id": "F-14-e",
@@ -303,8 +311,8 @@
     "Saving an empty title through the profile form: refused (MISSING_INPUT)."
    ],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 1.48,
+   "ai_calls": 82,
+   "seconds": 1.77,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -326,12 +334,14 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "MISSING_INPUT",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {
@@ -352,7 +362,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:14:49Z"
+   "ran_at": "2026-11-30T10:15:21Z"
   },
   {
    "id": "F-14-f",
@@ -373,8 +383,8 @@
     "This part makes no AI call; the stress is mapped to the closest real failure of the part's own work: the part's module refuses its work (BLOCKED) repeatedly."
    ],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 1.7,
+   "ai_calls": 82,
+   "seconds": 1.65,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -396,12 +406,14 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "CAPABILITY_UNAVAILABLE",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {
@@ -422,7 +434,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:14:49Z"
+   "ran_at": "2026-11-30T10:15:21Z"
   },
   {
    "id": "F-14-g",
@@ -441,8 +453,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 1.37,
+   "ai_calls": 82,
+   "seconds": 1.59,
    "likely": "",
    "log_errors": 1,
    "log_tracebacks": 1,
@@ -464,12 +476,14 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "INTERNAL_ERROR",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {
@@ -490,7 +504,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:14:49Z"
+   "ran_at": "2026-11-30T10:15:21Z"
   },
   {
    "id": "F-14-h",
@@ -509,8 +523,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 1.51,
+   "ai_calls": 82,
+   "seconds": 1.76,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -532,18 +546,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:14:49Z"
+   "ran_at": "2026-11-30T10:15:21Z"
   },
   {
    "id": "F-14-i",
@@ -562,8 +578,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 3.67,
+   "ai_calls": 82,
+   "seconds": 3.95,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -585,18 +601,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:14:49Z"
+   "ran_at": "2026-11-30T10:15:21Z"
   },
   {
    "id": "F-14-j",
@@ -615,8 +633,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 0,
-   "ai_calls": 146,
-   "seconds": 2.93,
+   "ai_calls": 164,
+   "seconds": 3.92,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -638,12 +656,14 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "BOOK_AGAIN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -658,7 +678,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:14:49Z"
+   "ran_at": "2026-11-30T10:15:21Z"
   },
   {
    "id": "F-14-k",
@@ -679,8 +699,8 @@
     "Through the profile form: title refused (INVALID_INPUT: title is limited to 200 characters); author accepted."
    ],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 1.47,
+   "ai_calls": 82,
+   "seconds": 1.58,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -702,6 +722,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
@@ -721,7 +742,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:14:49Z"
+   "ran_at": "2026-11-30T10:15:21Z"
   },
   {
    "id": "F-14-l",
@@ -740,8 +761,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 1.35,
+   "ai_calls": 82,
+   "seconds": 1.71,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -763,18 +784,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:14:49Z"
+   "ran_at": "2026-11-30T10:15:21Z"
   },
   {
    "id": "F-14-m",
@@ -793,8 +816,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 0,
-   "ai_calls": 146,
-   "seconds": 2.91,
+   "ai_calls": 164,
+   "seconds": 3.13,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -816,18 +839,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:14:49Z"
+   "ran_at": "2026-11-30T10:15:21Z"
   },
   {
    "id": "F-15-a",
@@ -850,8 +875,8 @@
     "During the stall the run window said: “Put the book together…”."
    ],
    "faults_fired": 0,
-   "ai_calls": 146,
-   "seconds": 9.03,
+   "ai_calls": 164,
+   "seconds": 9.32,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -873,18 +898,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:14:49Z"
+   "ran_at": "2026-11-30T10:15:21Z"
   },
   {
    "id": "F-15-b",
@@ -906,8 +933,8 @@
     "Lock taken: True; the part waited and finished after 3.3 s."
    ],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 4.42,
+   "ai_calls": 82,
+   "seconds": 4.85,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -929,18 +956,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:14:49Z"
+   "ran_at": "2026-11-30T10:15:21Z"
   },
   {
    "id": "F-15-c",
@@ -962,8 +991,8 @@
     "The engine logged the storage failure with its traceback (ERROR “storage unavailable”, on purpose; no book text)."
    ],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 1.78,
+   "ai_calls": 82,
+   "seconds": 1.5,
    "likely": "",
    "log_errors": 1,
    "log_tracebacks": 1,
@@ -985,12 +1014,14 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "UPSTREAM_UNAVAILABLE",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {
@@ -1011,7 +1042,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:14:49Z"
+   "ran_at": "2026-11-30T10:15:21Z"
   },
   {
    "id": "F-15-d",
@@ -1032,8 +1063,8 @@
     "This part makes no AI call; the stress is mapped to the closest real failure of the part's own work: garbage input (the remembered assembly is wrong types)."
    ],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 1.63,
+   "ai_calls": 82,
+   "seconds": 1.84,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1055,11 +1086,13 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -1074,7 +1107,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:14:49Z"
+   "ran_at": "2026-11-30T10:15:21Z"
   },
   {
    "id": "F-15-e",
@@ -1097,7 +1130,7 @@
     "Saving a chapter of one space: {'status': 'REJECTED', 'errors': ['INVALID_INPUT']}; a chapter of “.”: {'status': 'DRAFT', 'errors': [], 'approved': True}."
    ],
    "faults_fired": 0,
-   "ai_calls": 75,
+   "ai_calls": 84,
    "seconds": 1.57,
    "likely": "",
    "log_errors": 0,
@@ -1120,6 +1153,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "CHAPTER_NEARLY_EMPTY",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
@@ -1127,6 +1161,7 @@
     "FINAL_CHECK_AGAIN",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -1141,7 +1176,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:14:49Z"
+   "ran_at": "2026-11-30T10:15:21Z"
   },
   {
    "id": "F-15-f",
@@ -1162,8 +1197,8 @@
     "This part makes no AI call; the stress is mapped to the closest real failure of the part's own work: the part's module refuses its work (BLOCKED) repeatedly."
    ],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 1.61,
+   "ai_calls": 82,
+   "seconds": 1.89,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1185,12 +1220,14 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "CAPABILITY_UNAVAILABLE",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {
@@ -1211,7 +1248,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:14:49Z"
+   "ran_at": "2026-11-30T10:15:21Z"
   },
   {
    "id": "F-15-g",
@@ -1230,8 +1267,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 1.51,
+   "ai_calls": 82,
+   "seconds": 2.27,
    "likely": "",
    "log_errors": 1,
    "log_tracebacks": 1,
@@ -1253,12 +1290,14 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "INTERNAL_ERROR",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {
@@ -1279,7 +1318,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:14:49Z"
+   "ran_at": "2026-11-30T10:15:21Z"
   },
   {
    "id": "F-15-h",
@@ -1298,8 +1337,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 1.67,
+   "ai_calls": 82,
+   "seconds": 1.55,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1321,18 +1360,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:14:49Z"
+   "ran_at": "2026-11-30T10:15:21Z"
   },
   {
    "id": "F-15-i",
@@ -1351,8 +1392,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 3.92,
+   "ai_calls": 82,
+   "seconds": 4.23,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1374,18 +1415,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:14:49Z"
+   "ran_at": "2026-11-30T10:15:21Z"
   },
   {
    "id": "F-15-j",
@@ -1404,8 +1447,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 148,
-   "seconds": 3.28,
+   "ai_calls": 166,
+   "seconds": 3.42,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1427,12 +1470,14 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "PDF_LETTERS_REPLACED",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND",
     "IMPROVE_NOTHING",
     "FINAL_CHECK_AGAIN"
@@ -1449,7 +1494,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:14:49Z"
+   "ran_at": "2026-11-30T10:15:21Z"
   },
   {
    "id": "F-15-k",
@@ -1470,8 +1515,8 @@
     "What the PDF fonts can print (exporters.unifont.uncovered / printable): Yorùbá ọ ẹ ṣ with tone marks: prints; Greek: prints; Cyrillic: prints; Vietnamese: prints; Arabic: □ in the PDF only (never stops the book); Hebrew: □ in the PDF only (never stops the book); Chinese / Japanese: □ in the PDF only (never stops the book); Hindi (Devanagari): □ in the PDF only (never stops the book); emoji: □ in the PDF only (never stops the book); byte-order mark U+FEFF: left out (invisible); NUL: left out (invisible); zero-width space / joiner: prints; right-to-left override: prints."
    ],
    "faults_fired": 3,
-   "ai_calls": 219,
-   "seconds": 4.54,
+   "ai_calls": 246,
+   "seconds": 4.45,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1493,12 +1538,14 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "PDF_LETTERS_REPLACED",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -1513,7 +1560,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:14:49Z"
+   "ran_at": "2026-11-30T10:15:21Z"
   },
   {
    "id": "F-15-l",
@@ -1534,8 +1581,8 @@
     "The author's edit: {'status': 'DRAFT', 'errors': [], 'approved': True}."
    ],
    "faults_fired": 0,
-   "ai_calls": 150,
-   "seconds": 3.37,
+   "ai_calls": 168,
+   "seconds": 3.03,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1557,6 +1604,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "PDF_LETTERS_REPLACED",
     "HUMAN_PASS",
     "OPENING_SKIPPED",
@@ -1564,6 +1612,7 @@
     "FINAL_CHECK_AGAIN",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -1578,7 +1627,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:14:49Z"
+   "ran_at": "2026-11-30T10:15:21Z"
   },
   {
    "id": "F-15-m",
@@ -1596,25 +1645,29 @@
    "issues": [],
    "risks": [],
    "notes": [
-    "Whole run 86.7 s; format 0.18 s, assemble 1.29 s, export 1.26 s, content check 0.21 s (seconds of Akọwe's own work; 836 Practice-AI calls)."
+    "Whole run 123.4 s; format 0.13 s, assemble 1.44 s, export 1.26 s, content check 0.39 s (seconds of Akọwe's own work; 985 Practice-AI calls)."
    ],
    "faults_fired": 0,
-   "ai_calls": 836,
-   "seconds": 86.75,
+   "ai_calls": 985,
+   "seconds": 123.36,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
    "event_codes": [
-    "INSTRUCTIONS_CUT",
-    "CHAPTER_POLISH_NOT_KEPT",
-    "EDITOR_UNRESOLVED",
     "EDITOR_NOTES",
     "PLANNED_UNRESOLVED",
     "PLANNED_MISSING",
+    "CHAPTER_TIDY_KEPT",
     "CHECKPOINT",
+    "INSTRUCTIONS_CUT",
+    "EDITOR_UNRESOLVED",
     "STRETCH_REVIEW",
+    "CHAPTER_POLISH_NOT_KEPT",
+    "CHAPTER_TIDY_FAILED",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
+    "CUT_SWEEP",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
     "HUMAN_PASS",
@@ -1622,13 +1675,14 @@
     "IMPROVE_UNRESOLVED",
     "PROTAGONIST_OK",
     "CLEAN_RUN_SCORE",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:14:49Z"
+   "ran_at": "2026-11-30T10:15:21Z"
   },
   {
    "id": "F-15-n",
@@ -1646,11 +1700,11 @@
    "issues": [],
    "risks": [],
    "notes": [
-    "The edit: {'status': 'DRAFT', 'errors': [], 'approved': True}. Akọwe's own work: format 0.1 s, assemble 12.94 s, export 8.13 s, content check 0.14 s."
+    "The edit: {'status': 'DRAFT', 'errors': [], 'approved': True}. Akọwe's own work: format 0.15 s, assemble 14.23 s, export 8.84 s, content check 0.19 s."
    ],
    "faults_fired": 0,
-   "ai_calls": 111,
-   "seconds": 40.21,
+   "ai_calls": 120,
+   "seconds": 45.92,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1672,18 +1726,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_NOTHING",
     "FINAL_CHECK_AGAIN",
     "CLEAN_RUN_SCORE",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:14:49Z"
+   "ran_at": "2026-11-30T10:15:21Z"
   },
   {
    "id": "F-15-o",
@@ -1704,8 +1760,8 @@
     "The finished run named the waiting draft: “📝 Chapter 1 has a newer draft that is not approved: the files carry the approved text. Approve the newer draft in the book if you want it, then put the book together and export it again.”"
    ],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 1.74,
+   "ai_calls": 82,
+   "seconds": 2.34,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1727,12 +1783,14 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "DRAFT_WAITING",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -1747,7 +1805,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:14:49Z"
+   "ran_at": "2026-11-30T10:15:21Z"
   },
   {
    "id": "F-16-a",
@@ -1772,8 +1830,8 @@
     "During the stall the run window said: “Export PDF, EPUB and Word…”."
    ],
    "faults_fired": 0,
-   "ai_calls": 219,
-   "seconds": 23.15,
+   "ai_calls": 246,
+   "seconds": 23.93,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1795,11 +1853,13 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -1814,7 +1874,7 @@
    },
    "result_word": "WORKED BUT RISKY",
    "seed": 0,
-   "ran_at": "2026-11-26T01:14:49Z"
+   "ran_at": "2026-11-30T10:15:21Z"
   },
   {
    "id": "F-16-b",
@@ -1836,8 +1896,8 @@
     "Lock taken: True; the part waited and finished after 3.2 s."
    ],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 4.53,
+   "ai_calls": 82,
+   "seconds": 4.69,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1859,18 +1919,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:14:49Z"
+   "ran_at": "2026-11-30T10:15:21Z"
   },
   {
    "id": "F-16-c",
@@ -1892,8 +1954,8 @@
     "3 file write(s) failed."
    ],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 1.6,
+   "ai_calls": 82,
+   "seconds": 1.53,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1915,12 +1977,14 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "INVALID_INPUT",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {
@@ -1941,7 +2005,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:14:49Z"
+   "ran_at": "2026-11-30T10:15:21Z"
   },
   {
    "id": "F-16-d",
@@ -1962,8 +2026,8 @@
     "This part makes no AI call; the stress is mapped to the closest real failure of the part's own work: garbage output of the file writers."
    ],
    "faults_fired": 0,
-   "ai_calls": 146,
-   "seconds": 3.64,
+   "ai_calls": 164,
+   "seconds": 3.37,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1985,6 +2049,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "EXPORT_REMADE",
     "HASH_MISMATCH",
     "HUMAN_PASS",
@@ -1992,6 +2057,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {
@@ -2012,7 +2078,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:14:49Z"
+   "ran_at": "2026-11-30T10:15:21Z"
   },
   {
    "id": "F-16-e",
@@ -2033,8 +2099,8 @@
     "This part makes no AI call; the stress is mapped to the closest real failure of the part's own work: empty output of the PDF writer."
    ],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 1.77,
+   "ai_calls": 82,
+   "seconds": 1.64,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2056,6 +2122,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "EXPORT_REMADE",
     "HASH_MISMATCH",
     "HUMAN_PASS",
@@ -2063,6 +2130,7 @@
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {
@@ -2083,7 +2151,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:14:49Z"
+   "ran_at": "2026-11-30T10:15:21Z"
   },
   {
    "id": "F-16-f",
@@ -2104,8 +2172,8 @@
     "This part makes no AI call; the stress is mapped to the closest real failure of the part's own work: the part's module refuses its work (BLOCKED) repeatedly."
    ],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 1.57,
+   "ai_calls": 82,
+   "seconds": 1.5,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2127,12 +2195,14 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "INVALID_INPUT",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {
@@ -2153,7 +2223,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:14:49Z"
+   "ran_at": "2026-11-30T10:15:21Z"
   },
   {
    "id": "F-16-g",
@@ -2172,8 +2242,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 1.57,
+   "ai_calls": 82,
+   "seconds": 1.49,
    "likely": "",
    "log_errors": 1,
    "log_tracebacks": 1,
@@ -2195,12 +2265,14 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "INTERNAL_ERROR",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {
@@ -2221,7 +2293,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:14:49Z"
+   "ran_at": "2026-11-30T10:15:21Z"
   },
   {
    "id": "F-16-h",
@@ -2240,8 +2312,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 1.56,
+   "ai_calls": 82,
+   "seconds": 1.5,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2263,18 +2335,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:14:49Z"
+   "ran_at": "2026-11-30T10:15:21Z"
   },
   {
    "id": "F-16-i",
@@ -2293,8 +2367,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 4.33,
+   "ai_calls": 82,
+   "seconds": 4.23,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2316,18 +2390,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:14:49Z"
+   "ran_at": "2026-11-30T10:15:21Z"
   },
   {
    "id": "F-16-j",
@@ -2348,8 +2424,8 @@
     "Failed writes: 1. First problem details: PDF: The PDF file could not be made: Akọwe could not save the file (is the disk full or the data folder read-only? OSError). INTERNAL_ERROR: Akọwe could not save the file (is the disk full or the data folder read-only? OSError) (at /body)"
    ],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 1.68,
+   "ai_calls": 82,
+   "seconds": 1.7,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2371,12 +2447,14 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "INVALID_INPUT",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {
@@ -2397,7 +2475,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:14:49Z"
+   "ran_at": "2026-11-30T10:15:21Z"
   },
   {
    "id": "F-16-k",
@@ -2418,8 +2496,8 @@
     "The edit: {'status': 'DRAFT', 'errors': [], 'approved': True}."
    ],
    "faults_fired": 0,
-   "ai_calls": 75,
-   "seconds": 1.95,
+   "ai_calls": 84,
+   "seconds": 1.82,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2441,6 +2519,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "BOOK_AGAIN",
     "HUMAN_PASS",
     "OPENING_SKIPPED",
@@ -2448,6 +2527,7 @@
     "FINAL_CHECK_AGAIN",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -2462,7 +2542,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:14:49Z"
+   "ran_at": "2026-11-30T10:15:21Z"
   },
   {
    "id": "F-16-l",
@@ -2481,8 +2561,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 0,
-   "ai_calls": 146,
-   "seconds": 3.34,
+   "ai_calls": 164,
+   "seconds": 3.47,
    "likely": "unlikely but dangerous",
    "log_errors": 2,
    "log_tracebacks": 0,
@@ -2504,12 +2584,14 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "EXPORT_REMADE",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -2524,7 +2606,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:14:49Z"
+   "ran_at": "2026-11-30T10:15:21Z"
   },
   {
    "id": "F-16-m",
@@ -2542,11 +2624,11 @@
    "issues": [],
    "risks": [],
    "notes": [
-    "Save result: {'ok': False, 'problem': \"{'code': 'SAVE_FOLDER_NOT_WRITABLE', 'message': 'Akọwe may not write into the books folder (OSError)', 'fix': 'Choose another folder in Settings › 📁 Where books are saved (for example your Documents folder), or check that the folder still exists and is not read-only, then press 💾 Save again.'}\", 'writes': 2, 'run_save': \"{'last': {'ok': False, 'at': '2026-11-26T01:13:57Z', 'kind': 'auto', 'path': '/dev/shm/stF-20598/books/The ‹book text› (f24f01)', 'problem': {'code': 'SAVE_FOLDER_NOT_WRITABLE', 'message': 'Akọwe may \"}."
+    "Save result: {'ok': False, 'problem': \"{'code': 'SAVE_FOLDER_NOT_WRITABLE', 'message': 'Akọwe may not write into the books folder (OSError)', 'fix': 'Choose another folder in Settings › 📁 Where books are saved (for example your Documents folder), or check that the folder still exists and is not read-only, then press 💾 Save again.'}\", 'writes': 2, 'run_save': \"{'last': {'ok': False, 'at': '2026-11-30T10:14:29Z', 'kind': 'auto', 'path': '/dev/shm/stF-32345/books/The ‹book text› (62c9d4)', 'problem': {'code': 'SAVE_FOLDER_NOT_WRITABLE', 'message': 'Akọwe may \"}."
    ],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 1.79,
+   "ai_calls": 82,
+   "seconds": 2.32,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2568,18 +2650,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:14:49Z"
+   "ran_at": "2026-11-30T10:15:21Z"
   },
   {
    "id": "F-16-n",
@@ -2600,8 +2684,8 @@
     "Render calls: 1; run + resume took 1.5 s; the book PDF itself never uses the render bridge (Akọwe's own PDF writer). With no bridge at all (the harness default, 127.0.0.1:9) every other scenario finishes."
    ],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 16.56,
+   "ai_calls": 82,
+   "seconds": 16.48,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2623,18 +2707,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:14:49Z"
+   "ran_at": "2026-11-30T10:15:21Z"
   },
   {
    "id": "F-16-o",
@@ -2652,25 +2738,29 @@
    "issues": [],
    "risks": [],
    "notes": [
-    "Whole run 86.7 s; format 0.18 s, assemble 1.29 s, export 1.26 s, content check 0.21 s (seconds of Akọwe's own work; 836 Practice-AI calls)."
+    "Whole run 123.4 s; format 0.13 s, assemble 1.44 s, export 1.26 s, content check 0.39 s (seconds of Akọwe's own work; 985 Practice-AI calls)."
    ],
    "faults_fired": 0,
-   "ai_calls": 836,
+   "ai_calls": 985,
    "seconds": 0.0,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
    "event_codes": [
-    "INSTRUCTIONS_CUT",
-    "CHAPTER_POLISH_NOT_KEPT",
-    "EDITOR_UNRESOLVED",
     "EDITOR_NOTES",
     "PLANNED_UNRESOLVED",
     "PLANNED_MISSING",
+    "CHAPTER_TIDY_KEPT",
     "CHECKPOINT",
+    "INSTRUCTIONS_CUT",
+    "EDITOR_UNRESOLVED",
     "STRETCH_REVIEW",
+    "CHAPTER_POLISH_NOT_KEPT",
+    "CHAPTER_TIDY_FAILED",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
+    "CUT_SWEEP",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
     "HUMAN_PASS",
@@ -2678,13 +2768,14 @@
     "IMPROVE_UNRESOLVED",
     "PROTAGONIST_OK",
     "CLEAN_RUN_SCORE",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:14:49Z"
+   "ran_at": "2026-11-30T10:15:21Z"
   },
   {
    "id": "F-17-a",
@@ -2707,8 +2798,8 @@
     "During the stall the run window said: “Content check…”."
    ],
    "faults_fired": 0,
-   "ai_calls": 146,
-   "seconds": 9.16,
+   "ai_calls": 164,
+   "seconds": 9.29,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2730,18 +2821,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:14:49Z"
+   "ran_at": "2026-11-30T10:15:21Z"
   },
   {
    "id": "F-17-b",
@@ -2763,8 +2856,8 @@
     "Lock taken: True; the part waited and finished after 3.1 s."
    ],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 4.62,
+   "ai_calls": 82,
+   "seconds": 4.55,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2786,18 +2879,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:14:49Z"
+   "ran_at": "2026-11-30T10:15:21Z"
   },
   {
    "id": "F-17-c",
@@ -2819,8 +2914,8 @@
     "The engine logged the storage failure with its traceback (ERROR “storage unavailable”, on purpose; no book text)."
    ],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 1.58,
+   "ai_calls": 82,
+   "seconds": 1.56,
    "likely": "",
    "log_errors": 1,
    "log_tracebacks": 1,
@@ -2842,12 +2937,14 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "UPSTREAM_UNAVAILABLE",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {
@@ -2868,7 +2965,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:14:49Z"
+   "ran_at": "2026-11-30T10:15:21Z"
   },
   {
    "id": "F-17-d",
@@ -2889,8 +2986,8 @@
     "This part makes no AI call; the stress is mapped to the closest real failure of the part's own work: a malformed result of the content check."
    ],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 1.6,
+   "ai_calls": 82,
+   "seconds": 1.52,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2912,12 +3009,14 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "INVALID_INPUT",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {
@@ -2938,7 +3037,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:14:49Z"
+   "ran_at": "2026-11-30T10:15:21Z"
   },
   {
    "id": "F-17-e",
@@ -2959,8 +3058,8 @@
     "This part makes no AI call; the stress is mapped to the closest real failure of the part's own work: an empty result of the content check."
    ],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 1.63,
+   "ai_calls": 82,
+   "seconds": 1.67,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2982,12 +3081,14 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "INVALID_INPUT",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {
@@ -3008,7 +3109,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:14:49Z"
+   "ran_at": "2026-11-30T10:15:21Z"
   },
   {
    "id": "F-17-f",
@@ -3029,8 +3130,8 @@
     "This part makes no AI call; the stress is mapped to the closest real failure of the part's own work: the part's module refuses its work (BLOCKED) repeatedly."
    ],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 1.4,
+   "ai_calls": 82,
+   "seconds": 1.49,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3052,12 +3153,14 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "CAPABILITY_UNAVAILABLE",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {
@@ -3078,7 +3181,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:14:49Z"
+   "ran_at": "2026-11-30T10:15:21Z"
   },
   {
    "id": "F-17-g",
@@ -3097,8 +3200,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 1.29,
+   "ai_calls": 82,
+   "seconds": 1.51,
    "likely": "",
    "log_errors": 1,
    "log_tracebacks": 1,
@@ -3120,12 +3223,14 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "INTERNAL_ERROR",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {
@@ -3146,7 +3251,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:14:49Z"
+   "ran_at": "2026-11-30T10:15:21Z"
   },
   {
    "id": "F-17-h",
@@ -3165,8 +3270,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 1.28,
+   "ai_calls": 82,
+   "seconds": 1.58,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3188,18 +3293,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:14:49Z"
+   "ran_at": "2026-11-30T10:15:21Z"
   },
   {
    "id": "F-17-i",
@@ -3218,8 +3325,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 4.15,
+   "ai_calls": 82,
+   "seconds": 4.45,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3241,18 +3348,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:14:49Z"
+   "ran_at": "2026-11-30T10:15:21Z"
   },
   {
    "id": "F-17-j",
@@ -3271,8 +3380,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 1.64,
+   "ai_calls": 82,
+   "seconds": 1.4,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3294,18 +3403,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:14:49Z"
+   "ran_at": "2026-11-30T10:15:21Z"
   },
   {
    "id": "F-17-k",
@@ -3326,8 +3437,8 @@
     "The edit: {'status': 'DRAFT', 'errors': [], 'approved': True}."
    ],
    "faults_fired": 0,
-   "ai_calls": 76,
-   "seconds": 2.1,
+   "ai_calls": 85,
+   "seconds": 1.93,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3349,6 +3460,7 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "BOOK_AGAIN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
@@ -3356,6 +3468,7 @@
     "FINAL_CHECK_AGAIN",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -3370,7 +3483,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:14:49Z"
+   "ran_at": "2026-11-30T10:15:21Z"
   },
   {
    "id": "F-17-l",
@@ -3391,8 +3504,8 @@
     "The author's rewrite: None."
    ],
    "faults_fired": 4,
-   "ai_calls": 82,
-   "seconds": 1.61,
+   "ai_calls": 91,
+   "seconds": 1.66,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3416,11 +3529,13 @@
     "CHECKS_REFUSED",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {
@@ -3441,7 +3556,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:14:49Z"
+   "ran_at": "2026-11-30T10:15:21Z"
   },
   {
    "id": "F-17-m",
@@ -3462,8 +3577,8 @@
     "The second assembly: True."
    ],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 1.99,
+   "ai_calls": 82,
+   "seconds": 1.93,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3485,12 +3600,14 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "BOOK_AGAIN",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -3505,7 +3622,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:14:49Z"
+   "ran_at": "2026-11-30T10:15:21Z"
   },
   {
    "id": "F-17-n",
@@ -3523,25 +3640,29 @@
    "issues": [],
    "risks": [],
    "notes": [
-    "Whole run 86.7 s; format 0.18 s, assemble 1.29 s, export 1.26 s, content check 0.21 s (seconds of Akọwe's own work; 836 Practice-AI calls)."
+    "Whole run 123.4 s; format 0.13 s, assemble 1.44 s, export 1.26 s, content check 0.39 s (seconds of Akọwe's own work; 985 Practice-AI calls)."
    ],
    "faults_fired": 0,
-   "ai_calls": 836,
+   "ai_calls": 985,
    "seconds": 0.0,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
    "event_codes": [
-    "INSTRUCTIONS_CUT",
-    "CHAPTER_POLISH_NOT_KEPT",
-    "EDITOR_UNRESOLVED",
     "EDITOR_NOTES",
     "PLANNED_UNRESOLVED",
     "PLANNED_MISSING",
+    "CHAPTER_TIDY_KEPT",
     "CHECKPOINT",
+    "INSTRUCTIONS_CUT",
+    "EDITOR_UNRESOLVED",
     "STRETCH_REVIEW",
+    "CHAPTER_POLISH_NOT_KEPT",
+    "CHAPTER_TIDY_FAILED",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
+    "CUT_SWEEP",
     "CHAPTER_POLISH",
     "REPEATS_TO_TRIM",
     "HUMAN_PASS",
@@ -3549,13 +3670,14 @@
     "IMPROVE_UNRESOLVED",
     "PROTAGONIST_OK",
     "CLEAN_RUN_SCORE",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:14:49Z"
+   "ran_at": "2026-11-30T10:15:21Z"
   },
   {
    "id": "F-17-o",
@@ -3574,8 +3696,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 1.55,
+   "ai_calls": 82,
+   "seconds": 1.51,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3597,18 +3719,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:14:49Z"
+   "ran_at": "2026-11-30T10:15:21Z"
   }
  ]
 }

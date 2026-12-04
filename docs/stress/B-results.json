@@ -2,7 +2,7 @@
  "section": "B",
  "name": "Characters and world",
  "slug": "characters-and-world",
- "generated_at": "2026-11-26T01:21:02Z",
+ "generated_at": "2026-11-30T10:22:01Z",
  "legend": {
   "✅": "HANDLED",
   "🟡": "SAFE STOP",
@@ -59,8 +59,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 2,
-   "ai_calls": 148,
-   "seconds": 3.16,
+   "ai_calls": 166,
+   "seconds": 3.11,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -83,11 +83,13 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {
@@ -100,7 +102,7 @@
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-3-b",
@@ -119,8 +121,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 3,
-   "ai_calls": 76,
-   "seconds": 1.43,
+   "ai_calls": 85,
+   "seconds": 1.44,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -143,18 +145,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-3-c",
@@ -173,8 +177,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 6,
-   "ai_calls": 79,
-   "seconds": 1.46,
+   "ai_calls": 88,
+   "seconds": 1.61,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -197,18 +201,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-3-d",
@@ -229,8 +235,8 @@
     "Sent through an in-process AutoInjector bridge, so the real adapter reads the bad text."
    ],
    "faults_fired": 27,
-   "ai_calls": 282,
-   "seconds": 8.25,
+   "ai_calls": 309,
+   "seconds": 9.5,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -253,11 +259,13 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {
@@ -278,7 +286,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-3-e",
@@ -297,8 +305,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 18,
-   "ai_calls": 188,
-   "seconds": 5.41,
+   "ai_calls": 206,
+   "seconds": 5.48,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -321,11 +329,13 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {
@@ -346,7 +356,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-3-f",
@@ -365,8 +375,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 302,
-   "ai_calls": 375,
-   "seconds": 4.79,
+   "ai_calls": 384,
+   "seconds": 5.15,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -389,11 +399,13 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {
@@ -414,7 +426,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-3-g",
@@ -433,8 +445,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 1.48,
+   "ai_calls": 82,
+   "seconds": 1.87,
    "likely": "",
    "log_errors": 1,
    "log_tracebacks": 1,
@@ -457,11 +469,13 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {
@@ -482,7 +496,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-3-h",
@@ -501,8 +515,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 2,
-   "ai_calls": 148,
-   "seconds": 2.9,
+   "ai_calls": 166,
+   "seconds": 3.42,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -524,18 +538,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-3-i",
@@ -554,8 +570,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 74,
-   "seconds": 2.87,
+   "ai_calls": 83,
+   "seconds": 3.52,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -577,11 +593,13 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -596,7 +614,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-3-j",
@@ -604,27 +622,30 @@
    "part": "3",
    "stress": "j",
    "title": "the most likely real-life problem: the AI reviewer keeps asking for changes (REVISE) on every character and place",
-   "result": "🟡",
-   "happened": "REVISE on every canon review: Stopped at step “canon” with REVIEW_NOT_PASSED: “The AI reviewer still says REVISE for the entry “‹book text› Harbor” after 2 fixes.” Fix offered: “Decide: ✔ Approve anyway (your own approval), ✏️ Edit it yourself and then press Continue, or 🔁 Try again (the AI gets two more fixes).”. After the fault was removed, ▶ Resume finished the book with nothing lost.",
-   "status": "paused",
+   "result": "✅",
+   "happened": "REVISE on every canon review: The book finished with nothing lost.",
+   "status": "done",
    "final_status": "done",
-   "problem_code": "REVIEW_NOT_PASSED",
-   "problem_message": "The AI reviewer still says REVISE for the entry “‹book text› Harbor” after 2 fixes.",
-   "problem_fix": "Decide: ✔ Approve anyway (your own approval), ✏️ Edit it yourself and then press Continue, or 🔁 Try again (the AI gets two more fixes).",
+   "problem_code": "",
+   "problem_message": "",
+   "problem_fix": "",
    "issues": [],
    "risks": [],
    "notes": [
-    "Canon review calls: 6."
+    "Canon review calls: 12."
    ],
-   "faults_fired": 3,
-   "ai_calls": 78,
-   "seconds": 1.3,
+   "faults_fired": 12,
+   "ai_calls": 106,
+   "seconds": 1.68,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
    "event_codes": [
     "VOICE_SET",
-    "REVIEW_NOT_PASSED",
+    "RUN_DECIDES_FIX",
+    "RUN_DECIDES_VOTE",
+    "RUN_DECIDED",
+    "APPROVED_WITHOUT_CHECKS",
     "VOICES_DISTINCT",
     "DOCTOR_SCORED",
     "DOCTOR_DONE",
@@ -641,24 +662,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
-   "alert": {
-    "category": "place",
-    "label": "Place / world rule",
-    "wrong": "Make the motive sharper.",
-    "why": "The AI reviewer still asked for changes after two fixes, so it needs you.",
-    "next": "Pick one: approve it anyway, edit it yourself, or let the AI try again. The book carries on after you choose."
-   },
+   "alert": {},
    "finding": {},
-   "result_word": "SAFE STOP",
+   "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-3-k",
@@ -679,8 +696,8 @@
     "Approved characters: 2, different names: 2."
    ],
    "faults_fired": 1,
-   "ai_calls": 73,
-   "seconds": 1.55,
+   "ai_calls": 82,
+   "seconds": 1.5,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -702,18 +719,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-3-l",
@@ -734,8 +753,8 @@
     "60-name sketch: 2 approved characters, 7 AI calls in canon."
    ],
    "faults_fired": 2,
-   "ai_calls": 149,
-   "seconds": 2.84,
+   "ai_calls": 167,
+   "seconds": 2.97,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -759,11 +778,13 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND",
     "VOICES_DISTINCT"
    ],
@@ -771,7 +792,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-3-m",
@@ -792,8 +813,8 @@
     "Approved names: '../../CON'; 'Ka Lo'; '‹book text›'"
    ],
    "faults_fired": 1,
-   "ai_calls": 75,
-   "seconds": 1.43,
+   "ai_calls": 84,
+   "seconds": 2.01,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -817,11 +838,13 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -836,7 +859,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-3-n",
@@ -857,8 +880,8 @@
     "Edit accepted: True; approved characters at the end: 2."
    ],
    "faults_fired": 1,
-   "ai_calls": 73,
-   "seconds": 1.66,
+   "ai_calls": 82,
+   "seconds": 1.59,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -880,18 +903,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-3-o",
@@ -910,8 +935,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 10,
-   "ai_calls": 169,
-   "seconds": 4.32,
+   "ai_calls": 187,
+   "seconds": 4.39,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -934,11 +959,13 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND",
     "PROTAGONIST_MISSING",
     "PROTAGONIST_SET",
@@ -962,7 +989,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-3-p",
@@ -981,8 +1008,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 6,
-   "ai_calls": 88,
-   "seconds": 2.83,
+   "ai_calls": 97,
+   "seconds": 2.85,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1004,18 +1031,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-4-a",
@@ -1036,8 +1065,8 @@
     "The Practice AI's proposals came without sheets (companion off), so this part asked the AI."
    ],
    "faults_fired": 2,
-   "ai_calls": 152,
-   "seconds": 2.92,
+   "ai_calls": 170,
+   "seconds": 3.02,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1060,11 +1089,13 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {
@@ -1077,7 +1108,7 @@
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-4-b",
@@ -1098,8 +1129,8 @@
     "The Practice AI's proposals came without sheets (companion off), so this part asked the AI."
    ],
    "faults_fired": 3,
-   "ai_calls": 78,
-   "seconds": 1.4,
+   "ai_calls": 87,
+   "seconds": 1.71,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1122,18 +1153,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-4-c",
@@ -1154,8 +1187,8 @@
     "The Practice AI's proposals came without sheets (companion off), so this part asked the AI."
    ],
    "faults_fired": 6,
-   "ai_calls": 81,
-   "seconds": 1.59,
+   "ai_calls": 90,
+   "seconds": 1.6,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1178,18 +1211,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-4-d",
@@ -1211,8 +1246,8 @@
     "The Practice AI's proposals came without sheets (companion off), so this part asked the AI."
    ],
    "faults_fired": 54,
-   "ai_calls": 315,
-   "seconds": 8.52,
+   "ai_calls": 342,
+   "seconds": 8.9,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1235,11 +1270,13 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -1254,7 +1291,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-4-e",
@@ -1275,8 +1312,8 @@
     "The Practice AI's proposals came without sheets (companion off), so this part asked the AI."
    ],
    "faults_fired": 36,
-   "ai_calls": 210,
-   "seconds": 6.69,
+   "ai_calls": 228,
+   "seconds": 6.46,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1299,11 +1336,13 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -1318,7 +1357,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-4-f",
@@ -1339,8 +1378,8 @@
     "The Practice AI's proposals came without sheets (companion off), so this part asked the AI."
    ],
    "faults_fired": 302,
-   "ai_calls": 377,
-   "seconds": 5.03,
+   "ai_calls": 386,
+   "seconds": 5.06,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1363,11 +1402,13 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {
@@ -1388,7 +1429,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-4-g",
@@ -1409,8 +1450,8 @@
     "The Practice AI's proposals came without sheets (companion off), so this part asked the AI."
    ],
    "faults_fired": 0,
-   "ai_calls": 75,
-   "seconds": 1.3,
+   "ai_calls": 84,
+   "seconds": 1.44,
    "likely": "",
    "log_errors": 1,
    "log_tracebacks": 1,
@@ -1433,11 +1474,13 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {
@@ -1458,7 +1501,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-4-h",
@@ -1479,8 +1522,8 @@
     "The Practice AI's proposals came without sheets (companion off), so this part asked the AI."
    ],
    "faults_fired": 1,
-   "ai_calls": 76,
-   "seconds": 1.52,
+   "ai_calls": 85,
+   "seconds": 1.48,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1502,18 +1545,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-4-i",
@@ -1534,8 +1579,8 @@
     "The Practice AI's proposals came without sheets (companion off), so this part asked the AI."
    ],
    "faults_fired": 1,
-   "ai_calls": 75,
-   "seconds": 3.13,
+   "ai_calls": 84,
+   "seconds": 2.99,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1557,18 +1602,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-4-j",
@@ -1589,8 +1636,8 @@
     "Voice-contrast codes: VOICE_SET, VOICES_MADE_DISTINCT, VOICE_TEST_TOO_LITTLE; voice_contrast AI calls: 1."
    ],
    "faults_fired": 2,
-   "ai_calls": 76,
-   "seconds": 1.35,
+   "ai_calls": 85,
+   "seconds": 1.74,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1612,18 +1659,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-4-k",
@@ -1642,8 +1691,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 2,
-   "ai_calls": 87,
-   "seconds": 2.64,
+   "ai_calls": 96,
+   "seconds": 2.97,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1665,18 +1714,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-4-l",
@@ -1695,8 +1746,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 9,
-   "ai_calls": 96,
-   "seconds": 2.56,
+   "ai_calls": 105,
+   "seconds": 3.1,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1719,11 +1770,13 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -1738,7 +1791,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-4-m",
@@ -1757,8 +1810,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 2,
-   "ai_calls": 75,
-   "seconds": 1.52,
+   "ai_calls": 84,
+   "seconds": 1.84,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1780,18 +1833,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-4-n",
@@ -1810,8 +1865,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 75,
-   "seconds": 1.26,
+   "ai_calls": 84,
+   "seconds": 1.54,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1833,11 +1888,13 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -1852,7 +1909,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-5-a",
@@ -1871,8 +1928,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 2,
-   "ai_calls": 146,
-   "seconds": 2.74,
+   "ai_calls": 164,
+   "seconds": 3.17,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1895,18 +1952,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-5-b",
@@ -1925,8 +1984,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 3,
-   "ai_calls": 75,
-   "seconds": 1.47,
+   "ai_calls": 84,
+   "seconds": 1.35,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -1949,18 +2008,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-5-c",
@@ -1981,8 +2042,8 @@
     "Look fields decided per character at the end: [6, 6]; later details calls: 3."
    ],
    "faults_fired": 6,
-   "ai_calls": 78,
-   "seconds": 1.29,
+   "ai_calls": 87,
+   "seconds": 1.61,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2005,18 +2066,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-5-d",
@@ -2037,8 +2100,8 @@
     "Sent through an in-process AutoInjector bridge, so the real adapter reads the bad text."
    ],
    "faults_fired": 27,
-   "ai_calls": 279,
-   "seconds": 7.69,
+   "ai_calls": 306,
+   "seconds": 8.81,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2061,18 +2124,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-5-e",
@@ -2091,8 +2156,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 18,
-   "ai_calls": 186,
-   "seconds": 5.16,
+   "ai_calls": 204,
+   "seconds": 5.9,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2115,18 +2180,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-5-f",
@@ -2145,8 +2212,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 2,
-   "ai_calls": 74,
-   "seconds": 1.32,
+   "ai_calls": 83,
+   "seconds": 1.58,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2169,18 +2236,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-5-g",
@@ -2199,7 +2268,7 @@
    "risks": [],
    "notes": [],
    "faults_fired": 0,
-   "ai_calls": 73,
+   "ai_calls": 82,
    "seconds": 1.41,
    "likely": "",
    "log_errors": 20,
@@ -2223,11 +2292,13 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -2242,7 +2313,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-5-h",
@@ -2261,8 +2332,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 74,
-   "seconds": 1.44,
+   "ai_calls": 83,
+   "seconds": 1.6,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2284,18 +2355,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-5-i",
@@ -2314,8 +2387,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 73,
-   "seconds": 2.85,
+   "ai_calls": 82,
+   "seconds": 3.05,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2337,18 +2410,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-5-j",
@@ -2369,8 +2444,8 @@
     "Look fields decided per character: [6, 1]; codes: none"
    ],
    "faults_fired": 1,
-   "ai_calls": 73,
-   "seconds": 1.45,
+   "ai_calls": 82,
+   "seconds": 1.55,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2392,18 +2467,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-5-k",
@@ -2424,8 +2501,8 @@
     "Look fields decided per character: [1, 1]."
    ],
    "faults_fired": 1,
-   "ai_calls": 73,
-   "seconds": 1.42,
+   "ai_calls": 82,
+   "seconds": 1.59,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2447,18 +2524,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-5-l",
@@ -2477,8 +2556,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 73,
-   "seconds": 1.74,
+   "ai_calls": 82,
+   "seconds": 1.9,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2500,11 +2579,13 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -2519,7 +2600,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-5-m",
@@ -2538,8 +2619,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 73,
-   "seconds": 1.54,
+   "ai_calls": 82,
+   "seconds": 1.48,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2561,18 +2642,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-5-n",
@@ -2594,8 +2677,8 @@
     "The step's description says places and items get their look just in time (the outline that names them comes later), which is what happens."
    ],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 1.43,
+   "ai_calls": 82,
+   "seconds": 1.38,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2617,11 +2700,13 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -2636,7 +2721,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-5-o",
@@ -2655,8 +2740,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 60,
-   "seconds": 1.34,
+   "ai_calls": 69,
+   "seconds": 1.51,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2679,18 +2764,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "REPORT_NOT_INDEPENDENT",
     "HUMAN_PASS",
     "OPENING_SKIPPED",
     "IMPROVE_SKIPPED",
     "CLEAN_RUN_SCORE",
-    "BOOK_TOO_SHORT"
+    "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-6-a",
@@ -2713,8 +2800,8 @@
     "Every picture timed out: 1 request(s) each waited the full picture timeout (ART_TIMEOUT_S = 300 s in real use)."
    ],
    "faults_fired": 0,
-   "ai_calls": 146,
-   "seconds": 4.93,
+   "ai_calls": 164,
+   "seconds": 5.13,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2737,18 +2824,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-6-b",
@@ -2771,8 +2860,8 @@
     "A busy answer is not retried in the run: the picture goes to the to-make list at once."
    ],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 2.15,
+   "ai_calls": 82,
+   "seconds": 2.47,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2795,18 +2884,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-6-c",
@@ -2828,8 +2919,8 @@
     "Image requests in the run: 1 (all, with 🖼 Make the rest: 11)."
    ],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 2.27,
+   "ai_calls": 82,
+   "seconds": 2.49,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2852,18 +2943,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-6-d",
@@ -2885,8 +2978,8 @@
     "Image requests in the run: 4 (all, with 🖼 Make the rest: 14)."
    ],
    "faults_fired": 0,
-   "ai_calls": 292,
-   "seconds": 8.51,
+   "ai_calls": 328,
+   "seconds": 8.75,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2909,18 +3002,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-6-e",
@@ -2942,8 +3037,8 @@
     "Image requests in the run: 4 (all, with 🖼 Make the rest: 14)."
    ],
    "faults_fired": 0,
-   "ai_calls": 146,
-   "seconds": 4.09,
+   "ai_calls": 164,
+   "seconds": 4.17,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -2966,18 +3061,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-6-f",
@@ -2999,8 +3096,8 @@
     "Image requests in the run: 4 (all, with 🖼 Make the rest: 14)."
    ],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 2.25,
+   "ai_calls": 82,
+   "seconds": 2.85,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3023,18 +3120,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-6-g",
@@ -3056,8 +3155,8 @@
     "Image requests in the run: 0 (all, with 🖼 Make the rest: 10)."
    ],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 2.28,
+   "ai_calls": 82,
+   "seconds": 2.05,
    "likely": "",
    "log_errors": 4,
    "log_tracebacks": 4,
@@ -3080,11 +3179,13 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -3099,7 +3200,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-6-h",
@@ -3120,8 +3221,8 @@
     "Image requests over both runs: 6; to-make list at the end: 0."
    ],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 1.71,
+   "ai_calls": 82,
+   "seconds": 2.19,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3143,18 +3244,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-6-i",
@@ -3173,8 +3276,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 3.73,
+   "ai_calls": 82,
+   "seconds": 3.7,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3196,18 +3299,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-6-j",
@@ -3230,8 +3335,8 @@
     "Picture requests sent while SD was down: 0."
    ],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 2.38,
+   "ai_calls": 82,
+   "seconds": 2.05,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3254,18 +3359,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-6-k",
@@ -3287,65 +3394,7 @@
     "Image requests in the run: 1 (all, with 🖼 Make the rest: 10)."
    ],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 2.06,
-   "likely": "likely in real use",
-   "log_errors": 0,
-   "log_tracebacks": 0,
-   "event_codes": [
-    "VOICE_SET",
-    "VOICES_DISTINCT",
-    "PICTURES_WAITING",
-    "DOCTOR_SCORED",
-    "DOCTOR_DONE",
-    "PREDICT_PROBED",
-    "LEDGER_EMPTY",
-    "SCOPE_SET",
-    "GRID_EMPTY",
-    "TRADE_CARD_MADE",
-    "PROTAGONIST_OK",
-    "FIRST_PAGE_PICKED",
-    "ONE_REVIEWER",
-    "PLANNED_UNRESOLVED",
-    "PLANNED_MISSING",
-    "CHECKPOINT",
-    "ENDING_KEPT",
-    "VOICE_TEST_TOO_LITTLE",
-    "HUMAN_PASS",
-    "OPENING_UNRESOLVED",
-    "IMPROVE_UNRESOLVED",
-    "CLEAN_RUN_SCORE",
-    "BOOK_TOO_SHORT",
-    "QUALITY_TREND"
-   ],
-   "alert": {},
-   "finding": {},
-   "result_word": "HANDLED",
-   "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
-  },
-  {
-   "id": "B-6-l",
-   "section": "B",
-   "part": "6",
-   "stress": "l",
-   "title": "Stable Diffusion hangs: no picture ever comes back (each request waits for the full timeout)",
-   "result": "✅",
-   "happened": "Every picture request hangs: The book finished with nothing lost.",
-   "status": "done",
-   "final_status": "done",
-   "problem_code": "",
-   "problem_message": "",
-   "problem_fix": "",
-   "issues": [],
-   "risks": [],
-   "notes": [
-    "6 picture(s) waited on the to-make list (6 listed by name); 🖼 Make the rest afterwards: done, 0 still missing.",
-    "Image requests in the run: 1 (all, with 🖼 Make the rest: 11).",
-    "1 request(s) each waited the whole timeout; with the real ART_TIMEOUT_S (300 s) the book waits about 5 min in this step (2 characters)."
-   ],
-   "faults_fired": 0,
-   "ai_calls": 73,
+   "ai_calls": 82,
    "seconds": 2.47,
    "likely": "likely in real use",
    "log_errors": 0,
@@ -3369,11 +3418,73 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
+    "QUALITY_TREND"
+   ],
+   "alert": {},
+   "finding": {},
+   "result_word": "HANDLED",
+   "seed": 0,
+   "ran_at": "2026-11-30T10:22:01Z"
+  },
+  {
+   "id": "B-6-l",
+   "section": "B",
+   "part": "6",
+   "stress": "l",
+   "title": "Stable Diffusion hangs: no picture ever comes back (each request waits for the full timeout)",
+   "result": "✅",
+   "happened": "Every picture request hangs: The book finished with nothing lost.",
+   "status": "done",
+   "final_status": "done",
+   "problem_code": "",
+   "problem_message": "",
+   "problem_fix": "",
+   "issues": [],
+   "risks": [],
+   "notes": [
+    "6 picture(s) waited on the to-make list (6 listed by name); 🖼 Make the rest afterwards: done, 0 still missing.",
+    "Image requests in the run: 1 (all, with 🖼 Make the rest: 11).",
+    "1 request(s) each waited the whole timeout; with the real ART_TIMEOUT_S (300 s) the book waits about 5 min in this step (2 characters)."
+   ],
+   "faults_fired": 0,
+   "ai_calls": 82,
+   "seconds": 2.5,
+   "likely": "likely in real use",
+   "log_errors": 0,
+   "log_tracebacks": 0,
+   "event_codes": [
+    "VOICE_SET",
+    "VOICES_DISTINCT",
+    "PICTURES_WAITING",
+    "DOCTOR_SCORED",
+    "DOCTOR_DONE",
+    "PREDICT_PROBED",
+    "LEDGER_EMPTY",
+    "SCOPE_SET",
+    "GRID_EMPTY",
+    "TRADE_CARD_MADE",
+    "PROTAGONIST_OK",
+    "FIRST_PAGE_PICKED",
+    "ONE_REVIEWER",
+    "PLANNED_UNRESOLVED",
+    "PLANNED_MISSING",
+    "CHECKPOINT",
+    "ENDING_KEPT",
+    "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
+    "HUMAN_PASS",
+    "OPENING_UNRESOLVED",
+    "IMPROVE_UNRESOLVED",
+    "CLEAN_RUN_SCORE",
+    "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -3388,7 +3499,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-6-m",
@@ -3409,8 +3520,8 @@
     "The pause took effect 0.2 s after it was pressed; the picture request had 3 s to go (real Stable Diffusion: up to ART_TIMEOUT_S = 300 s)."
    ],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 2.46,
+   "ai_calls": 82,
+   "seconds": 1.98,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3432,11 +3543,13 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -3451,7 +3564,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-6-n",
@@ -3476,8 +3589,8 @@
     "characterLock names sent: '../../CON 🌊', '../../CON 🌊', '../../CON 🌊'"
    ],
    "faults_fired": 1,
-   "ai_calls": 146,
-   "seconds": 3.88,
+   "ai_calls": 164,
+   "seconds": 4.18,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3500,18 +3613,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-6-o",
@@ -3533,8 +3648,8 @@
     "Image requests in the run: 4 (all, with 🖼 Make the rest: 12)."
    ],
    "faults_fired": 0,
-   "ai_calls": 73,
-   "seconds": 2.01,
+   "ai_calls": 82,
+   "seconds": 2.25,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3557,18 +3672,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-7-a",
@@ -3587,8 +3704,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 2,
-   "ai_calls": 148,
-   "seconds": 2.71,
+   "ai_calls": 166,
+   "seconds": 2.88,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3611,11 +3728,13 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {
@@ -3628,7 +3747,7 @@
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-7-b",
@@ -3647,8 +3766,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 3,
-   "ai_calls": 76,
-   "seconds": 1.37,
+   "ai_calls": 85,
+   "seconds": 1.48,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3671,18 +3790,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-7-c",
@@ -3701,8 +3822,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 6,
-   "ai_calls": 79,
-   "seconds": 1.56,
+   "ai_calls": 88,
+   "seconds": 1.57,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3725,18 +3846,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-7-d",
@@ -3757,8 +3880,8 @@
     "Sent through an in-process AutoInjector bridge, so the real adapter reads the bad text."
    ],
    "faults_fired": 54,
-   "ai_calls": 303,
-   "seconds": 8.25,
+   "ai_calls": 330,
+   "seconds": 9.06,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3783,18 +3906,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-7-e",
@@ -3813,8 +3938,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 36,
-   "ai_calls": 202,
-   "seconds": 5.15,
+   "ai_calls": 220,
+   "seconds": 5.95,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3839,18 +3964,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-7-f",
@@ -3869,8 +3996,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 302,
-   "ai_calls": 375,
-   "seconds": 4.83,
+   "ai_calls": 384,
+   "seconds": 4.92,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -3893,11 +4020,13 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {
@@ -3918,7 +4047,7 @@
    },
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-7-g",
@@ -3937,8 +4066,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 0,
-   "ai_calls": 72,
-   "seconds": 1.4,
+   "ai_calls": 81,
+   "seconds": 1.58,
    "likely": "",
    "log_errors": 2,
    "log_tracebacks": 2,
@@ -3962,11 +4091,13 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -3981,7 +4112,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-7-h",
@@ -4000,8 +4131,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 74,
-   "seconds": 1.35,
+   "ai_calls": 83,
+   "seconds": 1.34,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4023,18 +4154,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-7-i",
@@ -4053,8 +4186,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 74,
-   "seconds": 2.95,
+   "ai_calls": 83,
+   "seconds": 3.02,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4076,18 +4209,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-7-j",
@@ -4106,8 +4241,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 454,
-   "ai_calls": 600,
-   "seconds": 6.24,
+   "ai_calls": 618,
+   "seconds": 6.21,
    "likely": "",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4131,11 +4266,13 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND",
     "RATE_LIMITED"
    ],
@@ -4143,7 +4280,7 @@
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-7-k",
@@ -4162,8 +4299,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 2,
-   "ai_calls": 74,
-   "seconds": 1.37,
+   "ai_calls": 83,
+   "seconds": 1.41,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4187,11 +4324,13 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -4206,7 +4345,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-7-l",
@@ -4227,8 +4366,8 @@
     "Codes: TEXTURE_LATER, TEXTURE_FAILED; texture AI calls: 18."
    ],
    "faults_fired": 18,
-   "ai_calls": 102,
-   "seconds": 2.59,
+   "ai_calls": 111,
+   "seconds": 2.83,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4252,11 +4391,13 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -4271,7 +4412,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-7-m",
@@ -4290,8 +4431,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 1,
-   "ai_calls": 74,
-   "seconds": 1.46,
+   "ai_calls": 83,
+   "seconds": 1.45,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4315,18 +4456,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "SAFE STOP",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-7-n",
@@ -4348,8 +4491,8 @@
     "500 rules: 5 kept."
    ],
    "faults_fired": 2,
-   "ai_calls": 145,
-   "seconds": 2.71,
+   "ai_calls": 163,
+   "seconds": 2.78,
    "likely": "unlikely but dangerous",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4372,18 +4515,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-7-o",
@@ -4402,8 +4547,8 @@
    "risks": [],
    "notes": [],
    "faults_fired": 2,
-   "ai_calls": 146,
-   "seconds": 2.93,
+   "ai_calls": 164,
+   "seconds": 2.83,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4425,11 +4570,13 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
@@ -4444,7 +4591,7 @@
    },
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-7-p",
@@ -4465,8 +4612,8 @@
     "Rules AI calls: 4; special_rules = {\"asked\": 2, \"open\": 1, \"bounded\": 0}; codes: RULES_UNBOUNDED, RULES_UNBOUNDED"
    ],
    "faults_fired": 4,
-   "ai_calls": 75,
-   "seconds": 1.29,
+   "ai_calls": 84,
+   "seconds": 1.39,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4489,18 +4636,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   },
   {
    "id": "B-7-q",
@@ -4521,8 +4670,8 @@
     "world step with rules off: skipped — “Off in this run's pipeline (Story rules and world texture)”; rules AI calls: 0."
    ],
    "faults_fired": 0,
-   "ai_calls": 70,
-   "seconds": 1.42,
+   "ai_calls": 79,
+   "seconds": 1.33,
    "likely": "likely in real use",
    "log_errors": 0,
    "log_tracebacks": 0,
@@ -4544,18 +4693,20 @@
     "CHECKPOINT",
     "ENDING_KEPT",
     "VOICE_TEST_TOO_LITTLE",
+    "PAYOFF_STILL_OPEN",
     "HUMAN_PASS",
     "OPENING_UNRESOLVED",
     "IMPROVE_UNRESOLVED",
     "CLEAN_RUN_SCORE",
     "BOOK_TOO_SHORT",
+    "PEN_NAME_MISSING",
     "QUALITY_TREND"
    ],
    "alert": {},
    "finding": {},
    "result_word": "HANDLED",
    "seed": 0,
-   "ran_at": "2026-11-26T01:21:02Z"
+   "ran_at": "2026-11-30T10:22:01Z"
   }
  ]
 }

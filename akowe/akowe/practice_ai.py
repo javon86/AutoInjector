@@ -271,6 +271,11 @@ class PracticeAI:
         self.grid_script: list = []
         self.guard_script: list = []
         self.guard_fix = True
+        # 🔢🔧 the craft check (craft_check.py): scripted answers (dicts or callables(ctx)); default: nothing found.
+        # craft_fixes: the writer's fix of a confirmed problem ({quoted phrase: replacement}; default: none, so a fix
+        # changes nothing and the problem is listed)
+        self.craft_check_script: list = []
+        self.craft_fixes: dict = {}
         self.kind_pick = None                    # 📚 the kind of story the invent step picks (when asked), e.g. "quest"
         self.alongside_script: list = []         # ✍ Write alongside me: scripted answers (dicts or callables(ctx))
         # 🧑‍⚖️ the stand-in vote (stand_in.py): answers per slot ({slot: answer or [answers]}) or one per call (in
@@ -308,6 +313,9 @@ class PracticeAI:
         self.key_scene_script: list = []
         self.pairwise_script: list = []
         self.predict_fixes = 0
+        # 📏 the blind quality benchmark (quality_proof.py): scripted judge answers (dicts or callables(ctx)), one per
+        # call; default: quality_proof.practice_answer (a fixed rule: identical passages tie, a scrambled copy loses)
+        self.proof_script: list = []
         self.stand_in_default = {"pick": "accept", "confident": 0.9,
                                  "why": "The correction answers the reviewer's finding and agrees with the canon."}
 
@@ -383,6 +391,14 @@ class PracticeAI:
         # 🔮 / 🎭 / ⚖ (predictability.py, key_scenes.py, pairwise.py): scripted answers first; the defaults change
         # nothing (no turn guessed, no usable second version, a tie)
         task = ctx.get("akowe_task")
+        if task == "quality_proof":
+            with self.lock:
+                lst = getattr(self, "proof_script", None) or []
+                scripted = lst.pop(0) if lst else None
+            if scripted is not None:
+                return task, scripted(ctx) if callable(scripted) else copy.deepcopy(scripted)
+            from .quality_proof import practice_answer  # noqa: PLC0415
+            return task, practice_answer(ctx)
         if task in ("predictability_probe", "key_scene_version", "pairwise"):
             name = {"predictability_probe": "predict_script", "key_scene_version": "key_scene_script",
                     "pairwise": "pairwise_script"}[task]
@@ -420,6 +436,12 @@ class PracticeAI:
             return "plan_review", plan_review(ctx, scripted if isinstance(scripted, int) else 9)
         if "craft_cards" in props:  # 🔧 the trade card (trade_card.py, one web-AI request)
             return "trade_card", {"craft_cards": [trade_card_for(c) for c in (ctx.get("crafts") or [])[:2]]}
+        if "real_names" in props and "numbered" in ctx:  # 🔢 a character named by a number gets a real name
+            real = ["Juno Hale", "Bram Coyle", "Cass Merrow", "Pell Danby", "Rook Ashby", "Ottoline Venn"]
+            taken = {str(o).lower() for o in ctx.get("others") or []}
+            free = [r for r in real if r.lower() not in taken]
+            return "real_names", {"real_names": [{"old": n, "new": free[i % len(free)]}
+                                                 for i, n in enumerate(ctx.get("numbered") or [])]}
         if "fresh_names" in props and "repeats" in ctx:  # 🔁 kept fresh: rename what repeats the recent books
             rep = ctx["repeats"]
             fresh = ["Juno", "Bram", "Cass", "Ottoline", "Pell", "Rook"]
@@ -492,6 +514,12 @@ class PracticeAI:
             if scripted is not None:
                 return "grid", scripted(ctx) if callable(scripted) else copy.deepcopy(scripted)
             return "grid", {"who_knows": []}
+        if "craft_problems" in props and "excerpts" in ctx:  # 🔢🔧 counts and technical details (default: none)
+            with self.lock:
+                scripted = self.craft_check_script.pop(0) if self.craft_check_script else None
+            if scripted is not None:
+                return "craft_check", scripted(ctx) if callable(scripted) else copy.deepcopy(scripted)
+            return "craft_check", {"craft_problems": []}
         if "guard_checks" in props and "candidates" in ctx:  # 🧭🤫 confirm the possible scope / knowledge problems
             with self.lock:
                 scripted = self.guard_script.pop(0) if self.guard_script else None
@@ -614,6 +642,16 @@ class PracticeAI:
             return "guard_rewrite", {"replacements": [
                 {"finding_id": f["id"], "original": f["passage"], "replacement": GUARD_FIX(f["passage"])}
                 for f in ctx["findings"] if self.guard_fix and f.get("passage")]}
+        if "replacements" in props and ctx.get("findings") and all(
+                f.get("dimension") in ("running_counts", "technical_realism") for f in ctx["findings"]):  # 🔢🔧
+            out = []
+            for f in ctx["findings"]:
+                p = f.get("passage") or ""
+                ph = next((k for k in self.craft_fixes if k in p), None)
+                if ph:
+                    out.append({"finding_id": f["id"], "original": p,
+                                "replacement": p.replace(ph, self.craft_fixes[ph])})
+            return "craft_rewrite", {"replacements": out}
         if "replacements" in props and ctx.get("findings") and all(
                 f.get("dimension") == "planned_to_page" for f in ctx["findings"]):  # ✅ P11: work planned items in
             return "planned_rewrite", self._rewrite(ctx)

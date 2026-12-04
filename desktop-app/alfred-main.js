@@ -396,7 +396,7 @@ function installAlfred(h) {
   // App events -> the watcher (ignored while Alfred is off; the listener itself does nothing then).
   h.broadcastListeners.add((channel, payload) => {
     if (channel === 'alfred') return;
-    if (channel === 'self-repair' || channel === 'manager-log') { try { alfred.onAppEvent(channel, payload); } catch (_) {} }
+    if (channel === 'self-repair' || channel === 'manager-log' || channel === 'yt-episode' || channel === 'yt') { try { alfred.onAppEvent(channel, payload); } catch (_) {} }
   });
 
   ipcMain.handle('alfred:status', () => alfred.status());

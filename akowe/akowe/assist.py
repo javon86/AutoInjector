@@ -45,7 +45,7 @@ from . import CONTRACT_VERSION, __version__, ai_activity
 from . import plan_rules as pr
 from . import characters as chars_mod
 from . import providers as providers_mod
-from . import stop_words, story_roles
+from . import prompt_budget, slot_down, stop_words, story_roles
 from .canonical import json_pointer
 from .errors import AkoweError
 from .jobs import RetryPolicy, slot_word, wait_and_retry
@@ -591,7 +591,7 @@ class AssistService:
         """Automatic choice with the job's soft preferences. Returns (slot, wait): wait=True when the only fitting
         AIs other than the avoided one are just busy (wait for them rather than reuse the avoided one)."""
         elig_op = [x for x in prov.eligible(job.project_id, "text", needed, op_for_roles) if x["slot_id"] not in exclude]
-        avoid, fams = set(job.avoid_slots or []), set(job.avoid_families or set())
+        avoid, fams = set(getattr(job, "avoid_slots", None) or []) | self._run_avoid(), set(getattr(job, "avoid_families", None) or set())
         if not job.prefer_slots and not avoid and not fams:
             return (elig_op[0] if elig_op else None), False
         elig_all = [x for x in prov.eligible(job.project_id, "text", needed, None) if x["slot_id"] not in exclude]
@@ -658,11 +658,27 @@ class AssistService:
                  protected: list) -> dict:
         """One AI answer for a job; busy/unreachable answers wait and retry (S10) when retry is on. The ⚡ AI activity
         strip shows it under what the caller said it is doing, else under the job's plain words (#116)."""
+        original = context
+        fit = prompt_budget.fit(getattr(job, "kind", None), task, schema, context, protected) if prompt_budget.enabled(job) else None
+        if fit is not None and fit.step is not None:  # 📏 a checker / optional step: its own size budget
+            prompt_budget.log_size(fit, op_for_roles)
+            context, protected = fit.context, fit.protected
+        else:
+            fit = None
         with ai_activity.doing_if_unsaid(ai_activity.job_words(job.kind, op_for_roles if job.kind == "assist"
                                                                else job.op_id),
                                          book_id=job.project_id, branch_id=job.branch_id):
-            return self._call_ai_retrying(job, op_for_roles=op_for_roles, task=task, schema=schema, context=context,
-                                          protected=protected)
+            try:
+                return self._call_ai_retrying(job, op_for_roles=op_for_roles, task=task, schema=schema,
+                                              context=context, protected=protected)
+            except AkoweError as exc:
+                # 📏 a refusal / short error on a very long prompt: asked once more with a tighter budget
+                again = prompt_budget.smaller(fit, exc, task, schema, original) if fit is not None else None
+                if again is None:
+                    raise
+                prompt_budget.log_size(again, op_for_roles, why=f"retry_after={exc.code}")
+                return self._call_ai_retrying(job, op_for_roles=op_for_roles, task=task, schema=schema,
+                                              context=again.context, protected=again.protected)
 
     def _call_ai_retrying(self, job: Job, *, op_for_roles: str, task: str, schema: dict, context: dict,
                           protected: list) -> dict:
@@ -714,10 +730,20 @@ class AssistService:
                 job.check()
                 job.calls += 1
                 ctx = _AICtx(job.project_id, job.branch_id, op_for_roles, f"{job.id}-{job.calls}")
+                # round 2 (1.1): another AI could take this call -> a timeout moves on, never the same-AI retry
+                ctx.others_can_answer = self._other_ai(job, prov, op_for_roles, needed, failed + [slot["slot_id"]],
+                                                       strict=True) if not job.slot_pref else \
+                    self._other_ai(job, prov, op_for_roles, needed, [slot["slot_id"]])
+                # 📏 a checker / optional step another AI could take: a deadline that fits it (≈ 4½–6 min)
+                quick = prompt_budget.deadline_s(prompt_budget.prompt_chars(task, schema, context, protected)) \
+                    if ctx.others_can_answer and prompt_budget.quick(getattr(job, "kind", None)) and prompt_budget.enabled(job) else None
+                if quick:
+                    ctx.request["deadline"] = _iso(_now() + timedelta(seconds=quick))
                 try:
-                    data, resource = prov.generate(ctx, task=task, output_schema=schema, context=context,
-                                                   capability="text", protected_facts=protected,
-                                                   slot_id=slot["slot_id"])
+                    with prompt_budget.quick_call(quick):
+                        data, resource = prov.generate(ctx, task=task, output_schema=schema, context=context,
+                                                       capability="text", protected_facts=protected,
+                                                       slot_id=slot["slot_id"])
                 except AkoweError as exc:
                     s = next(x for x in prov.slots() if x["slot_id"] == slot["slot_id"])
                     if exc.code == "CAPABILITY_UNAVAILABLE" and s["active_jobs"] >= s["max_concurrent"]:
@@ -730,8 +756,13 @@ class AssistService:
                         reasked.add(slot["slot_id"])
                         log.warning("AI slot %s gave no usable answer; asking it once more", slot["slot_id"])
                         continue
-                    if (exc.code in ("UPSTREAM_UNAVAILABLE", "AI_DECLINED") or unusable) and not job.slot_pref and \
-                            self._other_ai(job, prov, op_for_roles, needed, failed + [slot["slot_id"]]):
+                    # round 2 (1.1): a web AI's timeout after which nothing more will come counts like an AI that is
+                    # down — it moves to another working AI (never the writer when it reviews: strict)
+                    dead = slot_down.dead_timeout(exc, slot)
+                    if ((exc.code in ("UPSTREAM_UNAVAILABLE", "AI_DECLINED") or unusable) and not job.slot_pref and
+                            self._other_ai(job, prov, op_for_roles, needed, failed + [slot["slot_id"]])) or \
+                            (dead and not job.slot_pref and
+                             self._other_ai(job, prov, op_for_roles, needed, failed + [slot["slot_id"]], strict=True)):
                         failed.append(slot["slot_id"])
                         job.failovers.append({"from": slot["slot_id"], "from_name": providers_mod.slot_name(slot),
                                               "code": exc.code, "state": "unusable" if unusable else
@@ -761,10 +792,23 @@ class AssistService:
             return False
         return stop_words.exc_unusable(exc) or bool(getattr(exc, "try_other_ai", False))
 
-    def _other_ai(self, job: Job, prov, op_for_roles: str, needed: int, exclude: list) -> bool:
-        """Is there another AI (not in ``exclude``) this call could move to right now?"""
-        return bool(prov.eligible(job.project_id, "text", needed, None) and
-                    [x for x in prov.eligible(job.project_id, "text", needed, None) if x["slot_id"] not in exclude])
+    def _other_ai(self, job: Job, prov, op_for_roles: str, needed: int, exclude: list, strict: bool = False) -> bool:
+        """Is there another AI (not in ``exclude``) this call could move to right now? ``strict``: not one the job
+        avoids either (the writer of what is checked: writer != reviewer; an AI the run moved away from)."""
+        out = [x for x in prov.eligible(job.project_id, "text", needed, None) if x["slot_id"] not in exclude]
+        if strict and out:
+            avoid = set(getattr(job, "avoid_slots", None) or []) | set(getattr(job, "never_slots", None) or []) | self._run_avoid()
+            fams = set(getattr(job, "avoid_families", None) or set())
+            out = [x for x in out if x["slot_id"] not in avoid and providers_mod.slot_family(x) not in fams]
+        return bool(out)
+
+    def _run_avoid(self) -> set:
+        """Round 2 (1.5): the AIs a ⚡ run moved away from (🗳 / the automatic retry after a timeout) are avoided by
+        every job of that run, the checkers too, while another AI works (autobook._TimedProviders.avoid)."""
+        try:
+            return set(getattr(self.engine.providers, "avoid", None) or ())
+        except Exception:  # noqa: BLE001
+            return set()
 
     def _slot_sem(self, slot) -> threading.Semaphore:
         with self._lock:

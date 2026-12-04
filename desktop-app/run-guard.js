@@ -20,6 +20,10 @@
 const zlib = require('zlib');
 
 const LIVE_RUN = new Set(['writing', 'waiting', 'pausing']);
+const WORKING = new Set(['ok', 'unknown', 'repairing']); // an AI pane in one of these states can still carry the book
+// FIX2 1.6: how long until a "quiet" condition (an AI the book does not need right now) is said again: after the
+// first time 30 min, then 2 h, then every 6 h.
+const QUIET_BACKOFF_MS = [30 * 60000, 2 * 3600000, 6 * 3600000];
 const RUN_NEEDS_YOU = { needs_you: 'needs your decision', paused: 'is paused', problem: 'stopped because of a problem' };
 
 /** What is working right now, from what main.js knows. -> { busy, run, inFlight, media: [..], why: [plain words] } */
@@ -164,7 +168,12 @@ function conditionsFrom({ run, sites, watching } = {}) {
       const st = x.health && x.health.state;
       if (st !== 'broken' && st !== 'needs_user') continue;
       const why = x.health.problem === 'LOGGED_OUT' ? 'is logged out' : x.health.problem === 'CAPTCHA' ? 'shows an “are you a human?” check' : x.health.problem === 'USAGE_LIMIT' ? 'has hit its usage limit' : 'has stopped working and AutoInjector could not fix it';
-      out.push({ key: `pane:${s}:${st}:${x.health.problem || ''}`, title: `${x.label} needs you`, body: `${x.label} ${why}. Open AutoInjector and look at ${x.label}'s pane.`, target: 'pane', site: s });
+      // FIX2 1.6 (RD-3-b): while other AIs work, the book does not need this one — said once, then backed off
+      // (quiet). When it is the last AI left, the key changes, so that is said at once and on the normal 30 minutes.
+      const others = list.filter(([o, y]) => o !== s && WORKING.has((y.health && y.health.state) || 'unknown')).map(([, y]) => y.label);
+      const base = `pane:${s}:${st}:${x.health.problem || ''}`;
+      if (others.length) out.push({ key: base, title: `${x.label} needs you`, body: `${x.label} ${why}. ${others.join(' and ')} ${others.length > 1 ? 'carry' : 'carries'} on with the book meanwhile; look at ${x.label}'s pane when you can.`, target: 'pane', site: s, quiet: true });
+      else out.push({ key: `${base}:alone`, title: `${x.label} needs you`, body: `${x.label} ${why}. Open AutoInjector and look at ${x.label}'s pane.`, target: 'pane', site: s });
     }
   }
   return out;
@@ -172,7 +181,8 @@ function conditionsFrom({ run, sites, watching } = {}) {
 
 /**
  * Says each condition ONCE (a notification + the taskbar flashing), and again after renotifyMs (30 min) if it is
- * still there. A condition that goes away is forgotten (it is said again if it comes back).
+ * still there. A condition that goes away is forgotten (it is said again if it comes back). A "quiet" condition
+ * (FIX2 1.6: a broken AI while other AIs carry the book) is repeated on a back-off instead: 30 min, 2 h, then 6 h.
  *   show({ key, title, body, target, site, silent }) / flash(on) / getSettings() -> { on, sound }
  */
 function createNotifier(opts = {}) {
@@ -181,19 +191,23 @@ function createNotifier(opts = {}) {
   const flash = typeof opts.flash === 'function' ? opts.flash : () => {};
   const getSettings = typeof opts.getSettings === 'function' ? opts.getSettings : () => ({ on: true, sound: true });
   const renotifyMs = Number(opts.renotifyMs) > 0 ? Number(opts.renotifyMs) : 30 * 60000;
+  const quietMs = Array.isArray(opts.quietBackoffMs) && opts.quietBackoffMs.length ? opts.quietBackoffMs.map(Number) : QUIET_BACKOFF_MS;
   const told = new Map(); // key -> when it was last said
+  const times = new Map(); // key -> how many times it was said (FIX2 1.6 back-off)
+  const waitFor = (c) => (c.quiet ? quietMs[Math.min(Math.max(0, (times.get(c.key) || 1) - 1), quietMs.length - 1)] : renotifyMs);
   let flashing = false;
   function update(conditions) {
     const list = Array.isArray(conditions) ? conditions.filter((c) => c && c.key) : [];
     const keys = new Set(list.map((c) => c.key));
-    for (const k of Array.from(told.keys())) if (!keys.has(k)) told.delete(k);
+    for (const k of Array.from(told.keys())) if (!keys.has(k)) { told.delete(k); times.delete(k); }
     const set = getSettings() || {};
     const said = [];
     if (set.on === false) return said;
     for (const c of list) {
       const at = told.get(c.key);
-      if (at != null && now() - at < renotifyMs) continue;
+      if (at != null && now() - at < waitFor(c)) continue;
       told.set(c.key, now());
+      times.set(c.key, (times.get(c.key) || 0) + 1);
       try { show(Object.assign({}, c, { silent: set.sound === false, again: at != null })); } catch (_) {}
       said.push(c.key);
     }
@@ -242,4 +256,4 @@ function makeIconPng(size = 32) {
   return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), pngChunk('IHDR', ihdr), pngChunk('IDAT', zlib.deflateSync(raw)), pngChunk('IEND', Buffer.alloc(0))]);
 }
 
-module.exports = { activityOf, createWakeLock, closeQuestion, closeChoice, conditionsFrom, alertNotice, createNotifier, makeIconPng, LIVE_RUN, TITLE_MAX, BODY_MAX };
+module.exports = { activityOf, createWakeLock, closeQuestion, closeChoice, conditionsFrom, alertNotice, createNotifier, makeIconPng, LIVE_RUN, TITLE_MAX, BODY_MAX, QUIET_BACKOFF_MS };

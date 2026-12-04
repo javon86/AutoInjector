@@ -77,6 +77,23 @@ def on_call_ended(fn) -> None:
         _LISTENERS.append(fn)
 
 
+# 🧼 clean_run.py: called as fn(kind, slot_id, exc_or_info) for "start" / "end" / "wait" (numbers only, never text)
+_TAPS: list = []
+
+
+def on_activity(fn) -> None:
+    if fn not in _TAPS:
+        _TAPS.append(fn)
+
+
+def _tap(kind: str, slot_id=None, extra=None) -> None:
+    for fn in list(_TAPS):
+        try:
+            fn(kind, slot_id, extra)
+        except Exception:  # noqa: BLE001 - a listener never breaks an AI call
+            pass
+
+
 _ctx: contextvars.ContextVar[dict | None] = contextvars.ContextVar("akowe_ai_doing", default=None)
 _scope_ids = itertools.count(1)
 
@@ -367,10 +384,12 @@ def doing_if_unsaid(task: str, **fields):
 # small public API used by the server, the providers and the services
 def call_started(*a, **kw):
     _safe(REGISTRY.call_started, *a, **kw)
+    _tap("start", a[0] if a else kw.get("slot_id"))
 
 
 def call_ended(exc: BaseException | None = None):
     _safe(REGISTRY.call_ended, exc)
+    _tap("end", None, exc)
 
 
 def note_queued(*a, **kw):
@@ -379,6 +398,7 @@ def note_queued(*a, **kw):
 
 def note_wait(info, **kw):
     _safe(REGISTRY.note_wait, info, **kw)
+    _tap("wait", None, info)
 
 
 def snapshot() -> dict:

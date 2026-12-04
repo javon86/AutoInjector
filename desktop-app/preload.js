@@ -424,6 +424,7 @@ contextBridge.exposeInMainWorld("api", {
   akoweDock: () => ipcRenderer.invoke("akowe-view:dock"),
   onAkoweServer: (cb) => ipcRenderer.on("akowe-server", (_e, payload) => cb(payload)),
   onAkoweTabShow: (cb) => ipcRenderer.on("akowe-tab-show", (_e, payload) => cb(payload)),
+  onAkoweReconnect: (cb) => ipcRenderer.on("akowe-reconnect", (_e, payload) => cb(payload)), // 🎯 from Akọwe's ⚡ window
   akoweSetEnabled: (enabled) => ipcRenderer.invoke("akowe:set-enabled", { enabled }),
   akoweCopyToken: () => ipcRenderer.invoke("akowe:copy-token"),
   akoweRevealToken: () => ipcRenderer.invoke("akowe:reveal-token"),
@@ -499,6 +500,62 @@ contextBridge.exposeInMainWorld("api", {
     fix: (action, args) => ipcRenderer.invoke("ease:fix", { action, args: args || {} }),
     guide: () => ipcRenderer.invoke("ease:guide"),
     onShow: (cb) => ipcRenderer.on("ease-show", (_e, payload) => cb(payload)),
-  }
+  },
   // ==== end ✅ ease of use ====
+  // ==== 📺 YouTube (yt-main.js; the tab is yt-studio.js; every channel in YOUTUBE.md) ====
+  yt: {
+    channels: () => ipcRenderer.invoke("yt:channels"),
+    channelSave: (channel) => ipcRenderer.invoke("yt:channel-save", { channel }),
+    channelRemove: (id) => ipcRenderer.invoke("yt:channel-save", { id, remove: true }),
+    episodes: (filter) => ipcRenderer.invoke("yt:episodes", filter || {}),
+    episode: (id) => ipcRenderer.invoke("yt:episodes", { id }),
+    make: (req) => ipcRenderer.invoke("yt:episode-make", req || {}),
+    step: (id, step, extra) => ipcRenderer.invoke("yt:episode-step", Object.assign({}, extra || {}, { id, step })),
+    review: () => ipcRenderer.invoke("yt:review"),
+    approve: (id, extra) => ipcRenderer.invoke("yt:approve", Object.assign({}, extra || {}, { id })),
+    remake: (id, part, extra) => ipcRenderer.invoke("yt:remake", Object.assign({}, extra || {}, { id, part })),
+    schedule: (req) => ipcRenderer.invoke("yt:schedule", req || {}),
+    status: () => ipcRenderer.invoke("yt:status"),
+    connect: (client) => ipcRenderer.invoke("yt:connect", client || {}),
+    disconnect: () => ipcRenderer.invoke("yt:disconnect"),
+    // 📈 Insight (yt-insight.js): numbers → lessons, A/B tests, research, trend radar, the health dashboard
+    insight: (channelId) => ipcRenderer.invoke("yt:insight", { channel_id: channelId }),
+    insightRefresh: (channelId) => ipcRenderer.invoke("yt:insight-refresh", { channel_id: channelId }),
+    insightSettings: (channelId, settings) => ipcRenderer.invoke("yt:insight-settings", { channel_id: channelId, settings }),
+    abTest: (req) => ipcRenderer.invoke("yt:abtest", req || {}),
+    research: (id, extra) => ipcRenderer.invoke("yt:research", Object.assign({}, extra || {}, { id })),
+    trends: (channelId) => ipcRenderer.invoke("yt:trends", { channel_id: channelId }),
+    trendsScan: (channelId, extra) => ipcRenderer.invoke("yt:trends-scan", Object.assign({}, extra || {}, { channel_id: channelId })),
+    trendUse: (req) => ipcRenderer.invoke("yt:trend-use", req || {}),
+    dashboard: (req) => ipcRenderer.invoke("yt:dashboard", req || {}),
+    // 🔎 facts · 🧩 series · 🗣 pronunciation · 📖 story · ⚖ debate · ♻ remix (yt-content.js; the UI is yt-content-ui.js)
+    facts: (req) => ipcRenderer.invoke("yt:facts", req || {}),
+    series: (req) => ipcRenderer.invoke("yt:series", req || {}),
+    pronounce: (req) => ipcRenderer.invoke("yt:pronounce", req || {}),
+    story: (req) => ipcRenderer.invoke("yt:story", req || {}),
+    debate: (req) => ipcRenderer.invoke("yt:debate", req || {}),
+    remix: (req) => ipcRenderer.invoke("yt:remix", req || {}),
+    // ✂ 🎨 🧑 💬 the media extras (yt-media-extras.js; the tab part is yt-media-studio.js)
+    shorts: (req) => ipcRenderer.invoke("yt:shorts", req || {}), brand: (req) => ipcRenderer.invoke("yt:brand", req || {}),
+    host: (req) => ipcRenderer.invoke("yt:host", req || {}), cards: (req) => ipcRenderer.invoke("yt:cards", req || {}),
+    workflows: (req) => ipcRenderer.invoke("yt:workflows", req || {}), workflowsRebuild: (req) => ipcRenderer.invoke("yt:workflows-rebuild", req || {}), // 🧩 ComfyUI workflows (yt-comfy.js)
+    workflowSet: (req) => ipcRenderer.invoke("yt:workflow-set", req || {}), workflowExport: (req) => ipcRenderer.invoke("yt:workflow-export", req || {}),
+    book: (req) => ipcRenderer.invoke("yt:book", req || {}), // 📖 Book → channel (yt-book.js)
+    bookMake: (req) => ipcRenderer.invoke("yt:book-make", req || {}),
+    lang: (req) => ipcRenderer.invoke("yt:lang", req || {}), // 🌍 languages (yt-lang.js)
+    langRun: (req) => ipcRenderer.invoke("yt:lang-run", req || {}),
+    // 🪪 the channel profile (yt-profile.js): about, the host + pictures, key facts, sister channels, duplicate / export / import
+    profile: (req) => ipcRenderer.invoke("yt:profile", req || {}), profileSave: (req) => ipcRenderer.invoke("yt:profile-save", req || {}),
+    profileFact: (req) => ipcRenderer.invoke("yt:profile-fact", req || {}), profileSister: (req) => ipcRenderer.invoke("yt:profile-sister", req || {}),
+    profileImage: (req) => ipcRenderer.invoke("yt:profile-image", req || {}), profileCopy: (req) => ipcRenderer.invoke("yt:profile-copy", req || {}),
+    onEvent: (cb) => ipcRenderer.on("yt", (_e, payload) => cb(payload)),
+    onEpisode: (cb) => ipcRenderer.on("yt-episode", (_e, payload) => cb(payload)),
+    // 💬 pinned comment & reply drafts, and the per-channel comment / phone settings (yt-engage.js, yt-engage-ui.js)
+    comments: (req) => ipcRenderer.invoke("yt:comments", req || {}),
+    commentDraft: (req) => ipcRenderer.invoke("yt:comment-draft", req || {}),
+    commentPost: (req) => ipcRenderer.invoke("yt:comment-post", req || {}),
+    commentUpdate: (req) => ipcRenderer.invoke("yt:comment-update", req || {}),
+    engageSettings: (req) => ipcRenderer.invoke("yt:engage-settings", req || {}),
+  }
+  // ==== end 📺 YouTube ====
 });

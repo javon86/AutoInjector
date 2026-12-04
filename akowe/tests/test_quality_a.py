@@ -229,7 +229,8 @@ def test_a_cut_the_reviewer_does_not_accept_is_put_back(tmp_path, monkeypatch):
 
     def verdict(ctx):
         data = (ctx.get("draft") or {}).get("data_json") or ""
-        return "REVISE" if "net sheds" in data and EXPLAIN not in data else "APPROVE"
+        # Q3: the reviewer objects to ANY cut (the full set and the smaller, safer second try): nothing is kept
+        return "REVISE" if "net sheds" in data and (EXPLAIN not in data or PAD not in data) else "APPROVE"
     fake = _fake(default_verdict=verdict)
     fake.cut_script = [_cuts, _cuts, _cuts]
     app, fake, run = book(tmp_path, fake)
@@ -239,7 +240,9 @@ def test_a_cut_the_reviewer_does_not_accept_is_put_back(tmp_path, monkeypatch):
     assert EXPLAIN in text and PAD in text  # the earlier text came back and was approved
     e = _cut_entry(app, pid)
     assert e["outcome"] == "not_kept" and not e["kept"] and e["why"].startswith("review")
-    assert any(x.get("code") == "CUT_PASS_NOT_KEPT" for x in run["events"])
+    assert len(e["tries"]) == 2 and e["second_why"].startswith("review")  # Q3: a smaller, safer set was tried too
+    ev = [x for x in run["events"] if x.get("code") == "CUT_PASS_NOT_KEPT"]
+    assert ev and "the AI reviewer did not pass the shorter text" in ev[0]["message"] and ev[0]["tries"] == 2
 
 
 @pytest.mark.parametrize("answer", ["junk", {"cuts": "x", "fat_percent": 3}, {"cuts": [{"quote": 4}]}, "fail"])

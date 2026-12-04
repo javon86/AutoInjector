@@ -10,7 +10,8 @@ uses both). Each book gets ONE folder, named once as ``<Book title> (<short id>)
     Book/          the latest exports (PDF, EPUB, DOCX) with readable names, copied from the verified stored files
     Chapters/      01 - <title>.md … (the approved text, or the newest draft marked DRAFT)
     Book Bible/    book-bible.json (book_bible.build) + book-bible.md + Book Bible.docx/.pdf (binder.save_files)
-    Reports/       Book report.md/.pdf (latest), Editor summary.md, Planned to page.md, Continuity.md
+    Reports/       Book report.md/.pdf (latest), Editor summary.md, Planned to page.md, Continuity.md,
+                   Quality proof.md (📏 the blind benchmark, quality_proof.py)
     Character Forge/  <code> <name> - dossier.pdf/.json per saved dossier (characters, items, places, magic
                       systems) + its pictures and motion clip (B5)
     Pictures/      pictures.json + the chosen chapter / scene pictures (chNN … .png/.jpg) and map.svg/.png (B3)
@@ -106,7 +107,7 @@ Book Bible/    Everything the book is built on: the book profile, ending and sty
                Book Bible.docx (and Book Bible.pdf when AutoInjector is running) is the
                illustrated binder: one page per character, place, world entry and chapter.
 Reports/       The book report (scores, strengths, weaknesses) and the editor's and
-               planned-to-page summaries, when they exist.
+               planned-to-page summaries and the blind quality proof, when they exist.
 Character Forge/  Each dossier (characters, items, places, magic systems: PDF to read, JSON for Akọwe), its pictures
                   and motion clip.
 Pictures/      The chapter and scene pictures and the map you chose (🖼 Pictures), with
@@ -742,6 +743,14 @@ class SaveService:
         pl = self._planned_summary(pid, branch)
         if pl:
             text("Reports/Planned to page.md", pl)
+        try:  # 📏 the blind quality benchmark and the readers' survey results (quality_proof.py)
+            from . import quality_proof  # noqa: PLC0415
+            qp = quality_proof.service_of(app).markdown(pid, branch)
+            if qp:
+                text("Reports/Quality proof.md", qp)
+        except Exception as exc:  # noqa: BLE001 - the rest of the save still happens
+            log.exception("quality proof file for the save failed")
+            part_failed(info, "Reports/Quality proof.md", f"the quality proof could not be written ({_why(exc)})")
         from . import continuity  # noqa: PLC0415 - Section 7: tracked state, two readings, version ledger
         co = continuity.render_markdown(app, pid, branch)
         if co:

@@ -54,6 +54,16 @@ PROBLEM_WORDS = {
     "STUCK_GENERATING": ("{ai} seems stuck — it keeps “writing” and never finishes.",
                          ["In AutoInjector, press Stop in {ai}'s window or reload it.",
                           "Then press 🔁 Check again here."]),
+    # round 2 (slot_down.py): Akọwe's own reasons for holding an AI back while another AI works
+    "TIMEOUT": ("{ai} got Akọwe's prompt but no answer came, even after waiting longer, so Akọwe uses the other AIs "
+                "for now.", ["Look at {ai}'s window in AutoInjector: did it answer? If its answer is there, "
+                             + FIX_NUMBER + ".", "Then press 🔁 Check again here: a check-in that works brings it "
+                             "back (else Akọwe tries it again by itself later)."]),
+    "SEND_FAILED": ("AutoInjector could not send Akọwe's prompts to {ai} (several tries in a row), so Akọwe uses the "
+                    "other AIs for now.", ["To fix it, " + FIX_NUMBER + ".", "Then press 🔁 Check again here."]),
+    "CAPTURE_STALLED": ("{ai} answers, but AutoInjector can't read its reply on the page right now; it is fixing that "
+                        "by itself.", ["Wait a few minutes: Akọwe uses the other AIs meanwhile.",
+                                       "If it stays like this, " + FIX_NUMBER + "."]),
     "UNKNOWN": ("{ai} did not answer AutoInjector's check-in and AutoInjector could not tell why.",
                 ["Look at {ai}'s window in AutoInjector (logged in? a pop-up in the way?).",
                  "If it looks fine, " + FIX_NUMBER + ".", "Then press 🔁 Check again here."]),
