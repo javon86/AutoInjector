@@ -153,7 +153,9 @@ const AV_CHANNELS = ['av:list', 'av:get', 'av:save', 'av:remove', 'av:plan', 'av
   // 🗂 sheets & tools (av-sheets-main.js)
   'av:tools', 'av:model-sheet', 'av:expressions', 'av:lookbook', 'av:shoot-start', 'av:shoot-status', 'av:shoot-stop', 'av:shoot-resume', 'av:life-stages', 'av:group', 'av:cutout', 'av:upscale', 'av:crop', 'av:open',
   // 🙂 ease (av-ease.js)
-  'av:templates', 'av:start', 'av:surprise', 'av:progress', 'av:fill-gaps', 'av:words', 'av:again', 'av:drop', 'av:interview', 'av:interview-keep'];
+  'av:templates', 'av:start', 'av:surprise', 'av:progress', 'av:fill-gaps', 'av:words', 'av:again', 'av:drop', 'av:interview', 'av:interview-keep',
+  // ✨ alive (av-alive.js)
+  'av:voices', 'av:voice-set', 'av:voice-sample', 'av:talk', 'av:picks', 'av:card', 'av:story-spark', 'av:story-make', 'av:alive'];
 const AV_IN_APP = fs.readdirSync(ROOT).filter((x) => x.endsWith('.js')).some((f) => /ipcMain\.handle\(\s*['"]av:/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')));
 if (AV_IN_APP) IPC_INVENTORY.push(...AV_CHANNELS);
 const notInAppYet = (ch) => (!YT_IN_APP && YT_CHANNELS.includes(ch)) || (!AV_IN_APP && AV_CHANNELS.includes(ch));

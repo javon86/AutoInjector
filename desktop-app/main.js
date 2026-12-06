@@ -11255,6 +11255,8 @@ try {
     akoweApi: (m, p, b, t) => akoweApi(m, p, b, t), akoweConn: () => ({ base: akoweServerBase(), token: akoweServer && akoweServer.token() }), inventory: d.inventory, mediaDeps: d.mediaDeps, comfyBase: d.comfyBase, openPath: (p) => shell.openPath(p),
     sd: () => sdStudio(), library: () => sdLibrary(), judge: () => imageJudge(), // av-look's deps (sd-studio: status, requestFrom)
     renderImage: () => avDrawers().image, renderPdf: () => avDrawers().pdf, nativeImage: () => require("electron").nativeImage, isIdle: d.isIdle, // 🗂 av-sheets-main.js
+    // ✨ av-alive.js: the downloaded voices, and SVG → PNG in the offscreen drawing page (render-image.js) for the cards
+    voiceNames: () => piperVoiceNames(), drawPicture: (b) => avDrawers().image.render(b), // (the same offscreen drawer as 🗂 sheets)
     yt: () => (ytApp && ytApp.handlers ? { handlers: ytApp.handlers, call: (ch, p) => (ytApp.handlers[ch] ? ytApp.handlers[ch]({}, p) : { ok: false, error: "NO_CHANNEL" }) } : null),
     pickImage: async () => {
       const r = await dialog.showOpenDialog(win || undefined, { title: "Choose a picture of the avatar (yours, or one you have permission to use)", properties: ["openFile"], filters: [{ name: "Pictures", extensions: ["png", "jpg", "jpeg", "webp"] }] });

@@ -584,3 +584,38 @@ named; face only with consent), `av.interview_keep`. **📱 Phone**: the New pic
 Tests: `test/av-ease.test.js` (every channel on the real av-main with scripted panes), `test/av-ease-tab.test.js` (the
 tab in jsdom), `test/av-phone.test.js` (plain words from the phone), the av e2e (quick start, steps, plain words,
 interview in the real app).
+## ✨ Alive — agent "alive" (features 18–22)
+
+`av-alive.js` (main; installed by `av-main.js` when it is in the build, with the same job / `safe` / `need` helpers)
+and `av-alive-ui.js` (the **✨ Alive** sub-tab it adds next to the studio's views). Everything it saves sits next to
+the avatar, never inside `avatar.json`:
+
+```
+avatars/<id>/alive.json        { voice, clips[], cards[], picks[], stars{render_id: {at, votes}}, pitch_star, followed{channel: voice} }
+avatars/<id>/alive/            voice samples (.wav), talking clips (.mp4 + .wav), cards (.png + .svg), contact sheets
+avatars/.alive/stories.json    { sparks[], stories[] }  — story ideas and the short-story collection made in Akọwe
+```
+
+(Back up / share should carry `alive.json` and `alive/` along with the avatar folder.)
+
+| # | Feature | Channels | How |
+|---|---|---|---|
+| 18 | 🗣 A voice | `av:voices {id?}` → `{piper, kokoro, recommended, choice, hosts}` · `av:voice-set {id, engine: piper\|kokoro, voice, kokoro_voice, youtube_apply?, preview?}` · `av:voice-sample {id, line?, ai?, voice?…}` → `{line, by, audio (base64 WAV), url}` | The downloaded piper voices (`voiceNames` from main) or ✨ Kokoro; read through `yt-media.makeVoice` (the same voice path as 📺 narration). The sample line is the user's, else the voice card's first sample, else (✍ `ai`) an AI writes one from the voice card. **Follows the avatar:** the talking clip speaks with it; a 📺 channel it hosts (`used_in` youtube) gets it as `channel.voice` when that channel has no voice (also automatically when the avatar becomes a host later); a channel with its own voice is a diff and changes only when ticked (`youtube_apply`). YouTube narration takes piper names only (said when only Kokoro is chosen). |
+| 19 | 🎬 Talking clip | `av:talk {id, render_id?, line?, ai?, prompt?, still?, wait?}` → job → `{clip, message}` | line → voice WAV → `av-use.animate` (🎬 Video, ~ the line's length, 2–10 s) → ffmpeg mux (the clip loops under a longer voice). **Honest:** `motion: 'picture-model'`, `lip_sync: false`, and the message says the lips do not follow the words. Without 🎬 Video: the still picture + the voice, said so. Lip-sync hook: main may pass `lipSync({video, audio, picture, out}) → {ok, path}`; when it answers, `lip_sync: true`. Needs ffmpeg (`NO_FFMPEG` in plain words). |
+| 20 | 🗳 Round Table picks | `av:picks {id, what: renders\|pitches, render_ids? (2–6), wait?}` → job → `{picks: {options, votes, winner, agreed}}` | Pictures: one contact sheet (ffmpeg xstack, lettered A, B, C … in the prompt) attached to each pane AI (av-main `askOne(…, {attach})` → `askPane`'s `attach`). Pitches: each AI picks among the *others'* pitches. 2+ agree (`yt-roundtable` NEED, its `voters`) → ⭐ (`stars` / `pitch_star`); no agreement → nothing marked; < 2 AIs → `TOO_FEW_AIS`. |
+| 21 | 🃏 Trading & profile card | `av:card {id, kind: trading\|profile, style: classic\|neon\|parchment\|minimal, render_id?, tagline?, stats?, quote?, ai?}` → `{card: {png, svg, …, by}}` | SVG (escaped text, the picture inlined as data:) → PNG through `drawPicture` (render-image.js's offscreen page; main passes it). Picture: chosen render, else the ⭐ pick, else the main face. The user's tagline / stats / quote go on as written; `ai` fills only what is empty; without AI the profile fills it (role · origin, traits, a sample line). 750 × 1050 / 1200 × 630. |
+| 22 | ✍ Short story spark | `av:story-spark {ids: 1–3, ais?, wait?}` → job → `{spark: {cast, pitches, failed}}` · `av:story-make {spark_id, pitch: index \| {title, idea, genre, tone}, start?}` | Each AI pitches `{title, logline, idea, genre, tone}` from the avatars' profiles and voice cards. "📖 Make it in Akọwe" (asks first): `POST /api/projects {name, profile: {title, idea, length: short_story, genre, tone}}` → each avatar via `av-use.toBook` (fills only empty fields) → `POST /api/autobook {author_confirms: true, continue_project, length: short_story}` (409 / failure → the book stays, the user is told to press ⚡ in Akọwe). Recorded in `stories.json` (📚 the short-story collection) and each avatar's `used_in`. |
+| — | look-up | `av:alive {id?}` | one avatar's voice, clips, cards, picks, ⭐, its sparks and stories; no id → all sparks + the collection |
+
+Jobs (`talk`, `picks`, `spark`) use av-main's job runner: `av:event` progress steps `writing the line`, `speaking`,
+`animating`, `mixing`, `making the contact sheet`, `voting`, `pitching stories`; `av:plan-status {job}` reads them.
+A sidecar change broadcasts `{type: 'alive', id}`.
+
+**Alfred:** `av.voices`, `av.stories` (look-ups, direct); `av.voice_set`, `av.voice_sample`, `av.talk`, `av.picks`,
+`av.card`, `av.story_spark`, `av.story_make` (ask first). **main.js** passes `voiceNames` (the downloaded piper voices)
+and `drawPicture` (SVG → PNG). **Phone:** not added — the phone screen is about pictures and renders; the cards and
+clips are files in the avatar's folder.
+
+**Tests:** `test/av-alive.test.js` (every channel through the real av-main; real ffmpeg when present: the clip has
+picture + sound, the contact sheet is attached), `test/av-alive-ui.test.js` (jsdom), the ✨ Alive steps in
+`test/e2e/avatars.e2e.js` (a real card PNG drawn by the app).

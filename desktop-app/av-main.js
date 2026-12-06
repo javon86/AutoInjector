@@ -74,7 +74,7 @@ function installAvatars(h) {
   }
 
   // ---------------- the AIs (the same pane path 📺 YouTube uses; Alfred's local model when chosen)
-  async function askOne(who, prompt, signal) {
+  async function askOne(who, prompt, signal, extra) { // extra.attach: a picture to send along (panes only)
     if (who === 'local') {
       if (typeof h.localAsk !== 'function') return { ok: false, error: 'NO_LOCAL', say: 'Alfred\'s local AI is not set up' };
       return h.localAsk(prompt, { signal });
@@ -82,7 +82,7 @@ function installAvatars(h) {
     const problem = h.paneProblem ? h.paneProblem(who) : null;
     if (problem) return { ok: false, error: problem.code || 'NOT_READY', say: problem.say };
     if (typeof h.askPane !== 'function') return { ok: false, error: 'NO_PANES' };
-    return h.askPane(who, prompt, { signal, freshChat: true, timeoutMs: Number(process.env.AUTOINJECTOR_AV_AI_MS) || 300000 });
+    return h.askPane(who, prompt, Object.assign({ signal, freshChat: true, timeoutMs: Number(process.env.AUTOINJECTOR_AV_AI_MS) || 300000 }, extra && extra.attach ? { attach: extra.attach } : {}));
   }
   const available = (who) => (who === 'local' ? typeof h.localAsk === 'function' : SITES.includes(who) && typeof h.askPane === 'function' && !(h.paneProblem && h.paneProblem(who)));
 

@@ -143,6 +143,20 @@ async function main() {
     assert(ex.ok && fs.existsSync(ex.file) && ex.file.startsWith(path.join(avDir, '.backups')), 'keep: 📦 back up all writes a .avatar file in avatars/.backups');
     await c.click('#av-sub-profile');
     await shot(c, 'av06-keep');
+    // ✨ Alive (av-alive-ui.js / av-alive.js): the sub-tab, the voice picker, a REAL card PNG drawn offscreen
+    await c.click('#av-sub-alive');
+    await c.waitForSelector('#btn-av-card', { timeout: 10000 });
+    assert(await c.evaluate(() => !document.getElementById('av-view-alive').hidden && document.getElementById('av-view-used').hidden && !!document.getElementById('av-voice-piper')), '✨ Alive opens in place of the other views, with the voice picker');
+    assert(/no lip-sync/.test(await c.textContent('#av-view-alive')), 'the talking clip says plainly: no lip-sync');
+    await c.fill('#av-card-tagline', 'Keeper of the northern light');
+    await c.fill('#av-card-stat-0', 'Patience'); await c.fill('#av-card-val-0', '9');
+    await c.click('#btn-av-card');
+    await c.waitForSelector('#av-view-alive .av-gallery img[alt="trading card"]', { timeout: 30000 });
+    const al = await c.evaluate(async () => (await window.api.av.alive({ id: window.avStudio.state.current.id })).alive);
+    const pngFile = al && al.cards[0] && al.cards[0].png;
+    const head = pngFile && fs.existsSync(pngFile) ? fs.readFileSync(pngFile).subarray(0, 8).toString('hex') : '';
+    assert(head === '89504e470d0a1a0a' && fs.statSync(pngFile).size > 5000, `the trading card is a real PNG drawn by the app (${pngFile ? fs.statSync(pngFile).size : 0} bytes)`);
+    await shot(c, 'av06-alive');
   } catch (e) {
     assert(false, `error: ${e && e.message}`);
   } finally {
