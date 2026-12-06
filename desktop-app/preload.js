@@ -582,6 +582,14 @@ contextBridge.exposeInMainWorld("api", {
     useYoutube: (req) => ipcRenderer.invoke("av:use-youtube", req || {}),
     animate: (req) => ipcRenderer.invoke("av:animate", req || {}),
     status: () => ipcRenderer.invoke("av:status"),
+    // 🗂 sheets & tools (av-sheets-main.js)
+    tools: (req) => ipcRenderer.invoke("av:tools", req || {}), modelSheet: (req) => ipcRenderer.invoke("av:model-sheet", req || {}),
+    expressions: (req) => ipcRenderer.invoke("av:expressions", req || {}), lookbook: (req) => ipcRenderer.invoke("av:lookbook", req || {}),
+    shootStart: (req) => ipcRenderer.invoke("av:shoot-start", req || {}), shootStatus: (req) => ipcRenderer.invoke("av:shoot-status", req || {}),
+    shootStop: (req) => ipcRenderer.invoke("av:shoot-stop", req || {}), shootResume: (req) => ipcRenderer.invoke("av:shoot-resume", req || {}),
+    lifeStages: (req) => ipcRenderer.invoke("av:life-stages", req || {}), group: (req) => ipcRenderer.invoke("av:group", req || {}),
+    cutout: (req) => ipcRenderer.invoke("av:cutout", req || {}), upscale: (req) => ipcRenderer.invoke("av:upscale", req || {}),
+    crop: (req) => ipcRenderer.invoke("av:crop", req || {}), openFile: (req) => ipcRenderer.invoke("av:open", req || {}),
     onEvent: (cb) => ipcRenderer.on("av:event", (_e, payload) => cb(payload)),
   },
   // ==== end 🧑‍🎨 Avatars ====

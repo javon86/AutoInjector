@@ -234,6 +234,10 @@ function cleanRender(x) {
   if (isObj(x.same)) o.same = { score: x.same.score != null && x.same.score !== '' && Number.isFinite(Number(x.same.score)) ? Math.max(0, Math.min(1, Number(x.same.score))) : null, by: str(x.same.by, 40), ok: x.same.ok === true ? true : x.same.ok === false ? false : null };
   if (x.rerolled) o.rerolled = true;
   if (x.video) o.video = str(x.video, 1000);
+  // 🗂 av-sheets: which set a picture belongs to (expressions, lookbook, shoot, sheet, group, cutout …), the picture it came from, the others in a group picture
+  if (x.set && /^[a-z][a-z0-9-]{0,39}$/.test(String(x.set))) o.set = String(x.set);
+  if (x.from) o.from = str(x.from, 40);
+  if (Array.isArray(x.group)) o.group = x.group.map((g) => safeId(g)).filter(Boolean).slice(0, 8);
   return o;
 }
 function cleanUse(x) {
@@ -260,6 +264,9 @@ function cleanAvatar(raw) {
     renders: (Array.isArray(a.renders) ? a.renders : []).map(cleanRender).filter(Boolean).slice(-500),
     used_in: (Array.isArray(a.used_in) ? a.used_in : []).map(cleanUse).filter(Boolean).slice(0, 200),
   };
+  // 🗂 life stages (av-sheets): a variant knows whom it is a stage of; the original lists its stages
+  if (isObj(a.stage) && safeId(a.stage.of)) out.stage = { of: a.stage.of, age: str(a.stage.age, 40), label: str(a.stage.label, 60) };
+  if (Array.isArray(a.stages)) out.stages = a.stages.filter((x) => isObj(x) && safeId(x.id)).map((x) => ({ id: x.id, age: str(x.age, 40), label: str(x.label, 60) })).slice(0, 12);
   for (const k of PRESET_KINDS) out[k] = (Array.isArray(a[k]) ? a[k] : []).map((x) => cleanPreset(k, x)).filter(Boolean).slice(0, 100);
   return out;
 }
@@ -456,7 +463,7 @@ function createAvStore({ root, log = () => {}, now = () => Date.now() } = {}) {
 
   return {
     root, dir, refsDir: (id) => (dir(id) ? path.join(dir(id), 'refs') : null), rendersDir: (id) => (dir(id) ? path.join(dir(id), 'renders') : null),
-    list, get, summary, create, save, applyProfile, remove, savePreset, removePreset, addRef, setRef, addRender, updateRender, addUse, removeUse, setLook,
+    list, get, summary, create, save, update, applyProfile, remove, savePreset, removePreset, addRef, setRef, addRender, updateRender, addUse, removeUse, setLook,
     subscribe: (fn) => { listeners.add(fn); return () => listeners.delete(fn); },
   };
 }

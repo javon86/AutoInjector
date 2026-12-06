@@ -379,8 +379,12 @@ function installAvatars(h) {
     };
   }));
 
+  // 🗂 sheets & tools (av-sheets-main.js: model sheet, expressions, lookbook, photo shoot, life stages, group scenes, clean-up)
+  let sheets = null;
+  try { const S = tryRequire('./av-sheets-main'); if (S) sheets = S.install({ h, ipcMain, safe, store, need, decorate, startJob, jobReply, jobs, handlers, look, lookDeps, log, broadcast, root, NO_AVATAR }); } catch (_) { log('av-main', { step: 'sheets-load', outcome: 'error', severity: 'warn' }); }
+
   log('av-main', { step: 'install', avatars: store.list().length, look: !!look(), use: !!use() });
-  return { store, handlers, askOne, available, jobs, lookDeps, useDeps, syncLock };
+  return { store, handlers, askOne, available, jobs, lookDeps, useDeps, syncLock, sheets };
 }
 
 module.exports = { installAvatars };

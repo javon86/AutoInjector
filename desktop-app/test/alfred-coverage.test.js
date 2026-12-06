@@ -147,7 +147,9 @@ if (YT_IN_APP) IPC_INVENTORY.push(...YT_CHANNELS);
 // 🧑‍🎨 Avatars (av-main.js, the av-core work): the same rule — once main has the av:* handlers, every one must be listed,
 // mapped (the av.* app actions) and answer for real; until then the av.* actions are driven through Alfred in 3a only.
 const AV_CHANNELS = ['av:list', 'av:get', 'av:save', 'av:remove', 'av:plan', 'av:plan-status', 'av:refs-make', 'av:ref-set', 'av:render', 'av:same-check',
-  'av:preset-save', 'av:preset-remove', 'av:capabilities', 'av:use-book', 'av:from-book', 'av:use-youtube', 'av:animate', 'av:status'];
+  'av:preset-save', 'av:preset-remove', 'av:capabilities', 'av:use-book', 'av:from-book', 'av:use-youtube', 'av:animate', 'av:status',
+  // 🗂 sheets & tools (av-sheets-main.js)
+  'av:tools', 'av:model-sheet', 'av:expressions', 'av:lookbook', 'av:shoot-start', 'av:shoot-status', 'av:shoot-stop', 'av:shoot-resume', 'av:life-stages', 'av:group', 'av:cutout', 'av:upscale', 'av:crop', 'av:open'];
 const AV_IN_APP = fs.readdirSync(ROOT).filter((x) => x.endsWith('.js')).some((f) => /ipcMain\.handle\(\s*['"]av:/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')));
 if (AV_IN_APP) IPC_INVENTORY.push(...AV_CHANNELS);
 const notInAppYet = (ch) => (!YT_IN_APP && YT_CHANNELS.includes(ch)) || (!AV_IN_APP && AV_CHANNELS.includes(ch));

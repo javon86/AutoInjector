@@ -20,7 +20,7 @@
   const api = (window.api && window.api.av) || null;
   if (!$('avatars-tab')) return;
 
-  const VIEWS = ['profile', 'pitches', 'look', 'render', 'presets', 'used'];
+  const VIEWS = ['profile', 'pitches', 'look', 'render', 'presets', 'used', 'sheets'];
   const AIS = [['chatgpt', 'ChatGPT'], ['claude', 'Claude'], ['gemini', 'Gemini'], ['local', '🎩 Alfred\'s local AI']];
   const POSES = ['standing, relaxed', 'sitting on a chair', 'walking towards the camera', 'arms crossed', 'waving', 'running', 'looking over the shoulder', 'hands in pockets', 'leaning on a wall', 'kneeling'];
   const EXPRESSIONS = ['neutral', 'smiling', 'laughing', 'serious', 'thoughtful', 'surprised', 'angry', 'sad', 'determined', 'shy'];
@@ -32,6 +32,7 @@
   const PRESET_LABEL = { wardrobe: ['👗 Outfits', 'outfit'], poses: ['🧍 Poses', 'pose'], places: ['🏞 Places', 'place'] };
   const USE_LABEL = { book: '📖 Book', youtube: '📺 YouTube', images: '🎨 Images', video: '🎬 Video' };
   const STEP_LABEL = { starting: 'Starting…', pitching: '🧠 The AIs are each writing a profile…', voting: '🗳 The AIs are ranking each other\'s profiles…', merging: '🧩 Merging the best of each…', writing: '✍ Writing the profile…', checking: '🔎 Checking…', making: '🖼 Making reference pictures…', rendering: '🎬 Making the picture…', 're-rolling': '🔁 Not the same person — making it again…', animating: '🎬 Bringing it to life…', done: 'Done' };
+  Object.assign(STEP_LABEL, (window.AvSheetsUI && window.AvSheetsUI.STEPS) || {}); // 🗂 av-sheets-ui.js's steps
   const st = { loaded: false, view: 'profile', avatars: [], fields: [], groups: [], who: {}, current: null, caps: null, status: null, running: {} };
 
   async function call(fn, ...args) {
@@ -209,7 +210,7 @@
     for (const w of VIEWS) $(`av-view-${w}`).textContent = '';
     const el = $(`av-view-${st.view}`);
     if (!st.current) { el.append(card(null, h('p', { style: 'opacity:.8;' }, st.avatars.length ? 'Pick an avatar on the left.' : 'Describe your first avatar on the left and press 🧠 Plan with the 3 AIs — or start empty and write it yourself.'))); return; }
-    ({ profile: viewProfile, pitches: viewPitches, look: viewLook, render: viewRender, presets: viewPresets, used: viewUsed })[st.view](el, st.current);
+    ({ profile: viewProfile, pitches: viewPitches, look: viewLook, render: viewRender, presets: viewPresets, used: viewUsed, sheets: (e, a) => (window.AvSheetsUI ? window.AvSheetsUI.view(e, a, kit()) : e.append(card(null, h('p', {}, 'Sheets & tools are not in this build.')))) })[st.view](el, st.current);
   }
 
   function viewProfile(el, a) {
@@ -321,7 +322,7 @@
     const media = r.video_url ? h('video', { src: r.video_url, controls: true, muted: true }) : h('img', { src: r.url, alt: [r.outfit, r.pose, r.place].filter(Boolean).join(', ') || 'avatar picture' });
     return h('figure', { 'data-render': r.id }, media,
       h('figcaption', {}, score, h('span', { style: 'display:block;opacity:.75;' }, [r.method, r.rerolled ? 'made twice' : null, when(r.at)].filter(Boolean).join(' · ')),
-        h('div', { class: 'sd-row' }, btn('🔎 Check', () => sameCheck(r.id), { class: 'av-same' }), btn('🎬 Animate', () => animate(r.id), { class: 'av-animate' }))));
+        h('div', { class: 'sd-row' }, btn('🔎 Check', () => sameCheck(r.id), { class: 'av-same' }), btn('🎬 Animate', () => animate(r.id), { class: 'av-animate' }), window.AvSheetsUI ? window.AvSheetsUI.figureTools(r, kit()) : null)));
   }
   async function refSet(p, extra) { const r = await call('refSet', Object.assign({ id: st.current.id, path: p }, extra)); if (say(r, 'Saved.').ok) { st.current = r.avatar; renderView(); } }
   async function refsMake() { const r = await call('refsMake', { id: st.current.id, count: 4 }); if (say(r, 'Making reference pictures — they show up here.').ok && r.job) { st.running[r.job] = { step: 'making', id: st.current.id, type: 'refs' }; renderStatus(); } }
@@ -407,5 +408,7 @@
     box.append(sel, btn('📺 Make host', async () => { const x = await call('useYoutube', { id: st.current.id, channel_id: sel.value, channel_name: sel.selectedOptions[0] && sel.selectedOptions[0].textContent }); if (say(x, 'Now the channel\'s host.').ok) { st.current = x.avatar || st.current; renderView(); } }, { id: 'btn-av-use-yt-go' }));
   }
 
+  // 🗂 what av-sheets-ui.js builds its view with
+  function kit() { return { h, card, btn, call, say, notice, options, when, st, open, refresh, renderView, subTab, renderFigure, renderStatus }; }
   window.avStudio = { refresh, open, state: st, subTab };
 })();
