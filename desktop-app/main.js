@@ -11252,6 +11252,8 @@ try {
     askPane: (site, text, o) => alfredAskPane(site, text, o), paneProblem: d.paneProblem, localAsk: d.localAsk, localReady: d.localReady,
     akoweApi: (m, p, b, t) => akoweApi(m, p, b, t), akoweConn: () => ({ base: akoweServerBase(), token: akoweServer && akoweServer.token() }), inventory: d.inventory, mediaDeps: d.mediaDeps, comfyBase: d.comfyBase, openPath: (p) => shell.openPath(p),
     sd: () => sdStudio(), library: () => sdLibrary(), judge: () => imageJudge(), // av-look's deps (sd-studio: status, requestFrom)
+    // ✨ av-alive.js: the downloaded voices, and SVG → PNG in the offscreen drawing page (render-image.js) for the cards
+    voiceNames: () => piperVoiceNames(), drawPicture: (() => { let r = null; return (b) => (r || (r = renderImage.createRenderer({ makeWindow: renderImage.electronWindowFactory(require("electron")), log: logEvent }))).render(b); })(),
     yt: () => (ytApp && ytApp.handlers ? { handlers: ytApp.handlers, call: (ch, p) => (ytApp.handlers[ch] ? ytApp.handlers[ch]({}, p) : { ok: false, error: "NO_CHANNEL" }) } : null),
     pickImage: async () => {
       const r = await dialog.showOpenDialog(win || undefined, { title: "Choose a picture of the avatar (yours, or one you have permission to use)", properties: ["openFile"], filters: [{ name: "Pictures", extensions: ["png", "jpg", "jpeg", "webp"] }] });

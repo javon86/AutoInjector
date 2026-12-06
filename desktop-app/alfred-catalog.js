@@ -150,6 +150,15 @@ const ACTION_EXAMPLE = {
   'av.to_youtube': 'Make Mara the host of my Night Tales channel.',
   'av.animate': 'Animate the harbour picture of Mara.',
   'av.status': 'What is the Avatars tab working on?',
+  'av.voices': 'Which voices can Mara have?',
+  'av.voice_set': 'Give Mara the gentle storyteller voice.',
+  'av.voice_sample': 'Let me hear how Mara sounds.',
+  'av.talk': 'Make a short clip of Mara saying "Storm\'s coming".',
+  'av.picks': 'Let the three AIs pick Mara\'s best picture.',
+  'av.card': 'Make a trading card of Mara.',
+  'av.story_spark': 'Give me short story ideas starring Mara and Bram.',
+  'av.story_make': 'Make the first story idea in Akọwe.',
+  'av.stories': 'Which short stories have my avatars been in?',
 };
 const SKIP_TOOLS = new Set(['app_info', 'app_control']); // their actions are listed one by one below
 

@@ -582,6 +582,16 @@ contextBridge.exposeInMainWorld("api", {
     useYoutube: (req) => ipcRenderer.invoke("av:use-youtube", req || {}),
     animate: (req) => ipcRenderer.invoke("av:animate", req || {}),
     status: () => ipcRenderer.invoke("av:status"),
+    // ✨ alive (av-alive.js): a voice, talking clip, Round Table picks, cards, short story spark
+    voices: (req) => ipcRenderer.invoke("av:voices", req || {}),
+    voiceSet: (req) => ipcRenderer.invoke("av:voice-set", req || {}),
+    voiceSample: (req) => ipcRenderer.invoke("av:voice-sample", req || {}),
+    talk: (req) => ipcRenderer.invoke("av:talk", req || {}),
+    picks: (req) => ipcRenderer.invoke("av:picks", req || {}),
+    card: (req) => ipcRenderer.invoke("av:card", req || {}),
+    storySpark: (req) => ipcRenderer.invoke("av:story-spark", req || {}),
+    storyMake: (req) => ipcRenderer.invoke("av:story-make", req || {}),
+    alive: (req) => ipcRenderer.invoke("av:alive", req || {}),
     onEvent: (cb) => ipcRenderer.on("av:event", (_e, payload) => cb(payload)),
   },
   // ==== end 🧑‍🎨 Avatars ====
