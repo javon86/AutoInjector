@@ -239,7 +239,12 @@
   });
   async function loadLocks() {
     const r = await sdCall('locks');
-    const sel = $('vd-lock'); const cur = sel.value; sel.textContent = '';
+    const sel = $('vd-lock'); const cur = sel.value;
+    // 🧑‍🎨 avatars are character locks too: listed first, by name (av-pick.js; the value stays the lock id)
+    const AP = window.AvPick || null;
+    const avs = AP ? await AP.avatars(window.api) : [];
+    if (AP && avs.length) { AP.fill(sel, (r && r.locks) || [], avs, '— none —'); if ([...sel.options].some((o) => o.value === cur)) sel.value = cur; return; }
+    sel.textContent = '';
     const o0 = document.createElement('option'); o0.value = ''; o0.textContent = '— none —'; sel.appendChild(o0);
     for (const l of (r && r.locks) || []) { const o = document.createElement('option'); o.value = l.id; o.textContent = `${l.character}${l.book ? ` (${l.book})` : ''}`; sel.appendChild(o); }
     if ([...sel.options].some((o) => o.value === cur)) sel.value = cur;

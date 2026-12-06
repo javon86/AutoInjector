@@ -1,5 +1,5 @@
 // phone-app.js — 📱 the phone app (served by phone-server.js; runs in the phone's browser).
-// Six tabs: 🏠 Home · 💬 Chat · 📖 Book · 📺 YouTube (phone-yt.js) · 🎩 Alfred · 🔔 Alerts. Everything shown that came from an AI or a book is
+// Seven tabs: 🏠 Home · 💬 Chat · 📖 Book · 📺 YouTube (phone-yt.js) · 🧑‍🎨 Avatars (phone-av.js) · 🎩 Alfred · 🔔 Alerts. Everything shown that came from an AI or a book is
 // set as text (textContent), never parsed as HTML. The pairing key arrives in the link's #k=… and is kept on the
 // phone (localStorage); every call carries it.
 (function (root) {
@@ -9,7 +9,7 @@
   const SIZE_STORE = 'autoinjector.phone.reader';
   const SPEAK_STORE = 'autoinjector.phone.speak';
   const TO_STORE = 'autoinjector.phone.to';
-  const TABS = ['home', 'chat', 'book', 'yt', 'alfred', 'alerts'];
+  const TABS = ['home', 'chat', 'book', 'yt', 'av', 'alfred', 'alerts'];
   const LABEL = { chatgpt: 'ChatGPT', claude: 'Claude', gemini: 'Gemini' };
 
   // ---------------------------------------------------------------- small helpers
@@ -131,7 +131,7 @@
       const paired = !!S.key;
       $('s-pair').hidden = paired;
       $('tabs').hidden = !paired;
-      for (const t of TABS) $(`s-${t}`).hidden = !paired || S.tab !== t || (t === 'book' && !!S.reading);
+      for (const t of TABS) { const sc = $(`s-${t}`); if (sc) sc.hidden = !paired || S.tab !== t || (t === 'book' && !!S.reading); }
       $('s-reader').hidden = !paired || S.tab !== 'book' || !S.reading;
       for (const b of doc.querySelectorAll('#tabs button')) {
         if (b.dataset.tab === S.tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
@@ -143,6 +143,7 @@
       if (S.tab === 'alfred') loadAlfred();
       if (S.tab === 'alerts') paintAlerts();
       if (S.tab === 'yt' && yt) yt.load();
+      if (S.tab === 'av' && av) av.load();
       try { root.scrollTo(0, S.tab === 'chat' || S.tab === 'alfred' ? doc.body.scrollHeight : 0); } catch (_) { /* fine */ }
     }
 
@@ -381,6 +382,9 @@
     const yt = root.PhoneYt && $('s-yt') ? root.PhoneYt.create({ doc, api, el, fill, toast, confirmBox, now }) : null;
     try { if (root.navigator && root.navigator.serviceWorker) root.navigator.serviceWorker.addEventListener('message', (ev) => { if (ev.data && ev.data.type === 'open' && /^\/#yt/.test(String(ev.data.url))) show('yt'); }); } catch (_) { /* no service worker */ }
 
+    // -------------------------------------------------------------- 🧑‍🎨 Avatars (phone-av.js)
+    const av = root.PhoneAv && $('s-av') ? root.PhoneAv.create({ doc, api, el, fill, toast, confirmBox, now }) : null;
+
     // -------------------------------------------------------------- wiring
     function grow(t) { t.style.height = 'auto'; t.style.height = `${Math.min(140, t.scrollHeight)}px`; }
     for (const b of doc.querySelectorAll('#tabs button')) b.addEventListener('click', () => { if (b.dataset.tab === 'book') S.reading = null; show(b.dataset.tab); });
@@ -445,7 +449,7 @@
       S.timers.push(setInterval(() => { if (!doc.hidden && S.key && S.tab === 'yt' && yt && !yt.state.open) yt.load(); }, 15000));
       doc.addEventListener('visibilitychange', () => { if (!doc.hidden && S.key) loadState(); });
     }
-    return { S, yt, show, loadState, loadChat, loadAlfred, loadChapters, openChapter, stop: () => S.timers.forEach(clearInterval) };
+    return { S, yt, av, show, loadState, loadChat, loadAlfred, loadChapters, openChapter, stop: () => S.timers.forEach(clearInterval) };
   }
 
   const out = { start, takeKey, timeLeft, ago };

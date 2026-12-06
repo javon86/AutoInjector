@@ -1347,10 +1347,14 @@
     const r = await call('locks');
     st.locks = r && r.ok ? r.locks : [];
     const pick = $('sd-lock-pick'); const cur = pick.value;
-    pick.textContent = ''; const o0 = document.createElement('option'); o0.value = ''; o0.textContent = '— none —'; pick.appendChild(o0);
-    for (const l of st.locks) { const o = document.createElement('option'); o.value = l.id; o.textContent = `${l.character}${l.book ? ` (${l.book})` : ''}`; pick.appendChild(o); }
-    pick.value = st.locks.some((l) => l.id === cur) ? cur : '';
-    const rv = $('sd-rv-lock');
+    // 🧑‍🎨 avatars are character locks too: listed first, by name (av-pick.js; the value stays the lock id)
+    const avs = window.AvPick ? await window.AvPick.avatars(window.api) : [];
+    if (avs.length) { window.AvPick.fill(pick, st.locks, avs, '— none —'); if ($('sd-rv-lock')) window.AvPick.fill($('sd-rv-lock'), st.locks, avs, '— no lock: describe them below —'); } else {
+      pick.textContent = ''; const o0 = document.createElement('option'); o0.value = ''; o0.textContent = '— none —'; pick.appendChild(o0);
+      for (const l of st.locks) { const o = document.createElement('option'); o.value = l.id; o.textContent = `${l.character}${l.book ? ` (${l.book})` : ''}`; pick.appendChild(o); }
+      pick.value = st.locks.some((l) => l.id === cur) ? cur : '';
+    }
+    const rv = avs.length ? null : $('sd-rv-lock');
     if (rv) {
       const rvCur = rv.value; rv.textContent = '';
       const r0 = document.createElement('option'); r0.value = ''; r0.textContent = '— no lock: describe them below —'; rv.appendChild(r0);

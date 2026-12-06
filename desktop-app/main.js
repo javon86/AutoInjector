@@ -9244,6 +9244,9 @@ function phoneApp() {
     // 📺 YouTube on the phone (yt-phone.js): the same yt:* handlers as the tab; 🔔 real push (phone-push.js, sealed keys)
     ytCall: (channel, payload) => { const fn = ipcHandlerMap.get(channel); if (!fn || !/^yt:/.test(channel)) throw new Error("no such action"); return fn({ fromPhone: true }, payload || {}); },
     ytHas: (channel) => /^yt:/.test(channel) && ipcHandlerMap.has(channel),
+    // 🧑‍🎨 Avatars on the phone (av-phone.js): the same av:* handlers as the tab (av-main.js)
+    avCall: (channel, payload) => { const fn = ipcHandlerMap.get(channel); if (!fn || !/^av:/.test(channel)) throw new Error("no such action"); return fn({ fromPhone: true }, payload || {}); },
+    avHas: (channel) => /^av:/.test(channel) && ipcHandlerMap.has(channel),
     pushFile: path.join(userDataDir(), "autoinjector-phone-push.json"), secrets: secretStore,
     host: process.env.AUTOINJECTOR_PHONE_HOST || "0.0.0.0",
     port: Number(process.env.AUTOINJECTOR_PHONE_PORT) || undefined, // tests pick their own port
