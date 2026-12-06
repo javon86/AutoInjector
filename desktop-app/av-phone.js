@@ -104,7 +104,7 @@ function createAvPhone(deps) {
         })),
         wardrobe: preset(a.wardrobe), poses: preset(a.poses), places: preset(a.places),
       },
-      expressions: EXPRESSIONS, cameras: CAMERAS, can_render: has('av:render'),
+      expressions: EXPRESSIONS, cameras: CAMERAS, can_render: has('av:render'), can_words: has('av:words'),
     };
   }
 
@@ -115,6 +115,15 @@ function createAvPhone(deps) {
     if (!ID_RE.test(id)) return { ok: false, error: 'NO_AVATAR', words: 'Which avatar?' };
     const a = await getAvatar(id);
     if (!a) return { ok: false, error: 'NO_AVATAR', words: 'That avatar was not found.' };
+    // 💬 plain words (av-ease.js): "in a red raincoat on a rainy pier, laughing" → split into the parts, then made
+    const said = clip(b.words, 1200);
+    if (said && has('av:words')) {
+      const w = await call('av:words', { id, text: said, render: true, from: 'phone' });
+      log('phone-av', { step: 'words', id, outcome: w && w.ok !== false ? 'ok' : String((w && w.error) || 'failed').slice(0, 40) });
+      if (!w || w.ok === false) return { ok: false, error: (w && w.error) || 'FAILED', words: words(w, 'The picture could not be started.') };
+      const wj = typeof w.job === 'string' ? w.job : null;
+      return { ok: true, job_id: wj, parts: isObj(w.shown) ? w.shown : null, words: words(w, 'Making the picture from your words — the same face. It takes a minute or two.') };
+    }
     const pick = (field, list) => {
       const v = clip(b[field], 400);
       const hit = (Array.isArray(list) ? list : []).find((x) => isObj(x) && String(x.id) === v);

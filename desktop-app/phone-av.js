@@ -69,6 +69,9 @@
       // 🎨 a new picture
       if (r.can_render) {
         const form = el(doc, 'div', { class: 'av-form', id: 'av-form' }, [
+          r.can_words ? el(doc, 'div', { class: 'av-field' }, [el(doc, 'label', { class: 'av-lbl', for: 'av-words', text: '💬 Say it in plain words' }),
+            el(doc, 'textarea', { id: 'av-words', rows: '2', maxlength: '1200', placeholder: `e.g. ${a.name} in a red raincoat on a rainy pier, laughing, close-up` }),
+            el(doc, 'div', { class: 'dim', text: 'Or pick the parts below.' })]) : null,
           select('av-outfit', 'Outfit', a.wardrobe, true), select('av-pose', 'Pose', a.poses, true), select('av-place', 'Place', a.places, true),
           select('av-expression', 'Expression', r.expressions.filter(Boolean), false), select('av-camera', 'Camera', r.cameras.filter(Boolean), false),
           el(doc, 'button', { type: 'button', class: 'primary', id: 'av-make', text: '🎨 Make a new picture', onclick: make }),
@@ -93,6 +96,8 @@
     async function make() {
       if (!S.open) return;
       const body = { id: S.open, outfit: value('av-outfit'), pose: value('av-pose'), place: value('av-place'), expression: value('av-expression'), camera: value('av-camera') };
+      const said = $('av-words') ? $('av-words').value.trim() : '';
+      if (said) body.words = said; // the PC splits it into outfit / pose / place / … (av-ease.js)
       const btn = $('av-make'); if (btn) btn.disabled = true;
       const r = await api('POST', '/api/av/render', body);
       toast((r && r.words) || (r && r.ok ? 'Making it…' : 'That did not work.'));

@@ -1487,6 +1487,27 @@
     .av-score[data-ok="false"] { color:#ff9a9a; } .av-score[data-ok="true"] { color:#9fe0a8; }
     .av-presets li { display:flex; gap:6px; align-items:baseline; margin:3px 0; }
     .av-presets li span { flex:1 1 auto; }
+    /* 🧑‍🎨 easy part (av-ease-ui.js): templates, the step bar, what's missing, plain words, drop zones, the interview */
+    .av-tpl-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(118px, 1fr)); gap:5px; margin:4px 0 6px; }
+    .av-tpl-grid button { font-size:11.5px; text-align:left; }
+    .av-tpl-grid button[aria-pressed="true"] { border-color:#7a6cd0; background:#221f36; }
+    #av-steps { display:flex; gap:4px; flex-wrap:wrap; align-items:center; margin:0 0 8px; }
+    #av-steps[hidden] { display:none; }
+    #av-steps .av-step { font-size:12px; padding:3px 10px; border-radius:12px; border:1px solid #2f2f2f; background:#161616; color:inherit; cursor:pointer; }
+    #av-steps .av-step[data-done="true"] { border-color:#2d5a3a; background:#132018; }
+    #av-steps .av-step[aria-current="step"] { border-color:#7a6cd0; background:#221f36; font-weight:600; }
+    #av-steps .av-step-arrow { opacity:.45; font-size:11px; }
+    .av-meter { height:7px; border-radius:4px; background:#222; overflow:hidden; margin:4px 0; }
+    .av-meter > span { display:block; height:100%; background:#7a6cd0; }
+    .av-drop { outline:1px dashed transparent; outline-offset:2px; border-radius:6px; }
+    .av-drop.av-drop-over { outline-color:#7a6cd0; background:#1c1a29; }
+    .av-chat { display:flex; flex-direction:column; gap:6px; max-height:52vh; overflow:auto; padding:4px 0; }
+    .av-chat .av-q, .av-chat .av-a { padding:6px 10px; border-radius:8px; white-space:pre-wrap; word-break:break-word; max-width:85%; }
+    .av-chat .av-q { align-self:flex-end; background:#1f3324; }
+    .av-chat .av-a { align-self:flex-start; background:#24223a; }
+    .av-sugg li { display:flex; gap:6px; align-items:baseline; margin:3px 0; font-size:12px; }
+    .av-sugg li span { flex:1 1 auto; }
+    .av-keys kbd { font-size:11px; padding:0 4px; border:1px solid #444; border-radius:3px; background:#1a1a1a; }
     /* 📺 YouTube tab (yt-studio.js): channels, episodes, the review queue, calendar, settings. Reuses .sd-card / .sd-subtab. */
     body[data-app-tab="youtube"] #wrap { display:none; }
     body.window-collapsed #youtube-tab { display:none; }
@@ -2504,6 +2525,7 @@
         <button class="sd-subtab" id="av-sub-presets" role="tab" aria-selected="false" aria-controls="av-view-presets">👗 Outfits, poses, places</button>
         <button class="sd-subtab" id="av-sub-used" role="tab" aria-selected="false" aria-controls="av-view-used">🔗 Used in</button>
         <button class="sd-subtab" id="av-sub-sheets" role="tab" aria-selected="false" aria-controls="av-view-sheets">🗂 Sheets &amp; tools</button>
+        <button class="sd-subtab" id="av-sub-interview" role="tab" aria-selected="false" aria-controls="av-view-interview" title="Chat with the avatar in character; new facts come back as suggestions you can keep">🎙 Interview</button>
       </div>
     </div>
     <div id="av-notice" role="status" aria-live="polite" hidden></div>
@@ -2517,6 +2539,7 @@
         <div id="av-view-presets" role="tabpanel" aria-labelledby="av-sub-presets" hidden></div>
         <div id="av-view-used" role="tabpanel" aria-labelledby="av-sub-used" hidden></div>
         <div id="av-view-sheets" role="tabpanel" aria-labelledby="av-sub-sheets" hidden></div>
+        <div id="av-view-interview" role="tabpanel" aria-labelledby="av-sub-interview" hidden></div>
       </div>
     </div>
   </div>
@@ -3256,6 +3279,7 @@
   <script src="av-sheets-ui.js"></script><!-- 🗂 the Avatars tab's Sheets & tools view (before av-studio.js, which mounts it) -->
   <script src="av-studio.js"></script><!-- 🧑‍🎨 the Avatars tab (av-main.js in main) -->
   <script src="av-keep-ui.js"></script><!-- 🧑‍🎨 library tools, update everywhere, history, check, back up (av-keep.js in main) -->
+  <script src="av-ease-ui.js"></script><!-- 🧑‍🎨 templates, steps, plain words, drag & drop, interview (av-ease.js in main) -->
   <script src="media-selftest-ui.js"></script><!-- 🩺 Test pictures & video (🎬 Video → 🩺 Test) -->
   <script src="alfred-format.js"></script><!-- 🎩 his replies as simple, safe formatting (used by alfred-panel.js) -->
     <script src="voice-read.js"></script><!-- 🎤 / 🔊 shared helpers (window.VoiceRead) -->

@@ -355,6 +355,7 @@
     side: (el) => { mount(); sideHook(el); },
     view: (el, a, view) => {
       mount();
+      if (!a) return; // no avatar open: nothing of mine to add
       if (view === 'profile') profileHook(el, a);
       else if (view === 'used') usedHook(el, a);
       else if (view === 'look') lookHook(el, a);

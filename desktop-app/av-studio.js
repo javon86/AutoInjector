@@ -220,7 +220,7 @@
     st.dirty = false;
     for (const w of VIEWS) $(`av-view-${w}`).textContent = '';
     const el = $(`av-view-${st.view}`);
-    if (!st.current) { el.append(card(null, h('p', { style: 'opacity:.8;' }, st.avatars.length ? 'Pick an avatar on the left.' : 'Describe your first avatar on the left and press 🧠 Plan with the 3 AIs — or start empty and write it yourself.'))); return; }
+    if (!st.current) { el.append(card(null, h('p', { style: 'opacity:.8;' }, st.avatars.length ? 'Pick an avatar on the left.' : 'Describe your first avatar on the left and press 🧠 Plan with the 3 AIs — or start empty and write it yourself.'))); hook('view', el, null, st.view); return; }
     const view = st.view, a = st.current;
     const own = { profile: viewProfile, pitches: viewPitches, look: viewLook, render: viewRender, presets: viewPresets, used: viewUsed,
       sheets: (e, x) => (window.AvSheetsUI ? window.AvSheetsUI.view(e, x, kit()) : e.append(card(null, h('p', {}, 'Sheets & tools are not in this build.')))) }[view];
