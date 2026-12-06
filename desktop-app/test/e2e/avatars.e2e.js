@@ -24,12 +24,15 @@ const PROFILE = {
 function fakeLocalAi() {
   let n = 0;
   const server = http.createServer((req, res) => {
-    req.on('data', () => {});
+    let body = '';
+    req.on('data', (d) => { body += d; });
     req.on('end', () => {
       if (req.method === 'POST' && /\/chat\/completions$/.test(req.url)) {
         n++;
         res.writeHead(200, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ choices: [{ message: { role: 'assistant', content: `Here it is:\n\`\`\`json\n${JSON.stringify(PROFILE)}\n\`\`\`` } }] }));
+        // 🎙 the interview (av-ease.js) gets an in-character answer; everything else the profile
+        const answer = /in an interview/.test(body) ? { answer: 'The sea? I respect it. I do not swim in it.', facts: [{ field: 'sheet.private_memory', text: 'the night her father did not come back' }] } : PROFILE;
+        res.end(JSON.stringify({ choices: [{ message: { role: 'assistant', content: `Here it is:\n\`\`\`json\n${JSON.stringify(answer)}\n\`\`\`` } }] }));
         return;
       }
       if (/\/models$/.test(req.url)) { res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ data: [{ id: 'fake-writer' }] })); return; }
@@ -106,6 +109,20 @@ async function main() {
     if (!look) assert(/not set up yet/.test(await c.textContent('#av-notice')), 'without the look part: a plain "not set up yet"');
     else assert(true, 'the look part is in this build: the render started');
     await shot(c, 'av04-render');
+
+    // 🙂 the easy part (av-ease.js / av-ease-ui.js): quick start, the step bar, plain words, the interview
+    assert(await c.$$eval('#av-quick .av-tpl', (x) => x.length) === 10, '🚀 Quick start: the ten templates are on the left');
+    assert(await c.$$eval('#av-steps .av-step', (x) => x.length) === 5 && /Next:/.test(await c.textContent('#av-step-hint')), '🪜 the step bar (Idea → Plan → Face → Looks → Use) with the next step');
+    await c.fill('#av-words-text', 'Mara in a yellow raincoat on a rainy pier, laughing, close-up');
+    await c.click('#btn-av-words');
+    await c.waitForSelector('#av-words-parts', { timeout: 20000 });
+    assert((await c.inputValue('#av-r-outfit-text')) === 'a yellow raincoat' && (await c.inputValue('#av-r-place-text')) === 'on a rainy pier', '💬 plain words: split into the form');
+    await c.click('#av-sub-interview');
+    await c.fill('#av-iv-q', 'Do you like the sea?');
+    await c.click('#btn-av-iv-ask');
+    await c.waitForSelector('#av-iv-chat .av-a[data-who]', { timeout: 20000 });
+    assert(/I respect it/.test(await c.textContent('#av-iv-chat')) && await c.$$eval('#av-iv-chat .av-iv-keep', (x) => x.length) === 1, '🎙 interview: an answer in character and a suggestion to keep');
+    await shot(c, 'av04b-interview');
 
     await c.click('#av-sub-used');
     await c.waitForSelector('#av-used-list');

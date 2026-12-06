@@ -582,6 +582,17 @@ contextBridge.exposeInMainWorld("api", {
     useYoutube: (req) => ipcRenderer.invoke("av:use-youtube", req || {}),
     animate: (req) => ipcRenderer.invoke("av:animate", req || {}),
     status: () => ipcRenderer.invoke("av:status"),
+    // 🙂 the easy part (av-ease.js): templates, 🎲, steps, fill the gaps, plain words, again with…, drop, interview
+    templates: () => ipcRenderer.invoke("av:templates"),
+    start: (req) => ipcRenderer.invoke("av:start", req || {}),
+    surprise: (req) => ipcRenderer.invoke("av:surprise", req || {}),
+    progress: (req) => ipcRenderer.invoke("av:progress", req || {}),
+    fillGaps: (req) => ipcRenderer.invoke("av:fill-gaps", req || {}),
+    words: (req) => ipcRenderer.invoke("av:words", req || {}),
+    again: (req) => ipcRenderer.invoke("av:again", req || {}),
+    drop: (req) => ipcRenderer.invoke("av:drop", req || {}),
+    interview: (req) => ipcRenderer.invoke("av:interview", req || {}),
+    interviewKeep: (req) => ipcRenderer.invoke("av:interview-keep", req || {}),
     onEvent: (cb) => ipcRenderer.on("av:event", (_e, payload) => cb(payload)),
   },
   // ==== end 🧑‍🎨 Avatars ====

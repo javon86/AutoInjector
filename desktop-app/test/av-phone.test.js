@@ -127,7 +127,14 @@ async function main() {
   r = await req(port, 'GET', '/api/av/job/job-1', { key });
   assert(r.json.ok && r.json.done && !r.json.failed && r.json.score === 88 && r.json.same === true, 'done — with the same-person score');
   assert((await req(port, 'POST', '/api/av/render', { key, body: { id: 'av-none' } })).json.error === 'NO_AVATAR', 'an unknown avatar cannot be drawn');
-  assert(!logs.join('\n').match(/Mara|rain coat|lighthouse|stairs/), 'the logs carry no name and no words');
+  // 💬 plain words (av-ease.js av:words): the PC splits them and makes the picture
+  handlers['av:words'] = async (p) => { asked.push(Object.assign({ via: 'words' }, p)); const id = `job-${asked.length}`; jobs[id] = { n: 0, avatar: p.id }; return { ok: true, started: true, job: id, id: p.id, settings: { outfit: 'a red raincoat' }, shown: { outfit: 'a red raincoat' } }; };
+  r = await req(port, 'POST', '/api/av/render', { key, body: { id: 'av-mara', words: 'in a red raincoat on a rainy pier, laughing', outfit: 'w-1' } });
+  const wq = asked[asked.length - 1];
+  assert(r.json.ok && /^job-/.test(r.json.job_id) && r.json.parts.outfit === 'a red raincoat' && wq.via === 'words' && wq.text === 'in a red raincoat on a rainy pier, laughing' && wq.render === true && wq.from === 'phone', '💬 plain words from the phone → av:words (split, then made)');
+  r = await req(port, 'GET', '/api/av/avatar/av-mara', { key });
+  assert(r.json.can_words === true, 'the phone is told it can take plain words');
+  assert(!logs.join('\n').match(/Mara|rain coat|raincoat|pier|lighthouse|stairs/), 'the logs carry no name and no words');
 
   console.log('\n== the phone\'s 🧑‍🎨 screen (jsdom) ==');
   const { JSDOM } = require('jsdom');
@@ -162,9 +169,11 @@ async function main() {
   const ctxEvery = 50;
   // follow the job quickly in the test
   app.av.state.every = ctxEvery;
+  const n0 = asked.length;
+  assert($('av-words') && $('av-words').value === '', 'the 💬 plain-words box is on the phone form');
   $('av-make').click();
-  await until(() => asked.length === 2);
-  assert(asked[1].outfit === 'a yellow rain coat, rubber boots' && asked[1].place === 'a foggy pier' && asked[1].camera === 'close-up', 'the form sends the preset, the free words and the camera');
+  await until(() => asked.length === n0 + 1);
+  assert(asked[n0].outfit === 'a yellow rain coat, rubber boots' && asked[n0].place === 'a foggy pier' && asked[n0].camera === 'close-up', 'the form sends the preset, the free words and the camera');
   await until(() => $('av-gallery') && $('av-gallery').querySelectorAll('figure').length === 5, 10000);
   assert($('av-gallery').querySelectorAll('figure').length === 5 && /✔ 88 %/.test($('av-gallery').querySelector('figure').textContent), 'the screen followed the job and shows the new picture with its score');
   $('av-back').click();

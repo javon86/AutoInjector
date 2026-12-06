@@ -358,3 +358,52 @@ An avatar is a character lock. Its `look.lock_id` carries the face references.
 | `GET /avmedia/<id>/<ref\|render>/<n>?e=&s=` | A short-lived HMAC link that serves only image files the avatar lists. |
 
 Everything goes through the same av:* handlers as the tab. Logs carry ids, steps and codes, never names or prompts.
+
+## 🙂 Ease (agent "ease") — features 13–17
+
+`av-ease.js` (main, pure Node) + `av-ease-ui.js` (the tab). av-main.js installs add-on parts at the end of
+`installAvatars`: `for (const name of ['ease']) part(name).install(ext)`, where `ext` is
+`{ ipcMain, handlers, store, storeLib, askOne, available, startJob, jobReply, decorate, safe, need, NO_AVATAR, log,
+broadcast, look, lookDeps, LABEL, SITES, askPane, paneProblem }` — another part adds its name to that list. av-studio.js
+takes add-ons with `window.avStudio.extend({ side(el), view(name, el, avatar|null), figure(fig, render), event(ev) })`;
+its views are read from the `av-sub-*` tab buttons in controls.html, so a new view is a button + panel + `view()`.
+The AI answers go through `askOne` (the planning path: a fresh pane chat, or Alfred's local AI), first one free in the
+order Claude → ChatGPT → Gemini → local, or the one the user picked (`who`). The user's words are never overwritten
+(`mergeProfile` keeps every `user` field).
+
+| # | Feature | Channel | Payload → answer |
+|---|---|---|---|
+| 13 | 🚀 templates | `av:templates` | → `{ templates: [{id, emoji, label, idea, style, wardrobe, poses, places}] }` — hero, villain, sidekick, youtube-host, mascot, childrens-book, realistic, anime, fantasy, sci-fi |
+| 13 | | `av:start` | `{ template, text?, mode?, ais?, name?, empty?, wait? }` → `av:plan` with the template's idea + the user's words (a job), then the starter outfit / pose / place are added as presets; `empty: true` = only the presets and a name (no invented profile text) |
+| 13 | 🎲 Surprise me | `av:surprise` | `{ seed?, template?, preview?, mode?, ais?, wait? }` → `{ seed, ideas: {who, where, quirk, look, want, genre}, text }`; `preview: true` changes nothing; without it the AIs invent one from the ideas (`av:plan`). The same seed always gives the same ideas (mulberry32). |
+| 14 | 🪜 steps + what's missing | `av:progress` | `{ id }` → `{ steps: [{key: idea\|plan\|face\|looks\|use, label, view, hint, done, current}], next, filled, total, percent, groups: [{key, label, filled, total}], missing: [{path, label, group, face}], face_missing }` |
+| 14 | ✨ fill the gaps | `av:fill-gaps` | `{ id, paths?, who?, wait? }` → job `gaps` (step `writing`): one AI writes ONLY the empty fields (`paths` narrows them); at the end only fields that are STILL empty are written, credited to that AI → `{ who, filled, paths }` |
+| 15 | 💬 plain words | `av:words` | `{ id, text, who?: ai\|'rules', render?, wait? }` → `{ settings: {outfit, pose, place, expression, camera, lighting, style, aspect}, shown, by }` (an AI splits it; with no AI free, simple offline rules); a saved preset named in the words becomes its id; `render: true` starts `av:render` with them |
+| 15 | 🔁 again with… | `av:again` | `{ id, render_id \| 'last', change?: {key: value}, text?: "at night", wait? }` → `av:render` with the picture's own settings and one thing changed (`changed`, `from`) |
+| 16 | 📥 drop a picture | `av:drop` | `{ id, target: pose\|outfit\|place\|face, data: 'data:image/…;base64,…' \| file, name?, text?, consent?, view?, who? }` — the bytes must be PNG / JPEG / WebP (checked by their header, ≤ 15 MB), saved in `<id>/drops/`. **pose** → a pose preset with `pose_image` (pose from the photo); **outfit / place** → a pane AI looks at the picture (`askPane(…, { attach })`) → a preset (`text` = the user's own words, no AI); no AI that can see → `NO_VISION` in plain words; **face** → `av:ref-set` with the file, only with `consent: true` (else `NEED_CONSENT`) |
+| 17 | 🎙 interview | `av:interview` | `{ id, question, history?: [{q, a}] (last 8), who? }` → `{ answer, who, suggestions: [{path, label, value, current, current_by, action: fill\|add\|replace\|yours, from}] }` — in character (voice card + sheet + profile); changes nothing; already-known facts are not suggested |
+| 17 | | `av:interview-keep` | `{ id, path, value, from }` → fills an empty field, adds to a list, replaces an AI's words; a field the user wrote → `YOURS` (never changed) |
+
+Errors: `NO_TEMPLATE`, `NO_AI`, `EMPTY`, `NOTHING_FOUND`, `NOTHING_FILLED`, `NO_RENDER`, `NO_CHANGE`, `BAD_TARGET`,
+`BAD_FILE`, `NO_PICTURE`, `NEED_CONSENT`, `NO_VISION`, `BAD_FIELD`, `YOURS`, each with plain `message`.
+Logs (`av-ease`): op, id, who, outcome codes, counts, ms, seed — never profile text, words, answers or paths.
+
+**The tab** (`av-ease-ui.js`): 🚀 Quick start under "A new avatar" (pick a template → 🧠 Plan from this / ＋ Just the
+presets; 🎲 Surprise me shows the ideas first → 🎲 Again / 🧠 Invent it). Above every view the step bar
+Idea → Plan → Face → Looks → Use (✓ done, the next one highlighted with a hint; click to go there). 📝 Profile: "What's
+missing — N% filled", per group, the empty fields (🔒 = a face fact), ✨ Fill the gaps with AI (pick the AI).
+🎬 New picture: 💬 Say it in plain words → 🔎 Split it up (the parts fill the form) or 🎬 Make it now; every picture has
+🔁 Again with… (pick what changes, or say it); keys: **Ctrl/Cmd+Enter** make the picture, **Ctrl/Cmd+Shift+Enter** make it
+from the words, **/** go to the words box, **G** the gallery; hover tips on every field. Drop a picture on Outfit / Pose /
+Place (🎬 New picture or 👗 presets — the preset's name / words boxes are used when filled) or on the reference pictures
+(Face, only with the consent tick). 🎙 Interview (a new view): ask, or click a ready question; who plays them; each
+answer's new facts are 💡 suggestions with ✚ Keep / Ignore ("✍ yours — not changed" on a field the user wrote).
+
+**🎩 Alfred**: look-ups `av.templates`, `av.surprise_ideas`, `av.progress`, `av.words` (split only), `av.interview`;
+changes (ask first) `av.start`, `av.surprise`, `av.fill_gaps`, `av.words_render`, `av.again`, `av.drop` (a file the user
+named; face only with consent), `av.interview_keep`. **📱 Phone**: the New picture form has "💬 Say it in plain words";
+`POST /api/av/render` with `words` goes through `av:words` (`render: true`); `GET /api/av/avatar/<id>` says `can_words`.
+
+Tests: `test/av-ease.test.js` (every channel on the real av-main with scripted panes), `test/av-ease-tab.test.js` (the
+tab in jsdom), `test/av-phone.test.js` (plain words from the phone), the av e2e (quick start, steps, plain words,
+interview in the real app).

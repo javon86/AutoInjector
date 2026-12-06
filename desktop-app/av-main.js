@@ -379,6 +379,15 @@ function installAvatars(h) {
     };
   }));
 
+  // ---------------- add-on parts with their own av:* channels (av-ease.js …): each gets the same helpers; a missing
+  // part is skipped, a broken one is logged and skipped (the rest keeps working)
+  const ext = { ipcMain, handlers, store, storeLib, askOne, available, startJob, jobReply, decorate, safe, need, NO_AVATAR, log, broadcast, look, lookDeps, LABEL, SITES,
+    askPane: h.askPane || null, paneProblem: h.paneProblem || null };
+  for (const name of ['ease']) {
+    const P = part(name);
+    if (P && typeof P.install === 'function') { try { P.install(ext); } catch (_) { log('av-main', { step: `${name}-install`, outcome: 'error', severity: 'warn' }); } }
+  }
+
   log('av-main', { step: 'install', avatars: store.list().length, look: !!look(), use: !!use() });
   return { store, handlers, askOne, available, jobs, lookDeps, useDeps, syncLock };
 }

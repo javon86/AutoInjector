@@ -150,6 +150,18 @@ const ACTION_EXAMPLE = {
   'av.to_youtube': 'Make Mara the host of my Night Tales channel.',
   'av.animate': 'Animate the harbour picture of Mara.',
   'av.status': 'What is the Avatars tab working on?',
+  'av.templates': 'Which avatar templates are there?',
+  'av.start': 'Start a villain avatar from the template.',
+  'av.surprise_ideas': 'Give me some random ideas for an avatar.',
+  'av.surprise': 'Surprise me with a new avatar.',
+  'av.progress': 'What is still missing on Mara\'s avatar?',
+  'av.fill_gaps': 'Fill in Mara\'s empty fields with AI.',
+  'av.words': 'How would you split "Mara in a red raincoat on a rainy pier, laughing" into a picture?',
+  'av.words_render': 'Draw Mara in a red raincoat on a rainy pier, laughing, close-up.',
+  'av.again': 'Make that last picture of Mara again, but at night.',
+  'av.drop': 'Use this photo of a coat as an outfit for Mara.',
+  'av.interview': 'Ask Mara what she is afraid of.',
+  'av.interview_keep': 'Keep that fear she mentioned in her profile.',
 };
 const SKIP_TOOLS = new Set(['app_info', 'app_control']); // their actions are listed one by one below
 

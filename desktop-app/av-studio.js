@@ -20,7 +20,10 @@
   const api = (window.api && window.api.av) || null;
   if (!$('avatars-tab')) return;
 
-  const VIEWS = ['profile', 'pitches', 'look', 'render', 'presets', 'used'];
+  // the views are the sub-tab buttons in controls.html: an add-on (av-ease-ui.js …) adds a button + panel and draws it
+  const VIEWS = [...document.querySelectorAll('#avatars-tab [role="tab"][id^="av-sub-"]')].map((b) => b.id.slice(7));
+  const exts = []; // add-ons: window.avStudio.extend({ side(el), view(name, el, a), figure(fig, r), event(ev) })
+  function ext(fn, ...args) { for (const x of exts) { if (typeof x[fn] === 'function') { try { x[fn](...args); } catch (_) {} } } }
   const AIS = [['chatgpt', 'ChatGPT'], ['claude', 'Claude'], ['gemini', 'Gemini'], ['local', '🎩 Alfred\'s local AI']];
   const POSES = ['standing, relaxed', 'sitting on a chair', 'walking towards the camera', 'arms crossed', 'waving', 'running', 'looking over the shoulder', 'hands in pockets', 'leaning on a wall', 'kneeling'];
   const EXPRESSIONS = ['neutral', 'smiling', 'laughing', 'serious', 'thoughtful', 'surprised', 'angry', 'sad', 'determined', 'shy'];
@@ -129,6 +132,7 @@
   }
   function onEvent(ev) {
     if (!ev || typeof ev !== 'object') return;
+    ext('event', ev);
     if (ev.job) {
       if (ev.state === 'running') st.running[ev.job] = { step: ev.step, id: ev.id, type: ev.type };
       else {
@@ -164,6 +168,7 @@
         pic, h('span', {}, h('b', {}, a.name), h('small', {}, [a.role, `${a.filled}/${a.fields} fields`, a.renders ? `${a.renders} picture${a.renders === 1 ? '' : 's'}` : null].filter(Boolean).join(' · ')))));
     }
     side.append(card('Your avatars', list));
+    ext('side', side);
   }
   function chosenAis() { return AIS.map(([w]) => w).filter((w) => $(`av-ai-${w}`) && $(`av-ai-${w}`).checked); }
   async function plan(id) {
@@ -208,8 +213,10 @@
     st.dirty = false;
     for (const w of VIEWS) $(`av-view-${w}`).textContent = '';
     const el = $(`av-view-${st.view}`);
-    if (!st.current) { el.append(card(null, h('p', { style: 'opacity:.8;' }, st.avatars.length ? 'Pick an avatar on the left.' : 'Describe your first avatar on the left and press 🧠 Plan with the 3 AIs — or start empty and write it yourself.'))); return; }
-    ({ profile: viewProfile, pitches: viewPitches, look: viewLook, render: viewRender, presets: viewPresets, used: viewUsed })[st.view](el, st.current);
+    if (!st.current) { el.append(card(null, h('p', { style: 'opacity:.8;' }, st.avatars.length ? 'Pick an avatar on the left.' : 'Describe your first avatar on the left and press 🧠 Plan with the 3 AIs — or start empty and write it yourself.'))); ext('view', st.view, el, null); return; }
+    const own = { profile: viewProfile, pitches: viewPitches, look: viewLook, render: viewRender, presets: viewPresets, used: viewUsed }[st.view];
+    if (own) own(el, st.current);
+    ext('view', st.view, el, st.current);
   }
 
   function viewProfile(el, a) {
@@ -319,9 +326,11 @@
     const s = r.same;
     const score = s && s.score != null ? h('span', { class: 'av-score', 'data-ok': String(s.ok) }, `Same person: ${Math.round(s.score * 100)}%${s.ok === false ? ' ✗' : s.ok ? ' ✓' : ''}`) : h('span', { class: 'av-score' }, s ? 'Same person: couldn\'t check' : 'Not checked'); // null = couldn't check, never 0
     const media = r.video_url ? h('video', { src: r.video_url, controls: true, muted: true }) : h('img', { src: r.url, alt: [r.outfit, r.pose, r.place].filter(Boolean).join(', ') || 'avatar picture' });
-    return h('figure', { 'data-render': r.id }, media,
+    const fig = h('figure', { 'data-render': r.id }, media,
       h('figcaption', {}, score, h('span', { style: 'display:block;opacity:.75;' }, [r.method, r.rerolled ? 'made twice' : null, when(r.at)].filter(Boolean).join(' · ')),
         h('div', { class: 'sd-row' }, btn('🔎 Check', () => sameCheck(r.id), { class: 'av-same' }), btn('🎬 Animate', () => animate(r.id), { class: 'av-animate' }))));
+    ext('figure', fig, r);
+    return fig;
   }
   async function refSet(p, extra) { const r = await call('refSet', Object.assign({ id: st.current.id, path: p }, extra)); if (say(r, 'Saved.').ok) { st.current = r.avatar; renderView(); } }
   async function refsMake() { const r = await call('refsMake', { id: st.current.id, count: 4 }); if (say(r, 'Making reference pictures — they show up here.').ok && r.job) { st.running[r.job] = { step: 'making', id: st.current.id, type: 'refs' }; renderStatus(); } }
@@ -407,5 +416,5 @@
     box.append(sel, btn('📺 Make host', async () => { const x = await call('useYoutube', { id: st.current.id, channel_id: sel.value, channel_name: sel.selectedOptions[0] && sel.selectedOptions[0].textContent }); if (say(x, 'Now the channel\'s host.').ok) { st.current = x.avatar || st.current; renderView(); } }, { id: 'btn-av-use-yt-go' }));
   }
 
-  window.avStudio = { refresh, open, state: st, subTab };
+  window.avStudio = { refresh, open, state: st, subTab, renderView, renderStatus, extend: (x) => { if (x && typeof x === 'object') exts.push(x); }, h, card, btn, options, call, say, notice };
 })();
