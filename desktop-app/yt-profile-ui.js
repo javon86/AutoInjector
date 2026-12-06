@@ -122,6 +122,8 @@
     });
     const shareHost = S('yt-pf-share-host', SHARE, p.share.host);
     const hostCard = h('div', { class: 'sd-card', id: 'yt-pf-host' }, h('h3', { style: 'margin:0 0 6px;' }, '🧑 The host'),
+      // 🧑‍🎨 pick one of the user's avatars as the host (av-ytpick.js; null without the Avatars part)
+      window.AvYtPick ? window.AvYtPick.mount({ channelId: p.channel_id, say, reload: async () => { const x = await call('profile', { channel_id: p.channel_id }); if (x.ok) again({ profile: x }); } }) : null,
       h('div', { class: 'yt-form' }, field('Name', hs.name), field('Voice (the narration voice)', hs.voice), voices, field('Look (what the pictures show)', hs.look, true), field('Who they are', hs.who, true),
         field('Personality', hs.personality), field('How they talk', hs.speech), field('Catchphrases (one per line)', hs.catch), field('Never says (one per line)', hs.never)),
       h('div', { class: 'sd-l', style: 'margin-top:8px;' }, 'Host pictures (kept in the channel folder — the ⭐ main one is the reference every host picture and thumbnail starts from)'), pics,

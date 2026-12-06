@@ -65,6 +65,15 @@ const CAMERA = {
   half: 'medium shot, from the waist up', 'half body': 'medium shot, from the waist up', full: 'full body shot, the whole figure visible', 'full body': 'full body shot, the whole figure visible',
 };
 const ASPECTS = { '1:1': [1, 1], '2:3': [2, 3], '3:2': [3, 2], '3:4': [3, 4], '4:3': [4, 3], '9:16': [9, 16], '16:9': [16, 9] };
+// the 🧑‍🎨 tab's shape names (av-studio.js ASPECTS) → the ratios above
+const ASPECT_NAMES = { portrait: '2:3', square: '1:1', landscape: '3:2', wide: '16:9', tall: '9:16' };
+/** '2:3' / 'portrait' → '2:3'; unknown → null (empty → null too) */
+function aspectOf(a) {
+  const k = String(a == null ? '' : a).trim().toLowerCase();
+  if (!k) return null;
+  if (ASPECTS[k]) return k;
+  return ASPECT_NAMES[k] || null;
+}
 const APPEARANCE_FIXED = ['physique', 'face', 'eyes', 'hair', 'skin', 'markings', 'anatomy']; // clothing / accessories / posture change per render
 const IMG_RE = /\.(png|jpe?g|webp)$/i;
 const THRESHOLD = { face: 0.5, judge: 0.6 }; // face: cosine distance ≤ 0.5 is the same person; judge: score ≥ 0.6
@@ -195,7 +204,7 @@ function buildPrompt(avatar, o, lock) {
   return { prompt: bits.join(', '), negative: neg, pose_image: x.pose_image || pose.pose_image || null };
 }
 function sizeFor(aspect, family) {
-  const r = ASPECTS[aspect] || ASPECTS['2:3'];
+  const r = ASPECTS[aspectOf(aspect)] || ASPECTS['2:3'];
   const area = family === 'xl' ? 1024 * 1024 : 512 * 768;
   const w = Math.sqrt(area * r[0] / r[1]);
   const round = (n) => Math.max(256, Math.round(n / 64) * 64);
@@ -703,7 +712,8 @@ async function render(avatar, o = {}, deps = {}) {
   const log = logger(deps);
   if (!avatar || !avatar.id) fail('NO_AVATAR', 'Which avatar? Open or save the avatar first.');
   const x = isObj(o) ? o : {};
-  if (x.aspect && !ASPECTS[x.aspect]) fail('BAD_ASPECT', `Shapes: ${Object.keys(ASPECTS).join(', ')}.`);
+  if (x.aspect && !aspectOf(x.aspect)) fail('BAD_ASPECT', `Shapes: ${Object.keys(ASPECTS).join(', ')} (or ${Object.keys(ASPECT_NAMES).join(', ')}).`);
+  const aspect = aspectOf(x.aspect) || '2:3';
   if (!identityBits(avatar).length) fail('NO_LOOK', 'Describe how the avatar looks first (the identity description or the appearance fields).');
   const caps = await capabilities(deps, { avatar });
   if (!caps.backend) fail('SD_NOT_CONNECTED', 'No Stable Diffusion app is connected — start ComfyUI or Forge / A1111 and connect it in 🎨 Images.');
@@ -719,7 +729,7 @@ async function render(avatar, o = {}, deps = {}) {
   const dir = ensureDir(path.join(dirOf(avatar, deps), 'renders'));
   const t0 = nowOf(deps);
   const once = async (seed, n) => {
-    const made = await makeOne({ method, prompt: bp.prompt, negative: bp.negative, lock, aspect: x.aspect || '2:3', seed, ref, pose_image: bp.pose_image, pose_is_skeleton: !!x.pose_is_skeleton, faceFix: x.face_fix !== false, denoise: x.denoise, signal: x.signal }, caps, deps);
+    const made = await makeOne({ method, prompt: bp.prompt, negative: bp.negative, lock, aspect, seed, ref, pose_image: bp.pose_image, pose_is_skeleton: !!x.pose_is_skeleton, faceFix: x.face_fix !== false, denoise: x.denoise, signal: x.signal }, caps, deps);
     const p = saveTo(dir, `${stamp(nowOf(deps))}-${made.seed}${n > 1 ? `-${n}` : ''}`, made);
     return Object.assign(made, { path: p });
   };
@@ -738,7 +748,7 @@ async function render(avatar, o = {}, deps = {}) {
     } else { try { fs.unlinkSync(second.path); } catch (_) {} }
     notes.push(same.ok ? 'The first try did not look enough like the avatar — tried once more with a new seed.' : 'Tried twice; the face still differs a little from the reference.');
   }
-  writeSidecar(best.path, { kind: 'render', method: best.method, seed: best.seed, checkpoint: best.checkpoint || undefined, prompt: bp.prompt, negative: bp.negative, outfit: x.outfit || '', pose: x.pose || '', place: x.place || '', expression: x.expression || '', camera: x.camera || '', aspect: x.aspect || '2:3', same: same || undefined, rerolled, at: new Date(nowOf(deps)).toISOString() });
+  writeSidecar(best.path, { kind: 'render', method: best.method, seed: best.seed, checkpoint: best.checkpoint || undefined, prompt: bp.prompt, negative: bp.negative, outfit: x.outfit || '', pose: x.pose || '', place: x.place || '', expression: x.expression || '', camera: x.camera || '', aspect, same: same || undefined, rerolled, at: new Date(nowOf(deps)).toISOString() });
   log({ op: 'render', method: best.method, backend: caps.backend, rerolled, same: same ? same.by : 'off', ok: same ? same.ok : null, ms: nowOf(deps) - t0 });
   return { ok: true, path: best.path, method: best.method, label: LABEL[best.method], seed: best.seed, same: same || null, rerolled, notes: [...new Set(notes)].slice(0, 8) };
 }
@@ -835,5 +845,5 @@ module.exports = {
   a1111WithIdentity, comfyGenerateWithIdentity, injectIdentity,
   // for tests and the tab
   buildGraph, buildPrompt, comfyMethod, comfyExtras, a1111Units, sizeFor, mainRef, LookError,
-  METHODS, METHOD_IDS, INSTALL, REF_VIEWS, ASPECTS, THRESHOLD,
+  METHODS, METHOD_IDS, INSTALL, REF_VIEWS, ASPECTS, ASPECT_NAMES, aspectOf, THRESHOLD,
 };

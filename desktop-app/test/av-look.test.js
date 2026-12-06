@@ -253,6 +253,12 @@ const findNode = (g, cls) => Object.values(g).find((n) => n.class_type === cls);
       assert(e && e.code === 'SD_NOT_CONNECTED' && /start ComfyUI or Forge/.test(e.message), 'nothing connected → a plain error');
       e = null; try { await L.render(avatar(), { aspect: '5:1' }, depsFor(null)); } catch (x) { e = x; }
       assert(e && e.code === 'BAD_ASPECT', 'an unknown shape is refused');
+      // the 🧑‍🎨 tab sends shape names (portrait, square, landscape, wide, tall): the same as the ratios, never BAD_ASPECT
+      assert(['portrait', 'square', 'landscape', 'wide', 'tall'].map(L.aspectOf).join(' ') === '2:3 1:1 3:2 16:9 9:16' && L.aspectOf('16:9') === '16:9' && L.aspectOf('5:1') === null && L.aspectOf('') === null, 'aspectOf: the tab\'s shape names map to the ratios');
+      const latentOf = (asp) => { const g = L.buildGraph(infoFor('none'), { method: 'seed', prompt: 'x', aspect: asp, seed: 1 }).workflow; const n = Object.values(g).find((v) => v.class_type === 'EmptyLatentImage'); return n ? `${n.inputs.width}x${n.inputs.height}` : null; };
+      assert(latentOf('wide') && latentOf('wide') === latentOf('16:9') && latentOf('tall') === latentOf('9:16') && latentOf('square') === latentOf('1:1') && latentOf('wide') !== latentOf('tall'), 'a shape name gives the same picture size as its ratio');
+      e = null; try { await L.render(avatar(), { aspect: 'wide' }, { root: path.join(TMP, 'avatars') }); } catch (x) { e = x; }
+      assert(e && e.code === 'SD_NOT_CONNECTED', 'aspect \'wide\' (the tab\'s Wide) is accepted — it gets past the shape check');
       const bg = L.buildGraph(infoFor('none'), { method: 'instantid', prompt: 'x', aspect: '1:1', seed: 1, refName: 'r.png' });
       assert(bg.method === 'seed' && /could not be used/.test(bg.notes[0]), 'buildGraph: asked for a method that is not there → seed, with a note');
     }

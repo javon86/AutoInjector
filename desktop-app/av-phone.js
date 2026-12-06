@@ -66,7 +66,16 @@ function createAvPhone(deps) {
     const list = (Array.isArray(r.avatars) ? r.avatars : []).filter((a) => isObj(a) && ID_RE.test(String(a.id || '')));
     // av:list gives summaries (no face references): read each avatar for its main face
     const full = await Promise.all(list.slice(0, 100).map(async (a) => (isObj(a.look) ? a : (await getAvatar(String(a.id))) || a)));
-    return { ok: true, available: true, avatars: full.map(tile), can_render: has('av:render') };
+    const tiles = full.map(tile);
+    if (has('av:library')) { // ⭐ favourites first (av-keep.js); without it, the list as it was
+      const lib = await call('av:library', { sort: 'favorites' });
+      if (lib && lib.ok && Array.isArray(lib.avatars)) {
+        const fav = new Set(lib.avatars.filter((x) => x && x.favorite).map((x) => String(x.id)));
+        for (const t of tiles) t.favorite = fav.has(t.id);
+        tiles.sort((x, y) => (y.favorite ? 1 : 0) - (x.favorite ? 1 : 0));
+      }
+    }
+    return { ok: true, available: true, avatars: tiles, can_render: has('av:render') };
   }
 
   async function getAvatar(id) {
@@ -95,7 +104,7 @@ function createAvPhone(deps) {
         })),
         wardrobe: preset(a.wardrobe), poses: preset(a.poses), places: preset(a.places),
       },
-      expressions: EXPRESSIONS, cameras: CAMERAS, can_render: has('av:render'),
+      expressions: EXPRESSIONS, cameras: CAMERAS, can_render: has('av:render'), can_words: has('av:words'),
     };
   }
 
@@ -106,6 +115,15 @@ function createAvPhone(deps) {
     if (!ID_RE.test(id)) return { ok: false, error: 'NO_AVATAR', words: 'Which avatar?' };
     const a = await getAvatar(id);
     if (!a) return { ok: false, error: 'NO_AVATAR', words: 'That avatar was not found.' };
+    // 💬 plain words (av-ease.js): "in a red raincoat on a rainy pier, laughing" → split into the parts, then made
+    const said = clip(b.words, 1200);
+    if (said && has('av:words')) {
+      const w = await call('av:words', { id, text: said, render: true, from: 'phone' });
+      log('phone-av', { step: 'words', id, outcome: w && w.ok !== false ? 'ok' : String((w && w.error) || 'failed').slice(0, 40) });
+      if (!w || w.ok === false) return { ok: false, error: (w && w.error) || 'FAILED', words: words(w, 'The picture could not be started.') };
+      const wj = typeof w.job === 'string' ? w.job : null;
+      return { ok: true, job_id: wj, parts: isObj(w.shown) ? w.shown : null, words: words(w, 'Making the picture from your words — the same face. It takes a minute or two.') };
+    }
     const pick = (field, list) => {
       const v = clip(b[field], 400);
       const hit = (Array.isArray(list) ? list : []).find((x) => isObj(x) && String(x.id) === v);

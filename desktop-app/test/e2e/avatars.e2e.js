@@ -24,12 +24,15 @@ const PROFILE = {
 function fakeLocalAi() {
   let n = 0;
   const server = http.createServer((req, res) => {
-    req.on('data', () => {});
+    let body = '';
+    req.on('data', (d) => { body += d; });
     req.on('end', () => {
       if (req.method === 'POST' && /\/chat\/completions$/.test(req.url)) {
         n++;
         res.writeHead(200, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ choices: [{ message: { role: 'assistant', content: `Here it is:\n\`\`\`json\n${JSON.stringify(PROFILE)}\n\`\`\`` } }] }));
+        // 🎙 the interview (av-ease.js) gets an in-character answer; everything else the profile
+        const answer = /in an interview/.test(body) ? { answer: 'The sea? I respect it. I do not swim in it.', facts: [{ field: 'sheet.private_memory', text: 'the night her father did not come back' }] } : PROFILE;
+        res.end(JSON.stringify({ choices: [{ message: { role: 'assistant', content: `Here it is:\n\`\`\`json\n${JSON.stringify(answer)}\n\`\`\`` } }] }));
         return;
       }
       if (/\/models$/.test(req.url)) { res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ data: [{ id: 'fake-writer' }] })); return; }
@@ -107,6 +110,20 @@ async function main() {
     else assert(true, 'the look part is in this build: the render started');
     await shot(c, 'av04-render');
 
+    // 🙂 the easy part (av-ease.js / av-ease-ui.js): quick start, the step bar, plain words, the interview
+    assert(await c.$$eval('#av-quick .av-tpl', (x) => x.length) === 10, '🚀 Quick start: the ten templates are on the left');
+    assert(await c.$$eval('#av-steps .av-step', (x) => x.length) === 5 && /Next:/.test(await c.textContent('#av-step-hint')), '🪜 the step bar (Idea → Plan → Face → Looks → Use) with the next step');
+    await c.fill('#av-words-text', 'Mara in a yellow raincoat on a rainy pier, laughing, close-up');
+    await c.click('#btn-av-words');
+    await c.waitForSelector('#av-words-parts', { timeout: 20000 });
+    assert((await c.inputValue('#av-r-outfit-text')) === 'a yellow raincoat' && (await c.inputValue('#av-r-place-text')) === 'on a rainy pier', '💬 plain words: split into the form');
+    await c.click('#av-sub-interview');
+    await c.fill('#av-iv-q', 'Do you like the sea?');
+    await c.click('#btn-av-iv-ask');
+    await c.waitForSelector('#av-iv-chat .av-a[data-who]', { timeout: 20000 });
+    assert(/I respect it/.test(await c.textContent('#av-iv-chat')) && await c.$$eval('#av-iv-chat .av-iv-keep', (x) => x.length) === 1, '🎙 interview: an answer in character and a suggestion to keep');
+    await shot(c, 'av04b-interview');
+
     await c.click('#av-sub-used');
     await c.waitForSelector('#av-used-list');
     assert(/Not used anywhere yet/.test(await c.textContent('#av-used-list')), '"used in" lists nothing yet');
@@ -116,6 +133,30 @@ async function main() {
     assert(files.length === 1 && fs.existsSync(path.join(avDir, files[0], 'avatar.json')), 'saved as avatars/<id>/avatar.json');
     assert(await c.evaluate(() => { const b = document.getElementById('av-body'); return b.scrollWidth <= b.clientWidth + 2; }), 'nothing sticks out sideways');
     await shot(c, 'av05-used');
+
+    // keep (av-keep.js / av-keep-ui.js): the library card, 🕘 History, a backup in the real app
+    assert(await c.evaluate(() => !!document.getElementById('av-lib-q') && !!document.getElementById('btn-av-places')), 'keep: the library card and 🔄 Update everywhere are in the real tab');
+    await c.click('#av-sub-history');
+    await c.waitForSelector('#av-history-list');
+    assert(await c.evaluate(() => !document.getElementById('av-view-history').hidden && document.getElementById('av-view-used').hidden), 'keep: 🕘 History opens as its own view');
+    const ex = await c.evaluate(async () => window.api.av.exportAvatars({ all: true }));
+    assert(ex.ok && fs.existsSync(ex.file) && ex.file.startsWith(path.join(avDir, '.backups')), 'keep: 📦 back up all writes a .avatar file in avatars/.backups');
+    await c.click('#av-sub-profile');
+    await shot(c, 'av06-keep');
+    // ✨ Alive (av-alive-ui.js / av-alive.js): the sub-tab, the voice picker, a REAL card PNG drawn offscreen
+    await c.click('#av-sub-alive');
+    await c.waitForSelector('#btn-av-card', { timeout: 10000 });
+    assert(await c.evaluate(() => !document.getElementById('av-view-alive').hidden && document.getElementById('av-view-used').hidden && !!document.getElementById('av-voice-piper')), '✨ Alive opens in place of the other views, with the voice picker');
+    assert(/no lip-sync/.test(await c.textContent('#av-view-alive')), 'the talking clip says plainly: no lip-sync');
+    await c.fill('#av-card-tagline', 'Keeper of the northern light');
+    await c.fill('#av-card-stat-0', 'Patience'); await c.fill('#av-card-val-0', '9');
+    await c.click('#btn-av-card');
+    await c.waitForSelector('#av-view-alive .av-gallery img[alt="trading card"]', { timeout: 30000 });
+    const al = await c.evaluate(async () => (await window.api.av.alive({ id: window.avStudio.state.current.id })).alive);
+    const pngFile = al && al.cards[0] && al.cards[0].png;
+    const head = pngFile && fs.existsSync(pngFile) ? fs.readFileSync(pngFile).subarray(0, 8).toString('hex') : '';
+    assert(head === '89504e470d0a1a0a' && fs.statSync(pngFile).size > 5000, `the trading card is a real PNG drawn by the app (${pngFile ? fs.statSync(pngFile).size : 0} bytes)`);
+    await shot(c, 'av06-alive');
   } catch (e) {
     assert(false, `error: ${e && e.message}`);
   } finally {

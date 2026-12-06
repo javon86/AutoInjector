@@ -11244,6 +11244,8 @@ try {
 // Character profiles with a locked look: the 3 AIs plan them, av-look keeps the same face in every picture, av-use
 // takes them into books, YouTube and video. Saved under "stuff and thing"/avatars. Channels av:* — see AVATARS.md.
 let avApp = null;
+let avDraw = null; // 🗂 sheets & tools: its own offscreen page renderers (PNG / PDF), made on first use
+const avDrawers = () => avDraw || (avDraw = { image: renderImage.createRenderer({ makeWindow: renderImage.electronWindowFactory(require("electron")), log: logEvent }), pdf: renderPdf.createPdfRenderer({ makeWindow: renderPdf.electronWindowFactory(require("electron")), log: logEvent }) });
 try {
   const d = ytDeps || {};
   avApp = require("./av-main").installAvatars({
@@ -11252,6 +11254,9 @@ try {
     askPane: (site, text, o) => alfredAskPane(site, text, o), paneProblem: d.paneProblem, localAsk: d.localAsk, localReady: d.localReady,
     akoweApi: (m, p, b, t) => akoweApi(m, p, b, t), akoweConn: () => ({ base: akoweServerBase(), token: akoweServer && akoweServer.token() }), inventory: d.inventory, mediaDeps: d.mediaDeps, comfyBase: d.comfyBase, openPath: (p) => shell.openPath(p),
     sd: () => sdStudio(), library: () => sdLibrary(), judge: () => imageJudge(), // av-look's deps (sd-studio: status, requestFrom)
+    renderImage: () => avDrawers().image, renderPdf: () => avDrawers().pdf, nativeImage: () => require("electron").nativeImage, isIdle: d.isIdle, // 🗂 av-sheets-main.js
+    // ✨ av-alive.js: the downloaded voices, and SVG → PNG in the offscreen drawing page (render-image.js) for the cards
+    voiceNames: () => piperVoiceNames(), drawPicture: (b) => avDrawers().image.render(b), // (the same offscreen drawer as 🗂 sheets)
     yt: () => (ytApp && ytApp.handlers ? { handlers: ytApp.handlers, call: (ch, p) => (ytApp.handlers[ch] ? ytApp.handlers[ch]({}, p) : { ok: false, error: "NO_CHANNEL" }) } : null),
     pickImage: async () => {
       const r = await dialog.showOpenDialog(win || undefined, { title: "Choose a picture of the avatar (yours, or one you have permission to use)", properties: ["openFile"], filters: [{ name: "Pictures", extensions: ["png", "jpg", "jpeg", "webp"] }] });

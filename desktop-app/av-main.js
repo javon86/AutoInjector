@@ -74,7 +74,7 @@ function installAvatars(h) {
   }
 
   // ---------------- the AIs (the same pane path 📺 YouTube uses; Alfred's local model when chosen)
-  async function askOne(who, prompt, signal) {
+  async function askOne(who, prompt, signal, extra) { // extra.attach: a picture to send along (panes only)
     if (who === 'local') {
       if (typeof h.localAsk !== 'function') return { ok: false, error: 'NO_LOCAL', say: 'Alfred\'s local AI is not set up' };
       return h.localAsk(prompt, { signal });
@@ -82,7 +82,7 @@ function installAvatars(h) {
     const problem = h.paneProblem ? h.paneProblem(who) : null;
     if (problem) return { ok: false, error: problem.code || 'NOT_READY', say: problem.say };
     if (typeof h.askPane !== 'function') return { ok: false, error: 'NO_PANES' };
-    return h.askPane(who, prompt, { signal, freshChat: true, timeoutMs: Number(process.env.AUTOINJECTOR_AV_AI_MS) || 300000 });
+    return h.askPane(who, prompt, Object.assign({ signal, freshChat: true, timeoutMs: Number(process.env.AUTOINJECTOR_AV_AI_MS) || 300000 }, extra && extra.attach ? { attach: extra.attach } : {}));
   }
   const available = (who) => (who === 'local' ? typeof h.localAsk === 'function' : SITES.includes(who) && typeof h.askPane === 'function' && !(h.paneProblem && h.paneProblem(who)));
 
@@ -324,8 +324,8 @@ function installAvatars(h) {
     const a = need(p); if (!a) return NO_AVATAR;
     const U = use(); if (!U || typeof U.toBook !== 'function') return notSetUp('use');
     if (!p.pid) { const books = await listBooks(); return { ok: false, error: 'NEED_BOOK', message: books ? (books.length ? 'Which book?' : 'There are no books in Akọwe yet.') : 'Akọwe is not running.', books: books || [] }; }
-    const r = await U.toBook(a, { pid: String(p.pid), branch: p.branch || 'main', akoweApi: h.akoweApi, rid: p.rid }, useDeps());
-    if (r && r.ok) recordUse(a.id, { kind: 'book', ref: `${p.pid}${r.rid ? `/${r.rid}` : ''}`, label: r.label || p.title || 'a book' });
+    const r = await U.toBook(a, { pid: String(p.pid), branch: p.branch || 'main', akoweApi: h.akoweApi, rid: p.rid, apply: p.apply, preview: p.preview === true, renders: p.renders, bookTitle: p.book_title }, useDeps());
+    if (r && r.ok && !r.preview) recordUse(a.id, { kind: 'book', ref: `${p.pid}${r.rid ? `/${r.rid}` : ''}`, label: r.label || p.title || 'a book' });
     return Object.assign({}, r, { avatar: decorate(store.get(a.id)) });
   }));
   // { pid, branch?, rid } → a new avatar from a book's character (its words count as the user's: it is their book)
@@ -351,8 +351,8 @@ function installAvatars(h) {
       try { const r = yt && typeof yt.call === 'function' ? await yt.call('yt:channels', {}) : null; channels = ((r && r.channels) || []).map((c) => ({ id: c.id, name: c.name })); } catch (_) {}
       return { ok: false, error: 'NEED_CHANNEL', message: channels.length ? 'Which channel?' : 'There is no YouTube channel yet (📺 YouTube → Channels).', channels };
     }
-    const r = await U.toYouTubeHost(a, { channel_id: String(p.channel_id), yt }, useDeps());
-    if (r && r.ok) recordUse(a.id, { kind: 'youtube', ref: String(p.channel_id), label: r.label || p.channel_name || 'a YouTube channel' });
+    const r = await U.toYouTubeHost(a, { channel_id: String(p.channel_id), yt, apply: p.apply, preview: p.preview === true, channelName: p.channel_name }, useDeps());
+    if (r && r.ok && !r.preview) recordUse(a.id, { kind: 'youtube', ref: String(p.channel_id), label: r.label || p.channel_name || 'a YouTube channel' });
     return Object.assign({}, r, { avatar: decorate(store.get(a.id)) });
   }));
   // { id, render_id, seconds?, prompt?, wait? }
@@ -379,8 +379,21 @@ function installAvatars(h) {
     };
   }));
 
+  // ---------------- the extra parts (each its own av-<x>.js, loaded when it is in this build; AVATARS.md lists their
+  // channels). Every part gets the same helpers in one ctx; a missing part is skipped, a broken one is logged and
+  // skipped (the rest keeps working). [file suffix, install function name]
+  const ctx = { ipcMain, h, root, store, storeLib, decorate, startJob, jobReply, jobs, askOne, available, log, broadcast, lookDeps, useDeps, look, use,
+    safe, need, NO_AVATAR, syncLock, handlers, recordUse, LABEL, SITES, askPane: h.askPane || null, paneProblem: h.paneProblem || null };
+  const PARTS = [['keep', 'install'], ['sheets-main', 'install'], ['ease', 'install'], ['alive', 'installAlive']];
+  const installed = {};
+  for (const [x, fn] of PARTS) {
+    const m = part(x);
+    if (m && typeof m[fn] === 'function') { try { installed[x] = m[fn](ctx) || true; } catch (_) { log('av-main', { step: `${x}-install`, outcome: 'error', severity: 'warn' }); } }
+  }
+  const sheets = installed['sheets-main'] && installed['sheets-main'] !== true ? installed['sheets-main'] : null;
+
   log('av-main', { step: 'install', avatars: store.list().length, look: !!look(), use: !!use() });
-  return { store, handlers, askOne, available, jobs, lookDeps, useDeps, syncLock };
+  return { store, handlers, askOne, available, jobs, lookDeps, useDeps, syncLock, sheets };
 }
 
 module.exports = { installAvatars };

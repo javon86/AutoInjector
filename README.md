@@ -2,7 +2,8 @@
 
 AutoInjector is one desktop program that puts **ChatGPT, Claude and Gemini side by side** and lets them work
 together. It uses the websites you are already signed in to — no API keys. Around those three AIs it adds a
-book writer (**📖 Akọwe**), an assistant (**🎩 Alfred**), pictures (**🎨 Images**) and video (**🎬 Video**).
+book writer (**📖 Akọwe**), an assistant (**🎩 Alfred**), pictures (**🎨 Images**), video (**🎬 Video**), a
+faceless YouTube channel maker (**📺 YouTube**) and characters that keep their face (**🧑‍🎨 Avatars**).
 
 > 🧭 New here? **[How AutoInjector works](docs/HOW_IT_WORKS.md)** explains how all the parts fit together, in plain words.
 
@@ -11,7 +12,26 @@ book writer (**📖 Akọwe**), an assistant (**🎩 Alfred**), pictures (**🎨
 
 > 📖 Using the app? The **[User guide](docs/USER_GUIDE.md)** explains it in plain words (also in the app: ❓ Help → 📖 User guide).
 
-## What's new (October 2026)
+## What's new (December 2026)
+
+- **🧑‍🎨 Avatars** — a new tab. Describe a character; ChatGPT, Claude and Gemini each pitch a full profile and vote
+  (or merge the best of each). Pick their face once, then put them in any outfit, pose or place — the same person
+  every time, with a same-person score on every picture. Send them into a book, make them a YouTube host, or use
+  them in 🎨 Images and 🎬 Video. See [`desktop-app/AVATARS.md`](desktop-app/AVATARS.md).
+- **📺 YouTube** — a new tab: a faceless, automated channel. Idea → script (the AIs) → voice → pictures / clips →
+  assembled video → thumbnails → title and description → your review → upload and schedule, with 🎩 Alfred
+  keeping the calendar. Extras: learn from your numbers, thumbnail A/B tests, fact checks with sources, series and
+  playlists, Shorts from long videos, a brand kit, a recurring AI host, the book → channel bridge, translations,
+  comment drafts, and phone control. Per-channel profiles and ComfyUI workflows built for you.
+  **🤖 Autopilot** lets Alfred run a channel inside daily limits; **🗳 Round Table** only does what at least two of the
+  three AIs agree on. Only you can switch either on. See [`desktop-app/YOUTUBE.md`](desktop-app/YOUTUBE.md).
+- **📏 Prove quality** — a blind test of your books against reference books, so quality is measured, not claimed.
+- **🎯 Reconnect** buttons in Akọwe's book windows: one per AI. A click brings you to that AI's pane and starts
+  🔢 Do it for me with a number, so a broken AI is fixed in a minute without stopping the book.
+- **Books that wait less** — a timed-out AI hands its job to another working AI, review decisions settle themselves
+  when the AI reviewers agree, long prompts are trimmed to fit, and the ComfyUI launcher no longer crashes at start.
+
+### Earlier (October 2026)
 
 - **📖 Book Bible binder** — every character, place, world entry and chapter of your book on its own page:
   12 page templates, 7 looks picked by genre, ✨ Fill from the book, ⬇ PDF and ⬇ Word.
@@ -49,7 +69,8 @@ Trying it for the first time with the real AIs? Follow [`docs/FIRST_REAL_TEST.md
 
 ## What it does
 
-The window has four tabs at the top: **🤖 AutoInjector**, **📖 Akọwe**, **🎨 Images** and **🎬 Video**.
+The window has six tabs at the top: **🤖 AutoInjector**, **📖 Akọwe**, **🎨 Images**, **🎬 Video**, **📺 YouTube**
+and **🧑‍🎨 Avatars**.
 
 ### 🤖 Three AIs in one window
 
@@ -110,6 +131,40 @@ The window has four tabs at the top: **🤖 AutoInjector**, **📖 Akọwe**, **
 - **🎞 Trailer:** several shots and title cards joined into one trailer (WebM, plus MP4 when ffmpeg is found).
 - Details: [`docs/VIDEO_API.md`](docs/VIDEO_API.md).
 
+### 📺 YouTube — a faceless channel, conducted by Alfred
+
+- Make one or more channels, each with a profile: topic, audience, tone, format (Shorts or long videos), voice,
+  picture style, host, key facts, sister channels, and a publishing schedule.
+- Each episode goes idea → script → voice → pictures and clips → video → thumbnails → title and description, using
+  the tools already in AutoInjector. It waits for you in a review queue (watch it, ✔ approve, ✏ edit, 🔁 remake a part).
+- Uploads and scheduled publishing use your own Google account (you connect it once). Without that, everything is
+  saved in the channel's folder for a manual upload. The "altered or synthetic content" label is on by default.
+- 🎩 Alfred keeps the calendar and tells you when an episode is ready. **🤖 Autopilot** and **🗳 Round Table**
+  let him run the channel himself, within daily limits, with every change in a log you can ↩ undo.
+- Guide: [`desktop-app/YOUTUBE.md`](desktop-app/YOUTUBE.md).
+
+### 🧑‍🎨 Avatars — characters that keep their face
+
+- Type an idea; the three AIs each pitch a full character (looks, personality, background, wants and fears, how they
+  talk) and vote or merge. Take any part from any pitch. Your own words are never overwritten.
+- Pick the face once (front, three-quarter, side). Then change outfit, pose, place, expression, camera, lighting
+  and style — every picture keeps the same person and gets a same-person score.
+- It uses the strongest face-keeping method your Stable Diffusion has (InstantID, PuLID, IP-Adapter…) and tells you
+  what to install for a better one. Your own photo only with the "this is me, or I have permission" tick.
+- Use an avatar in a book (📖 Akọwe), as a YouTube host, or in 🎨 Images and 🎬 Video; animate a picture.
+  Alfred and the 📱 phone app can do all of this too.
+- More in Avatars: ⭐ update everywhere when a face changes, `.avatar` backups, history & undo, a consistency
+  check, library tools (tags, collections, compare); model sheets, expression sheets and lookbooks, idle-time photo
+  shoots, life stages (child → elder), group scenes, cut-out / upscale / crop; templates and 🎲 Surprise me, guided
+  steps, "say it in plain words", drag & drop, interview your character; a voice, talking clips, Round Table picks,
+  trading cards and short-story sparks that start a book in Akọwe.
+- Guide: [`desktop-app/AVATARS.md`](desktop-app/AVATARS.md).
+
+### 📱 Your phone
+
+- Pair your phone once (press **📱 Phone** in the side panel and scan the code) and use it as a remote: the three AIs, your books,
+  Alfred, the 📺 YouTube review queue and dashboard, and 🧑‍🎨 Avatars. See the [User guide](docs/USER_GUIDE.md#-your-phone).
+
 ### 📁 "stuff and thing" and 📦 Your models
 
 - One folder, `stuff and thing`, inside the AutoInjector folder holds everything the app makes or downloads.
@@ -136,6 +191,7 @@ The window has four tabs at the top: **🤖 AutoInjector**, **📖 Akọwe**, **
 | Pictures, videos, trailers, downloaded models | `stuff and thing/` inside the AutoInjector folder (`images/`, `videos/`, `models/`) |
 | Your books (one folder each) | `Documents\Akowe Books\` — change it in Akọwe → Settings → 📁 Where books are saved |
 | Akọwe's projects and settings | `%LOCALAPPDATA%\Akowe` (Windows), `~/.local/share/akowe` (elsewhere) |
+| YouTube channels and episodes, avatars | the app's data folder: `youtube/` and `avatars/` (one folder per channel / avatar) |
 | AutoInjector's transcript and settings | `%APPDATA%\autoinjector-desktop\` (Windows) |
 
 ## More to read
@@ -145,6 +201,9 @@ The window has four tabs at the top: **🤖 AutoInjector**, **📖 Akọwe**, **
 - [`docs/ALFRED.md`](docs/ALFRED.md) — Alfred, his AI and tool servers.
 - [`docs/STABLE_DIFFUSION_SETUP.md`](docs/STABLE_DIFFUSION_SETUP.md) — set up pictures on Windows.
 - [`docs/VIDEO_API.md`](docs/VIDEO_API.md) — video, trailers and FramePack.
+- [`desktop-app/YOUTUBE.md`](desktop-app/YOUTUBE.md) — the 📺 YouTube tab, Autopilot and Round Table.
+- [`desktop-app/AVATARS.md`](desktop-app/AVATARS.md) — the 🧑‍🎨 Avatars tab.
+- [`docs/WAITING_LIST.md`](docs/WAITING_LIST.md) — what's planned next.
 - [`docs/CHARACTER_FORGE.md`](docs/CHARACTER_FORGE.md), [`docs/COVERS.md`](docs/COVERS.md),
   [`docs/PICTURES.md`](docs/PICTURES.md) — dossiers, covers and pictures in books.
 - [`docs/FIRST_REAL_TEST.md`](docs/FIRST_REAL_TEST.md) — the first test with the real AIs.
