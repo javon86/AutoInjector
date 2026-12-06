@@ -1,7 +1,7 @@
 # AutoInjector — User guide
 
 This guide is for writers. It explains, in plain words, how to start AutoInjector, make a book with Akọwe, and use
-the pictures, video, voice and Alfred. In the app, **❓ Help → 📖 User guide** (top right of the window, or the Help
+the pictures, video, the 📺 YouTube channel maker, 🧑‍🎨 Avatars, voice and Alfred. In the app, **❓ Help → 📖 User guide** (top right of the window, or the Help
 menu) opens this page. For how the parts work behind the buttons, see
 [How AutoInjector works](https://github.com/javon86/AutoInjector/blob/main/docs/HOW_IT_WORKS.md).
 
@@ -559,6 +559,43 @@ reason in plain words and what to do.
 Clips are saved in `stuff and thing/videos/` (trailers in `videos/trailers/`). Video on your graphics card is not yet
 fully confirmed on your PC; the 🩺 test shows what works.
 
+## 7b. 📺 YouTube
+
+A faceless, automated channel that uses the tools already in AutoInjector.
+
+1. **📡 Channels → New channel:** topic, audience, tone, Shorts or long videos, voice, picture style, host, key
+   facts and when to publish (for example Mon / Wed / Fri at 5 pm). Or let **✨ Suggest** fill it from one sentence.
+2. Episodes are made ahead of time, while the PC is idle: idea → script (the AIs) → voice → pictures and clips →
+   video → thumbnails → title and description.
+3. **Review:** watch it, look at the thumbnail and text, then ✔ approve, ✏ edit, 🔁 remake a part or ✖ drop.
+   Nothing is published unless you approve it, or turn on 🤖 Autopilot for that channel.
+4. **⚙ Settings → 🔗 Connect YouTube** with your own Google account to upload and schedule. Without it, the video,
+   thumbnail and text are saved in the channel's folder for you to upload by hand.
+
+**🤖 Autopilot / 🗳 Round Table** (🤖 Autopilot page, per channel, Off until you switch it on): Alfred runs the
+channel himself within daily limits (uploads, replies, remakes). Round Table only does what at least two of ChatGPT,
+Claude and Gemini agree on. Every change is in the log with ↩ Undo; ⏹ Stop works from the tab, the phone, or by
+telling Alfred "stop". The checks before an upload always run. Details:
+[YOUTUBE.md](https://github.com/javon86/AutoInjector/blob/main/desktop-app/YOUTUBE.md).
+
+## 7c. 🧑‍🎨 Avatars
+
+Characters you can use anywhere, who keep the same face.
+
+1. **Create:** type an idea and press **🧠 Plan with the 3 AIs**. ChatGPT, Claude and Gemini each pitch a full
+   character, then vote (or merge the best of each). The pitches sit side by side — **take this** on any part.
+   What you typed yourself is never overwritten.
+2. **Face:** make the reference pictures (front, three-quarter, side) and pick the ones you like. Using a photo of a
+   real person needs the **this is me, or I have permission** tick.
+3. **Pictures:** choose outfit, pose (or copy a pose from a photo), place, expression, camera, lighting and style.
+   Each picture gets a **same-person score**; a miss is remade once by itself. Save outfits, poses and places you like.
+4. **Use it:** 📖 send it into a book (empty fields are filled; your text is only changed where you tick), make it a
+   📺 channel's host, pick it in 🎨 Images or 🎬 Video, or 🎬 animate a picture.
+
+How well the face holds depends on what your Stable Diffusion has. The **Look** section says which method is in use
+and what to install for a better one. Details:
+[AVATARS.md](https://github.com/javon86/AutoInjector/blob/main/desktop-app/AVATARS.md).
+
 ## 8. Voice and the microphone
 
 - **🎤 at the top:** click it and speak; it turns red and counts the seconds. Click again and your words are typed
@@ -686,6 +723,9 @@ phone's camera at the code. Then add it to your home screen: iPhone **Share → 
 - **🎩 Alfred** — talk to him; tick 🔊 Read aloud to hear his answers. Anything he wants to *do* still waits for
   your OK on the PC.
 - **🔔 Alerts** — everything that needs you; the phone buzzes while the app is open.
+
+The phone also has a **📺 YouTube** screen (the review queue with the video, approve / remake / reschedule / drop,
+the dashboard, ⏹ stop Autopilot) and a **🧑‍🎨 Avatars** screen (browse avatars, make a picture, see the same-person score).
 
 **🌍 From anywhere (Tailscale):** install the free **Tailscale** app on the PC (tailscale.com/download) and on the
 phone, and sign in to both with the same account. The 📱 Phone window then shows a second code, **From anywhere** —
