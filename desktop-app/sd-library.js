@@ -612,6 +612,10 @@ function createLibrary(opts = {}) {
       width: Number(l.width) > 0 ? Math.round(Number(l.width)) : null, height: Number(l.height) > 0 ? Math.round(Number(l.height)) : null,
       notes: String(l.notes || '').slice(0, 2000), updatedAt: Date.now(),
     };
+    // 🧑‍🎨 Avatars: reference pictures (paths, main first) + the identity method — only when given (old locks unchanged)
+    const refs = (Array.isArray(l.refs) ? l.refs : []).filter((x) => typeof x === 'string' && x.trim() && x.length < 1024).slice(0, 6);
+    if (refs.length) clean.refs = refs;
+    if (typeof l.identity_method === 'string' && /^[a-z0-9-]{1,20}$/.test(l.identity_method)) clean.identity_method = l.identity_method;
     const i = db.locks.findIndex((x) => x.id === id);
     if (i >= 0) db.locks[i] = clean; else db.locks.push(clean);
     save();
@@ -633,6 +637,9 @@ function createLibrary(opts = {}) {
     if (lock.seed != null && lock.seed >= 0 && scene.keepSeed !== false) out.seed = lock.seed;
     if (lock.width) out.width = lock.width;
     if (lock.height) out.height = lock.height;
+    // a lock with reference pictures: the face reference rides along (av-look.js adds the IP-Adapter / InstantID route);
+    // never over a caller's own start picture, and scene.identity === false leaves it out
+    if (Array.isArray(lock.refs) && lock.refs.length && !scene.initImage && scene.identity !== false) out.identity = { ref: lock.refs[0], refs: lock.refs.slice(), method: lock.identity_method || '' };
     return out;
   }
 

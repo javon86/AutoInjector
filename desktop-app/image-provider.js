@@ -155,6 +155,8 @@ function resolveParams(prompt, opts = {}) {
   // Hires fix, refiner, img2img / inpaint, ControlNet, ADetailer, … (validated; images loaded).
   const n = sdParams.normalize(opts);
   const p = Object.assign(base, n.adv);
+  // 🧑‍🎨 a character lock's reference face (sd-library applyLock → identity: paths only); av-look.js adds the nodes / units
+  if (opts.identity && typeof opts.identity === 'object' && !p.initImage) p.identity = { ref: String(opts.identity.ref || ''), refs: (Array.isArray(opts.identity.refs) ? opts.identity.refs : []).map(String).slice(0, 6), method: String(opts.identity.method || '') };
   Object.defineProperty(p, '_errors', { value: n.errors, enumerable: false });
   return p;
 }
@@ -208,10 +210,17 @@ async function generate(prompt, opts = {}) {
   onEvent({ type: 'image-start', content: p.prompt });
   let warnings = [];
   const r = await _withJob(p.steps, async (myJob, backend, base) => {
-    if (backend === 'comfy') return sd.comfyGenerate(base, p, { job: myJob, timeoutMs: settings.timeoutMs, pollMs: opts.pollMs });
+    let look = null;
+    if (p.identity) { try { look = require('./av-look'); } catch (_) { look = null; } if (!look) delete p.identity; }
+    if (backend === 'comfy') {
+      if (look) { const r0 = await look.comfyGenerateWithIdentity(base, p, { job: myJob, timeoutMs: settings.timeoutMs, pollMs: opts.pollMs }); warnings = (r0 && r0.warnings) || []; return r0; }
+      return sd.comfyGenerate(base, p, { job: myJob, timeoutMs: settings.timeoutMs, pollMs: opts.pollMs });
+    }
+    if (look) { const w = await look.a1111WithIdentity(base, p); warnings = w.warnings; if (w.p !== p) { for (const k of Object.keys(p)) delete p[k]; Object.assign(p, w.p); } }
+    delete p.identity;
     const chk = await control.a1111Check(base, p, p.initImage ? 'img2img' : 'txt2img', { label: settings.label });
     if (!chk.ok) return chk;
-    warnings = chk.warnings || [];
+    warnings = [...warnings, ...(chk.warnings || [])];
     for (const f of chk.drop || []) delete p[f]; // PR #120: made without what the WebUI doesn't have (warned)
     return sd.a1111Generate(base, p, { endpoint: settings.endpoint, timeoutMs: settings.timeoutMs });
   }, { vae: p.vae, checkpoint: p.checkpoint });

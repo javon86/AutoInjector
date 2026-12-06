@@ -862,5 +862,7 @@ function createYtComfy(deps = {}) {
 
 module.exports = {
   createYtComfy, normComfy, settingsOf, validateGraph, buildKind, fingerprint, rebind, summarize, runGraph, ipadapterReady, videoWorkflowShape,
+  // graph building blocks other builders reuse (av-look.js): /object_info readers, the checked node adder
+  specOf, has, options, newGraph, pick, BuildError,
   KINDS, KIND_LABEL, USES, USE_LABEL, REQUIRED, INSTALL_HELP, FAMILY_SIZES, VIDEO, BUILDER_VERSION,
 };
