@@ -234,7 +234,7 @@ function reach(ch, payload) {
     const direct = calls.slice(n).filter((c) => /^yt:/.test(c.ch));
     // (a read that only redraws the page does not count — the new value must be in it, or it must be a change)
     const val = pick || cur.type === 'checkbox' || cur.type === 'radio' ? null : String(cur.value || '');
-    if (!pick && direct.some((c) => !isRead(c.ch, c.payload) || (val && JSON.stringify(c.payload).includes(JSON.stringify(val).slice(1, -1))))) return direct;
+    if (!pick && direct.some((c) => !isRead(c.ch, c.payload) || (val && String(JSON.stringify(c.payload ?? null)).includes(JSON.stringify(val).slice(1, -1))))) return direct;
     // 2. the buttons around it, nearest first
     let tried = 0;
     for (const level of levels(el)) {
