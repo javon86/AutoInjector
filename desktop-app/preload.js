@@ -560,6 +560,29 @@ contextBridge.exposeInMainWorld("api", {
     autofill: (req) => ipcRenderer.invoke("yt:autofill", req || {}), autofillApply: (req) => ipcRenderer.invoke("yt:autofill-apply", req || {}),
     autopilot: (req) => ipcRenderer.invoke("yt:autopilot", req || {}), autopilotSet: (req) => ipcRenderer.invoke("yt:autopilot-set", req || {}),
     autopilotStop: (req) => ipcRenderer.invoke("yt:autopilot-stop", req || {}), autopilotUndo: (req) => ipcRenderer.invoke("yt:autopilot-undo", req || {}),
-  }
+  },
   // ==== end 📺 YouTube ====
+  // ==== 🧑‍🎨 Avatars (av-main.js; the tab is av-studio.js; every channel in AVATARS.md) ====
+  av: {
+    list: () => ipcRenderer.invoke("av:list"),
+    get: (id) => ipcRenderer.invoke("av:get", { id }),
+    save: (req) => ipcRenderer.invoke("av:save", req || {}),
+    remove: (id) => ipcRenderer.invoke("av:remove", { id }),
+    plan: (req) => ipcRenderer.invoke("av:plan", req || {}),
+    planStatus: (req) => ipcRenderer.invoke("av:plan-status", req || {}),
+    refsMake: (req) => ipcRenderer.invoke("av:refs-make", req || {}),
+    refSet: (req) => ipcRenderer.invoke("av:ref-set", req || {}),
+    render: (req) => ipcRenderer.invoke("av:render", req || {}),
+    sameCheck: (req) => ipcRenderer.invoke("av:same-check", req || {}),
+    presetSave: (req) => ipcRenderer.invoke("av:preset-save", req || {}),
+    presetRemove: (req) => ipcRenderer.invoke("av:preset-remove", req || {}),
+    capabilities: (req) => ipcRenderer.invoke("av:capabilities", req || {}),
+    useBook: (req) => ipcRenderer.invoke("av:use-book", req || {}),
+    fromBook: (req) => ipcRenderer.invoke("av:from-book", req || {}),
+    useYoutube: (req) => ipcRenderer.invoke("av:use-youtube", req || {}),
+    animate: (req) => ipcRenderer.invoke("av:animate", req || {}),
+    status: () => ipcRenderer.invoke("av:status"),
+    onEvent: (cb) => ipcRenderer.on("av:event", (_e, payload) => cb(payload)),
+  },
+  // ==== end 🧑‍🎨 Avatars ====
 });

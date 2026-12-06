@@ -1453,6 +1453,40 @@
     .mt-step[data-status="warn"] { color:#ffd27a; }
     .mt-step .mt-detail, .mt-step .mt-error, .mt-step .mt-fix { font-size:11.5px; opacity:.9; margin-left:4px; }
     .mt-step .mt-error { font-family:monospace; word-break:break-word; }
+    /* 🧑‍🎨 Avatars tab (av-studio.js): the avatar library, the profile editor, the 3 AIs' pitches, the look, renders. */
+    body[data-app-tab="avatars"] #wrap { display:none; }
+    body.window-collapsed #avatars-tab { display:none; }
+    #avatars-tab { flex:1 1 auto; min-height:0; display:flex; flex-direction:column; background:#101010; accent-color:#7a6cd0; }
+    #avatars-tab[hidden] { display:none; }
+    #av-bar { flex:0 0 auto; display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:6px 10px; background:#151515; border-bottom:1px solid #2a2a2a; font-size:12px; }
+    #av-bar .spacer { flex:1 1 0; }
+    #av-notice { margin:8px 10px 0; padding:8px 12px; border:1px solid #2d5a3a; background:#101d14; border-radius:8px; font-size:12.5px; display:flex; gap:10px; align-items:center; }
+    #av-notice[hidden] { display:none; }
+    #av-notice[data-tone="error"] { border-color:#6b3a3a; background:#1d1212; }
+    #av-body { flex:1 1 auto; min-height:0; overflow:auto; padding:10px; font-size:13px; display:grid; grid-template-columns:minmax(220px, 300px) minmax(0, 1fr); gap:12px; align-items:start; }
+    @media (max-width:860px) { #av-body { grid-template-columns:1fr; } }
+    #av-body [role="tabpanel"][hidden] { display:none; }
+    .av-list { display:flex; flex-direction:column; gap:6px; }
+    .av-item { display:flex; gap:8px; align-items:center; padding:6px 8px; border:1px solid #2a2a2a; border-radius:8px; background:#161616; cursor:pointer; text-align:left; color:inherit; font:inherit; width:100%; }
+    .av-item[aria-current="true"] { border-color:#5a4ca0; background:#1c1a29; }
+    .av-item img, .av-item .av-noimg { width:44px; height:44px; object-fit:cover; border-radius:6px; background:#222; flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; }
+    .av-item small { display:block; opacity:.7; }
+    .av-group { margin-top:10px; }
+    .av-field { margin:6px 0; }
+    .av-field .av-who { font-size:10.5px; margin-left:6px; padding:1px 6px; border-radius:9px; background:#24223a; color:#cfc8ff; }
+    .av-field .av-who[data-who="user"] { background:#1f3324; color:#bfe8c8; }
+    .av-field textarea { min-height:38px; resize:vertical; }
+    .av-pitches { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px; align-items:start; }
+    .av-pitch .av-pv { font-size:12px; white-space:pre-wrap; word-break:break-word; margin:2px 0 4px; }
+    .av-pitch .av-pf { border-top:1px solid #242424; padding-top:4px; margin-top:4px; }
+    .av-pitch[data-winner="true"] { border-color:#5a4ca0; }
+    .av-gallery { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:8px; }
+    .av-gallery figure { margin:0; background:#161616; border:1px solid #2a2a2a; border-radius:8px; padding:5px; }
+    .av-gallery img, .av-gallery video { width:100%; border-radius:6px; background:#222; display:block; }
+    .av-gallery figcaption { font-size:11.5px; margin-top:4px; }
+    .av-score[data-ok="false"] { color:#ff9a9a; } .av-score[data-ok="true"] { color:#9fe0a8; }
+    .av-presets li { display:flex; gap:6px; align-items:baseline; margin:3px 0; }
+    .av-presets li span { flex:1 1 auto; }
     /* 📺 YouTube tab (yt-studio.js): channels, episodes, the review queue, calendar, settings. Reuses .sd-card / .sd-subtab. */
     body[data-app-tab="youtube"] #wrap { display:none; }
     body.window-collapsed #youtube-tab { display:none; }
@@ -1645,6 +1679,7 @@
       <button id="tab-app-images" class="app-tab" role="tab" aria-selected="false" aria-controls="images-tab" title="Stable Diffusion: make pictures with your checkpoints and LoRAs, and organise them">🎨 Images <span id="sd-tab-dot" class="ak-dot" data-tone="off" aria-hidden="true"></span></button>
       <button id="tab-app-video" class="app-tab" role="tab" aria-selected="false" aria-controls="video-tab" title="Make short videos from text or from a picture (Wan on ComfyUI, installs inside AutoInjector)">🎬 Video <span id="vd-tab-dot" class="ak-dot" data-tone="off" aria-hidden="true"></span></button>
       <button id="tab-app-youtube" class="app-tab" role="tab" aria-selected="false" aria-controls="youtube-tab" title="A faceless YouTube channel: scripts, voice, pictures, video, thumbnails and uploads on a schedule — you check each video first">📺 YouTube <span id="yt-tab-dot" class="ak-dot" data-tone="off" aria-hidden="true"></span></button>
+      <button id="tab-app-avatars" class="app-tab" role="tab" aria-selected="false" aria-controls="avatars-tab" title="Avatars: characters with a fixed face and look — change the outfit, pose and place, keep the person; use them in books, YouTube and video">🧑‍🎨 Avatars</button>
     </div>
     <!-- 🎤 talk to the AIs: mic + who hears it + what was heard (voice-ui.js builds it) -->
     <div id="voice-bar" role="group" aria-label="Talk to the AIs"></div>
@@ -2456,6 +2491,33 @@
       </div>
     </div>
   </div>
+  <!-- 🧑‍🎨 Avatars tab: the avatar library and one avatar's profile, pitches, look, renders and uses. av-studio.js builds the views. -->
+  <div id="avatars-tab" role="tabpanel" aria-labelledby="tab-app-avatars" hidden>
+    <div id="av-bar">
+      <span id="av-status" role="status" aria-live="polite">Loading…</span>
+      <span class="spacer"></span>
+      <div role="tablist" aria-label="Avatar views" class="sd-row" style="flex:0 0 auto;">
+        <button class="sd-subtab" id="av-sub-profile" role="tab" aria-selected="true" aria-controls="av-view-profile">📝 Profile</button>
+        <button class="sd-subtab" id="av-sub-pitches" role="tab" aria-selected="false" aria-controls="av-view-pitches">🧠 The AIs' pitches</button>
+        <button class="sd-subtab" id="av-sub-look" role="tab" aria-selected="false" aria-controls="av-view-look">🖼 Look &amp; gallery</button>
+        <button class="sd-subtab" id="av-sub-render" role="tab" aria-selected="false" aria-controls="av-view-render">🎬 New picture</button>
+        <button class="sd-subtab" id="av-sub-presets" role="tab" aria-selected="false" aria-controls="av-view-presets">👗 Outfits, poses, places</button>
+        <button class="sd-subtab" id="av-sub-used" role="tab" aria-selected="false" aria-controls="av-view-used">🔗 Used in</button>
+      </div>
+    </div>
+    <div id="av-notice" role="status" aria-live="polite" hidden></div>
+    <div id="av-body">
+      <div id="av-side"></div>
+      <div id="av-main">
+        <div id="av-view-profile" role="tabpanel" aria-labelledby="av-sub-profile"></div>
+        <div id="av-view-pitches" role="tabpanel" aria-labelledby="av-sub-pitches" hidden></div>
+        <div id="av-view-look" role="tabpanel" aria-labelledby="av-sub-look" hidden></div>
+        <div id="av-view-render" role="tabpanel" aria-labelledby="av-sub-render" hidden></div>
+        <div id="av-view-presets" role="tabpanel" aria-labelledby="av-sub-presets" hidden></div>
+        <div id="av-view-used" role="tabpanel" aria-labelledby="av-sub-used" hidden></div>
+      </div>
+    </div>
+  </div>
   <!-- 📺 YouTube tab: channels, episodes, the review queue, the calendar, settings. yt-studio.js builds the views. -->
   <div id="youtube-tab" role="tabpanel" aria-labelledby="tab-app-youtube" hidden>
     <div id="yt-bar">
@@ -3187,6 +3249,7 @@
   <script src="yt-insight-ui.js"></script><!-- 📈 the YouTube tab's Insight view (yt-insight.js in main) -->
   <script src="yt-engage-ui.js"></script><!-- 📺 💬 Comments & phone: pinned comment / reply drafts, per-channel settings (yt-engage.js) -->
   <script src="yt-autopilot-ui.js"></script><!-- 📺 🤖 Autopilot / 🗳 Round Table, ✨ suggestions, the activity log (yt-autopilot.js / yt-autofill.js) -->
+  <script src="av-studio.js"></script><!-- 🧑‍🎨 the Avatars tab (av-main.js in main) -->
   <script src="media-selftest-ui.js"></script><!-- 🩺 Test pictures & video (🎬 Video → 🩺 Test) -->
   <script src="alfred-format.js"></script><!-- 🎩 his replies as simple, safe formatting (used by alfred-panel.js) -->
     <script src="voice-read.js"></script><!-- 🎤 / 🔊 shared helpers (window.VoiceRead) -->

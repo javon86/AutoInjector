@@ -144,6 +144,10 @@ YT_CHANNELS.push('yt:workflows', 'yt:workflows-rebuild', 'yt:workflow-set', 'yt:
 YT_CHANNELS.push('yt:autofill', 'yt:autofill-apply', 'yt:autopilot', 'yt:autopilot-set', 'yt:autopilot-stop', 'yt:autopilot-undo', 'yt:autopilot-gate', 'yt:autopilot-run'); // ✨ 🤖 🗳 (yt-autofill.js, yt-autopilot.js)
 const YT_IN_APP = fs.readdirSync(ROOT).filter((x) => x.endsWith('.js')).some((f) => /ipcMain\.handle\(\s*['"]yt:/.test(fs.readFileSync(path.join(ROOT, f), 'utf8'))); // (main.js or yt-main.js)
 if (YT_IN_APP) IPC_INVENTORY.push(...YT_CHANNELS);
+// 🧑‍🎨 Avatars (av-*.js): the av:* channels (av-main.js), once the av-core work has put them in
+const AV_CHANNELS = ['av:list', 'av:get', 'av:save', 'av:remove', 'av:plan', 'av:plan-status', 'av:refs-make', 'av:ref-set', 'av:render', 'av:same-check', 'av:preset-save', 'av:preset-remove', 'av:capabilities', 'av:use-book', 'av:from-book', 'av:use-youtube', 'av:animate', 'av:status'];
+const AV_IN_APP = fs.readdirSync(ROOT).filter((x) => x.endsWith('.js')).some((f) => /ipcMain\.handle\(\s*['"]av:/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')));
+if (AV_IN_APP) IPC_INVENTORY.push(...AV_CHANNELS);
 // Live updates the window listens to (not actions). The ones that matter to the user feed Alfred's watcher.
 const EVENTS = {
   'self-repair': 'watcher: "an AI broke / was fixed" notices', 'manager-log': 'watcher: "an image finished" notices',
@@ -259,6 +263,12 @@ const TABS = { 'tab-app-main': 'app_info:ui.show_tab', 'tab-app-akowe': 'open_ak
   const pre = fs.readFileSync(path.join(ROOT, 'preload.js'), 'utf8');
   const YT_EVENTS = { 'yt-episode': 'watcher: 📺 "ready to review / uploaded / scheduled for … / upload failed — what to do" notices (yt-notices.js)', yt: 'watcher: 📺 the same YouTube episode notices (yt-notices.js)', 'yt-progress': 'UI live update (📺 a step / the upload is working — Alfred reads yt.status)' };
   for (const [ev, why] of Object.entries(YT_EVENTS)) if (new RegExp(`ipcRenderer\\.on\\(\\s*['"]${ev}['"]`).test(pre)) EVENTS[ev] = why;
+}
+{ // 🧑‍🎨 the Avatars tab and its live event (av-studio.js / av-main.js)
+  const html = fs.readFileSync(path.join(ROOT, 'controls.html'), 'utf8');
+  if (/id="tab-app-avatars"/.test(html)) TABS['tab-app-avatars'] = 'app_info:ui.show_tab (tab "avatars")';
+  const pre = fs.readFileSync(path.join(ROOT, 'preload.js'), 'utf8');
+  if (/ipcRenderer\.on\(\s*['"]av:event['"]/.test(pre)) EVENTS['av:event'] = 'UI live update (🧑‍🎨 a plan / picture / reference job\'s step and end — Alfred reads av:status / av:plan-status)';
 }
 
 // =====================================================================================================
