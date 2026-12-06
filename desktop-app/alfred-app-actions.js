@@ -434,25 +434,6 @@ A('ui.show_tab', null, { t: 'Show a tab (🤖 AutoInjector, 📖 Akọwe, 🎨 I
 /** Channels the AI must not drive — each with the reason. The coverage test checks every channel is
  *  either an ACTIONS entry, a direct Alfred tool (TOOL_CHANNELS), or here. */
 const EXCLUDED = {
-  // av: actions come with the use branch
-  'av:list': 'the 🧑‍🎨 Avatars tab (av-studio.js) — 🎩 Alfred\'s av.* tools come with the use branch',
-  'av:get': 'the 🧑‍🎨 Avatars tab (av-studio.js) — 🎩 Alfred\'s av.* tools come with the use branch',
-  'av:save': 'the 🧑‍🎨 Avatars tab (av-studio.js) — 🎩 Alfred\'s av.* tools come with the use branch',
-  'av:remove': 'the 🧑‍🎨 Avatars tab (av-studio.js) — 🎩 Alfred\'s av.* tools come with the use branch',
-  'av:plan': 'the 🧑‍🎨 Avatars tab (av-studio.js) — 🎩 Alfred\'s av.* tools come with the use branch',
-  'av:plan-status': 'the 🧑‍🎨 Avatars tab (av-studio.js) — 🎩 Alfred\'s av.* tools come with the use branch',
-  'av:refs-make': 'the 🧑‍🎨 Avatars tab (av-studio.js) — 🎩 Alfred\'s av.* tools come with the use branch',
-  'av:ref-set': 'the 🧑‍🎨 Avatars tab (av-studio.js) — 🎩 Alfred\'s av.* tools come with the use branch',
-  'av:render': 'the 🧑‍🎨 Avatars tab (av-studio.js) — 🎩 Alfred\'s av.* tools come with the use branch',
-  'av:same-check': 'the 🧑‍🎨 Avatars tab (av-studio.js) — 🎩 Alfred\'s av.* tools come with the use branch',
-  'av:preset-save': 'the 🧑‍🎨 Avatars tab (av-studio.js) — 🎩 Alfred\'s av.* tools come with the use branch',
-  'av:preset-remove': 'the 🧑‍🎨 Avatars tab (av-studio.js) — 🎩 Alfred\'s av.* tools come with the use branch',
-  'av:capabilities': 'the 🧑‍🎨 Avatars tab (av-studio.js) — 🎩 Alfred\'s av.* tools come with the use branch',
-  'av:use-book': 'the 🧑‍🎨 Avatars tab (av-studio.js) — 🎩 Alfred\'s av.* tools come with the use branch',
-  'av:from-book': 'the 🧑‍🎨 Avatars tab (av-studio.js) — 🎩 Alfred\'s av.* tools come with the use branch',
-  'av:use-youtube': 'the 🧑‍🎨 Avatars tab (av-studio.js) — 🎩 Alfred\'s av.* tools come with the use branch',
-  'av:animate': 'the 🧑‍🎨 Avatars tab (av-studio.js) — 🎩 Alfred\'s av.* tools come with the use branch',
-  'av:status': 'the 🧑‍🎨 Avatars tab (av-studio.js) — 🎩 Alfred\'s av.* tools come with the use branch',
   // 🪪 the channel profile's pictures (yt-profile.js): Alfred makes host test pictures with yt.host_test and reads the main picture with yt.profile
   // 🤖 the user's own switch: Autopilot / Round Table on, its daily limits, the extra voter (the handler also refuses Alfred's calls)
   'yt:autopilot-set': 'switching 🤖 Autopilot / 🗳 Round Table on or off and its daily limits are the user\'s decision alone (📺 → 🤖 Autopilot) — Alfred can only stop it (yt.autopilot_stop)',
