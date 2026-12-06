@@ -248,3 +248,9 @@ Forge/A1111 ControlNet → img2img → seed), and every render (outfit, pose, pl
 gets a same-person check with one automatic re-roll. Character locks carry the reference pictures, so the face follows
 the avatar into 🎨 Images, 🎬 Video and 📺 YouTube; avatars go in and out of Akọwe books (fill empty fields, a ticked
 diff for the rest). Alfred has `av.*` tools; the phone has an Avatars screen. Full detail: [`AVATARS.md`](AVATARS.md).
+
+**Round 2 (22 more):** update everywhere, `.avatar` backup & share, history & undo, consistency check, library tools;
+model sheet, expression sheet & lookbook, idle photo shoots, life stages, group scenes, cut-out / upscale / crop;
+templates & surprise me, guided steps & what's missing, plain words & again-with, drag & drop & shortcuts, interview
+your character; a voice, talking clips, Round Table picks, trading & profile cards, short story spark. The parts plug
+into `av-main.js` / `av-studio.js` through one parts loop and one hook list (see AVATARS.md, "How the parts plug in").

@@ -10,6 +10,8 @@
 - **🧑‍🎨 Avatars tab:** character profiles planned by the three AIs (pitch → vote or merge), a locked face, and
   pictures in any outfit / pose / place with a same-person score. Usable in books, as a YouTube host, in 🎨 Images
   and 🎬 Video, by 🎩 Alfred and from the 📱 phone. See [`AVATARS.md`](AVATARS.md).
+  Plus 22 extras: backups, history & undo, model sheets, photo shoots, life stages, group scenes, templates,
+  plain-words pictures, drag & drop, interviews, a voice, talking clips, trading cards and short-story sparks.
 - **📺 YouTube tab:** a faceless, automated channel — scripts, voice, pictures / clips, assembly, thumbnails,
   metadata, review, upload and schedule — with 19 extras, per-channel profiles, ComfyUI workflows, **🤖 Autopilot**
   and **🗳 Round Table** (two of three AIs must agree). See [`YOUTUBE.md`](YOUTUBE.md).

@@ -153,6 +153,11 @@ and **🧑‍🎨 Avatars**.
   what to install for a better one. Your own photo only with the "this is me, or I have permission" tick.
 - Use an avatar in a book (📖 Akọwe), as a YouTube host, or in 🎨 Images and 🎬 Video; animate a picture.
   Alfred and the 📱 phone app can do all of this too.
+- More in Avatars: ⭐ update everywhere when a face changes, `.avatar` backups, history & undo, a consistency
+  check, library tools (tags, collections, compare); model sheets, expression sheets and lookbooks, idle-time photo
+  shoots, life stages (child → elder), group scenes, cut-out / upscale / crop; templates and 🎲 Surprise me, guided
+  steps, "say it in plain words", drag & drop, interview your character; a voice, talking clips, Round Table picks,
+  trading cards and short-story sparks that start a book in Akọwe.
 - Guide: [`desktop-app/AVATARS.md`](desktop-app/AVATARS.md).
 
 ### 📱 Your phone

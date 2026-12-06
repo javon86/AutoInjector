@@ -592,6 +592,15 @@ Characters you can use anywhere, who keep the same face.
 4. **Use it:** 📖 send it into a book (empty fields are filled; your text is only changed where you tick), make it a
    📺 channel's host, pick it in 🎨 Images or 🎬 Video, or 🎬 animate a picture.
 
+**More you can do in Avatars:**
+
+| Group | What |
+|---|---|
+| ⭐ Keep it safe | 🔄 **Update everywhere** after a face / name change (tick the book, channel host, lock, pictures to redo) · **📦 `.avatar` backups** to move or share (imports are always a copy) · **History** with undo of any version · **Consistency check** (✔ Fix or Ignore) · 📚 library: search, ⭐ favourites, tags, collections, gallery filters, ⚖ compare, keep the best |
+| 🗂 Sheets & tools | **Model sheet** (PNG + PDF) · **expression sheet** (3×3) and **outfit lookbook** · **📸 Photo shoot**: outfits × places × poses made while the PC is idle, best try marked · **Life stages** (child, teen, adult, elder) · **Group scenes** (a side-by-side composite when ComfyUI can't do it for real — it says so) · **cut-out, upscale, crop** (a new file, the original stays) |
+| 🙂 Easy | **Templates** (hero, villain, host, mascot…) and **🎲 Surprise me** · the **step bar** and **what's missing** meter with ✨ Fill the gaps (empty fields only) · **💬 Say it in plain words** and **🔁 Again with…** · **drag & drop** a photo onto Pose / Outfit / Place / Face, Ctrl+Enter to make the picture · **🎙 Interview** your character (new facts are only suggestions) |
+| ✨ Alive | **A voice** with ▶ Hear it · **talking clip** (voice + moving picture; the lips don't follow the words) · **Round Table picks** (two of three AIs agree → ⭐) · **trading card / profile card** · **short story spark**: the AIs pitch stories starring your avatars, 📖 Make it in Akọwe starts the book |
+
 How well the face holds depends on what your Stable Diffusion has. The **Look** section says which method is in use
 and what to install for a better one. Details:
 [AVATARS.md](https://github.com/javon86/AutoInjector/blob/main/desktop-app/AVATARS.md).
