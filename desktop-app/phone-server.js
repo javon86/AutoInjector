@@ -24,6 +24,8 @@
 //   GET  /api/akowe/link           📚 the book app (Akọwe) on the phone: its address + a cookie the book door checks
 //   📺 YouTube (yt-phone.js): GET /api/yt (queue + dashboard) · GET /api/yt/episode/<id> · POST /api/yt/action
 //   GET  /ytmedia/<id>/<video|thumb>?e=&s=   an episode's video / thumbnail (a signed link, no key: <video> can't send it)
+//   🧑‍🎨 Avatars (av-phone.js): GET /api/av · GET /api/av/avatar/<id> · POST /api/av/render · GET /api/av/job/<id>
+//   GET  /avmedia/<id>/<ref|render>/<n>?e=&s=   an avatar's picture (a signed link, no key: <img> can't send it)
 //   🔔 push (phone-push.js): GET /api/push/key · POST /api/push/subscribe {subscription} · POST /api/push/unsubscribe {endpoint}
 
 const http = require('http');
@@ -161,6 +163,17 @@ function createPhoneServer(deps) {
       if (m === 'POST' && path === '/api/push/subscribe') return out(await call(y.subscribe, body.subscription, { agent: String(req.headers['user-agent'] || '').slice(0, 60) }));
       if (m === 'POST' && path === '/api/push/unsubscribe') return out(await call(y.unsubscribe, String(body.endpoint || '')));
     }
+    // 🧑‍🎨 the avatars (av-phone.js)
+    if (path === '/api/av' || path.startsWith('/api/av/')) {
+      const a = d.av;
+      if (!a) return fail(res, 404, 'NOT_HERE', 'Avatars aren\'t on this PC.');
+      if (m === 'GET' && path === '/api/av') return out(await call(a.view));
+      const aa = /^\/api\/av\/avatar\/([A-Za-z0-9_-]{1,80})$/.exec(path);
+      if (m === 'GET' && aa) return out(await call(a.avatar, aa[1]));
+      const aj = /^\/api\/av\/job\/([A-Za-z0-9_-]{1,80})$/.exec(path);
+      if (m === 'GET' && aj) return out(await call(a.job, aj[1]));
+      if (m === 'POST' && path === '/api/av/render') return out(await call(a.render, body));
+    }
     return fail(res, 404, 'NOT_FOUND', 'The phone app asked for something this PC does not have — update both.');
   }
 
@@ -171,6 +184,8 @@ function createPhoneServer(deps) {
     if (path.startsWith('/api/')) return api(req, res, path);
     // 📺 an episode's video / thumbnail for the phone's player: a signed, short-lived link (yt-phone.js checks it)
     if (path.startsWith('/ytmedia/') && d.ytMedia && (req.method === 'GET' || req.method === 'HEAD')) return d.ytMedia(req, res, path, new URL(req.url, 'http://phone').searchParams);
+    // 🧑‍🎨 an avatar's picture: a signed, short-lived link (av-phone.js checks it)
+    if (path.startsWith('/avmedia/') && d.avMedia && (req.method === 'GET' || req.method === 'HEAD')) return d.avMedia(req, res, path, new URL(req.url, 'http://phone').searchParams);
     if (req.method !== 'GET' && req.method !== 'HEAD') return fail(res, 405, 'NOT_ALLOWED', 'Not allowed.');
     if (path === '/pc' || path.startsWith('/pc/')) {
       if (path === '/pc') return send(res, 302, '', { Location: '/pc/', 'Content-Type': 'text/plain' });

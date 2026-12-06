@@ -144,10 +144,13 @@ YT_CHANNELS.push('yt:workflows', 'yt:workflows-rebuild', 'yt:workflow-set', 'yt:
 YT_CHANNELS.push('yt:autofill', 'yt:autofill-apply', 'yt:autopilot', 'yt:autopilot-set', 'yt:autopilot-stop', 'yt:autopilot-undo', 'yt:autopilot-gate', 'yt:autopilot-run'); // ✨ 🤖 🗳 (yt-autofill.js, yt-autopilot.js)
 const YT_IN_APP = fs.readdirSync(ROOT).filter((x) => x.endsWith('.js')).some((f) => /ipcMain\.handle\(\s*['"]yt:/.test(fs.readFileSync(path.join(ROOT, f), 'utf8'))); // (main.js or yt-main.js)
 if (YT_IN_APP) IPC_INVENTORY.push(...YT_CHANNELS);
-// 🧑‍🎨 Avatars (av-*.js): the av:* channels (av-main.js), once the av-core work has put them in
-const AV_CHANNELS = ['av:list', 'av:get', 'av:save', 'av:remove', 'av:plan', 'av:plan-status', 'av:refs-make', 'av:ref-set', 'av:render', 'av:same-check', 'av:preset-save', 'av:preset-remove', 'av:capabilities', 'av:use-book', 'av:from-book', 'av:use-youtube', 'av:animate', 'av:status'];
+// 🧑‍🎨 Avatars (av-main.js, the av-core work): the same rule — once main has the av:* handlers, every one must be listed,
+// mapped (the av.* app actions) and answer for real; until then the av.* actions are driven through Alfred in 3a only.
+const AV_CHANNELS = ['av:list', 'av:get', 'av:save', 'av:remove', 'av:plan', 'av:plan-status', 'av:refs-make', 'av:ref-set', 'av:render', 'av:same-check',
+  'av:preset-save', 'av:preset-remove', 'av:capabilities', 'av:use-book', 'av:from-book', 'av:use-youtube', 'av:animate', 'av:status'];
 const AV_IN_APP = fs.readdirSync(ROOT).filter((x) => x.endsWith('.js')).some((f) => /ipcMain\.handle\(\s*['"]av:/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')));
 if (AV_IN_APP) IPC_INVENTORY.push(...AV_CHANNELS);
+const notInAppYet = (ch) => (!YT_IN_APP && YT_CHANNELS.includes(ch)) || (!AV_IN_APP && AV_CHANNELS.includes(ch));
 // Live updates the window listens to (not actions). The ones that matter to the user feed Alfred's watcher.
 const EVENTS = {
   'self-repair': 'watcher: "an AI broke / was fixed" notices', 'manager-log': 'watcher: "an image finished" notices',
@@ -260,9 +263,12 @@ const TABS = { 'tab-app-main': 'app_info:ui.show_tab', 'tab-app-akowe': 'open_ak
 { // 📺 the YouTube tab and its live events, once the yt-core work has put them in (see YT_CHANNELS above)
   const html = fs.readFileSync(path.join(ROOT, 'controls.html'), 'utf8');
   if (/id="tab-app-youtube"/.test(html)) TABS['tab-app-youtube'] = 'app_info:ui.show_tab (tab "youtube")';
+  if (/id="tab-app-avatars"/.test(html)) TABS['tab-app-avatars'] = 'app_info:ui.show_tab (tab "avatars")'; // 🧑‍🎨 (av-core)
   const pre = fs.readFileSync(path.join(ROOT, 'preload.js'), 'utf8');
   const YT_EVENTS = { 'yt-episode': 'watcher: 📺 "ready to review / uploaded / scheduled for … / upload failed — what to do" notices (yt-notices.js)', yt: 'watcher: 📺 the same YouTube episode notices (yt-notices.js)', 'yt-progress': 'UI live update (📺 a step / the upload is working — Alfred reads yt.status)' };
   for (const [ev, why] of Object.entries(YT_EVENTS)) if (new RegExp(`ipcRenderer\\.on\\(\\s*['"]${ev}['"]`).test(pre)) EVENTS[ev] = why;
+  const AV_EVENTS = { 'av:event': 'UI live update (🧑‍🎨 a plan / references / render / check / clip is working or done — Alfred reads av.status)', 'av-event': 'UI live update (🧑‍🎨 the same avatar progress — Alfred reads av.status)' };
+  for (const [ev, why] of Object.entries(AV_EVENTS)) if (new RegExp(`ipcRenderer\\.on\\(\\s*['"]${ev}['"]`).test(pre)) EVENTS[ev] = why;
 }
 { // 🧑‍🎨 the Avatars tab and its live event (av-studio.js / av-main.js)
   const html = fs.readFileSync(path.join(ROOT, 'controls.html'), 'utf8');
@@ -390,7 +396,7 @@ async function main() {
   const H = mock.__ipcHandlers;
   const call = (ch, payload) => H[ch]({}, payload);
   const captured = alfredMain.ipcHandlers;
-  const missing = [...new Set([...appActions.ACTIONS.map((x) => x.channel).filter(Boolean), ...Object.keys(appActions.TOOL_CHANNELS)])].filter((c) => !captured.has(c) && (YT_IN_APP || !YT_CHANNELS.includes(c)));
+  const missing = [...new Set([...appActions.ACTIONS.map((x) => x.channel).filter(Boolean), ...Object.keys(appActions.TOOL_CHANNELS)])].filter((c) => !captured.has(c) && !notInAppYet(c));
   assert(!missing.length, `Alfred captured the real handler of every mapped channel in main.js (${captured.size} handlers)${missing.length ? ` — missing: ${missing.join(', ')}` : ''}`);
 
   const forge = await fakeA1111({ flavor: 'forge', loraFile: path.join(MODELS, 'Lora', 'odile_face.safetensors') });
@@ -733,7 +739,7 @@ async function main() {
   let realReads = 0, realReadOk = 0;
   for (const e of appActions.ACTIONS.filter((x) => !x.changes)) {
     if (SLOW_OR_EXTERNAL.has(e.id)) continue;
-    if (!YT_IN_APP && YT_CHANNELS.includes(e.channel)) continue; // 📺 not in main.js yet (driven in 3a)
+    if (notInAppYet(e.channel)) continue; // 📺 / 🧑‍🎨 not in main.js yet (driven in 3a)
     realReads++;
     const res = await Promise.race([drive('app_info', { action: e.id, args: e.example }), sleep(30000).then(() => ({ timeout: true }))]);
     const okReal = res && !res.timeout && !res.carded && /RESULT/.test(res.text) && !/NO_SUCH_CONTROL|CONTROL_ERROR/.test(res.text);

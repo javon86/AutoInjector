@@ -95,6 +95,11 @@
     <div id="yt-queue"></div>
   </section>
 
+  <!-- 🧑‍🎨 Avatars (phone-av.js): the avatars, the gallery with same-person scores, a new picture in another outfit / pose / place -->
+  <section class="screen" id="s-av" hidden aria-label="Avatars">
+    <div id="av-main"></div>
+  </section>
+
   <!-- 🎩 Alfred -->
   <section class="screen chat-screen" id="s-alfred" hidden aria-label="Alfred">
     <div class="chat-top">
@@ -128,10 +133,12 @@
   <button type="button" data-tab="chat" aria-label="Chat"><span class="ti">💬</span><span class="tl">Chat</span></button>
   <button type="button" data-tab="book" aria-label="Book"><span class="ti">📖</span><span class="tl">Book</span></button>
   <button type="button" data-tab="yt" aria-label="YouTube"><span class="ti">📺</span><span class="tl">YouTube</span><span class="badge" id="yt-badge" hidden></span></button>
+  <button type="button" data-tab="av" aria-label="Avatars"><span class="ti">🧑‍🎨</span><span class="tl">Avatars</span></button>
   <button type="button" data-tab="alfred" aria-label="Alfred"><span class="ti">🎩</span><span class="tl">Alfred</span></button>
   <button type="button" data-tab="alerts" aria-label="Alerts"><span class="ti">🔔</span><span class="tl">Alerts</span><span class="badge" id="alerts-badge" hidden></span></button>
 </nav>
 <script src="phone-yt.js"></script>
+<script src="phone-av.js"></script>
 <script src="phone-app.js"></script>
 </body>
 </html>
