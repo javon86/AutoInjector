@@ -14,6 +14,7 @@ const GROUPS = [
   { id: 'pictures', icon: '🎨', title: 'Pictures & covers' },
   { id: 'video', icon: '🎬', title: 'Video' },
   { id: 'youtube', icon: '📺', title: 'YouTube channel' },
+  { id: 'avatars', icon: '🧑‍🎨', title: 'Avatars' },
   { id: 'ais', icon: '💬', title: 'The three AIs' },
   { id: 'brain', icon: '🧠', title: 'His AI & setup' },
   { id: 'files', icon: '📁', title: 'Files & folders' },
@@ -127,6 +128,28 @@ const ACTION_EXAMPLE = {
   'yt.research': 'Research the topic of the next episode first.',
   'yt.trends_scan': 'Look for what is trending in my niche now.',
   'yt.trend_use': 'Yes, make that timely one.',
+  'av.list': 'Which avatars do I have?',
+  'av.show': 'Show me Mara\'s avatar.',
+  'av.create': 'Make an avatar called Mara: a tall lighthouse keeper with red hair and a scar.',
+  'av.edit': 'Give Mara\'s avatar the goal "find her brother".',
+  'av.remove': 'Delete the Mara avatar.',
+  'av.plan': 'Make me an avatar of a tired lighthouse keeper with dry humour — plan it with the three AIs.',
+  'av.plan_status': 'How is the avatar plan going?',
+  'av.refs_make': 'Make face pictures for Mara so I can pick her face.',
+  'av.ref_set': 'Use the second picture as Mara\'s main face.',
+  'av.render': 'Show Mara in a yellow rain coat on a stormy harbour.',
+  'av.check': 'Is that new picture still Mara?',
+  'av.preset_save': 'Save "yellow rain coat, rubber boots" as Mara\'s storm gear.',
+  'av.preset_remove': 'Remove Mara\'s storm gear outfit.',
+  'av.capabilities': 'How does the app keep an avatar\'s face the same?',
+  'av.book_preview': 'What would change if I put Mara in The Salt Keeper?',
+  'av.to_book': 'Put Mara in my book The Salt Keeper.',
+  'av.book_characters': 'Which characters of my book could become avatars?',
+  'av.from_book': 'Make an avatar of Tobi from my book.',
+  'av.youtube_preview': 'What would change if Mara hosts Night Tales?',
+  'av.to_youtube': 'Make Mara the host of my Night Tales channel.',
+  'av.animate': 'Animate the harbour picture of Mara.',
+  'av.status': 'What is the Avatars tab working on?',
 };
 const SKIP_TOOLS = new Set(['app_info', 'app_control']); // their actions are listed one by one below
 
@@ -140,6 +163,7 @@ function actionGroup(id) {
   if (/^(image|sd|sdlib)$/.test(p)) return 'pictures';
   if (p === 'video') return 'video';
   if (p === 'yt') return 'youtube';
+  if (p === 'av') return 'avatars';
   return 'app';
 }
 const SITE_WORD = { chatgpt: 'ChatGPT', claude: 'Claude', gemini: 'Gemini' };

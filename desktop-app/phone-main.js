@@ -17,6 +17,7 @@
 //   📚 akoweLink() → { token } | null                   Akọwe's access token (its start link), when it runs
 //   akowePort() → number                                Akọwe's port on this PC
 //   📺 ytCall(channel, payload) · ytHas(channel)         the yt:* handlers (yt-phone.js: queue, actions, dashboard)
+//   🧑‍🎨 avCall(channel, payload) · avHas(channel)       the av:* handlers (av-phone.js: avatars, gallery, a new picture)
 //   🔔 pushFile · secrets · fetch                       real push notifications (phone-push.js; sealed with secret-store)
 
 const path = require('path');
@@ -25,6 +26,7 @@ const { createPhoneServer } = require('./phone-server');
 const pc = require('./phone-pc');
 const { createAkoweDoor, doorValue, COOKIE: DOOR_COOKIE } = require('./phone-akowe-door');
 const { createYtPhone } = require('./yt-phone');
+const { createAvPhone } = require('./av-phone');
 const { createPhonePush } = require('./phone-push');
 
 const DOOR_SECURE_PORT = 8443; // 🔒 the book app's secure link: https://<pc>.<tailnet>.ts.net:8443
@@ -289,13 +291,15 @@ function createPhone(deps) {
     call: deps.ytCall, has: deps.ytHas || (() => true), log, now, key: () => load().key, push,
     alert: (a) => alerts.add(a, now()),
   }) : null;
+  const av = deps.avCall ? createAvPhone({ call: deps.avCall, has: deps.avHas || (() => true), log, now, key: () => load().key }) : null; // 🧑‍🎨
   const ownFile = (name, type) => ({ type, body: () => { try { return (deps.fs || require('fs')).readFileSync(path.join(__dirname, name)); } catch (_) { return null; } } });
-  const files = Object.assign({}, deps.files || {}, yt ? { '/phone-yt.js': ownFile('phone-yt.js', 'text/javascript; charset=utf-8') } : {}, push ? { '/sw.js': ownFile('phone-sw.js', 'text/javascript; charset=utf-8') } : {});
+  const files = Object.assign({}, deps.files || {}, yt ? { '/phone-yt.js': ownFile('phone-yt.js', 'text/javascript; charset=utf-8') } : {}, av ? { '/phone-av.js': ownFile('phone-av.js', 'text/javascript; charset=utf-8') } : {}, push ? { '/sw.js': ownFile('phone-sw.js', 'text/javascript; charset=utf-8') } : {});
 
   // ------------------------------------------------------------------ the server, on / off
   const server = createPhoneServer({
     now, log, token: () => load().key, files,
     yt, push, ytMedia: yt ? yt.media : null,
+    av, avMedia: av ? av.media : null, // 🧑‍🎨
     trustedHosts: () => (tsCache.val && tsCache.val.dnsName ? [tsCache.val.dnsName] : []),
     state, chat, send, stop, bookPause, bookAnswer, chapters, chapter, alfred, alfredAsk, alertsSeen,
     ipc: deps.ipcCall ? ipc : null, ipcEvents: deps.ipcCall ? ipcEvents : null, pcFile: deps.appFile ? pcFile : null,
@@ -376,7 +380,7 @@ function createPhone(deps) {
 
   async function startup() { const s = load(); if (s.enabled) await startServer(); }
 
-  return { yt, push, setSecure, tailscaleInfo, load, status, setEnabled, newKey, startup, notice, state, chat, send, stop, bookPause, bookAnswer, chapters, chapter, alfred, alfredAsk, alertsSeen, server, door, phoneName, pushEvent, ipc, ipcEvents, pcFile, akoweLink, stopServer: stopAll };
+  return { yt, av, push, setSecure, tailscaleInfo, load, status, setEnabled, newKey, startup, notice, state, chat, send, stop, bookPause, bookAnswer, chapters, chapter, alfred, alfredAsk, alertsSeen, server, door, phoneName, pushEvent, ipc, ipcEvents, pcFile, akoweLink, stopServer: stopAll };
 }
 
 module.exports = { createPhone };

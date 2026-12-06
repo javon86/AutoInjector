@@ -9244,6 +9244,9 @@ function phoneApp() {
     // 📺 YouTube on the phone (yt-phone.js): the same yt:* handlers as the tab; 🔔 real push (phone-push.js, sealed keys)
     ytCall: (channel, payload) => { const fn = ipcHandlerMap.get(channel); if (!fn || !/^yt:/.test(channel)) throw new Error("no such action"); return fn({ fromPhone: true }, payload || {}); },
     ytHas: (channel) => /^yt:/.test(channel) && ipcHandlerMap.has(channel),
+    // 🧑‍🎨 Avatars on the phone (av-phone.js): the same av:* handlers as the tab (av-main.js)
+    avCall: (channel, payload) => { const fn = ipcHandlerMap.get(channel); if (!fn || !/^av:/.test(channel)) throw new Error("no such action"); return fn({ fromPhone: true }, payload || {}); },
+    avHas: (channel) => /^av:/.test(channel) && ipcHandlerMap.has(channel),
     pushFile: path.join(userDataDir(), "autoinjector-phone-push.json"), secrets: secretStore,
     host: process.env.AUTOINJECTOR_PHONE_HOST || "0.0.0.0",
     port: Number(process.env.AUTOINJECTOR_PHONE_PORT) || undefined, // tests pick their own port
@@ -11177,8 +11180,9 @@ const alfred = require("./alfred-main").installAlfred({
 // cadence (idle-only GPU work) without Alfred being open. Channels yt:* — see YOUTUBE.md.
 const ytMain = require("./yt-main");
 let ytApp = null;
+let ytDeps = null; // (🧑‍🎨 Avatars below reuse the same AI / Akọwe / media helpers)
 try {
-  ytApp = ytMain.installYouTube({
+  ytDeps = {
     ipcMain, broadcast, logEvent,
     root: () => process.env.AUTOINJECTOR_YT_DIR || path.join((() => { try { return outputManager.root(); } catch (_) { return null; } })() || userDataDir(), "youtube"),
     // the AIs that write and review: a pane through the same send + capture as Alfred's ask_ai, or Alfred's local model
@@ -11231,9 +11235,31 @@ try {
     // 📖 Book → channel (yt-book.js): Akọwe's own API (books, chapters, characters, pictures, its trailer) and the 🎞 trailer maker
     akowe: { api: (m, p, b, ms) => akoweApi(m, p, b, ms || 15000), conn: () => ({ base: akoweServerBase(), token: akoweServer && akoweServer.token() }) },
     trailer: () => videoTrailer(),
-  });
+  };
+  ytApp = ytMain.installYouTube(ytDeps);
 } catch (e) { logEvent("yt-main", { step: "install", outcome: "error", severity: "warn" }); }
 // ==== end 📺 YOUTUBE ====
+
+// ==== 🧑‍🎨 AVATARS (av-main.js / av-store.js / av-plan.js; av-look.js, av-use.js) ====
+// Character profiles with a locked look: the 3 AIs plan them, av-look keeps the same face in every picture, av-use
+// takes them into books, YouTube and video. Saved under "stuff and thing"/avatars. Channels av:* — see AVATARS.md.
+let avApp = null;
+try {
+  const d = ytDeps || {};
+  avApp = require("./av-main").installAvatars({
+    ipcMain, broadcast, logEvent,
+    root: () => process.env.AUTOINJECTOR_AV_DIR || path.join((() => { try { return outputManager.root(); } catch (_) { return null; } })() || userDataDir(), "avatars"),
+    askPane: (site, text, o) => alfredAskPane(site, text, o), paneProblem: d.paneProblem, localAsk: d.localAsk, localReady: d.localReady,
+    akoweApi: (m, p, b, t) => akoweApi(m, p, b, t), akoweConn: () => ({ base: akoweServerBase(), token: akoweServer && akoweServer.token() }), inventory: d.inventory, mediaDeps: d.mediaDeps, comfyBase: d.comfyBase, openPath: (p) => shell.openPath(p),
+    sd: () => sdStudio(), library: () => sdLibrary(), judge: () => imageJudge(), // av-look's deps (sd-studio: status, requestFrom)
+    yt: () => (ytApp && ytApp.handlers ? { handlers: ytApp.handlers, call: (ch, p) => (ytApp.handlers[ch] ? ytApp.handlers[ch]({}, p) : { ok: false, error: "NO_CHANNEL" }) } : null),
+    pickImage: async () => {
+      const r = await dialog.showOpenDialog(win || undefined, { title: "Choose a picture of the avatar (yours, or one you have permission to use)", properties: ["openFile"], filters: [{ name: "Pictures", extensions: ["png", "jpg", "jpeg", "webp"] }] });
+      return r && !r.canceled && r.filePaths && r.filePaths[0] ? r.filePaths[0] : null;
+    },
+  });
+} catch (e) { logEvent("av-main", { step: "install", outcome: "error", severity: "warn" }); }
+// ==== end 🧑‍🎨 AVATARS ====
 
 // ==== 🩺 HEALTH WATCH (health-watch.js) — warn BEFORE something breaks ====
 // Cheap checks a minute after start, then every ~10 minutes (no AI calls, nothing beyond localhost):

@@ -329,6 +329,7 @@ function createSdStudio(deps) {
       const names = new Set(opts.loras.map((l) => String(l.name).toLowerCase()));
       opts.loras = [...a.loras.filter((l) => !names.has(String(l.name).toLowerCase())), ...opts.loras];
       for (const k of ['checkpoint', 'seed', 'width', 'height']) if (a[k] != null && (opts[k] == null || opts[k] === '')) opts[k] = a[k];
+      if (a.identity && !opts.initImage) opts.identity = a.identity; // 🧑‍🎨 the lock's reference face (av-look.js)
     }
     // Purpose → a sensible size when none was given.
     const purpose = PURPOSES.includes(r.purpose) ? r.purpose : (views.isView(r.view) ? 'view' : 'free');

@@ -5511,6 +5511,9 @@ function wireAkoweTab() {
     // …and the 📺 YouTube tab (yt-studio.js).
     if (el("tab-app-youtube")) el("tab-app-youtube").setAttribute("aria-selected", "false");
     if (el("youtube-tab")) el("youtube-tab").hidden = true;
+    // …and the 🧑‍🎨 Avatars tab (av-studio.js).
+    if (el("tab-app-avatars")) el("tab-app-avatars").setAttribute("aria-selected", "false");
+    if (el("avatars-tab")) el("avatars-tab").hidden = true;
     try { if (api.akoweTab) api.akoweTab(ak); } catch (_) {}
     try { localStorage.setItem("akoweTab", ak ? "akowe" : "main"); } catch (_) {}
   }
@@ -5590,14 +5593,15 @@ function wireAkoweTab() {
   // Arrow keys move between the two tabs (tablist pattern).
   el("app-tabs").addEventListener("keydown", (e) => {
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-    // The tabs: 🤖 AutoInjector · 📖 Akọwe · 🎨 Images · 🎬 Video (when present).
+    // The tabs: 🤖 AutoInjector · 📖 Akọwe · 🎨 Images · 🎬 Video · 📺 YouTube · 🧑‍🎨 Avatars (when present).
     const order = ["main", "akowe"];
     if (el("tab-app-images") && typeof window.sdShowImagesTab === "function") order.push("images");
     if (el("tab-app-video") && typeof window.vdShowVideoTab === "function") order.push("video");
     if (el("tab-app-youtube") && typeof window.ytShowTab === "function") order.push("youtube");
+    if (el("tab-app-avatars") && typeof window.avShowTab === "function") order.push("avatars");
     const cur = Math.max(0, order.indexOf(document.body.dataset.appTab || "main"));
     const next = order[(cur + (e.key === "ArrowRight" ? 1 : order.length - 1)) % order.length];
-    if (next === "images") window.sdShowImagesTab(); else if (next === "video") window.vdShowVideoTab(); else if (next === "youtube") window.ytShowTab(); else setTab(next);
+    if (next === "images") window.sdShowImagesTab(); else if (next === "video") window.vdShowVideoTab(); else if (next === "youtube") window.ytShowTab(); else if (next === "avatars") window.avShowTab(); else setTab(next);
     el(`tab-app-${next}`).focus();
     e.preventDefault();
   });

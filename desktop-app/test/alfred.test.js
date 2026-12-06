@@ -819,7 +819,7 @@ async function main() {
     const cat = d.getElementById('alfred-catalog');
     assert(!cat.hidden && wc.includes('catalog') && d.getElementById('alfred-drawer').classList.contains('al-cat-open'), '❓ opens the list inside the side panel (alfred:catalog)');
     const heads = Array.from(d.querySelectorAll('#alfred-catalog-list h4')).map((x) => x.textContent.replace(/ \(\d+\)$/, ''));
-    assert(heads.join('|') === '📖 Books|🧑 Characters & world|🎨 Pictures & covers|🎬 Video|📺 YouTube channel|💬 The three AIs|🧠 His AI & setup|📁 Files & folders|⚙ App settings & tools', `grouped: ${heads.join(' · ')}`);
+    assert(heads.join('|') === '📖 Books|🧑 Characters & world|🎨 Pictures & covers|🎬 Video|📺 YouTube channel|🧑‍🎨 Avatars|💬 The three AIs|🧠 His AI & setup|📁 Files & folders|⚙ App settings & tools', `grouped: ${heads.join(' · ')}`);
     const items = d.querySelectorAll('#alfred-catalog-list .al-cat-item');
     assert(items.length === realCatalog.count && Array.from(items).every((x) => x.querySelector('.al-cat-say').textContent && x.querySelector('button.al-try')), `every item (${items.length}) has a one-line description and ▶ Try it`);
     const search = d.getElementById('alfred-catalog-search');
