@@ -363,7 +363,7 @@ Everything goes through the same av:* handlers as the tab. Logs carry ids, steps
 
 | Part | File |
 |---|---|
-| Main side: history, update everywhere, check, export / import, library (installed by av-main: `for (const x of ['keep']) part(x).install(ctx)`) | `av-keep.js` |
+| Main side: history, update everywhere, check, export / import, library (installed by av-main's one parts loop — see "How the parts plug in" below) | `av-keep.js` |
 | The app's own consistency rules, the book-canon diff, the AI prompt / parser | `av-check.js` |
 | The `.avatar` zip (writer / reader, limits), export, import as copy | `av-share.js` |
 | The tab: library card, ⭐ / tags, banner, 🔄, 🕘 History, 🩺 Check, gallery tools | `av-keep-ui.js` (via `window.avStudioHooks`) |
@@ -436,3 +436,104 @@ Events: `{ type: 'places', id, why }` when a used avatar's name / 🔒 identity 
 
 Tests: `test/av-keep.test.js` (78), `test/av-keep-tab.test.js` (28, jsdom + the 📺 picker), additions to
 `test/e2e/avatars.e2e.js` and `test/alfred-coverage.test.js` (AV_CHANNELS).
+
+## Sheets & tools — agent "sheets" (model sheet, expressions, lookbook, photo shoot, life stages, group scenes, clean-up)
+
+The 🗂 **Sheets & tools** sub-tab (`av-sheets-ui.js`, mounted by `av-studio.js`). The main-side code is in `av-sheets-main.js`, which `av-main.js` installs when it is in the build. Every picture goes through av-main's own `av:render`, so it keeps the same face, the same same-person check and the same job events.
+
+**Files**
+- `av-compose.js`: the HTML/SVG layouts (model sheet, grid, side by side, crop), palette from pixels, data URIs.
+- `av-sheets.js`: the model sheet, expression sheet, lookbook and life stages.
+- `av-shoot.js`: the photo shoot queue, saved in `<avatars>/.shoots/*.json`.
+- `av-group.js`: group scenes, using ComfyUI regional prompting or an honest composite.
+- `av-clean.js`: cut-out, upscale and crop.
+- `av-sheets-main.js`: the IPC channels.
+- `av-sheets-ui.js`: the tab, plus the ✂ ⬆ 🔲 buttons under each picture.
+
+**Drawing.** main.js passes three things:
+- `renderImage`: render-image.js, which turns HTML into a PNG.
+- `renderPdf`: render-pdf.js, which turns HTML into a PDF.
+- `nativeImage`: used to read the palette.
+
+Sheets are saved to `<id>/sheets/*.png` and `.pdf`, and recorded as renders with `set: sheet | expression-sheet | lookbook-sheet`.
+
+**Channels (all `{ok, …}`; long ones return `{job}` → `av:event`, or wait with `wait:true`)**
+
+| Channel | Payload | Notes |
+|---|---|---|
+| `av:tools` | `{id?, ids?}` | Look-up: what can run here (draw/pdf/palette, cut-out route, upscale, group route, stages, shoots). |
+| `av:model-sheet` | `{id, fill?=true, outfit?}` | PNG + PDF with the main face, four turnaround views, expressions, outfits, palette from the refs, height/build note and key facts. `fill` makes the missing views. |
+| `av:expressions` | `{id, expressions?(≤9), outfit?, place?, fresh?}` | 3×3 emotions grid. Fitting pictures are reused unless `fresh`. |
+| `av:lookbook` | `{id, outfits?, pose?, place?, expression?, fresh?}` | One picture per saved outfit (all by default), laid out as a grid. |
+| `av:shoot-start` | `{id, outfits[], places[], poses[], tries?(1–4), idle_only?=true, idle_minutes?=10, name?}` | outfits × places × poses → queue (≤ 60). |
+| `av:shoot-status` | `{id?, shoot_id?}` | Look-up. |
+| `av:shoot-stop` | `{shoot_id, remove?}` | ⏹ stop; `remove` takes a stopped or finished shoot off the list (the pictures stay). |
+| `av:shoot-resume` | `{shoot_id, retry_failed?, idle_only?}` | Resume a stopped or paused shoot. |
+| `av:life-stages` | `{id, stages[], face_ref?, render?, preview?, again?}` | Child, teen, adult and elder as linked avatars. `preview` is a look-up. |
+| `av:group` | `{ids[2–4], scene, place?, style?, lighting?, aspect?, mode: auto\|regional\|composite}` | Group scene; see "Group scenes" below. |
+| `av:cutout` | `{id, render_id}` | Background removal into `<stem>-cutout.png`. |
+| `av:upscale` | `{id, render_id, factor?, upscaler?}` | Uses the existing sd-studio upscaler; writes `<stem>-x2.png`. |
+| `av:crop` | `{id, render_id, aspect: '1:1'\|'9:16'\|'16:9'}` | Writes `<stem>-1x1.png` and the like. |
+| `av:open` | `{id, render_id, pdf?}` | Opens a picture, or a sheet's PDF, in the system viewer. |
+
+**Photo shoot**
+- It ticks every `AUTOINJECTOR_AV_SHOOT_TICK_MS` (default 60 s).
+- It runs only when the PC is idle, using the same `isIdle(minutes)` rule as the YouTube scheduler.
+- It survives a restart: items in `doing` go back to `todo`, and running shoots go back to `waiting`.
+- A stop code such as `SD_NOT_CONNECTED` pauses the shoot with a reason.
+- For each combination, the try with the best same-person score is tagged `shoot-best`; the others are tagged `shoot`.
+- Events: `{type:'shoot', shoot, id, state, done, failed, total, waiting}`.
+
+**Life stages**
+- Each stage is a new avatar with `stage:{of, age, label}`. The original lists them in `stages:[{id, age, label}]`.
+- The prompt states the new age honestly: child 8, teen 15, adult (the profile age, or 30) and elder 75.
+- The face reference is on by default only for the adult stage.
+- Fields the stage changes are written as the user's (source user). The original's own text is never touched.
+- Making stages from a stage is refused (`IS_A_STAGE`).
+
+**Group scenes**
+- The regional route uses ComfyUI:
+  - one column mask per person (SolidMask + MaskComposite),
+  - a ConditioningSetMask per person, combined with ConditioningCombine,
+  - one IPAdapterAdvanced per person (PLUS FACE) with `attn_mask`.
+- Before it runs, the route is checked against `/object_info`.
+- The fallback renders each person alone and puts the pictures side by side. The picture says it is a composite (`composite: true`).
+- The result is stored in every avatar with `set: group` and `group: [other ids]`.
+
+**Store additions (av-store.js)**
+- `cleanRender` keeps `set`, `from` and `group`.
+- `cleanAvatar` keeps `stage` and `stages`.
+- `store.update` is exported.
+
+**Install for full use**
+- **Cut-out**, one of:
+  - ComfyUI-Inspyrenet-Rembg,
+  - ComfyUI_essentials plus `pip install rembg`,
+  - BRIA_RMBG,
+  - for Forge/A1111, the stable-diffusion-webui-rembg extension.
+- **Real group scenes**: ComfyUI_IPAdapter_plus with a plus-face model and CLIP-ViT-H, and a main face reference for each avatar.
+- **Upscale**: an upscaler model in 🎨 Images.
+
+**🎩 Alfred**
+- Look-ups (run directly): `av.tools`, `av.shoot_status`, `av.life_stages_preview`, `av.open`.
+- Changes (ask first): `av.model_sheet`, `av.expressions`, `av.lookbook`, `av.shoot_start`, `av.shoot_stop`, `av.shoot_resume`, `av.life_stages`, `av.group`, `av.cutout`, `av.upscale`, `av.crop`.
+
+**Phone.** Not added: the phone Avatars screen is left unchanged.
+
+**Tests**
+- `test/av-sheets.test.js` uses a fake renderer, printer and nativeImage, a fake ComfyUI server and real PNGs.
+- `test/av-sheets-tab.test.js` runs the tab in jsdom.
+
+## How the parts plug in (keep, sheets, ease, alive)
+
+- **Main side** — `av-main.js` builds one `ctx` (`ipcMain, h, root, store, storeLib, decorate, startJob, jobReply, jobs,
+  askOne, available, log, broadcast, lookDeps, useDeps, look, use, safe, need, NO_AVATAR, syncLock, handlers, recordUse,
+  LABEL, SITES, askPane, paneProblem`) and loops over `PARTS = [['keep','install'], ['sheets-main','install'],
+  ['ease','install'], ['alive','installAlive']]`: each `av-<x>.js` that is in the build gets the same ctx; a missing part is
+  skipped, a broken one is logged (`<x>-install`) and skipped.
+- **The tab** — `av-studio.js` reads its views from the `av-sub-*` buttons in `controls.html` and has ONE hook list,
+  `window.avStudioHooks` (push before or after av-studio loads, or `window.avStudio.extend(x)`):
+  `x = { side(el, st), view(el, avatar, viewName, st), figure(fig, render, st), event(ev, st) }`. `view` runs after the
+  built-in view is drawn (also with `avatar = null` when none is open). `window.avStudio` exports `refresh, open, state,
+  subTab, notice, renderView, renderStatus, extend, h, card, btn, options, call, say, when, kit`.
+

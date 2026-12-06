@@ -20,7 +20,9 @@
   const api = (window.api && window.api.av) || null;
   if (!$('avatars-tab')) return;
 
-  const VIEWS = ['profile', 'pitches', 'look', 'render', 'presets', 'used'];
+  // the views are the sub-tab buttons in controls.html (📝 … 🗂 Sheets & tools, 🎙 Interview …); a part that adds its own
+  // button later (🕘 History / 🩺 Check in av-keep-ui.js, ✨ Alive in av-alive-ui.js) shows and hides its own panel
+  const VIEWS = [...document.querySelectorAll('#avatars-tab [role="tab"][id^="av-sub-"]')].map((b) => b.id.slice(7)).filter((w) => document.getElementById(`av-view-${w}`));
   const AIS = [['chatgpt', 'ChatGPT'], ['claude', 'Claude'], ['gemini', 'Gemini'], ['local', '🎩 Alfred\'s local AI']];
   const POSES = ['standing, relaxed', 'sitting on a chair', 'walking towards the camera', 'arms crossed', 'waving', 'running', 'looking over the shoulder', 'hands in pockets', 'leaning on a wall', 'kneeling'];
   const EXPRESSIONS = ['neutral', 'smiling', 'laughing', 'serious', 'thoughtful', 'surprised', 'angry', 'sad', 'determined', 'shy'];
@@ -32,6 +34,7 @@
   const PRESET_LABEL = { wardrobe: ['👗 Outfits', 'outfit'], poses: ['🧍 Poses', 'pose'], places: ['🏞 Places', 'place'] };
   const USE_LABEL = { book: '📖 Book', youtube: '📺 YouTube', images: '🎨 Images', video: '🎬 Video' };
   const STEP_LABEL = { starting: 'Starting…', pitching: '🧠 The AIs are each writing a profile…', voting: '🗳 The AIs are ranking each other\'s profiles…', merging: '🧩 Merging the best of each…', writing: '✍ Writing the profile…', checking: '🔎 Checking…', making: '🖼 Making reference pictures…', rendering: '🎬 Making the picture…', 're-rolling': '🔁 Not the same person — making it again…', animating: '🎬 Bringing it to life…', done: 'Done' };
+  Object.assign(STEP_LABEL, (window.AvSheetsUI && window.AvSheetsUI.STEPS) || {}); // 🗂 av-sheets-ui.js's steps
   const st = { loaded: false, view: 'profile', avatars: [], fields: [], groups: [], who: {}, current: null, caps: null, status: null, running: {} };
 
   async function call(fn, ...args) {
@@ -77,8 +80,12 @@
   }
   const when = (iso) => { if (!iso) return ''; const d = new Date(iso); return Number.isNaN(d.getTime()) ? '' : d.toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); };
 
-  // extra parts (av-<x>-ui.js) decorate the views: window.avStudioHooks.push({ view(el, avatar, viewName, st), side(el, st), figure(fig, render, st) })
-  function hook(kind, ...args) { for (const x of window.avStudioHooks || []) { try { if (x && typeof x[kind] === 'function') x[kind](...args, st); } catch (_) {} } }
+  // extra parts (av-<x>-ui.js) decorate the views — ONE hook list: window.avStudioHooks.push(x) (before or after this
+  // file loads) or window.avStudio.extend(x), with x = { side(el, st), view(el, avatar, viewName, st), figure(fig, render, st),
+  // event(ev, st) }. view is called after the built-in view is drawn (avatar = null when none is open: say so or skip).
+  window.avStudioHooks = window.avStudioHooks || [];
+  function hook(kind, ...args) { for (const x of window.avStudioHooks) { try { if (x && typeof x[kind] === 'function') x[kind](...args, st); } catch (_) {} } }
+  function extend(x) { if (x && typeof x === 'object' && !window.avStudioHooks.includes(x)) window.avStudioHooks.push(x); return x; }
 
   // ------------------------------------------------------------ the tab
   const OTHER = [['tab-app-main', 'wrap'], ['tab-app-akowe', 'akowe-tab'], ['tab-app-images', 'images-tab'], ['tab-app-video', 'video-tab'], ['tab-app-youtube', 'youtube-tab']];
@@ -132,6 +139,7 @@
   }
   function onEvent(ev) {
     if (!ev || typeof ev !== 'object') return;
+    hook('event', ev);
     if (ev.job) {
       if (ev.state === 'running') st.running[ev.job] = { step: ev.step, id: ev.id, type: ev.type };
       else {
@@ -214,7 +222,9 @@
     const el = $(`av-view-${st.view}`);
     if (!st.current) { el.append(card(null, h('p', { style: 'opacity:.8;' }, st.avatars.length ? 'Pick an avatar on the left.' : 'Describe your first avatar on the left and press 🧠 Plan with the 3 AIs — or start empty and write it yourself.'))); return; }
     const view = st.view, a = st.current;
-    Promise.resolve(({ profile: viewProfile, pitches: viewPitches, look: viewLook, render: viewRender, presets: viewPresets, used: viewUsed })[view](el, a)).then(() => hook('view', el, a, view));
+    const own = { profile: viewProfile, pitches: viewPitches, look: viewLook, render: viewRender, presets: viewPresets, used: viewUsed,
+      sheets: (e, x) => (window.AvSheetsUI ? window.AvSheetsUI.view(e, x, kit()) : e.append(card(null, h('p', {}, 'Sheets & tools are not in this build.')))) }[view];
+    Promise.resolve(own ? own(el, a) : null).then(() => hook('view', el, a, view));
   }
 
   function viewProfile(el, a) {
@@ -326,7 +336,7 @@
     const media = r.video_url ? h('video', { src: r.video_url, controls: true, muted: true }) : h('img', { src: r.url, alt: [r.outfit, r.pose, r.place].filter(Boolean).join(', ') || 'avatar picture' });
     const fig = h('figure', { 'data-render': r.id }, media,
       h('figcaption', {}, score, h('span', { style: 'display:block;opacity:.75;' }, [r.method, r.rerolled ? 'made twice' : null, when(r.at)].filter(Boolean).join(' · ')),
-        h('div', { class: 'sd-row' }, btn('🔎 Check', () => sameCheck(r.id), { class: 'av-same' }), btn('🎬 Animate', () => animate(r.id), { class: 'av-animate' }))));
+        h('div', { class: 'sd-row' }, btn('🔎 Check', () => sameCheck(r.id), { class: 'av-same' }), btn('🎬 Animate', () => animate(r.id), { class: 'av-animate' }), window.AvSheetsUI ? window.AvSheetsUI.figureTools(r, kit()) : null)));
     hook('figure', fig, r);
     return fig;
   }
@@ -414,5 +424,7 @@
     box.append(sel, btn('📺 Make host', async () => { const x = await call('useYoutube', { id: st.current.id, channel_id: sel.value, channel_name: sel.selectedOptions[0] && sel.selectedOptions[0].textContent }); if (say(x, 'Now the channel\'s host.').ok) { st.current = x.avatar || st.current; renderView(); } }, { id: 'btn-av-use-yt-go' }));
   }
 
-  window.avStudio = { refresh, open, state: st, subTab, notice, renderView };
+  // 🗂 what av-sheets-ui.js builds its view with
+  function kit() { return { h, card, btn, call, say, notice, options, when, st, open, refresh, renderView, subTab, renderFigure, renderStatus }; }
+  window.avStudio = { refresh, open, state: st, subTab, notice, renderView, renderStatus, extend, h, card, btn, options, call, say, when, kit };
 })();

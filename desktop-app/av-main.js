@@ -379,15 +379,21 @@ function installAvatars(h) {
     };
   }));
 
-  // ---------------- the extra parts (each its own av-<x>.js with install(ctx); AVATARS.md lists their channels)
-  const ctx = { ipcMain, store, decorate, startJob, jobReply, jobs, askOne, available, log, broadcast, lookDeps, useDeps, look, use, safe, need, NO_AVATAR, syncLock, handlers, h };
-  for (const x of ['keep']) {
+  // ---------------- the extra parts (each its own av-<x>.js, loaded when it is in this build; AVATARS.md lists their
+  // channels). Every part gets the same helpers in one ctx; a missing part is skipped, a broken one is logged and
+  // skipped (the rest keeps working). [file suffix, install function name]
+  const ctx = { ipcMain, h, root, store, storeLib, decorate, startJob, jobReply, jobs, askOne, available, log, broadcast, lookDeps, useDeps, look, use,
+    safe, need, NO_AVATAR, syncLock, handlers, recordUse, LABEL, SITES, askPane: h.askPane || null, paneProblem: h.paneProblem || null };
+  const PARTS = [['keep', 'install'], ['sheets-main', 'install'], ['ease', 'install'], ['alive', 'installAlive']];
+  const installed = {};
+  for (const [x, fn] of PARTS) {
     const m = part(x);
-    if (m && typeof m.install === 'function') { try { m.install(ctx); } catch (_) { log('av-main', { step: `${x}-install`, outcome: 'error', severity: 'warn' }); } }
+    if (m && typeof m[fn] === 'function') { try { installed[x] = m[fn](ctx) || true; } catch (_) { log('av-main', { step: `${x}-install`, outcome: 'error', severity: 'warn' }); } }
   }
+  const sheets = installed['sheets-main'] && installed['sheets-main'] !== true ? installed['sheets-main'] : null;
 
   log('av-main', { step: 'install', avatars: store.list().length, look: !!look(), use: !!use() });
-  return { store, handlers, askOne, available, jobs, lookDeps, useDeps, syncLock };
+  return { store, handlers, askOne, available, jobs, lookDeps, useDeps, syncLock, sheets };
 }
 
 module.exports = { installAvatars };

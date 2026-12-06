@@ -149,7 +149,9 @@ if (YT_IN_APP) IPC_INVENTORY.push(...YT_CHANNELS);
 const AV_CHANNELS = ['av:list', 'av:get', 'av:save', 'av:remove', 'av:plan', 'av:plan-status', 'av:refs-make', 'av:ref-set', 'av:render', 'av:same-check',
   'av:preset-save', 'av:preset-remove', 'av:capabilities', 'av:use-book', 'av:from-book', 'av:use-youtube', 'av:animate', 'av:status',
   // keep (av-keep.js)
-  'av:places', 'av:update-places', 'av:history', 'av:history-restore', 'av:consistency', 'av:consistency-fix', 'av:export', 'av:import', 'av:library', 'av:meta-set', 'av:gallery', 'av:render-remove'];
+  'av:places', 'av:update-places', 'av:history', 'av:history-restore', 'av:consistency', 'av:consistency-fix', 'av:export', 'av:import', 'av:library', 'av:meta-set', 'av:gallery', 'av:render-remove',
+  // 🗂 sheets & tools (av-sheets-main.js)
+  'av:tools', 'av:model-sheet', 'av:expressions', 'av:lookbook', 'av:shoot-start', 'av:shoot-status', 'av:shoot-stop', 'av:shoot-resume', 'av:life-stages', 'av:group', 'av:cutout', 'av:upscale', 'av:crop', 'av:open'];
 const AV_IN_APP = fs.readdirSync(ROOT).filter((x) => x.endsWith('.js')).some((f) => /ipcMain\.handle\(\s*['"]av:/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')));
 if (AV_IN_APP) IPC_INVENTORY.push(...AV_CHANNELS);
 const notInAppYet = (ch) => (!YT_IN_APP && YT_CHANNELS.includes(ch)) || (!AV_IN_APP && AV_CHANNELS.includes(ch));
