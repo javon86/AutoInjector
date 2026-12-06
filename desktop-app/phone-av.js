@@ -22,7 +22,7 @@
     function tile(a) {
       return el(doc, 'button', { class: 'item av-item', type: 'button', 'data-id': a.id, onclick: () => openAvatar(a.id) }, [
         a.thumb ? el(doc, 'img', { class: 'av-thumb', src: a.thumb, alt: '', loading: 'lazy' }) : el(doc, 'span', { class: 'big', text: '🧑‍🎨' }),
-        el(doc, 'div', { class: 'grow' }, [el(doc, 'div', { class: 't', text: a.name }), el(doc, 'div', { class: 's', text: [a.role, `${a.pictures} picture${a.pictures === 1 ? '' : 's'}`].filter(Boolean).join(' · ') })]),
+        el(doc, 'div', { class: 'grow' }, [el(doc, 'div', { class: 't', text: `${a.favorite ? '⭐ ' : ''}${a.name}` }), el(doc, 'div', { class: 's', text: [a.role, `${a.pictures} picture${a.pictures === 1 ? '' : 's'}`].filter(Boolean).join(' · ') })]),
       ]);
     }
 

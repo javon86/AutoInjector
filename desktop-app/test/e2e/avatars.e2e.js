@@ -116,6 +116,16 @@ async function main() {
     assert(files.length === 1 && fs.existsSync(path.join(avDir, files[0], 'avatar.json')), 'saved as avatars/<id>/avatar.json');
     assert(await c.evaluate(() => { const b = document.getElementById('av-body'); return b.scrollWidth <= b.clientWidth + 2; }), 'nothing sticks out sideways');
     await shot(c, 'av05-used');
+
+    // keep (av-keep.js / av-keep-ui.js): the library card, 🕘 History, a backup in the real app
+    assert(await c.evaluate(() => !!document.getElementById('av-lib-q') && !!document.getElementById('btn-av-places')), 'keep: the library card and 🔄 Update everywhere are in the real tab');
+    await c.click('#av-sub-history');
+    await c.waitForSelector('#av-history-list');
+    assert(await c.evaluate(() => !document.getElementById('av-view-history').hidden && document.getElementById('av-view-used').hidden), 'keep: 🕘 History opens as its own view');
+    const ex = await c.evaluate(async () => window.api.av.exportAvatars({ all: true }));
+    assert(ex.ok && fs.existsSync(ex.file) && ex.file.startsWith(path.join(avDir, '.backups')), 'keep: 📦 back up all writes a .avatar file in avatars/.backups');
+    await c.click('#av-sub-profile');
+    await shot(c, 'av06-keep');
   } catch (e) {
     assert(false, `error: ${e && e.message}`);
   } finally {

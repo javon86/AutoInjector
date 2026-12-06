@@ -358,3 +358,81 @@ An avatar is a character lock. Its `look.lock_id` carries the face references.
 | `GET /avmedia/<id>/<ref\|render>/<n>?e=&s=` | A short-lived HMAC link that serves only image files the avatar lists. |
 
 Everything goes through the same av:* handlers as the tab. Logs carry ids, steps and codes, never names or prompts.
+
+## Agent keep — update everywhere, YouTube host picker, back up & share, history & undo, consistency check, library tools
+
+| Part | File |
+|---|---|
+| Main side: history, update everywhere, check, export / import, library (installed by av-main: `for (const x of ['keep']) part(x).install(ctx)`) | `av-keep.js` |
+| The app's own consistency rules, the book-canon diff, the AI prompt / parser | `av-check.js` |
+| The `.avatar` zip (writer / reader, limits), export, import as copy | `av-share.js` |
+| The tab: library card, ⭐ / tags, banner, 🔄, 🕘 History, 🩺 Check, gallery tools | `av-keep-ui.js` (via `window.avStudioHooks`) |
+| 📺 → 🪪 Profile → 🧑 The host: "pick an avatar" | `av-ytpick.js` (one line in `yt-profile-ui.js`) |
+
+Small shared edits: `av-store.js` exports `update` and `onWrite(fn(before|null, after))`; `av-main.js` passes `apply` /
+`preview` / `renders` / `book_title` / `channel_name` on to av-use (a preview no longer records a place) and installs
+extra parts with a `ctx` (`ipcMain, store, decorate, startJob, jobReply, askOne, available, log, broadcast, lookDeps,
+useDeps, look, use, safe, need, NO_AVATAR, syncLock, handlers, h`); `av-studio.js` calls
+`window.avStudioHooks[*].side(el) / view(el, avatar, viewName) / figure(fig, render)` and exports `notice`, `renderView`.
+
+Per-avatar extra files: `<id>/keep.json` (`favorite, tags, collection, pending: {why, at}, ignored: [keys], check`)
+and `<id>/history.json` (newest 100 versions; v0 = the version before the first change is always kept).
+
+### Channels
+
+| Channel | Payload | Answer |
+|---|---|---|
+| `av:places` | `{ id, preview? (default true) }` | `{ pending: {why, words}, places: [{key, kind, ref, label, words, can, preview: {items, fills, diffs}}], lock: {can, has}, renders }` |
+| `av:update-places` | `{ id, places: [keys], apply: {key: [diff keys]}, lock, rerender: [render ids], dismiss?, wait? }` | job `update` → `{ done: [{key, ok, message}] }`; all ok → no longer pending |
+| `av:history` | `{ id, limit? }` | `{ count, current, entries: [{v, at, by, by_labels, first, restored, changes: [{path, label, before, after, who}]}] }` |
+| `av:history-restore` | `{ id, v }` · `{ id, undo: true }` | `{ restored, skipped (reference files gone), avatar }` — itself a new history entry |
+| `av:consistency` | `{ id, ai? (default true), who?, wait? }` | job `check` (or direct with `ai:false`) → `{ problems: [{key, kind: rule|book|ai, by, what, fields, fix?}], ignored, by, note }` |
+| `av:consistency-fix` | `{ id, key, action: fix|ignore|unignore }` · `{ id }` = the last check | fix writes the field, credited to the AI that wrote it (`user` for the book / the app's fixes) |
+| `av:export` | `{ id \| ids \| all, renders: all\|none\|passed, render_ids?, videos?, extras? (default true), pick?, to? }` | `{ file, count, pictures }` (default folder `avatars/.backups/`) |
+| `av:import` | `{ file \| pick: true \| open_folder: true }` | `{ count, avatars: [{id, name, refs, renders, lock, extras}], skipped }` |
+| `av:library` | `{ q?, tag?, collection?, favorites?, sort: updated\|name\|created\|renders\|favorites }` | `{ avatars (summary + favorite, tags, collection, pending), ids, tags, collections, favorites }` |
+| `av:meta-set` | `{ id, favorite?, tags?, collection? }` | `{ favorite, tags, collection }` (+ `av:event {type:'meta'}`) |
+| `av:gallery` | `{ id, outfit?, pose?, place?, text?, min_score? (0–1 or 0–100), passed?, from?, to?, sort: newest\|oldest\|score }` | `{ renders, ids, count, total, outfits, places, poses }` |
+| `av:render-remove` | `{ id, render_ids }` · `{ id, keep_best: n, render_ids? }` | files moved to `avatars/.removed/<id>-pictures-<time>/`; keep-best never removes an unchecked picture; an empty list removes nothing |
+
+Events: `{ type: 'places', id, why }` when a used avatar's name / 🔒 identity / locked appearance / main face changed;
+`{ type: 'meta', id }`; jobs `update` (steps `locking`, `updating-book`, `updating-host`, `rendering`) and `check`
+(`checking`, `asking`).
+
+### How each feature works
+
+1. **Update everywhere.** `store.onWrite` compares before / after; a change to who the avatar is (name, `identity_text`,
+   the 🔒 appearance fields, the main reference) while `used_in` is not empty sets `pending`. The 📝 Profile shows a banner
+   ("used in N places that still show the old one" → Review & update / Leave them); 🔗 Used in → 🔄 Update everywhere
+   previews each place with av-use's own preview (fills go in; text someone wrote there is a tick box, unticked), the
+   🎨 lock (re-synced with `syncLock`), and up to 12 pictures to make again with their own settings (through `av:render`).
+   Book refs are read as `pid/rid` (av-main) or `pid/branch/rid` (av-use).
+2. **YouTube host picker.** 📺 → 🪪 Profile → 🧑 The host lists the avatars; 👀 Preview = `av:use-youtube {preview:true}`;
+   ✔ applies only the ticked differences, then reloads the profile.
+3. **Back up & share.** A `.avatar` is a zip: `manifest.json` (`format: autoinjector.avatar`, `version: 1`),
+   `avatars/<n>/avatar.json` (relative paths, no id, no `used_in`), `refs/`, `renders/`, `poses/`, `lock.json`,
+   `presets.json`, and `extra/<path>` = every other file in the avatar's folder (other parts' data such as
+   `alive.json` + `alive/`; `keep.json` reduced to ⭐ / tags / collection; never `history.json`, temporary, hidden or
+   runnable files). In .json / .txt / .md / .srt / .vtt / .csv extras the avatar folder's path becomes `{{AVATAR_DIR}}`
+   and is put back as the new folder on import. Import = always a copy: new id, " (copy)" on a taken name, consent /
+   own flags kept, a new 🎨 lock (" (copy)" on a taken lock name), extras never over an existing file. Only the names
+   above are read; pictures must start with real PNG / JPEG / WebP bytes; ≤ 5000 entries, 64 MB a file, 1.5 GB in all.
+4. **History & undo.** Every write that changes the name, a profile field, the references (main / list), the lock, the
+   seed or the presets adds a version with before → after per field and who (the field's source after the change; the
+   lock = the app; a restore = "you (restored)"). Restore puts back name, profile, sources, references (files still
+   there), lock id, seed and presets, re-syncs the lock when the main face changed, and is undoable.
+5. **Consistency check.** The app's rules (age vs child / elderly / beard words; 🔒 eye / hair colour vs the Eyes / Hair
+   fields — with a fix that changes only the colour word; a picture or a saved outfit / place asking for other hair or
+   eyes; never-words in phrases / samples; never-say in samples; the name), the linked book's canon (av-use preview
+   diffs, fix = the book's words, the user's), and one AI (Claude → ChatGPT → Gemini → local; JSON only, unknown fields
+   dropped). Fix only on the user's click; ignore is remembered per item.
+6. **Library tools.** ⭐ / tags / a collection on 📝 Profile; the 📚 Library card on the left: search (name, role, every
+   profile word, tags, collection), sort, filter (⭐, a collection, a tag), 📦 back up all, 📥 bring in; the gallery:
+   outfit / place words, score (50 / 60 / 80 %, passed), dates, sort; tick pictures → ⚖ compare two side by side,
+   🗑 delete, 🏆 keep the best N. The phone list puts ⭐ favourites first.
+
+🎩 Alfred: `av.places`, `av.history`, `av.library`, `av.gallery` run directly; `av.update_places`, `av.restore`,
+`av.consistency`, `av.consistency_fix`, `av.export`, `av.import`, `av.tag`, `av.render_remove` ask first.
+
+Tests: `test/av-keep.test.js` (78), `test/av-keep-tab.test.js` (28, jsdom + the 📺 picker), additions to
+`test/e2e/avatars.e2e.js` and `test/alfred-coverage.test.js` (AV_CHANNELS).

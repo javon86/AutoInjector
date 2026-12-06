@@ -324,8 +324,8 @@ function installAvatars(h) {
     const a = need(p); if (!a) return NO_AVATAR;
     const U = use(); if (!U || typeof U.toBook !== 'function') return notSetUp('use');
     if (!p.pid) { const books = await listBooks(); return { ok: false, error: 'NEED_BOOK', message: books ? (books.length ? 'Which book?' : 'There are no books in Akọwe yet.') : 'Akọwe is not running.', books: books || [] }; }
-    const r = await U.toBook(a, { pid: String(p.pid), branch: p.branch || 'main', akoweApi: h.akoweApi, rid: p.rid }, useDeps());
-    if (r && r.ok) recordUse(a.id, { kind: 'book', ref: `${p.pid}${r.rid ? `/${r.rid}` : ''}`, label: r.label || p.title || 'a book' });
+    const r = await U.toBook(a, { pid: String(p.pid), branch: p.branch || 'main', akoweApi: h.akoweApi, rid: p.rid, apply: p.apply, preview: p.preview === true, renders: p.renders, bookTitle: p.book_title }, useDeps());
+    if (r && r.ok && !r.preview) recordUse(a.id, { kind: 'book', ref: `${p.pid}${r.rid ? `/${r.rid}` : ''}`, label: r.label || p.title || 'a book' });
     return Object.assign({}, r, { avatar: decorate(store.get(a.id)) });
   }));
   // { pid, branch?, rid } → a new avatar from a book's character (its words count as the user's: it is their book)
@@ -351,8 +351,8 @@ function installAvatars(h) {
       try { const r = yt && typeof yt.call === 'function' ? await yt.call('yt:channels', {}) : null; channels = ((r && r.channels) || []).map((c) => ({ id: c.id, name: c.name })); } catch (_) {}
       return { ok: false, error: 'NEED_CHANNEL', message: channels.length ? 'Which channel?' : 'There is no YouTube channel yet (📺 YouTube → Channels).', channels };
     }
-    const r = await U.toYouTubeHost(a, { channel_id: String(p.channel_id), yt }, useDeps());
-    if (r && r.ok) recordUse(a.id, { kind: 'youtube', ref: String(p.channel_id), label: r.label || p.channel_name || 'a YouTube channel' });
+    const r = await U.toYouTubeHost(a, { channel_id: String(p.channel_id), yt, apply: p.apply, preview: p.preview === true, channelName: p.channel_name }, useDeps());
+    if (r && r.ok && !r.preview) recordUse(a.id, { kind: 'youtube', ref: String(p.channel_id), label: r.label || p.channel_name || 'a YouTube channel' });
     return Object.assign({}, r, { avatar: decorate(store.get(a.id)) });
   }));
   // { id, render_id, seconds?, prompt?, wait? }
@@ -378,6 +378,13 @@ function installAvatars(h) {
       running: [...jobs.values()].filter((j) => j.state === 'running').map(jobView),
     };
   }));
+
+  // ---------------- the extra parts (each its own av-<x>.js with install(ctx); AVATARS.md lists their channels)
+  const ctx = { ipcMain, store, decorate, startJob, jobReply, jobs, askOne, available, log, broadcast, lookDeps, useDeps, look, use, safe, need, NO_AVATAR, syncLock, handlers, h };
+  for (const x of ['keep']) {
+    const m = part(x);
+    if (m && typeof m.install === 'function') { try { m.install(ctx); } catch (_) { log('av-main', { step: `${x}-install`, outcome: 'error', severity: 'warn' }); } }
+  }
 
   log('av-main', { step: 'install', avatars: store.list().length, look: !!look(), use: !!use() });
   return { store, handlers, askOne, available, jobs, lookDeps, useDeps, syncLock };

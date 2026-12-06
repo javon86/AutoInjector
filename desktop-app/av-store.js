@@ -295,9 +295,12 @@ function createAvStore({ root, log = () => {}, now = () => Date.now() } = {}) {
     const a = cleanAvatar(Object.assign({}, raw, { id }));
     return a;
   }
+  const writeHooks = new Set(); // onWrite(fn(before | null, after)): av-keep.js keeps the history from it
   function write(a) {
     a.updated_at = nowIso(now);
+    const prev = writeHooks.size ? readJson(file(a.id)) : null;
     writeJson(file(a.id), a);
+    for (const fn of writeHooks) { try { fn(prev ? cleanAvatar(Object.assign({}, prev, { id: a.id })) : null, a); } catch (_) {} }
     emit('avatar', { id: a.id });
     return a;
   }
@@ -456,8 +459,9 @@ function createAvStore({ root, log = () => {}, now = () => Date.now() } = {}) {
 
   return {
     root, dir, refsDir: (id) => (dir(id) ? path.join(dir(id), 'refs') : null), rendersDir: (id) => (dir(id) ? path.join(dir(id), 'renders') : null),
-    list, get, summary, create, save, applyProfile, remove, savePreset, removePreset, addRef, setRef, addRender, updateRender, addUse, removeUse, setLook,
+    list, get, summary, create, save, applyProfile, remove, savePreset, removePreset, addRef, setRef, addRender, updateRender, addUse, removeUse, setLook, update,
     subscribe: (fn) => { listeners.add(fn); return () => listeners.delete(fn); },
+    onWrite: (fn) => { writeHooks.add(fn); return () => writeHooks.delete(fn); },
   };
 }
 

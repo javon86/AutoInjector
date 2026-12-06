@@ -66,7 +66,16 @@ function createAvPhone(deps) {
     const list = (Array.isArray(r.avatars) ? r.avatars : []).filter((a) => isObj(a) && ID_RE.test(String(a.id || '')));
     // av:list gives summaries (no face references): read each avatar for its main face
     const full = await Promise.all(list.slice(0, 100).map(async (a) => (isObj(a.look) ? a : (await getAvatar(String(a.id))) || a)));
-    return { ok: true, available: true, avatars: full.map(tile), can_render: has('av:render') };
+    const tiles = full.map(tile);
+    if (has('av:library')) { // ⭐ favourites first (av-keep.js); without it, the list as it was
+      const lib = await call('av:library', { sort: 'favorites' });
+      if (lib && lib.ok && Array.isArray(lib.avatars)) {
+        const fav = new Set(lib.avatars.filter((x) => x && x.favorite).map((x) => String(x.id)));
+        for (const t of tiles) t.favorite = fav.has(t.id);
+        tiles.sort((x, y) => (y.favorite ? 1 : 0) - (x.favorite ? 1 : 0));
+      }
+    }
+    return { ok: true, available: true, avatars: tiles, can_render: has('av:render') };
   }
 
   async function getAvatar(id) {

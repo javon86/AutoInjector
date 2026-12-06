@@ -77,6 +77,9 @@
   }
   const when = (iso) => { if (!iso) return ''; const d = new Date(iso); return Number.isNaN(d.getTime()) ? '' : d.toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); };
 
+  // extra parts (av-<x>-ui.js) decorate the views: window.avStudioHooks.push({ view(el, avatar, viewName, st), side(el, st), figure(fig, render, st) })
+  function hook(kind, ...args) { for (const x of window.avStudioHooks || []) { try { if (x && typeof x[kind] === 'function') x[kind](...args, st); } catch (_) {} } }
+
   // ------------------------------------------------------------ the tab
   const OTHER = [['tab-app-main', 'wrap'], ['tab-app-akowe', 'akowe-tab'], ['tab-app-images', 'images-tab'], ['tab-app-video', 'video-tab'], ['tab-app-youtube', 'youtube-tab']];
   function showTab() {
@@ -164,6 +167,7 @@
         pic, h('span', {}, h('b', {}, a.name), h('small', {}, [a.role, `${a.filled}/${a.fields} fields`, a.renders ? `${a.renders} picture${a.renders === 1 ? '' : 's'}` : null].filter(Boolean).join(' · ')))));
     }
     side.append(card('Your avatars', list));
+    hook('side', side);
   }
   function chosenAis() { return AIS.map(([w]) => w).filter((w) => $(`av-ai-${w}`) && $(`av-ai-${w}`).checked); }
   async function plan(id) {
@@ -209,7 +213,8 @@
     for (const w of VIEWS) $(`av-view-${w}`).textContent = '';
     const el = $(`av-view-${st.view}`);
     if (!st.current) { el.append(card(null, h('p', { style: 'opacity:.8;' }, st.avatars.length ? 'Pick an avatar on the left.' : 'Describe your first avatar on the left and press 🧠 Plan with the 3 AIs — or start empty and write it yourself.'))); return; }
-    ({ profile: viewProfile, pitches: viewPitches, look: viewLook, render: viewRender, presets: viewPresets, used: viewUsed })[st.view](el, st.current);
+    const view = st.view, a = st.current;
+    Promise.resolve(({ profile: viewProfile, pitches: viewPitches, look: viewLook, render: viewRender, presets: viewPresets, used: viewUsed })[view](el, a)).then(() => hook('view', el, a, view));
   }
 
   function viewProfile(el, a) {
@@ -319,9 +324,11 @@
     const s = r.same;
     const score = s && s.score != null ? h('span', { class: 'av-score', 'data-ok': String(s.ok) }, `Same person: ${Math.round(s.score * 100)}%${s.ok === false ? ' ✗' : s.ok ? ' ✓' : ''}`) : h('span', { class: 'av-score' }, s ? 'Same person: couldn\'t check' : 'Not checked'); // null = couldn't check, never 0
     const media = r.video_url ? h('video', { src: r.video_url, controls: true, muted: true }) : h('img', { src: r.url, alt: [r.outfit, r.pose, r.place].filter(Boolean).join(', ') || 'avatar picture' });
-    return h('figure', { 'data-render': r.id }, media,
+    const fig = h('figure', { 'data-render': r.id }, media,
       h('figcaption', {}, score, h('span', { style: 'display:block;opacity:.75;' }, [r.method, r.rerolled ? 'made twice' : null, when(r.at)].filter(Boolean).join(' · ')),
         h('div', { class: 'sd-row' }, btn('🔎 Check', () => sameCheck(r.id), { class: 'av-same' }), btn('🎬 Animate', () => animate(r.id), { class: 'av-animate' }))));
+    hook('figure', fig, r);
+    return fig;
   }
   async function refSet(p, extra) { const r = await call('refSet', Object.assign({ id: st.current.id, path: p }, extra)); if (say(r, 'Saved.').ok) { st.current = r.avatar; renderView(); } }
   async function refsMake() { const r = await call('refsMake', { id: st.current.id, count: 4 }); if (say(r, 'Making reference pictures — they show up here.').ok && r.job) { st.running[r.job] = { step: 'making', id: st.current.id, type: 'refs' }; renderStatus(); } }
@@ -407,5 +414,5 @@
     box.append(sel, btn('📺 Make host', async () => { const x = await call('useYoutube', { id: st.current.id, channel_id: sel.value, channel_name: sel.selectedOptions[0] && sel.selectedOptions[0].textContent }); if (say(x, 'Now the channel\'s host.').ok) { st.current = x.avatar || st.current; renderView(); } }, { id: 'btn-av-use-yt-go' }));
   }
 
-  window.avStudio = { refresh, open, state: st, subTab };
+  window.avStudio = { refresh, open, state: st, subTab, notice, renderView };
 })();
