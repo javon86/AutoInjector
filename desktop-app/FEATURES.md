@@ -224,3 +224,27 @@ The third zone of the User Panel is a real local shell (cmd.exe on Windows,
 
 A living document — this reflects what's actually shipped and tested as of
 the most recent build, not what's planned (see `FUTURE_PLANS.md` for that).
+
+---
+
+## 📺 YouTube channel maker
+
+A faceless, automated YouTube channel conducted by 🎩 Alfred. Episodes go idea → script (the three AIs) → voice →
+Stable Diffusion pictures / video clips → ffmpeg assembly with captions → thumbnails → metadata (with the synthetic
+content label) → review → resumable upload with scheduled publishing (your own Google OAuth client), or export only.
+Extras: analytics lessons, A/B tests (an honest views-per-hour proxy), topic research and a trend radar, a health
+dashboard, fact checks with sources, series and playlists, a pronunciation dictionary, story Shorts, debates, remixes,
+Shorts from long videos, a brand kit, a recurring AI host, key-moment cards, the book → channel bridge, translations
+and caption tracks, comment drafts, phone control, per-channel profiles and ComfyUI workflows built from the installed
+nodes. 🤖 Autopilot and 🗳 Round Table (2 of 3 AIs agree) run a channel inside daily caps, with a log, undo and stop.
+Full detail: [`YOUTUBE.md`](YOUTUBE.md).
+
+## 🧑‍🎨 Avatars
+
+Character profiles with a locked identity. The three AIs pitch full profiles (Akọwe's character fields: appearance,
+sheet, voice card) and vote or merge; every field records who wrote it, and the user's text always wins. The face is
+locked with the strongest method installed (ComfyUI InstantID → PuLID → IP-Adapter FaceID → IP-Adapter Plus Face →
+Forge/A1111 ControlNet → img2img → seed), and every render (outfit, pose, place, expression, camera, lighting, style)
+gets a same-person check with one automatic re-roll. Character locks carry the reference pictures, so the face follows
+the avatar into 🎨 Images, 🎬 Video and 📺 YouTube; avatars go in and out of Akọwe books (fill empty fields, a ticked
+diff for the rest). Alfred has `av.*` tools; the phone has an Avatars screen. Full detail: [`AVATARS.md`](AVATARS.md).

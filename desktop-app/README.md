@@ -1,9 +1,20 @@
 # AutoInjector Desktop
 
-> 📄 **Updated 1 November 2026.** The sections in the contents below are current. A few long
+> 📄 **Updated 6 December 2026.** The sections in the contents below are current. A few long
 > technical sections further down are older. See [`FEATURES.md`](FEATURES.md) for the built inventory and
 > [`../docs/USER_GUIDE.md`](../docs/USER_GUIDE.md) for the user guide. The short overview of the whole
 > program is the front page, [`../README.md`](../README.md).
+
+## What's new (December 2026)
+
+- **🧑‍🎨 Avatars tab:** character profiles planned by the three AIs (pitch → vote or merge), a locked face, and
+  pictures in any outfit / pose / place with a same-person score. Usable in books, as a YouTube host, in 🎨 Images
+  and 🎬 Video, by 🎩 Alfred and from the 📱 phone. See [`AVATARS.md`](AVATARS.md).
+- **📺 YouTube tab:** a faceless, automated channel — scripts, voice, pictures / clips, assembly, thumbnails,
+  metadata, review, upload and schedule — with 19 extras, per-channel profiles, ComfyUI workflows, **🤖 Autopilot**
+  and **🗳 Round Table** (two of three AIs must agree). See [`YOUTUBE.md`](YOUTUBE.md).
+- **🎯 Reconnect** from Akọwe's book windows, **📏 Prove quality** (a blind benchmark of your books), and books that
+  move on when an AI stalls instead of waiting.
 
 ## What's new (October 2026)
 
