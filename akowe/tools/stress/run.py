@@ -6,7 +6,7 @@
     python -m tools.stress.run --section A --stress a,k    # only stresses a and k (all parts)
     python -m tools.stress.run --section A --seed 7 --no-write
 
-The report (docs/stress/<L>-<slug>.md + <L>-results.json, and the index docs/stress/README.md) is merged by result
+The report (docs/stress/<L>-<slug>.md + <L>-results.json, and the index docs/stress/INDEX.md) is merged by result
 ID, so a partial run updates only the rows it ran. Exit code 0 always (findings are results, not failures) unless the
 harness itself broke (2).
 """

@@ -2,7 +2,7 @@
 
 This page explains how the whole program fits together and what happens behind the buttons. It is not a
 button-by-button manual. For that, see the [user guide](USER_GUIDE.md) (also in the app: ❓ Help → 📖 User guide),
-[`README.md`](../README.md), [`akowe/README.md`](../akowe/README.md) and [`docs/ALFRED.md`](ALFRED.md). For what changed and when (and how to undo a change), see
+the complete [`README.md`](../README.md) (including [Akọwe](../README.md#8--akọwe-the-book-writer)) and [`docs/ALFRED.md`](ALFRED.md). For what changed and when (and how to undo a change), see
 [`PROJECT_HISTORY.md`](PROJECT_HISTORY.md).
 
 ## 1. The big picture

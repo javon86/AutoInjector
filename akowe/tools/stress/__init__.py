@@ -6,5 +6,5 @@ stress scenarios with ``core.Section``. Run from the ``akowe`` folder::
 
     python -m tools.stress.run --section A [--parts 1] [--stress a,k] [--seed N]
 
-See README.md in this folder.
+See the Testing section of the root README.md (the stress harness).
 """

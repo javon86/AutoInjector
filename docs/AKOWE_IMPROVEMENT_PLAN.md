@@ -536,7 +536,7 @@ my start into a novel", HOW_IT_WORKS "📖 Growing the author's own start into a
 - [x] Merge Akọwe into the AutoInjector app (one app, one launcher) — DONE 2026-10-25: AutoInjector starts
   Akọwe's server itself (reuses one already running; Python venv made like `run-akowe.bat`; restart on crash;
   clean stop on quit), shows it in its **📖 Akọwe** tab (pop out / back) and pairs it with the bridge by itself.
-  `akowe/run-akowe.*` stay for running Akọwe alone. See `desktop-app/README.md` "Akọwe inside AutoInjector".
+  `akowe/run-akowe.*` stay for running Akọwe alone. See the root `README.md`, "Akọwe starts with it" and "AutoInjector and Akọwe: the connection".
 - Print-ready PDF: embedded fonts, print-on-demand trim sizes, margins/bleed.
 - Official EPUB check installed by default (EPUBCheck needs Java).
 - Guided first-time tour; notifications when the AI finishes or needs approval; dark mode / larger text.
