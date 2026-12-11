@@ -3,7 +3,7 @@ name: Live check of outside sites
 # Checks every outside website/file the app depends on (Ollama search page and
 # installers, Hugging Face search/file lists, ComfyUI builds, video models, …)
 # so a site that changed is caught before a user hits it. See
-# desktop-app/scripts/live-check.js and "Live checks" in desktop-app/README.md.
+# desktop-app/scripts/live-check.js and "Testing" (live checks) in the root README.md.
 # Deliberately NOT run on pull requests or pushes: it depends on other people's
 # servers, not on our code.
 on:

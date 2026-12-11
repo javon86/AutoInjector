@@ -65,7 +65,7 @@ jobs:
           cache: "npm"
           cache-dependency-path: desktop-app/package-lock.json
       - run: npm ci
-      # Playwright is deliberately not a devDependency (see README) so a
+      # Playwright is deliberately not a devDependency (see "Testing" in the root README) so a
       # regular `npm install` never triggers this download for end users —
       # CI installs it explicitly, on a runner with real network access.
       - run: npm install --no-save playwright

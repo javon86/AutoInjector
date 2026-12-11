@@ -20,7 +20,7 @@ Point it at a LOCAL model (no cloud, matches AutoInjector's ethos), e.g. Ollama:
         python interpreter_shim.py --port 8231
 
 Then in AutoInjector set AUTOINJECTOR_INTERPRETER_ENDPOINT=http://127.0.0.1:8231/run
-(or let AutoInjector auto-spawn this shim — see integrations/open-interpreter/README.md).
+(or let AutoInjector auto-spawn this shim — see "Integrations" in the root README.md).
 
 Safety: auto_run is OFF unless the request asks for it (or SHIM_AUTO_RUN=1). With
 auto_run off, Open Interpreter emits a "confirmation" event and waits — the

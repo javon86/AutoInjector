@@ -46,7 +46,7 @@ else:
 
 # ------------------------------------------------------------------------------------------- own report files
 # This half shares the letter "E" with the other half, so its report files carry the prefix "E1" (core.py is not
-# edited: its path helpers are wrapped here, for sections that set ``file_prefix``). The index docs/stress/README.md
+# edited: its path helpers are wrapped here, for sections that set ``file_prefix``). The index docs/stress/INDEX.md
 # is owned by the coordinator: this half never rewrites it.
 _orig_results_path, _orig_md_path, _orig_write_reports = core._results_path, core._md_path, core.write_reports
 
@@ -65,7 +65,7 @@ def _write_reports(sec, outcomes, seed=0):
     if not getattr(sec, "file_prefix", None) or os.environ.get("AKOWE_STRESS_INDEX") == "1":
         return _orig_write_reports(sec, outcomes, seed)
     keep = core.write_index
-    core.write_index = lambda: core.DOCS / "README.md"     # this half leaves the shared index alone
+    core.write_index = lambda: core.DOCS / "INDEX.md"     # this half leaves the shared index alone
     try:
         md, js = _orig_write_reports(sec, outcomes, seed)
     finally:

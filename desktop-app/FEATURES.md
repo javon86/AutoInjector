@@ -1,8 +1,8 @@
 # AutoInjector — Feature List
 
 Everything built and shipped so far, and the real mechanism behind each
-one — not the marketing version. Lives next to `README.md` (which has the
-full detail on each item) and `FUTURE_PLANS.md` (what's *not* built yet).
+one — not the marketing version. The complete guide is the root `README.md` (which has the
+full detail on each item); `FUTURE_PLANS.md` has what's *not* built yet.
 
 ---
 

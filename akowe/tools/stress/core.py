@@ -19,7 +19,7 @@ Pieces (all usable from a ``section_<letter>.py`` module without editing this fi
 * ``Section``      the registry: parts, subsections and stress functions (decorator). ``std_stresses`` registers the
                    generic a–i stresses for a part from a ``Target``.
 * report writer    ``write_reports`` -> docs/stress/<L>-<slug>.md + <L>-results.json (merged by result ID, so a
-                   partial rerun updates only its rows) and ``write_index`` -> docs/stress/README.md.
+                   partial rerun updates only its rows) and ``write_index`` -> docs/stress/INDEX.md.
 
 Result IDs: ``<Section>-<part>[.<sub>]-<stress>`` e.g. ``A-2-k``, ``C-10.2-a``.
 """
@@ -1469,7 +1469,7 @@ def write_index() -> Path:
     DOCS.mkdir(parents=True, exist_ok=True)
     L = ["# ⚡ Make-a-book stress test — index", "",
          "Every part of the book-making process (`akowe/akowe/autobook.py` `STEPS`) is stress-tested section by "
-         "section with the harness in `akowe/tools/stress` (see its README). Findings only: no product code is "
+         "section with the harness in `akowe/tools/stress` (see the Testing section of the root README). Findings only: no product code is "
          "changed by these tests.", "",
          "Result IDs: `<Section>-<part>[.<subsection>]-<stress>` (e.g. `B-7-a`, `C-10.2-k`). Stresses a–j are the "
          "standard ones; k, l, m… are out-of-the-box ones.", "",
@@ -1496,7 +1496,7 @@ def write_index() -> Path:
           "result, the ❌ / ⚠️ findings with Where / What happens / How to reproduce / Likely cause / Suggested fix / "
           "How likely) and all findings ordered by severity. The JSON next to it (`<L>-results.json`) holds the same "
           "results for tools.", ""]
-    p = DOCS / "README.md"
+    p = DOCS / "INDEX.md"
     p.write_text("\n".join(L), encoding="utf-8")
     return p
 

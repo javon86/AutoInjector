@@ -35,7 +35,7 @@ Run it:
     pip install piper-tts faster-whisper sounddevice   # optional backends
     python voice_shim.py --port 8232
 
-Or let AutoInjector run it (set AUTOINJECTOR_VOICE_SPAWN=python — see README).
+Or let AutoInjector run it (set AUTOINJECTOR_VOICE_SPAWN=python — see "Integrations" in the root README.md).
 Bind is localhost-only.
 """
 import argparse

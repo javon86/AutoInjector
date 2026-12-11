@@ -72,7 +72,7 @@ else:
 
 # ------------------------------------------------------------------------------------------- own report files
 # core.py is not edited: its path helpers are wrapped (for sections that set ``file_prefix``; the first half installs
-# the same wrapper — whichever module loads first installs it once). The shared index docs/stress/README.md is left
+# the same wrapper — whichever module loads first installs it once). The shared index docs/stress/INDEX.md is left
 # alone (the coordinator owns it).
 if not (getattr(core, "_e1_paths", False) or getattr(core, "_e2_paths", False)):
     _orig_results_path, _orig_md_path, _orig_write_reports = core._results_path, core._md_path, core.write_reports
@@ -90,7 +90,7 @@ if not (getattr(core, "_e1_paths", False) or getattr(core, "_e2_paths", False)):
         if not pre or os.environ.get("AKOWE_STRESS_INDEX") == "1":
             return _orig_write_reports(sec, outcomes, seed)
         keep = core.write_index
-        core.write_index = lambda: core.DOCS / "README.md"     # this half leaves the shared index alone
+        core.write_index = lambda: core.DOCS / "INDEX.md"     # this half leaves the shared index alone
         try:
             md, js = _orig_write_reports(sec, outcomes, seed)
         finally:
