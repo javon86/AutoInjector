@@ -159,6 +159,7 @@ const AV_CHANNELS = ['av:list', 'av:get', 'av:save', 'av:remove', 'av:plan', 'av
   'av:voices', 'av:voice-set', 'av:voice-sample', 'av:talk', 'av:picks', 'av:card', 'av:story-spark', 'av:story-make', 'av:alive'];
 const AV_IN_APP = fs.readdirSync(ROOT).filter((x) => x.endsWith('.js')).some((f) => /ipcMain\.handle\(\s*['"]av:/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')));
 if (AV_IN_APP) IPC_INVENTORY.push(...AV_CHANNELS);
+IPC_INVENTORY.push('lanes:get', 'lanes:set', 'lanes:test', 'lanes:status'); // 🔀 AI lanes (ai-lanes-main.js)
 // 🎬 Studio (st-main.js, the st-flow work): the same rule — once the st:* handlers are in the app, every one is listed and mapped
 const ST_CHANNELS = ['st:list', 'st:get', 'st:create', 'st:plan', 'st:plan-status', 'st:save', 'st:run', 'st:pause', 'st:stop', 'st:approve', 'st:retry', 'st:skip', 'st:remove', 'st:assets', 'st:open', 'st:templates', 'st:status'];
 const ST_IN_APP = fs.existsSync(path.join(ROOT, 'st-main.js'));
@@ -168,6 +169,7 @@ const notInAppYet = (ch) => (!YT_IN_APP && YT_CHANNELS.includes(ch)) || (!AV_IN_
 const EVENTS = {
   'self-repair': 'watcher: "an AI broke / was fixed" notices', 'manager-log': 'watcher: "an image finished" notices',
   'alfred': 'Alfred\'s own panel updates',
+  'lanes': 'UI live update (🔀 a lane switch / the settings changed) — Alfred hears switches and site warnings as his notices and reads lanes.status',
   'health': 'the 🩺 health watch tells Alfred itself (alfred.notice) — Alfred reads health.status',
   'akowe-activity': 'UI live update (Akọwe link feed) — book runs are watched by polling Akọwe', 'chatgpt-image': 'UI live update (ChatGPT is drawing / done — Alfred reads images.chatgptStatus)', 'akowe-linktest-progress': 'UI live update', 'akowe-server': 'UI live update',
   'akowe-tab-show': 'UI live update', 'akowe-reconnect': 'UI live update (🎯 Reconnect from Akọwe → the AI\'s 🎯 card)', 'app-tab-show': 'UI live update (wizard:open-app-tab → the tab button)', 'brigade-progress': 'UI live update', 'capability-test-step': 'UI live update', 'capture': 'UI live update (replies → read_latest_reply)',

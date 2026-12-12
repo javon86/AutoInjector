@@ -516,6 +516,19 @@ A('ui.show_tab', null, { t: 'Show a tab (🎬 Studio, 🤖 AutoInjector, 📖 Ak
 
 /** Channels the AI must not drive — each with the reason. The coverage test checks every channel is
  *  either an ACTIONS entry, a direct Alfred tool (TOOL_CHANNELS), or here. */
+// ---- 🔀 AI lanes (ai-lanes.js): web pane / API key / local model per AI -------------------------------------------
+// Alfred reads them and may change the order / "Official only" / automatic switching (with a card). Switching on a PAID
+// API lane and API keys are the user's alone (⚙ AI lanes): lanes.set never carries them (the handler refuses keys from him).
+const laneOrder = { type: 'array', items: { type: 'string', enum: ['web', 'api', 'local'] }, minItems: 1, maxItems: 3 };
+A('lanes.status', 'lanes:status', { t: '🔀 AI lanes: which lane each AI uses now (🌐 web pane / 🔑 API key / 💻 local model), switches, problems, this month\'s API use and cost', c: false });
+A('lanes.get', 'lanes:get', { t: '🔀 AI lanes settings: the order per AI, which lanes are on, "Official only", the API model names (never the keys)', c: false });
+A('lanes.set', 'lanes:set', { t: '🔀 Change the AI lanes: "Official only" (only API / local lanes, no web-page automation), automatic switching, or the lane order for one AI. Paid API lanes and keys are switched on by the user only', c: true,
+  a: { officialOnly: { type: 'boolean' }, autoSwitch: { type: 'boolean' }, who: { type: 'string', enum: S.concat(['local']) }, order: laneOrder },
+  call: (a) => [Object.assign({}, typeof a.officialOnly === 'boolean' ? { officialOnly: a.officialOnly } : {}, typeof a.autoSwitch === 'boolean' ? { autoSwitch: a.autoSwitch } : {}, a.who && a.order ? { order: { [a.who]: a.order } } : {})],
+  ex: { who: 'claude', order: ['web', 'local', 'api'] } });
+A('lanes.test', 'lanes:test', { t: '🔀 Test one AI lane now (web = a check-in of the pane; api = ONE small paid call on the user\'s key, only if that lane is on; local = Alfred\'s model), or daily: true = the site-change check of every pane now', c: true,
+  a: { who: { type: 'string', enum: S.concat(['local']) }, lane: { type: 'string', enum: ['web', 'api', 'local'] }, daily: { type: 'boolean' } }, ex: { who: 'gemini', lane: 'web' } });
+
 const EXCLUDED = {
   // 🪪 the channel profile's pictures (yt-profile.js): Alfred makes host test pictures with yt.host_test and reads the main picture with yt.profile
   // 🤖 the user's own switch: Autopilot / Round Table on, its daily limits, the extra voter (the handler also refuses Alfred's calls)

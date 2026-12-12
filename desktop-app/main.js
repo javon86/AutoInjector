@@ -9464,6 +9464,17 @@ function alfredTakeReply(site, turn) {
   a.reply = { text: String(turn.text || "") };
   return true;
 }
+// 🔀 AI lanes (ai-lanes-main.js, installed after 🧑‍🎨 Avatars): the desktop's ask paths (Alfred's ask_ai, 📺, 🧑‍🎨)
+// go through lanesAskPane — the pane first, then the AI's API / local-model lane when the pane is broken.
+let aiLanesApp = null;
+function lanesAskPane(site, text, o) { return aiLanesApp ? aiLanesApp.askPane(site, text, o) : alfredAskPane(site, text, o); }
+function paneProblemRaw(site) {
+  if (!state.enabled[site]) return { code: "TURNED_OFF", say: `the ${siteLabel(site)} pane is turned off` };
+  if (akoweUsingPane(site)) return { code: "AKOWE_USING", say: `Akọwe is using ${siteLabel(site)} for a book` };
+  if (alfredAsks[site]) return { code: "BUSY", say: `${siteLabel(site)} is answering another question` };
+  const p = akoweSiteProblem(site);
+  return p && p.code !== "CHECKING" ? p : null;
+}
 // attach: a file to upload with the message (🧑‍⚖️ the picture judge); freshChat: open a new chat first, so the
 // question never lands in a book's conversation.
 async function alfredAskPane(site, text, { timeoutMs = 180000, signal, attach = null, attachCheck = true, freshChat = false } = {}) {
@@ -9765,7 +9776,7 @@ const selfRepair = selfRepairLib.createSelfRepair({
   },
   teachOverrides: (s, sel) => { if (sel && (sel.input || sel.send)) teachOverrides[s] = { input: sel.input || null, send: sel.send || null }; else delete teachOverrides[s]; },
   busyReason: selfRepairBusy,
-  isActive: (s) => !!state.enabled[s],
+  isActive: (s) => !!state.enabled[s] && !(aiLanesApp && aiLanesApp.officialOnly()), // 🔀 "Official only": no check-ins typed into the panes
   carryOnContext: (s) => carryOnContext(s),
   carryOn: (s, ctx, info) => carryOnAfterCheckin(s, ctx, info),
   log: (kind, detail) => logEvent(kind, Object.assign({}, detail, /BROKEN|NEEDS_USER|STILL_FAILING|TIMEOUT|EXCEPTION/.test(String(detail && detail.outcome)) ? { severity: "warn" } : {})),
@@ -9978,6 +9989,10 @@ async function startAkoweBridgeNow() {
     startProbe: (list) => selfRepair.probeMany(list, "akowe", "demand"),
     // FIX2 1.4: while a repair that does not make way runs (or is queued), Akọwe hears "repairing"
     repairBusy: (s) => selfRepair.firmRepair(s),
+    // 🔀 AI lanes: an AI's API / local-model lane answers when its pane can't (or "Official only" is on)
+    laneFirst: (s) => !!(aiLanesApp && aiLanesApp.laneFirst(s)),
+    laneAsk: (s, prompt, o) => (aiLanesApp ? aiLanesApp.laneAsk(s, prompt, o) : null),
+    officialOnly: () => !!(aiLanesApp && aiLanesApp.officialOnly()),
     sendToSite: async (site, text, meta) => {
       // P18.1: a check-in on this AI never interleaves with an Akọwe prompt — one
       // not typed yet is withdrawn, one typed is left to settle (bounded) first.
@@ -11166,7 +11181,7 @@ const alfred = require("./alfred-main").installAlfred({
   akoweViewUrl: () => { try { return akoweView && !akoweView.webContents.isDestroyed() ? akoweView.webContents.getURL() : ""; } catch (_) { return ""; } },
   akowePushedBook: () => (akoweCarry.akowe && akoweCarry.akowe.project) || null,
   sendTextTo, withEnvelope, selfRepair, selfRepairStatus, buildExtract,
-  askPane: (site, text, o) => alfredAskPane(site, text, o), // 💬 ask_ai: send + wait for THAT message's answer (PR #126)
+  askPane: (site, text, o) => lanesAskPane(site, text, o), // 💬 ask_ai (🔀 through the AI lanes): send + wait for THAT message's answer (PR #126)
   outputManager, dbService, imageProvider, videoProvider, interpreterProvider, ollamaManager,
   videoStatus: () => videoQuickStatus(), // 🎬 FramePack / Wan count as "video ✓", not only the old endpoint
   mcp: mcpManager, // 🧰 tool servers (mcp_tools / mcp_call)
@@ -11189,15 +11204,9 @@ try {
     ipcMain, broadcast, logEvent,
     root: () => process.env.AUTOINJECTOR_YT_DIR || path.join((() => { try { return outputManager.root(); } catch (_) { return null; } })() || userDataDir(), "youtube"),
     // the AIs that write and review: a pane through the same send + capture as Alfred's ask_ai, or Alfred's local model
-    askPane: (site, text, o) => alfredAskPane(site, text, o),
+    askPane: (site, text, o) => lanesAskPane(site, text, o), // 🔀 through the AI lanes
     akoweApi: (m, p, b, t) => akoweApi(m, p, b, t), // 📖 story Shorts read a linked book's story map (yt-story.js)
-    paneProblem: (site) => {
-      if (!state.enabled[site]) return { code: "TURNED_OFF", say: `the ${siteLabel(site)} pane is turned off` };
-      if (akoweUsingPane(site)) return { code: "AKOWE_USING", say: `Akọwe is using ${siteLabel(site)} for a book` };
-      if (alfredAsks[site]) return { code: "BUSY", say: `${siteLabel(site)} is answering another question` };
-      const p = akoweSiteProblem(site);
-      return p && p.code !== "CHECKING" ? p : null;
-    },
+    paneProblem: (site) => { const p = paneProblemRaw(site); return aiLanesApp ? aiLanesApp.paneProblem(site, p) : p; }, // 🔀 another lane covers a broken pane
     localAsk: async (prompt, { signal } = {}) => {
       const s = alfred.getSettings() || {};
       const model = s.local && s.local.model;
@@ -11254,7 +11263,7 @@ try {
   avApp = require("./av-main").installAvatars({
     ipcMain, broadcast, logEvent,
     root: () => process.env.AUTOINJECTOR_AV_DIR || path.join((() => { try { return outputManager.root(); } catch (_) { return null; } })() || userDataDir(), "avatars"),
-    askPane: (site, text, o) => alfredAskPane(site, text, o), paneProblem: d.paneProblem, localAsk: d.localAsk, localReady: d.localReady,
+    askPane: (site, text, o) => lanesAskPane(site, text, o), paneProblem: d.paneProblem, localAsk: d.localAsk, localReady: d.localReady,
     akoweApi: (m, p, b, t) => akoweApi(m, p, b, t), akoweConn: () => ({ base: akoweServerBase(), token: akoweServer && akoweServer.token() }), inventory: d.inventory, mediaDeps: d.mediaDeps, comfyBase: d.comfyBase, openPath: (p) => shell.openPath(p),
     sd: () => sdStudio(), library: () => sdLibrary(), judge: () => imageJudge(), // av-look's deps (sd-studio: status, requestFrom)
     renderImage: () => avDrawers().image, renderPdf: () => avDrawers().pdf, nativeImage: () => require("electron").nativeImage, isIdle: d.isIdle, // 🗂 av-sheets-main.js
@@ -11269,6 +11278,37 @@ try {
 } catch (e) { logEvent("av-main", { step: "install", outcome: "error", severity: "warn" }); }
 // ==== end 🧑‍🎨 AVATARS ====
 
+// ==== 🔀 AI LANES (ai-lanes-main.js / ai-lanes.js) — never stuck on one website ====
+// Per AI: 🌐 web pane → 🔑 its official API (the user's own key, sealed with secret-store.js) → 💻 Alfred's local
+// model, in the order the user picks; a broken pane hands the request to the next lane and says so, and gets it back
+// when it works again. "Official only" = no web-page automation. A daily check-in warns when a site changed. lanes:*
+try {
+  const d = ytDeps || {};
+  aiLanesApp = require("./ai-lanes-main").installLanes({
+    ipcMain, userDataDir, secretStore, logEvent, broadcast,
+    askPane: (site, text, o) => alfredAskPane(site, text, o),
+    paneProblem: (site) => paneProblemRaw(site),
+    paneState: (site) => { try { return selfRepair.health(site); } catch (_) { return null; } },
+    // 💻 the local lane: Alfred's local model (the same call as 📺's localAsk, with a neutral instruction)
+    localAsk: async (prompt, { signal, timeoutMs } = {}) => {
+      const s = (alfred && alfred.getSettings && alfred.getSettings()) || {};
+      const model = s.local && s.local.model;
+      if (!model) return { ok: false, error: "NO_LOCAL_MODEL" };
+      let endpoint = s.local.endpoint;
+      if (!endpoint) { try { const m = ollamaManager.managedStatus(); if (m && m.running && m.endpoint) endpoint = `${String(m.endpoint).replace(/\/+$/, "")}/v1`; } catch (_) {} }
+      const brain = require("./alfred-ai");
+      let res;
+      try { res = await brain.next({ kind: "local", endpoint: endpoint || brain.DEFAULT_LOCAL_BASE, model, timeoutMs: Number(timeoutMs) || 600000 }, [{ role: "system", content: "Answer exactly in the format asked for." }, { role: "user", content: String(prompt) }], [], {}, { signal }); }
+      catch (_) { res = { ok: false, kind: "network" }; }
+      if (!res || !res.ok) return { ok: false, error: String((res && (res.kind || res.error)) || "LOCAL_FAILED").toUpperCase() };
+      return { ok: true, text: String((res.message && res.message.content) || "") };
+    },
+    localReady: d.localReady,
+    probe: (list) => (list ? selfRepair.probeMany(list, "you-asked", "demand") : selfRepair.probeMany(null, "lanes-daily", "periodic")), // the 🌅 daily check waits for idle panes
+    notice: (kind, key, text, o) => { try { alfred.notice(kind, key, text, o); } catch (_) {} },
+  });
+} catch (e) { logEvent("ai-lanes", { step: "install", outcome: "error", severity: "warn" }); }
+// ==== end 🔀 AI LANES ====
 // ==== 🎬 STUDIO (st-main.js / st-store.js / st-flow.js; the stage kinds: st-kinds.js) ====
 // One project flows through the parts by itself: idea → plan (the 3 AIs) → stages (Akọwe, 🧑‍🎨, 🎨, 🎬, 📺) with
 // checkpoints, one asset library per project, pause / resume / stop, restart-safe. Saved under "stuff and thing"/studio.

@@ -169,6 +169,14 @@ const byId = (r, id) => r.rows.find((x) => x.id === id);
     assert(bad && e.ok === false && e.error === 'FAILED' && /my side/.test(e.message), 'a failure inside → a plain answer, never a crash');
   }
 
+  {
+    // the real ai-lanes.js status() shape: { who: {chatgpt: {label, order, active, lanes}}, problems: [{who, code, text}] }
+    const real = laneEntries({ ok: true, officialOnly: false, who: { chatgpt: { label: 'ChatGPT', order: ['web', 'api', 'local'], active: 'api', lanes: [] }, claude: { label: 'Claude', order: ['web'], active: 'web', lanes: [] }, gemini: { label: 'Gemini', order: ['web'], active: null, lanes: [] } }, problems: [{ who: 'chatgpt', code: 'SWITCHED', text: 'ChatGPT is using its API lane.' }, { who: 'gemini', code: 'NO_LANE', text: 'Gemini: no lane works right now.' }] });
+    const by = Object.fromEntries(real.map((x) => [x.who, x]));
+    assert(real.length === 3 && by.chatgpt.lane === 'api' && by.chatgpt.ok === true && by.chatgpt.switched === true && by.chatgpt.code === 'SWITCHED', 'real lanes status: a switched AI reads as working on its API lane');
+    assert(by.claude.ok === true && !by.claude.switched && by.gemini.ok === false && by.gemini.code === 'NO_LANE', 'real lanes status: no lane → not ok, with its code');
+  }
+
   console.log(`\n${passed} passed, ${failed} failed`);
   process.exit(failed ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

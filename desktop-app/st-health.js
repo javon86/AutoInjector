@@ -85,11 +85,14 @@ function laneEntries(s) {
   const src = s.ais || s.lanes || s.who || s.status || null;
   let list = [];
   if (Array.isArray(src)) list = src;
+  else if (src && typeof src === 'object' && Array.isArray(s.problems)) { // ai-lanes status: { who: {chatgpt: {active, order}}, problems: [{who, code, text}] }
+    list = Object.entries(src).map(([who, v]) => { const pr = s.problems.find((p) => p && p.who === who) || {}; return Object.assign({ who }, v && typeof v === 'object' ? v : {}, { switched: pr.code === 'SWITCHED', message: pr.text || '', code: pr.code || '' }); });
+  }
   else if (src && typeof src === 'object') list = Object.entries(src).map(([who, v]) => Object.assign({ who }, v && typeof v === 'object' ? v : {}));
   else return null;
   return list.filter((x) => x && (x.who || x.ai || x.site)).map((x) => ({
     who: String(x.who || x.ai || x.site), lane: x.lane || x.active || x.current || null,
-    ok: x.ok != null ? !!x.ok : x.healthy != null ? !!x.healthy : x.state ? /^(ok|ready|healthy)$/i.test(String(x.state)) : null,
+    ok: x.ok != null ? !!x.ok : x.healthy != null ? !!x.healthy : x.state ? /^(ok|ready|healthy)$/i.test(String(x.state)) : 'active' in x ? !!x.active : null, // ai-lanes: who[w].active = the lane in use (null = none works)
     switched: !!(x.switched || x.fallback), order: Array.isArray(x.order) ? x.order : null,
     message: x.message || x.words || x.note || '', code: x.code || x.error || x.problem || '',
   }));

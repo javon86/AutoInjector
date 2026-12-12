@@ -482,3 +482,19 @@ AutoInjector's bridge now implements both optional fields above.
   "user_used_pane": true, "ambiguous": false}`. The site is free again; Akọwe asks again or uses another AI.
 * Activity events: outcome `CAPTURE_STALLED` (http 504, counted with the timeouts; `reason` = the kind above),
   `SITE_NOT_READY` with `state: "repairing"`, `SITE_BUSY` with `reason: "user"`.
+
+## 🔀 AI lanes (Studio, backward compatible): an API / local-model answer when the pane can't take the prompt
+
+AutoInjector's AI lanes (`desktop-app/ai-lanes.js`) give each AI an optional official-API lane (the author's own key)
+and a local-model lane. `POST /v1/complete` is then answered by that lane — **nothing is typed into the pane** — when:
+
+- the pane is not ready / repairing / needs the user / broken (where the bridge used to answer 503 `SITE_NOT_READY`), or
+- AutoInjector's host says the lane goes first (`laneFirst`): "Official only" is on, the pane is marked down, or the
+  user put another lane before the web pane.
+
+The 200 has the usual shape plus `lane: "api" | "local"`, `seq = reply_to = "<lane>-<n>"` (a string, so Akọwe's
+BF-01 check passes) and `followup: false` (no chat holds the prompt: a `followup_of` for it gets 409
+`FOLLOWUP_UNAVAILABLE`, and Akọwe sends the whole prompt). The answer is cached under its `request_id` like any 200, so
+a retry never pays twice. If no lane answers, the usual 503 `SITE_NOT_READY` (under "Official only" it names the
+reason). Requests with `followup_of` never use a lane. Akọwe records such answers as `api:<site>` / `local:<site>`.
+The prompt and answer are never logged; the activity event carries `lane`.

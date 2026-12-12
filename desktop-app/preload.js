@@ -44,6 +44,12 @@ contextBridge.exposeInMainWorld("api", {
   saveStateRename: (id, name) => ipcRenderer.invoke("savestate:rename", { id, name }),
   saveStateDelete: (id) => ipcRenderer.invoke("savestate:delete", { id }),
   saveStateView: (id) => ipcRenderer.invoke("savestate:view", { id }),
+  // 🔀 AI lanes (ai-lanes-main.js): web pane / API key / local model per AI. A key goes in (lanesSet({ key:{who,value} })), never comes back out.
+  lanesGet: () => ipcRenderer.invoke("lanes:get"),
+  lanesSet: (patch) => ipcRenderer.invoke("lanes:set", patch || {}),
+  lanesTest: (payload) => ipcRenderer.invoke("lanes:test", payload || {}),
+  lanesStatus: () => ipcRenderer.invoke("lanes:status"),
+  onLanes: (cb) => ipcRenderer.on("lanes", (_e, payload) => cb(payload)),
   sequenceDraft: () => ipcRenderer.invoke("sequence:draft"),
   inspectSite: (site) => ipcRenderer.invoke("site:inspect", site),
   listSites: () => ipcRenderer.invoke("site:list"),
