@@ -127,7 +127,7 @@ const inv = (ch, p) => handlers[ch]({}, p || {});
   r = await inv('yt:book', { channel_id: long.id });
   const keys = r.ok ? r.items.map((x) => x.key) : [];
   assert(r.ok && keys.join() === 'trailer,story60,chapter:1:1,chapter:1:2,chapter:1:3,spotlight:mara-vell,spotlight:old-tobin', `the plan for a long channel: trailer, the story, chapter 1 in parts, 2 spotlights (${keys.join()})`);
-  assert(r.book.title === TITLE && r.book.chapters === 2 && r.book.trailer && r.next.key === 'trailer', 'book facts and the next item');
+  assert(r.book.title === TITLE && r.book.chapters === 2 && (FF ? !!r.book.trailer : r.book.trailer === null) && r.next.key === 'trailer', 'book facts and the next item');
 
   console.log('\n== a character spotlight (written from the book, second AI checks faithfulness) ==');
   r = await inv('yt:book-make', { channel_id: long.id, kind: 'spotlight', character: 'mara', wait: true });
@@ -176,6 +176,14 @@ const inv = (ch, p) => handlers[ch]({}, p || {});
     ep = app.store.getEpisode(r.episode && r.episode.id);
     assert(made && made.items[0].type === 'card' && made.items[0].text === TITLE && made.items.filter((x) => x.type === 'still').length === 2 && made.items[made.items.length - 1].text === 'Read the book' && made.wait === true, 'the trailer maker got: title card → the book\'s 2 pictures as stills → "Read the book"');
     assert(ep && ep.state === 'review' && /1280x720/.test(probe(ep.files.video)), 'its video is the episode\'s video (landscape for a long channel)');
+  } else {
+    // no ffmpeg (CI): the two trailers can't be rendered, so stand-in "made" trailer episodes take their place —
+    // the feed / "next" / all-made checks below then see the same channel state as with the real renders
+    console.log('  (ffmpeg not found — the trailer renders are skipped; stand-in trailer episodes are used)');
+    for (const chId of [shorts.id, long.id]) {
+      const e = app.store.createEpisode(chId, { origin: 'you', topic: 'trailer stand-in' }).episode;
+      app.store.updateEpisode(e.id, { state: 'review', book: { project_id: PID, key: 'trailer', kind: 'trailer' } });
+    }
   }
 
   console.log('\n== feed the channel from the book (the scheduler\'s new slot) ==');
