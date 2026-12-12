@@ -1301,6 +1301,34 @@ value, API-key shapes and `Bearer …` values by pattern, and private paths beco
   (`/image/request`, `/render/image`, `/render/pdf`…).
 - Everything listens on `127.0.0.1` only, except the phone server, which you switch on yourself.
 
+### 🎬 Studio: how a project flows through the parts (the stage kinds)
+
+A 🎬 Studio project is a list of **stages**; each stage kind calls one part through the very handlers its own tab
+uses (`desktop-app/st-kinds.js` — no second pipeline). What one stage makes (its **assets**) is what the next takes in:
+
+| Stage | Calls | Takes in → makes | Asks first? |
+|---|---|---|---|
+| 🧠 plan | the 3 AIs: each pitches a plan blind, each ranks the others' (never its own), Borda decides | the idea → title, logline, cast, outputs, stages | — |
+| 🧑‍🎨 cast | `av:plan` (one avatar per cast member; an avatar you linked is used as it is) | the plan → characters | go ahead |
+| 🖼 faces | `av:refs-make`, the first face made the main one (`av:ref-set`) | characters → face pictures + the character lock | go ahead |
+| 📖 story | Akọwe: a new book, the cast put in (`av:use-book`), then ⚡ Make a book for me on it, followed to the end — or one of your books, taken as it is | characters → book + chapters | go ahead |
+| 📚 collection | Akọwe 📥 bring in a book: each short story becomes one chapter of a new book (the stories are untouched) | books → one book | go ahead |
+| 🎨 cover / pictures | 🎨 Images (`requestFrom`, with the cast's character lock); the picture prompts from one AI or yours | book, characters → cover, pictures | go ahead |
+| 🎞 trailer | `video-trailer.js`: title cards + the pictures as moving stills (or video shots: asks first) | pictures, cover → video | go ahead |
+| 🗣 voice | the app's voice (piper / Kokoro) reads chapter 1 or your text | book / chapter → audio | go ahead |
+| 📺 episode / series | the project's own channel (made once, your avatar as host), then `yt:book-make` (from the book) or `yt:episode-make` / `yt:series` — made to ✔ Review, never uploaded | book, characters → videos + thumbnails | **asks** (long GPU work) |
+| ✂ shorts | `yt:shorts` | videos → Shorts | go ahead |
+| 🃏 card | `av:card` | characters → cards | go ahead |
+| 📤 upload | `yt:approve` (or "export only" when YouTube isn't connected) | videos → uploads | **always asks** |
+| 📦 export | every file the project made, one folder, each episode with its metadata | everything → a folder | go ahead |
+
+Templates are fixed output lists turned into stages the same way the plan is: **Story → book + cover + trailer**,
+**Idea → YouTube series**, **Book → YouTube channel** (you pick the book), **Character → short stories + cards**,
+**Short story collection** and **One video**. A stage that stops says what to do in plain words (Akọwe not running,
+Akọwe waiting for your decision, 🎨 Images not connected …); 🔁 Retry carries on where it stopped (the same Akọwe
+run, the pictures already made, the episodes already approved are not made again). Every asset opens in its
+workshop tab (📖 Akọwe, 🧑‍🎨 Avatars, 🎨 Images, 🎬 Video, 📺 YouTube).
+
 ## 19. The service bridge and other APIs
 
 ### The service bridge (127.0.0.1:8765)
