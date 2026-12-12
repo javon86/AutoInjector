@@ -99,13 +99,10 @@ async function main() {
     assert(s2.ok && s2.projects === 2 && s2.running.length === 0 && s2.needs_you.length === 0, 'st:status: two projects, nothing running, nothing waiting');
     await shot(c, 'st06-consent');
 
-    // 🩺 / 🧪 proof's panels (st-proof-ui.js lands on merge): hidden without it; mounted when window.StudioProof is there
-    assert(await c.evaluate(() => document.getElementById('st-health').hidden && document.getElementById('btn-st-proof').hidden), 'without proof\'s panels: no 🩺 / 🧪 areas');
-    await c.evaluate(() => { window.__opened = []; window.StudioProof = { mountHealth: (el) => { el.textContent = 'HEALTH PANEL'; }, mountProof: (el) => { el.textContent = 'PROOF PANEL'; }, openHealth: () => window.__opened.push('health'), openProof: () => window.__opened.push('proof') }; });
-    await c.click('#tab-app-avatars');
-    await c.click('#tab-app-studio');
+    // 🩺 / 🧪 proof's panels (st-proof-ui.js, in this build): mounted in the tab when it opens
     await c.waitForSelector('#st-health:not([hidden])', { timeout: 5000 });
-    assert(/HEALTH PANEL/.test(await c.textContent('#st-health-body')) && /PROOF PANEL/.test(await c.textContent('#st-proof-body')), 'with window.StudioProof: 🩺 Health and 🧪 Prove it are mounted in the tab');
+    assert(await c.evaluate(() => !!window.StudioProof && document.getElementById('st-health-body').childElementCount > 0 && document.getElementById('st-proof-body').childElementCount > 0 && !document.getElementById('btn-st-proof').hidden), 'the real 🩺 Health and 🧪 Prove it panels are mounted in the tab');
+    await c.evaluate(() => { window.__opened = []; window.StudioProof.openHealth = () => window.__opened.push('health'); window.StudioProof.openProof = () => window.__opened.push('proof'); });
     await c.click('#btn-st-health'); await c.click('#btn-st-proof');
     assert((await c.evaluate(() => window.__opened.join())) === 'health,proof', 'the 🩺 / 🧪 buttons open them as pop-ups');
   } catch (e) {

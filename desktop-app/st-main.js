@@ -34,7 +34,7 @@ function fileUrl(p, v) { try { return p ? `${pathToFileURL(p).href}${v ? `?v=${e
  *  module.createKinds(deps) → { kinds, templates?, plan? }  ·  module.kinds / module.templates / module.plan */
 function loadKinds(h, log) {
   let mod = null;
-  if (h.kindsModule === false) return { found: false, kinds: null, templates: null, plan: null, workshopRef: null, inputsOf: null }; // tests: the demo kinds only
+  if (h.kindsModule === false || process.env.AUTOINJECTOR_ST_DEMO === '1') return { found: false, kinds: null, templates: null, plan: null, workshopRef: null, inputsOf: null }; // tests: the demo kinds only
   try { mod = require('./st-kinds'); } catch (e) {
     if (!(e && e.code === 'MODULE_NOT_FOUND' && /st-kinds/.test(String(e.message)))) log('st-main', { step: 'kinds-load', outcome: 'error', severity: 'warn' });
     mod = null;
