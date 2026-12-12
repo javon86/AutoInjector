@@ -82,6 +82,13 @@ in-app **❓ Help → 📖 User guide** opens the [user guide](docs/USER_GUIDE.m
 - **🎬 Studio** — a new tab, first in the row. Describe one idea; pick a template or let the AIs plan it; the Studio
   runs the steps across Akọwe, 🎨 Images, 🎬 Video, 🧑‍🎨 Avatars and 📺 YouTube by itself, waits for you where you
   said so (uploads always ask first), and keeps everything it made in one asset library. See [§12b](#12b--studio-one-idea--everything).
+- **🔀 AI lanes** — never stuck on one website. Each AI can answer through its web page, its official API (your own
+  key) or Alfred's local model, in the order you choose; when a page breaks or changes, the request moves to the next
+  lane by itself and tells you, and comes back when the page works again. **Official only** skips web-page automation.
+  See [§6](#6-ais-that-repair-themselves).
+- **🩺 Studio health** and **🧪 Prove it on my PC** — one ✅/⚠️/❌ page for every part with the one thing to do, and a
+  guided tiny real project end to end that saves a codes-only report to send back. In ❓ Help and the 🎬 Studio tab.
+  See [§7](#7-checking-that-it-works-diagnostics) and [docs/REAL_PC_TEST.md](docs/REAL_PC_TEST.md).
 - **🧑‍🎨 Avatars** — a new tab. Describe a character; ChatGPT, Claude and Gemini each pitch a full profile and vote
   (or merge the best of each). Pick their face once, then put them in any outfit, pose or place — the same person
   every time, with a same-person score on every picture. Plus 22 extras (backups, history & undo, model sheets,
@@ -1728,7 +1735,7 @@ docs/                 the detailed guides, plans, API contracts and stress repor
 [desktop-app/YOUTUBE.md](desktop-app/YOUTUBE.md) · [desktop-app/AVATARS.md](desktop-app/AVATARS.md) ·
 [docs/CHARACTER_FORGE.md](docs/CHARACTER_FORGE.md) · [docs/COVERS.md](docs/COVERS.md) ·
 [docs/PICTURES.md](docs/PICTURES.md) · [docs/MEDIA_SELFTEST.md](docs/MEDIA_SELFTEST.md) ·
-[docs/FIRST_REAL_TEST.md](docs/FIRST_REAL_TEST.md) · [docs/3AI-Rules-of-Conduct.md](docs/3AI-Rules-of-Conduct.md) ·
+[docs/FIRST_REAL_TEST.md](docs/FIRST_REAL_TEST.md) · [docs/REAL_PC_TEST.md](docs/REAL_PC_TEST.md) (🧪 prove the Studio on your PC) · [docs/3AI-Rules-of-Conduct.md](docs/3AI-Rules-of-Conduct.md) ·
 [docs/WRITING_TOOL_PROMPTS.md](docs/WRITING_TOOL_PROMPTS.md)
 
 **For developers:** [desktop-app/FEATURES.md](desktop-app/FEATURES.md) (the feature list) ·
@@ -1736,7 +1743,7 @@ docs/                 the detailed guides, plans, API contracts and stress repor
 [docs/AKOWE_AUTOINJECTOR_BRIDGE.md](docs/AKOWE_AUTOINJECTOR_BRIDGE.md) · [docs/SD_IMAGE_API.md](docs/SD_IMAGE_API.md) ·
 [akowe/DEVELOPING.md](akowe/DEVELOPING.md) · [docs/CODE_MAP.md](docs/CODE_MAP.md) ·
 [docs/stress/INDEX.md](docs/stress/INDEX.md) · [desktop-app/LIVE_VERIFICATION.md](desktop-app/LIVE_VERIFICATION.md) ·
-[desktop-app/QUALITY_AUDIT.md](desktop-app/QUALITY_AUDIT.md)
+[desktop-app/QUALITY_AUDIT.md](desktop-app/QUALITY_AUDIT.md) · [docs/MAINTENANCE.md](docs/MAINTENANCE.md) (every part, its tests and health check)
 
 **Plans and history:** [docs/WAITING_LIST.md](docs/WAITING_LIST.md) ·
 [docs/AKOWE_IMPROVEMENT_PLAN.md](docs/AKOWE_IMPROVEMENT_PLAN.md) · [desktop-app/FUTURE_PLANS.md](desktop-app/FUTURE_PLANS.md) ·
