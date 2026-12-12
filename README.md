@@ -29,6 +29,7 @@ their own; this page links to them where they help.
 10. [🎬 Video](#10--video)
 11. [📺 YouTube](#11--youtube)
 12. [🧑‍🎨 Avatars](#12--avatars)
+    - [🎬 Studio: one idea → everything](#12b--studio-one-idea--everything)
 13. [🎩 Alfred, your assistant](#13--alfred-your-assistant)
 14. [📱 Your phone](#14--your-phone)
 15. [🎤 Voice and the microphone](#15--voice-and-the-microphone)
@@ -78,6 +79,9 @@ in-app **❓ Help → 📖 User guide** opens the [user guide](docs/USER_GUIDE.m
 
 **December 2026**
 
+- **🎬 Studio** — a new tab, first in the row. Describe one idea; pick a template or let the AIs plan it; the Studio
+  runs the steps across Akọwe, 🎨 Images, 🎬 Video, 🧑‍🎨 Avatars and 📺 YouTube by itself, waits for you where you
+  said so (uploads always ask first), and keeps everything it made in one asset library. See [§12b](#12b--studio-one-idea--everything).
 - **🧑‍🎨 Avatars** — a new tab. Describe a character; ChatGPT, Claude and Gemini each pitch a full profile and vote
   (or merge the best of each). Pick their face once, then put them in any outfit, pose or place — the same person
   every time, with a same-person score on every picture. Plus 22 extras (backups, history & undo, model sheets,
@@ -1060,6 +1064,45 @@ method is in use and exactly what to install for a better one. Avatars live in `
 | 🙂 Easy | 12 **Templates** (hero, villain, host, mascot…) and **🎲 Surprise me** · 13 the **step bar** and **what's missing** meter with ✨ Fill the gaps · 14 **💬 Say it in plain words** and **🔁 Again with…** · 15 **Drag & drop** a photo onto Pose / Outfit / Place / Face, Ctrl+Enter to make the picture · 16 **🎙 Interview** your character (new facts are only suggestions) |
 | ✨ Alive | 17 **A voice** with ▶ Hear it · 18 **Talking clip** (voice + moving picture; the lips don't follow the words) · 19 **Round Table picks** (two of three AIs agree → ⭐) · 20 **Trading card** · 21 **Profile card** · 22 **Short story spark**: the AIs pitch stories starring your avatars; 📖 Make it in Akọwe starts the book |
 
+## 12b. 🎬 Studio: one idea → everything
+
+One idea, many finished things — a book with a cover and trailer, a YouTube series, a character with stories and
+cards — made by the other tabs, in the right order, mostly by themselves. The 🎬 **Studio** tab is the first tab.
+
+1. **Start:** describe the idea once. Either pick a **template** (Story → book + cover + trailer · Idea → YouTube
+   series · Book → YouTube channel · Character → short stories + cards · Short story collection · One video) and press
+   **📋 Start from this template**, or press **🧠 Plan with the 3 AIs**: each ticked AI pitches a plan, they vote, and
+   the winner arrives as a draft (if the AIs can't be reached you get a plain plan from your words and are told so).
+2. **📋 Plan:** edit everything — the title, logline, cast, and the steps: rename, change the kind, what each step
+   waits for, move up / down, add or remove, and per step **✅ Go ahead** (runs by itself) or **✋ Ask me first**.
+   Your edits are yours: a later AI plan never replaces them — it is shown next to yours (**Use their plan** /
+   **Keep mine**). Nothing runs until you press **▶ Run**.
+3. **🗂 Board** and **⏱ Timeline:** every step's state (waiting, working with % and time left, ✋ needs you, done,
+   failed) and the whole project's time left, learned from how long your own runs took. **✔ Go ahead** on a step that
+   waits, **🔁 Retry** / **⏭ Skip** a failed one (the error says what to do in plain words), **🔁 Redo** a done one.
+   **⏸ Pause** lets the step that is working finish; **⏹ Stop** stops now — everything made so far is kept.
+4. **🖼 Assets:** everything the project made (books, pictures, avatars, clips, episodes, exports), filtered by kind or
+   step; **open it in its workshop** (the Akọwe book, the 🎨 picture, the 📺 episode…) or open the file.
+
+**What asks you first:** anything public (an upload or post) always waits for your OK unless you set that step to
+✅ Go ahead yourself — and ✔ Go ahead on an upload asks once more. Long graphics-card work (about 20 minutes or more)
+asks too. Starting a **story** or **collection** step counts as your OK as the author, the same as pressing
+⚡ Make a book for me (the step says so). Steps that need the graphics card run one at a time across all projects;
+steps marked "when idle" wait until nobody has used the PC for a while. A step that needs something set up first
+(Stable Diffusion, YouTube sign-in…) stops with ✋ and says what; **🔁 Try again** once it is done.
+
+**Safe across restarts:** each project is saved after every change (`stuff and thing/studio/<id>/project.json`, with a
+`.bak`; `AUTOINJECTOR_ST_DIR` overrides). If the app closes mid-step, that step simply starts again on the next run
+(steps remember what they already finished). **🗑 Remove** moves a project to `studio/.removed/`; what it made stays
+in its own tab. 🎩 Alfred can do all of it (`st.*` tools — starting, planning, editing, running, approving) and the
+📱 phone has a 🎬 Studio screen (projects, the stage board, ✔ Go ahead / ⏸ / ⏹ / 🔁 / ⏭).
+
+**For developers:** `st-store.js` (projects on disk, the stage graph), `st-flow.js` (the runner: order, gates,
+pause / resume / stop, restart safety, idle and graphics-card rules, estimates), `st-main.js` (the `st:*` IPC
+channels), `st-studio.js` (the tab), `st-phone.js` + `phone-st.js` (the phone). The step kinds themselves (what a
+"cover" or "episode" step really does in the other tabs) live in `st-kinds.js`. `AUTOINJECTOR_ST_DEMO=1` swaps in
+small demo kinds that only write text files — for tests and trying the tab out.
+
 ## 13. 🎩 Alfred, your assistant
 
 Alfred can use everything in AutoInjector for you: your Akọwe books, pictures, video, YouTube, avatars, the three AI
@@ -1133,7 +1176,8 @@ Use AutoInjector from your phone, on its own screen made for a thumb; the PC doe
   (talk to the three AIs, a big ⏹ Stop), **📖 Book** (the book's questions with big answer buttons, and a comfortable
   chapter reader), **🎩 Alfred** (anything he wants to *do* still waits for your OK on the PC) and **🔔 Alerts**. Plus a
   **📺 YouTube** screen (review queue with the video, approve / remake / reschedule / drop, the dashboard, ⏹ stop
-  Autopilot) and a **🧑‍🎨 Avatars** screen (browse, make a picture, see the same-person score).
+  Autopilot) and a **🧑‍🎨 Avatars** screen (browse, make a picture, see the same-person score) and a **🎬 Studio** screen (your
+  projects, each one's steps, ✔ Go ahead on what waits, ⏸ Pause / ⏹ Stop / 🔁 Retry / ⏭ Skip).
 - **🌍 From anywhere (Tailscale):** install the free Tailscale app on the PC and the phone with the same account; the
   📱 Phone window then shows a **From anywhere** code. **🔒 Turn on the secure link** makes an `https://…ts.net` address
   through Tailscale — on it the phone's own 🎤 works inside the app, it installs as a real app, and YouTube alerts can
@@ -1171,6 +1215,7 @@ Use AutoInjector from your phone, on its own screen made for a thumb; the PC doe
 | ComfyUI workflows | `stuff and thing/workflows/` |
 | YouTube channels and episodes | `stuff and thing/youtube/` (one folder per channel) |
 | Avatars | `stuff and thing/avatars/` (one folder per avatar) |
+| 🎬 Studio projects | `stuff and thing/studio/<id>/` (`project.json` + the step files; removed ones in `.removed/`) |
 | Reports, test results, support reports, logs | `stuff and thing/logs/` |
 | Your books (one folder each) | `Documents\Akowe Books\` — change it in Akọwe → ⚙️ Settings → 📁 Where books are saved |
 | Akọwe's working data, settings and backups | `%LOCALAPPDATA%\Akowe` (Windows), `~/.local/share/akowe` (elsewhere) |
@@ -1406,7 +1451,7 @@ after `python -m pip install -r requirements.txt`. It listens on `127.0.0.1:8780
 |---|---|
 | `npm test` (= `npm run test:unit`) | every unit test (`test/*.test.js`): no browser, no display — jsdom for the pages and fakes for servers and child processes |
 | `npm run test:integration` | `test/run.js`: the real `main.js` against a fake Electron (`test/mock-electron.js`), driven through its IPC handlers — House Rules state machines, the `[TO:]` relay, Pause / Resume, roles, folding |
-| `npm run test:e2e` | the real app in Electron (needs a display, or `xvfb-run` on Linux): smoke, rendering, self-repair, the one-app Akọwe start and reconnect, pictures, video, trailer, FramePack, ChatGPT pictures, Alfred, model setup, MCP, media self-test, long runs, voice, downloads, ease, judges, file attach, pane fixes, save state, the run strip, phone, YouTube and Avatars — all with fake sites and servers |
+| `npm run test:e2e` | the real app in Electron (needs a display, or `xvfb-run` on Linux): smoke, rendering, self-repair, the one-app Akọwe start and reconnect, pictures, video, trailer, FramePack, ChatGPT pictures, Alfred, model setup, MCP, media self-test, long runs, voice, downloads, ease, judges, file attach, pane fixes, save state, the run strip, phone, YouTube, Avatars and the 🎬 Studio (demo kinds) — all with fake sites and servers |
 | `npm run test:all` | unit + integration + e2e |
 | `npm run test:browser` | `test/browser.test.js`: the real send / read scripts in a real Chromium against the fixtures in `test/fixtures/`. Playwright is deliberately not a dependency: `npm install --no-save playwright` and `npx playwright install chromium` first |
 | `npm run test:stress` | `test/stress.test.js` |

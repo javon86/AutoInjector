@@ -9247,6 +9247,9 @@ function phoneApp() {
     // 🧑‍🎨 Avatars on the phone (av-phone.js): the same av:* handlers as the tab (av-main.js)
     avCall: (channel, payload) => { const fn = ipcHandlerMap.get(channel); if (!fn || !/^av:/.test(channel)) throw new Error("no such action"); return fn({ fromPhone: true }, payload || {}); },
     avHas: (channel) => /^av:/.test(channel) && ipcHandlerMap.has(channel),
+    // 🎬 the Studio on the phone (st-phone.js): the same st:* handlers as the tab (st-main.js)
+    stCall: (channel, payload) => { const fn = ipcHandlerMap.get(channel); if (!fn || !/^st:/.test(channel)) throw new Error("no such action"); return fn({ fromPhone: true }, payload || {}); },
+    stHas: (channel) => /^st:/.test(channel) && ipcHandlerMap.has(channel),
     pushFile: path.join(userDataDir(), "autoinjector-phone-push.json"), secrets: secretStore,
     host: process.env.AUTOINJECTOR_PHONE_HOST || "0.0.0.0",
     port: Number(process.env.AUTOINJECTOR_PHONE_PORT) || undefined, // tests pick their own port
@@ -11265,6 +11268,36 @@ try {
   });
 } catch (e) { logEvent("av-main", { step: "install", outcome: "error", severity: "warn" }); }
 // ==== end 🧑‍🎨 AVATARS ====
+
+// ==== 🎬 STUDIO (st-main.js / st-store.js / st-flow.js; the stage kinds: st-kinds.js) ====
+// One project flows through the parts by itself: idea → plan (the 3 AIs) → stages (Akọwe, 🧑‍🎨, 🎨, 🎬, 📺) with
+// checkpoints, one asset library per project, pause / resume / stop, restart-safe. Saved under "stuff and thing"/studio.
+let stApp = null;
+try {
+  const d = ytDeps || {};
+  const md = () => { try { return d.mediaDeps ? d.mediaDeps() : {}; } catch (_) { return {}; } };
+  const hcall = (get, re) => ({ call: (ch, p) => { const app = get(); return app && app.handlers && re.test(ch) && app.handlers[ch] ? app.handlers[ch]({}, p || {}) : { ok: false, error: "NO_CHANNEL" }; } });
+  // a part read fresh on every use (started later → seen), handed over as a plain object
+  const lazy = (get) => new Proxy({}, { get: (_t, k) => { const o = (() => { try { return get(); } catch (_) { return null; } })(); const v = o ? o[k] : undefined; return typeof v === "function" ? v.bind(o) : v; }, has: (_t, k) => { try { const o = get(); return !!o && k in o; } catch (_) { return false; } } });
+  stApp = require("./st-main").installStudio({
+    ipcMain, broadcast, logEvent,
+    root: () => process.env.AUTOINJECTOR_ST_DIR || path.join((() => { try { return outputManager.root(); } catch (_) { return null; } })() || userDataDir(), "studio"),
+    isIdle: d.isIdle, openPath: (p) => shell.openPath(p),
+    showTab: (tab) => broadcast("app-tab-show", { tab }),
+    notice: (key, text) => { try { alfred.notice("studio", key, text); } catch (_) {} },
+    // st-kinds.js's deps (each read fresh, so a part started later is seen)
+    kindsDeps: {
+      akoweApi: (m, p, b, t) => akoweApi(m, p, b, t),
+      av: hcall(() => avApp, /^av:/), yt: hcall(() => ytApp, /^yt:/),
+      sd: lazy(() => sdStudio()), trailer: lazy(() => videoTrailer()), voice: voiceProvider, ffmpegPath: () => md().ffmpegPath || null,
+      exportEpisode: (ep, dir) => (ytApp && ytApp.uploader ? ytApp.uploader.exportOnly((ytApp.store.getEpisode && ytApp.store.getEpisode(ep.id)) || ep, dir) : require("./yt-main").fallbackExport(ep, dir)),
+      ask: (who, prompt, signal) => (avApp && avApp.askOne ? avApp.askOne(who, prompt, signal) : { ok: false, error: "NO_AI" }),
+      available: (who) => !!(avApp && avApp.available && avApp.available(who)),
+      log: (k, x) => logEvent(k, x),
+    },
+  });
+} catch (e) { logEvent("st-main", { step: "install", outcome: "error", severity: "warn" }); }
+// ==== end 🎬 STUDIO ====
 
 // ==== 🩺 HEALTH WATCH (health-watch.js) — warn BEFORE something breaks ====
 // Cheap checks a minute after start, then every ~10 minutes (no AI calls, nothing beyond localhost):

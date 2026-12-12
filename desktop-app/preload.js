@@ -627,4 +627,26 @@ contextBridge.exposeInMainWorld("api", {
     onEvent: (cb) => ipcRenderer.on("av:event", (_e, payload) => cb(payload)),
   },
   // ==== end 🧑‍🎨 Avatars ====
+  // ==== 🎬 Studio (st-main.js): one project flows through the parts — the tab is st-studio.js ====
+  st: {
+    list: () => ipcRenderer.invoke("st:list"),
+    get: (id) => ipcRenderer.invoke("st:get", { id }),
+    create: (req) => ipcRenderer.invoke("st:create", req || {}),
+    plan: (req) => ipcRenderer.invoke("st:plan", req || {}),
+    planStatus: (job) => ipcRenderer.invoke("st:plan-status", { job }),
+    save: (req) => ipcRenderer.invoke("st:save", req || {}),
+    run: (id) => ipcRenderer.invoke("st:run", { id }),
+    pause: (id, now) => ipcRenderer.invoke("st:pause", { id, now: !!now }),
+    stop: (id) => ipcRenderer.invoke("st:stop", { id }),
+    approve: (id, stage, always) => ipcRenderer.invoke("st:approve", { id, stage, always: !!always }),
+    retry: (id, stage) => ipcRenderer.invoke("st:retry", { id, stage }),
+    skip: (id, stage) => ipcRenderer.invoke("st:skip", { id, stage }),
+    remove: (id) => ipcRenderer.invoke("st:remove", { id }),
+    assets: (req) => ipcRenderer.invoke("st:assets", req || {}),
+    open: (id, asset, file) => ipcRenderer.invoke("st:open", { id, asset, file: !!file }),
+    templates: () => ipcRenderer.invoke("st:templates"),
+    status: (id) => ipcRenderer.invoke("st:status", id ? { id } : {}),
+    onEvent: (cb) => ipcRenderer.on("st:event", (_e, payload) => cb(payload)),
+  },
+  // ==== end 🎬 Studio ====
 });

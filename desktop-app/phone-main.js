@@ -18,6 +18,7 @@
 //   akowePort() → number                                Akọwe's port on this PC
 //   📺 ytCall(channel, payload) · ytHas(channel)         the yt:* handlers (yt-phone.js: queue, actions, dashboard)
 //   🧑‍🎨 avCall(channel, payload) · avHas(channel)       the av:* handlers (av-phone.js: avatars, gallery, a new picture)
+//   🎬 stCall(channel, payload) · stHas(channel)       the st:* handlers (st-phone.js: projects, stage board, approve / pause)
 //   🔔 pushFile · secrets · fetch                       real push notifications (phone-push.js; sealed with secret-store)
 
 const path = require('path');
@@ -27,6 +28,7 @@ const pc = require('./phone-pc');
 const { createAkoweDoor, doorValue, COOKIE: DOOR_COOKIE } = require('./phone-akowe-door');
 const { createYtPhone } = require('./yt-phone');
 const { createAvPhone } = require('./av-phone');
+const { createStPhone } = require('./st-phone');
 const { createPhonePush } = require('./phone-push');
 
 const DOOR_SECURE_PORT = 8443; // 🔒 the book app's secure link: https://<pc>.<tailnet>.ts.net:8443
@@ -292,14 +294,16 @@ function createPhone(deps) {
     alert: (a) => alerts.add(a, now()),
   }) : null;
   const av = deps.avCall ? createAvPhone({ call: deps.avCall, has: deps.avHas || (() => true), log, now, key: () => load().key }) : null; // 🧑‍🎨
+  const stx = deps.stCall ? createStPhone({ call: deps.stCall, has: deps.stHas || (() => true), log }) : null; // 🎬
   const ownFile = (name, type) => ({ type, body: () => { try { return (deps.fs || require('fs')).readFileSync(path.join(__dirname, name)); } catch (_) { return null; } } });
-  const files = Object.assign({}, deps.files || {}, yt ? { '/phone-yt.js': ownFile('phone-yt.js', 'text/javascript; charset=utf-8') } : {}, av ? { '/phone-av.js': ownFile('phone-av.js', 'text/javascript; charset=utf-8') } : {}, push ? { '/sw.js': ownFile('phone-sw.js', 'text/javascript; charset=utf-8') } : {});
+  const files = Object.assign({}, deps.files || {}, yt ? { '/phone-yt.js': ownFile('phone-yt.js', 'text/javascript; charset=utf-8') } : {}, av ? { '/phone-av.js': ownFile('phone-av.js', 'text/javascript; charset=utf-8') } : {}, stx ? { '/phone-st.js': ownFile('phone-st.js', 'text/javascript; charset=utf-8') } : {}, push ? { '/sw.js': ownFile('phone-sw.js', 'text/javascript; charset=utf-8') } : {});
 
   // ------------------------------------------------------------------ the server, on / off
   const server = createPhoneServer({
     now, log, token: () => load().key, files,
     yt, push, ytMedia: yt ? yt.media : null,
     av, avMedia: av ? av.media : null, // 🧑‍🎨
+    st: stx, // 🎬
     trustedHosts: () => (tsCache.val && tsCache.val.dnsName ? [tsCache.val.dnsName] : []),
     state, chat, send, stop, bookPause, bookAnswer, chapters, chapter, alfred, alfredAsk, alertsSeen,
     ipc: deps.ipcCall ? ipc : null, ipcEvents: deps.ipcCall ? ipcEvents : null, pcFile: deps.appFile ? pcFile : null,

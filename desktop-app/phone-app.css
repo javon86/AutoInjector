@@ -178,3 +178,7 @@ button:disabled { opacity: .45; }
 .av-pic figcaption { padding: 6px 8px; }
 .av-score { font-size: 12.5px; }
 .av-score.bad, .av-pic.drift .av-score { color: var(--warn, #e0a030); }
+/* 🎬 Studio (phone-st.js) */
+.st-stage { display: block; }
+.st-stage .btn-row { margin-top: 6px; }
+.st-err { color: #ffb0a0; }

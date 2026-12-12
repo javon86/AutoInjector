@@ -1695,6 +1695,7 @@
   <div id="window-titlebar">
     <span class="wt-name">AutoInjector Desktop — Automation</span>
     <div id="app-tabs" role="tablist" aria-label="What this window shows">
+      <button id="tab-app-studio" class="app-tab" role="tab" aria-selected="false" aria-controls="studio-tab" title="Studio: describe an idea once — it goes through the plan, the story, the characters, pictures, video and the upload by itself, asking you at the checkpoints">🎬 Studio</button>
       <button id="tab-app-main" class="app-tab" role="tab" aria-selected="true" aria-controls="wrap" title="The AIs, the butler and everything else">🤖 AutoInjector</button>
       <button id="tab-app-akowe" class="app-tab" role="tab" aria-selected="false" aria-controls="akowe-tab" title="Akọwe, the book workspace — it starts with AutoInjector">📖 Akọwe <span id="akowe-tab-dot" class="ak-dot" data-tone="off" aria-hidden="true"></span></button>
       <button id="tab-app-images" class="app-tab" role="tab" aria-selected="false" aria-controls="images-tab" title="Stable Diffusion: make pictures with your checkpoints and LoRAs, and organise them">🎨 Images <span id="sd-tab-dot" class="ak-dot" data-tone="off" aria-hidden="true"></span></button>
@@ -2512,6 +2513,8 @@
       </div>
     </div>
   </div>
+  <!-- 🎬 Studio tab: one project flows through every part (st-studio.js builds it; st-main.js in main). -->
+  <div id="studio-tab" role="tabpanel" aria-labelledby="tab-app-studio" hidden></div>
   <!-- 🧑‍🎨 Avatars tab: the avatar library and one avatar's profile, pitches, look, renders and uses. av-studio.js builds the views. -->
   <div id="avatars-tab" role="tabpanel" aria-labelledby="tab-app-avatars" hidden>
     <div id="av-bar">
@@ -3278,6 +3281,7 @@
   <script src="yt-autopilot-ui.js"></script><!-- 📺 🤖 Autopilot / 🗳 Round Table, ✨ suggestions, the activity log (yt-autopilot.js / yt-autofill.js) -->
   <script src="av-sheets-ui.js"></script><!-- 🗂 the Avatars tab's Sheets & tools view (before av-studio.js, which mounts it) -->
   <script src="av-studio.js"></script><!-- 🧑‍🎨 the Avatars tab (av-main.js in main) -->
+  <script src="st-studio.js"></script><!-- 🎬 the Studio tab (st-main.js in main) -->
   <script src="av-keep-ui.js"></script><!-- 🧑‍🎨 library tools, update everywhere, history, check, back up (av-keep.js in main) -->
   <script src="av-ease-ui.js"></script><!-- 🧑‍🎨 templates, steps, plain words, drag & drop, interview (av-ease.js in main) -->
   <script src="av-alive-ui.js"></script><!-- 🧑‍🎨 ✨ Alive: voice, talking clip, Round Table picks, cards, short story spark (av-alive.js in main) -->
