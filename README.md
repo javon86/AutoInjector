@@ -414,6 +414,46 @@ sends *"Write the number 4827 backwards, digits only."* and learns the reply are
 three are saved, a check-in confirms them, and the box says **✔ Saved — ChatGPT is working again.** If a part fails it
 says which one and offers 🎯 for just that part. It gives up after 4 minutes and never starts by itself.
 
+### 🔀 AI lanes: never stuck on one website
+
+The web panes depend on the AI websites: if ChatGPT, Claude or Gemini change their page, block automation or log you
+out, that AI stops answering until self-repair (or you, with 🎯) fixes it. **AI lanes** give each AI up to three ways
+in, tried in the order you choose:
+
+| Lane | What it is | Cost |
+|---|---|---|
+| 🌐 **web pane** | the AI's pane in AutoInjector (as always) | free with your normal account |
+| 🔑 **API** | the AI maker's official API with **your own key**: OpenAI (Responses API), Anthropic (Messages API), Google Gemini (generateContent) | paid per answer, on your key |
+| 💻 **local model** | 🎩 Alfred's local model (Ollama) on this PC | free, private, usually weaker |
+
+Set them up in **🎩 Alfred → ⚙ More settings → 🔀 AI lanes** (each AI's **🎯** card shows its lanes in one line and
+**⚙ Change** opens them). Per AI: the order (**↑** moves a lane earlier), the **🔑 API lane** switch, its **key**
+(pasted once, locked in your system keychain with the same protection as saved logins, never shown, logged or given to
+Alfred; *Remove key* deletes it), the **model** (defaults `gpt-6.2-astra`, `claude-opus-5-5`, `gemini-3.8-flash` — type
+any model your key may use), the **💻 local** switch, **🧪 tests** per lane, and this month's API use (answers, tokens,
+and a cost estimate if you type your plan's prices).
+
+- **Automatic switching.** When a pane is broken (no message box, signed out, didn't load, turned off, self-repair gave
+  up, or a repair takes over 2 minutes) or a message can't be sent, the request goes to the next lane and you are told
+  once: *"ChatGPT's page changed — I switched to its API lane (paid, your key). I'll go back to the pane when it works
+  again."* As soon as a check-in proves the pane works (or after 10 quiet minutes) it is used again — *"…back to using
+  its web pane."* A pane that is just **busy**, or a prompt that was already typed and is still being answered, never
+  moves to a paid lane. Pictures (the judge, avatar looks) only go through the web panes.
+- **Nothing paid without you.** An API lane is used only after you added its key **and** switched it on; a key alone
+  does nothing. Each 🧪 API test is one tiny paid call.
+- **Who uses the lanes.** Alfred's *ask an AI*, 📺 YouTube and 🧑‍🎨 Avatars (planning, round tables, scripts), and
+  📖 Akọwe through the bridge: when a pane can't take Akọwe's prompt, that AI's API / local lane answers it instead
+  (Akọwe records `api:claude` / `local:claude` as the model).
+- **🌅 Site-change early warning.** Once a day (and on **🌅 Check every page now**) every pane gets a check-in, which
+  tests its message box, Send button and reply reading together. A page that broke is told in plain words — what
+  changed and whether another lane took over — in Alfred's notices and the 🔀 box.
+- **"Official only".** One switch that uses **only** the API and local lanes for everything AutoInjector asks by
+  itself — Alfred, 📺, 🧑‍🎨, Akọwe — and stops the automatic check-ins on the panes, for people who want to stay inside
+  the sites' terms. (What you send yourself from the Compose box, the relay and House Rules still type into the panes —
+  don't use those while it is on if you want no automation at all.) The trade-off: the panes are free, API answers
+  cost money (usually cents, more for long books), and an AI with no key or local lane can't be used while it is on.
+- **Switch lanes by itself** can be turned off: a broken pane then just fails, as before.
+
 ## 7. Checking that it works: diagnostics
 
 - **Health lights** — the light before each AI's name is green when its last message was delivered and the reply
@@ -1301,6 +1341,20 @@ bodies up to 1 MiB, a DNS-rebinding guard, and prompts and replies are never log
 (each site's ready / busy / self-repair state), `POST /v1/complete {site, prompt, request_id, timeout_ms}`,
 `POST /v1/pair`, `POST /v1/status` (what Akọwe is doing) and `POST /v1/probe`. `AUTOINJECTOR_AKOWE_PORT` changes the
 port. Full contract: **[docs/AKOWE_AUTOINJECTOR_BRIDGE.md](docs/AKOWE_AUTOINJECTOR_BRIDGE.md)**.
+With 🔀 AI lanes (`desktop-app/ai-lanes.js`), a `/v1/complete` the pane can't take (not ready, repairing, broken, or
+"Official only") is answered by that AI's API / local lane: the same 200 plus `lane: "api"|"local"`, `seq = reply_to =
+"<lane>-<n>"` and `followup: false`; no lane → the usual 503 `SITE_NOT_READY`.
+
+### 🔀 AI lanes (`ai-lanes.js`, `ai-lanes-main.js`, `ai-lanes-ui.js`)
+
+`createLanes({secrets, fetch, panes, local, log, settings, notify})` → `ask({who, prompt, attach?, timeoutMs, signal})
+→ {ok, text, who, lane:'web'|'api'|'local', switched?}`, `status()`, `checkSites()`; `createDailyCheck()` is the daily
+site check (self-repair check-ins). main.js routes Alfred's `askPane`, the 📺 / 🧑‍🎨 `askOne` and the Akọwe bridge
+(`laneFirst` / `laneAsk`) through it. IPC: `lanes:get`, `lanes:set` (keys go in via `{key:{who,value}}`, refused from
+Alfred, never come back), `lanes:test` (`{who, lane}` or `{daily:true}`), `lanes:status` (for 🩺 health); event `lanes`.
+Files: `autoinjector-lanes.json` (settings, no keys) and `autoinjector-lanes-keys.json` (sealed with
+`secret-store.js`) in the app data folder. Logs carry codes and numbers only. `AUTOINJECTOR_LANES_DAILY=0` stops the
+daily check. Tests: `test/ai-lanes.test.js`, `test/ai-lanes-main.test.js`, `test/ai-lanes-ui.test.js` (fake fetch only).
 
 ### Akọwe's own API (127.0.0.1:8780)
 

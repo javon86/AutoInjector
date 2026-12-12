@@ -984,6 +984,23 @@
     .pk-actions .pk-ok:disabled { opacity:.5; }
     .pk-actions .pk-more { margin-left:auto; opacity:.7; }
     .picker-card .pick-status { opacity:.9; font-size:11.5px; }
+    /* 🔀 AI lanes (ai-lanes-ui.js) */
+    .picker-card .pk-lanes { display:flex; align-items:center; gap:6px; font-size:11.5px; opacity:.9; flex-wrap:wrap; }
+    .picker-card .pk-lanes .pk-lanes-open { font-size:11px; padding:1px 6px; }
+    #lanes-settings .lanes-hint { opacity:.7; font-size:11px; margin:2px 0 5px; }
+    #lanes-settings .lanes-hint[data-tone="warn"] { color:#f5c46b; opacity:1; }
+    #lanes-settings .lanes-big { display:flex; align-items:center; gap:6px; font-size:12px; font-weight:600; margin:4px 0 2px; }
+    #lanes-settings label { display:flex; align-items:center; gap:5px; font-size:11.5px; }
+    #lanes-settings .lanes-who { border-top:1px solid #2a2a2a; margin-top:6px; padding-top:5px; }
+    #lanes-settings .lanes-head { font-size:12px; margin-bottom:3px; } #lanes-settings .lanes-now { opacity:.75; font-size:11px; }
+    #lanes-settings .lanes-row { display:flex; align-items:center; gap:5px; flex-wrap:wrap; margin:3px 0; font-size:11.5px; }
+    #lanes-settings .lanes-row input[type=password], #lanes-settings .lanes-row input[type=text] { flex:1 1 140px; min-width:0; }
+    #lanes-settings .lanes-price { width:82px; }
+    #lanes-settings .lanes-order { display:flex; align-items:center; gap:4px; flex-wrap:wrap; font-size:11px; }
+    #lanes-settings .lanes-chip { border:1px solid #333; border-radius:9px; padding:1px 7px; }
+    #lanes-settings [data-tone="on"] { border-color:#2f8a52; color:#7be3a2; } #lanes-settings [data-tone="ok"] { color:#9fd8b4; }
+    #lanes-settings [data-tone="warn"] { color:#f5c46b; } #lanes-settings [data-tone="off"] { opacity:.6; } #lanes-settings [data-tone="err"] { color:#ff9a9a; }
+    #lanes-settings .lanes-msg { font-size:11.5px; margin-top:4px; min-height:1em; }
     .picker-card .pick-status[data-tone="ok"] { color:#7be3a2; } .picker-card .pick-status[data-tone="err"] { color:#ff9a9a; } .picker-card .pick-status[data-tone="warn"] { color:#f5c46b; }
     .pk-teach { border:1px solid #6d5ce0; border-left:4px solid #f5b642; border-radius:8px; padding:6px 9px; background:#1a1730; }
     .pk-teach[data-tone="ok"] { border-color:#3fae72; border-left-color:#29c447; background:#13281b; }
@@ -2874,6 +2891,12 @@
           <div id="voice-read-settings"></div>
         </details>
 
+        <!-- 🔀 AI lanes (ai-lanes-ui.js): web pane / API key / local model per AI, "Official only", the daily page check -->
+        <details class="sai-sec" id="lanes-sec">
+          <summary>🔀 AI lanes — never stuck on one website</summary>
+          <div id="lanes-settings"></div>
+        </details>
+
         <!-- ⚙ Advanced: features that are switched off and hidden. The 📁 AI lockers (lockers-switch.js) are
              off by default; this is the one place to bring them back (or AUTOINJECTOR_LOCKERS=1 for one run). -->
         <details class="sai-sec" id="advanced-sec">
@@ -3297,6 +3320,7 @@
   <script src="alfred-persona-ui.js"></script><!-- B6 🎩 personality + saved set-ups (#alfred-persona) -->
   <script src="run-strip-ui.js"></script><!-- ⏳ the book run's progress in the title bar (akowe-run.js progress) -->
   <script src="save-state-ui.js"></script><!-- 💾 Save state / 📂 Load state (save-state.js in main) -->
+  <script src="ai-lanes-ui.js"></script><!-- 🔀 AI lanes: ⚙ More settings → 🔀 AI lanes + the line on each 🎯 card (ai-lanes-main.js) -->
   <script src="ease-ui.js"></script><!-- ✅ EASE: Setup checklist, Something's wrong?, guided tours, ❓ Help (ease-main.js) -->
 </body>
 </html>

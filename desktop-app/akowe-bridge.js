@@ -131,6 +131,13 @@
  *   sendToSite then gets meta.book = { id, run } so the host can start a NEW book in a fresh chat (fresh-chat.js
  *   noteBook). Missing = unknown (nothing changes); a malformed one is 400 BAD_REQUEST. Never logged.
  *
+ * 🔀 AI lanes (Studio, backward compatible): laneFirst(site)? -> bool and laneAsk(site, prompt, { timeoutMs,
+ *   requestId })? -> Promise<{ ok, text, lane } | { ok:false, say }> (ai-lanes-main.js). When the pane can't take the
+ *   prompt (not ready / repairing / needs the user / broken) or laneFirst says so ("Official only", the pane is down, or
+ *   the user put another lane first), the prompt goes to that AI's API or local-model lane instead: a 200 with the same
+ *   shape plus lane: 'api'|'local', seq = reply_to = "<lane>-<n>" and followup: false (nothing was typed in a chat).
+ *   If no lane answers, the usual 503 SITE_NOT_READY (with the lane's reason when it was laneFirst).
+ *
  * Round-2 fixes (FIX2, backward compatible; docs/AKOWE_AUTOINJECTOR_BRIDGE.md "Round-2 fixes"):
  *   captureStalled(site, { problem, minutes, kind })  the host saw a capture stall (capture-stall.js): a typed request
  *                   ends now with 504 error CAPTURE_STALLED (late_expired, released, capture_stalled, reason = kind,
@@ -194,7 +201,7 @@ const OUTCOME_HTTP = {
   BAD_REQUEST: 400, UNKNOWN_SITE: 404, NOT_FOUND: 404, UNAUTHORIZED: 401,
   PAIRED: 200, PAIRING_CODE_INVALID: 401, PAIRING_CODE_EXPIRED: 410, TOO_MANY_ATTEMPTS: 429, NOT_READY: 503
 };
-const EVENT_FIELDS = ['site', 'request_id', 'outcome', 'elapsed_ms', 'http_status', 'port', 'error', 'state', 'problem', 'delivered', 'reason', 'prompt_chars'];
+const EVENT_FIELDS = ['site', 'request_id', 'outcome', 'elapsed_ms', 'http_status', 'port', 'error', 'state', 'problem', 'delivered', 'reason', 'prompt_chars', 'lane'];
 // --- contract v1.2: self-repair states ---
 const SITE_STATES = ['ok', 'repairing', 'needs_user', 'broken', 'unknown'];
 const NOT_USABLE_STATES = new Set(['repairing', 'needs_user', 'broken']);
@@ -388,6 +395,22 @@ function createBridge(opts) {
   const chatKeyOf = (site) => { if (typeof o.chatKey !== 'function') return null; try { const k = o.chatKey(site); return typeof k === 'string' && k ? k : null; } catch (_) { return null; } };
   const userActedSince = (site, t) => { if (typeof o.userActedSince !== 'function') return false; try { return !!o.userActedSince(site, t); } catch (_) { return true; } };
   // FIX2 1.4: a repair of this site that does not make way for Akọwe is running (or about to run).
+  // 🔀 AI lanes: the API / local-model lanes of an AI (null when the host has none)
+  let laneSeq = 0;
+  const laneFirst = (site) => { if (typeof o.laneFirst !== 'function') return false; try { return !!o.laneFirst(site); } catch (_) { return false; } };
+  async function viaLane(site, prompt, requestId, timeoutMs) {
+    if (typeof o.laneAsk !== 'function') return null;
+    const t0 = now();
+    let r;
+    try { r = await o.laneAsk(site, prompt, { timeoutMs, requestId }); } catch (_) { r = null; }
+    if (!r || !r.ok || typeof r.text !== 'string' || !r.text) return { failed: true, say: r && typeof r.say === 'string' ? r.say.slice(0, 200) : null };
+    const lane = r.lane === 'local' ? 'local' : 'api';
+    const seq = `${lane}-${++laneSeq}`;
+    const body = { ok: true, site, request_id: requestId, text: r.text, seq, reply_to: seq, elapsed_ms: now() - t0, lane, followup: false };
+    cache.set(requestId, { site, body, expiresAt: now() + CACHE_TTL_MS });
+    log('outcome', { site, request_id: requestId, outcome: 'OK', lane, chars: r.text.length, elapsed_ms: now() - t0 });
+    return { body };
+  }
   const repairBusy = (site) => { if (typeof o.repairBusy !== 'function') return false; try { return !!o.repairBusy(site); } catch (_) { return false; } };
   // PR #123: site -> the last request answered OK there ({ requestId, chatKey, at }) — what a follow-up may continue.
   const lastOk = new Map();
@@ -1039,8 +1062,19 @@ function createBridge(opts) {
           : `another bridge request for ${site} (request ${busy.requestId}) is waiting to be typed`;
       return refuse(res, 409, 'SITE_BUSY', why, site, requestId);
     }
+    // 🔀 AI lanes: "Official only", a pane that is down, or another lane first → that lane answers (nothing typed)
+    if (laneFirst(site) && followupOf == null) {
+      const lr = await viaLane(site, prompt, requestId, timeoutMs);
+      if (lr && lr.body) return send(res, 200, lr.body);
+      if (lr && lr.failed && o.officialOnly && o.officialOnly()) {
+        log('outcome', { site, request_id: requestId, outcome: 'SITE_NOT_READY', reason: 'no_lane' });
+        return send(res, 503, errBody('SITE_NOT_READY', `${site}: ${lr.say || 'no API or local-model lane answered'} — use another AI meanwhile`, false));
+      }
+    }
     const sst = effectiveState(site); // FIX2 1.3 / 1.4: includes a stall hold and a repair that does not make way
     if (NOT_USABLE_STATES.has(sst.state)) {
+      const lr = followupOf == null ? await viaLane(site, prompt, requestId, timeoutMs) : null;
+      if (lr && lr.body) return send(res, 200, lr.body);
       log('outcome', { site, request_id: requestId, outcome: 'SITE_NOT_READY', state: sst.state, problem: sst.problem || undefined });
       let why = null;
       try { why = siteProblem(site); } catch (_) { why = null; }
@@ -1050,6 +1084,8 @@ function createBridge(opts) {
     let ready = false;
     try { ready = !!siteReady(site); } catch (_) { ready = false; }
     if (!ready) {
+      const lr = followupOf == null ? await viaLane(site, prompt, requestId, timeoutMs) : null;
+      if (lr && lr.body) return send(res, 200, lr.body);
       log('outcome', { site, request_id: requestId, outcome: 'SITE_NOT_READY' });
       let why = null;
       try { why = siteProblem(site); } catch (_) { why = null; }

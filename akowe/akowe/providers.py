@@ -1090,7 +1090,10 @@ class AutoInjectorAdapter:
                      (" where=" + ",".join(sorted({str(e).split(":", 1)[0][:60] for e in errors})[:6])) if errors
                      else "")
             if not errors:
-                usage = {"model": f"web:{site}", "input_tokens": in_tok, "output_tokens": out_tok,
+                # 🔀 AutoInjector's AI lanes: the bridge may answer from that AI's official API (the author's own key)
+                # or Alfred's local model when its web pane is down / "Official only" is on — recorded as api:/local:
+                lane = reply.get("lane") if reply.get("lane") in ("api", "local") else "web"
+                usage = {"model": f"{lane}:{site}", "input_tokens": in_tok, "output_tokens": out_tok,
                          "provider_request_id": bridge_id}
                 return data, usage
             refused = data is None and looks_like_refusal(text)

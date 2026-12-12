@@ -322,6 +322,7 @@ function renderPicker(site, menuEl) {
   const tt = st.repair && st.repair.teach;
   if (tt && tt.result && /^🔢 Type /.test(ps.msg || "")) { ps.msg = ""; if (sEl) sEl.textContent = ""; }
   renderPickerTeach(site, menu.querySelector(".pk-teach"), tt);
+  try { if (window.AiLanesUI) window.AiLanesUI.renderCard(site, menu); } catch (_) {} // 🔀 the AI's lanes (ai-lanes-ui.js)
 }
 function renderPickerTeach(site, box, t) {
   if (!box) return;
