@@ -25,6 +25,7 @@
 //   📺 YouTube (yt-phone.js): GET /api/yt (queue + dashboard) · GET /api/yt/episode/<id> · POST /api/yt/action
 //   GET  /ytmedia/<id>/<video|thumb>?e=&s=   an episode's video / thumbnail (a signed link, no key: <video> can't send it)
 //   🧑‍🎨 Avatars (av-phone.js): GET /api/av · GET /api/av/avatar/<id> · POST /api/av/render · GET /api/av/job/<id>
+//   🎬 Studio (st-phone.js): GET /api/st · GET /api/st/project/<id> · POST /api/st/action
 //   GET  /avmedia/<id>/<ref|render>/<n>?e=&s=   an avatar's picture (a signed link, no key: <img> can't send it)
 //   🔔 push (phone-push.js): GET /api/push/key · POST /api/push/subscribe {subscription} · POST /api/push/unsubscribe {endpoint}
 
@@ -173,6 +174,15 @@ function createPhoneServer(deps) {
       const aj = /^\/api\/av\/job\/([A-Za-z0-9_-]{1,80})$/.exec(path);
       if (m === 'GET' && aj) return out(await call(a.job, aj[1]));
       if (m === 'POST' && path === '/api/av/render') return out(await call(a.render, body));
+    }
+    // 🎬 the Studio (st-phone.js)
+    if (path === '/api/st' || path.startsWith('/api/st/')) {
+      const s = d.st;
+      if (!s) return fail(res, 404, 'NOT_HERE', 'The Studio isn\'t on this PC.');
+      if (m === 'GET' && path === '/api/st') return out(await call(s.view));
+      const sp = /^\/api\/st\/project\/(st-[a-z0-9]{4,40})$/.exec(path);
+      if (m === 'GET' && sp) return out(await call(s.project, sp[1]));
+      if (m === 'POST' && path === '/api/st/action') return out(await call(s.act, body));
     }
     return fail(res, 404, 'NOT_FOUND', 'The phone app asked for something this PC does not have — update both.');
   }

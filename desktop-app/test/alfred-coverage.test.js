@@ -130,6 +130,7 @@ const IPC_INVENTORY = [
   'window:toggle-collapse', 'wizard-window:close', 'wizard:catalog', 'wizard:open', 'wizard:open-app-tab',
   'ease:prefs', 'ease:set-prefs', 'ease:checklist', 'ease:problems', 'ease:report', 'ease:report-show', 'ease:fix', 'ease:guide', // ✅ EASE (ease-main.js)
 ];
+IPC_INVENTORY.push('st:health', 'st:proof-run', 'st:proof-report'); // 🩺 Studio health + 🧪 Prove it on my PC (st-proof-main.js)
 // 📺 YouTube (yt-*.js): its tab and the yt:* channels are added to main.js / controls.html / preload.js by the yt-core
 // work (main.js / yt-main.js). Until they are there, they are left out of the inventory here (the yt.* app actions are still driven through
 // Alfred to their channels in 3a); once main.js has them, every one must be listed, mapped and answer for real.
@@ -158,11 +159,17 @@ const AV_CHANNELS = ['av:list', 'av:get', 'av:save', 'av:remove', 'av:plan', 'av
   'av:voices', 'av:voice-set', 'av:voice-sample', 'av:talk', 'av:picks', 'av:card', 'av:story-spark', 'av:story-make', 'av:alive'];
 const AV_IN_APP = fs.readdirSync(ROOT).filter((x) => x.endsWith('.js')).some((f) => /ipcMain\.handle\(\s*['"]av:/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')));
 if (AV_IN_APP) IPC_INVENTORY.push(...AV_CHANNELS);
-const notInAppYet = (ch) => (!YT_IN_APP && YT_CHANNELS.includes(ch)) || (!AV_IN_APP && AV_CHANNELS.includes(ch));
+IPC_INVENTORY.push('lanes:get', 'lanes:set', 'lanes:test', 'lanes:status'); // 🔀 AI lanes (ai-lanes-main.js)
+// 🎬 Studio (st-main.js, the st-flow work): the same rule — once the st:* handlers are in the app, every one is listed and mapped
+const ST_CHANNELS = ['st:list', 'st:get', 'st:create', 'st:plan', 'st:plan-status', 'st:save', 'st:run', 'st:pause', 'st:stop', 'st:approve', 'st:retry', 'st:skip', 'st:remove', 'st:assets', 'st:open', 'st:templates', 'st:status'];
+const ST_IN_APP = fs.existsSync(path.join(ROOT, 'st-main.js'));
+if (ST_IN_APP) IPC_INVENTORY.push(...ST_CHANNELS);
+const notInAppYet = (ch) => (!YT_IN_APP && YT_CHANNELS.includes(ch)) || (!AV_IN_APP && AV_CHANNELS.includes(ch)) || (!ST_IN_APP && ST_CHANNELS.includes(ch));
 // Live updates the window listens to (not actions). The ones that matter to the user feed Alfred's watcher.
 const EVENTS = {
   'self-repair': 'watcher: "an AI broke / was fixed" notices', 'manager-log': 'watcher: "an image finished" notices',
   'alfred': 'Alfred\'s own panel updates',
+  'lanes': 'UI live update (🔀 a lane switch / the settings changed) — Alfred hears switches and site warnings as his notices and reads lanes.status',
   'health': 'the 🩺 health watch tells Alfred itself (alfred.notice) — Alfred reads health.status',
   'akowe-activity': 'UI live update (Akọwe link feed) — book runs are watched by polling Akọwe', 'chatgpt-image': 'UI live update (ChatGPT is drawing / done — Alfred reads images.chatgptStatus)', 'akowe-linktest-progress': 'UI live update', 'akowe-server': 'UI live update',
   'akowe-tab-show': 'UI live update', 'akowe-reconnect': 'UI live update (🎯 Reconnect from Akọwe → the AI\'s 🎯 card)', 'app-tab-show': 'UI live update (wizard:open-app-tab → the tab button)', 'brigade-progress': 'UI live update', 'capability-test-step': 'UI live update', 'capture': 'UI live update (replies → read_latest_reply)',
@@ -272,6 +279,7 @@ const TABS = { 'tab-app-main': 'app_info:ui.show_tab', 'tab-app-akowe': 'open_ak
   const html = fs.readFileSync(path.join(ROOT, 'controls.html'), 'utf8');
   if (/id="tab-app-youtube"/.test(html)) TABS['tab-app-youtube'] = 'app_info:ui.show_tab (tab "youtube")';
   if (/id="tab-app-avatars"/.test(html)) TABS['tab-app-avatars'] = 'app_info:ui.show_tab (tab "avatars")'; // 🧑‍🎨 (av-core)
+  if (/id="tab-app-studio"/.test(html)) TABS['tab-app-studio'] = 'app_info:ui.show_tab (tab "studio")'; // 🎬 (st-flow)
   const pre = fs.readFileSync(path.join(ROOT, 'preload.js'), 'utf8');
   const YT_EVENTS = { 'yt-episode': 'watcher: 📺 "ready to review / uploaded / scheduled for … / upload failed — what to do" notices (yt-notices.js)', yt: 'watcher: 📺 the same YouTube episode notices (yt-notices.js)', 'yt-progress': 'UI live update (📺 a step / the upload is working — Alfred reads yt.status)' };
   for (const [ev, why] of Object.entries(YT_EVENTS)) if (new RegExp(`ipcRenderer\\.on\\(\\s*['"]${ev}['"]`).test(pre)) EVENTS[ev] = why;
@@ -282,6 +290,7 @@ const TABS = { 'tab-app-main': 'app_info:ui.show_tab', 'tab-app-akowe': 'open_ak
   const html = fs.readFileSync(path.join(ROOT, 'controls.html'), 'utf8');
   if (/id="tab-app-avatars"/.test(html)) TABS['tab-app-avatars'] = 'app_info:ui.show_tab (tab "avatars")';
   const pre = fs.readFileSync(path.join(ROOT, 'preload.js'), 'utf8');
+  if (/ipcRenderer\.on\(\s*['"]st:event['"]/.test(pre)) EVENTS['st:event'] = 'UI live update (🎬 a Studio stage started / moved / needs you / finished, a plan is being made — Alfred reads st.status; "needs you" also comes to him as a notice)';
   if (/ipcRenderer\.on\(\s*['"]av:event['"]/.test(pre)) EVENTS['av:event'] = 'UI live update (🧑‍🎨 a plan / picture / reference job\'s step and end — Alfred reads av:status / av:plan-status)';
 }
 

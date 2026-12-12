@@ -29,6 +29,7 @@ their own; this page links to them where they help.
 10. [🎬 Video](#10--video)
 11. [📺 YouTube](#11--youtube)
 12. [🧑‍🎨 Avatars](#12--avatars)
+    - [🎬 Studio: one idea → everything](#12b--studio-one-idea--everything)
 13. [🎩 Alfred, your assistant](#13--alfred-your-assistant)
 14. [📱 Your phone](#14--your-phone)
 15. [🎤 Voice and the microphone](#15--voice-and-the-microphone)
@@ -78,6 +79,16 @@ in-app **❓ Help → 📖 User guide** opens the [user guide](docs/USER_GUIDE.m
 
 **December 2026**
 
+- **🎬 Studio** — a new tab, first in the row. Describe one idea; pick a template or let the AIs plan it; the Studio
+  runs the steps across Akọwe, 🎨 Images, 🎬 Video, 🧑‍🎨 Avatars and 📺 YouTube by itself, waits for you where you
+  said so (uploads always ask first), and keeps everything it made in one asset library. See [§12b](#12b--studio-one-idea--everything).
+- **🔀 AI lanes** — never stuck on one website. Each AI can answer through its web page, its official API (your own
+  key) or Alfred's local model, in the order you choose; when a page breaks or changes, the request moves to the next
+  lane by itself and tells you, and comes back when the page works again. **Official only** skips web-page automation.
+  See [§6](#6-ais-that-repair-themselves).
+- **🩺 Studio health** and **🧪 Prove it on my PC** — one ✅/⚠️/❌ page for every part with the one thing to do, and a
+  guided tiny real project end to end that saves a codes-only report to send back. In ❓ Help and the 🎬 Studio tab.
+  See [§7](#7-checking-that-it-works-diagnostics) and [docs/REAL_PC_TEST.md](docs/REAL_PC_TEST.md).
 - **🧑‍🎨 Avatars** — a new tab. Describe a character; ChatGPT, Claude and Gemini each pitch a full profile and vote
   (or merge the best of each). Pick their face once, then put them in any outfit, pose or place — the same person
   every time, with a same-person score on every picture. Plus 22 extras (backups, history & undo, model sheets,
@@ -414,6 +425,46 @@ sends *"Write the number 4827 backwards, digits only."* and learns the reply are
 three are saved, a check-in confirms them, and the box says **✔ Saved — ChatGPT is working again.** If a part fails it
 says which one and offers 🎯 for just that part. It gives up after 4 minutes and never starts by itself.
 
+### 🔀 AI lanes: never stuck on one website
+
+The web panes depend on the AI websites: if ChatGPT, Claude or Gemini change their page, block automation or log you
+out, that AI stops answering until self-repair (or you, with 🎯) fixes it. **AI lanes** give each AI up to three ways
+in, tried in the order you choose:
+
+| Lane | What it is | Cost |
+|---|---|---|
+| 🌐 **web pane** | the AI's pane in AutoInjector (as always) | free with your normal account |
+| 🔑 **API** | the AI maker's official API with **your own key**: OpenAI (Responses API), Anthropic (Messages API), Google Gemini (generateContent) | paid per answer, on your key |
+| 💻 **local model** | 🎩 Alfred's local model (Ollama) on this PC | free, private, usually weaker |
+
+Set them up in **🎩 Alfred → ⚙ More settings → 🔀 AI lanes** (each AI's **🎯** card shows its lanes in one line and
+**⚙ Change** opens them). Per AI: the order (**↑** moves a lane earlier), the **🔑 API lane** switch, its **key**
+(pasted once, locked in your system keychain with the same protection as saved logins, never shown, logged or given to
+Alfred; *Remove key* deletes it), the **model** (defaults `gpt-6.2-astra`, `claude-opus-5-5`, `gemini-3.8-flash` — type
+any model your key may use), the **💻 local** switch, **🧪 tests** per lane, and this month's API use (answers, tokens,
+and a cost estimate if you type your plan's prices).
+
+- **Automatic switching.** When a pane is broken (no message box, signed out, didn't load, turned off, self-repair gave
+  up, or a repair takes over 2 minutes) or a message can't be sent, the request goes to the next lane and you are told
+  once: *"ChatGPT's page changed — I switched to its API lane (paid, your key). I'll go back to the pane when it works
+  again."* As soon as a check-in proves the pane works (or after 10 quiet minutes) it is used again — *"…back to using
+  its web pane."* A pane that is just **busy**, or a prompt that was already typed and is still being answered, never
+  moves to a paid lane. Pictures (the judge, avatar looks) only go through the web panes.
+- **Nothing paid without you.** An API lane is used only after you added its key **and** switched it on; a key alone
+  does nothing. Each 🧪 API test is one tiny paid call.
+- **Who uses the lanes.** Alfred's *ask an AI*, 📺 YouTube and 🧑‍🎨 Avatars (planning, round tables, scripts), and
+  📖 Akọwe through the bridge: when a pane can't take Akọwe's prompt, that AI's API / local lane answers it instead
+  (Akọwe records `api:claude` / `local:claude` as the model).
+- **🌅 Site-change early warning.** Once a day (and on **🌅 Check every page now**) every pane gets a check-in, which
+  tests its message box, Send button and reply reading together. A page that broke is told in plain words — what
+  changed and whether another lane took over — in Alfred's notices and the 🔀 box.
+- **"Official only".** One switch that uses **only** the API and local lanes for everything AutoInjector asks by
+  itself — Alfred, 📺, 🧑‍🎨, Akọwe — and stops the automatic check-ins on the panes, for people who want to stay inside
+  the sites' terms. (What you send yourself from the Compose box, the relay and House Rules still type into the panes —
+  don't use those while it is on if you want no automation at all.) The trade-off: the panes are free, API answers
+  cost money (usually cents, more for long books), and an AI with no key or local lane can't be used while it is on.
+- **Switch lanes by itself** can be turned off: a broken pane then just fails, as before.
+
 ## 7. Checking that it works: diagnostics
 
 - **Health lights** — the light before each AI's name is green when its last message was delivered and the reply
@@ -435,6 +486,16 @@ says which one and offers 🎯 for just that part. It gives up after 4 minutes a
   on, and shows per AI where messages stop, duplicates, retries and timings. It sends nothing.
 - **🩺 Test pictures & video** (🎬 Video tab) and **🩺 Check everything** (Alfred) — see their sections.
 - **The 📖 Akọwe panel** has its own **🧪 Test the connection** (see [§8](#autoinjector-and-akọwe-the-connection)).
+- **❓ Help → 🩺 Studio health** — ONE ✅ / ⚠️ / ❌ list of every part: each AI (its lane — 🌐 web page, 🔑 API key or
+  💻 local — when the lanes module is in, else its pane), Alfred's AI, Akọwe, Stable Diffusion and its face / cut-out
+  add-ons, the video engine, ffmpeg, voices, the YouTube connection, the phone app, the health watch and the last
+  pictures & video self-test. Every row comes from that part's own check, with the one thing to do as a button. The
+  same list can sit in the 🎬 Studio tab.
+- **❓ Help → 🧪 Prove it on my PC** — a tiny real project end to end on your PC: a 1-chapter story in Akọwe → an
+  avatar → 3 pictures → a 10-second clip → a YouTube episode made from the story and saved (uploaded, as private, only
+  if you tick ⬆). Each step is timed and checked; **📤 Save report** writes a codes-only report (no story text,
+  prompts, keys or paths) to the logs folder for you to send back. The checklist:
+  **[docs/REAL_PC_TEST.md](docs/REAL_PC_TEST.md)**.
 
 ## 8. 📖 Akọwe: the book writer
 
@@ -1060,6 +1121,45 @@ method is in use and exactly what to install for a better one. Avatars live in `
 | 🙂 Easy | 12 **Templates** (hero, villain, host, mascot…) and **🎲 Surprise me** · 13 the **step bar** and **what's missing** meter with ✨ Fill the gaps · 14 **💬 Say it in plain words** and **🔁 Again with…** · 15 **Drag & drop** a photo onto Pose / Outfit / Place / Face, Ctrl+Enter to make the picture · 16 **🎙 Interview** your character (new facts are only suggestions) |
 | ✨ Alive | 17 **A voice** with ▶ Hear it · 18 **Talking clip** (voice + moving picture; the lips don't follow the words) · 19 **Round Table picks** (two of three AIs agree → ⭐) · 20 **Trading card** · 21 **Profile card** · 22 **Short story spark**: the AIs pitch stories starring your avatars; 📖 Make it in Akọwe starts the book |
 
+## 12b. 🎬 Studio: one idea → everything
+
+One idea, many finished things — a book with a cover and trailer, a YouTube series, a character with stories and
+cards — made by the other tabs, in the right order, mostly by themselves. The 🎬 **Studio** tab is the first tab.
+
+1. **Start:** describe the idea once. Either pick a **template** (Story → book + cover + trailer · Idea → YouTube
+   series · Book → YouTube channel · Character → short stories + cards · Short story collection · One video) and press
+   **📋 Start from this template**, or press **🧠 Plan with the 3 AIs**: each ticked AI pitches a plan, they vote, and
+   the winner arrives as a draft (if the AIs can't be reached you get a plain plan from your words and are told so).
+2. **📋 Plan:** edit everything — the title, logline, cast, and the steps: rename, change the kind, what each step
+   waits for, move up / down, add or remove, and per step **✅ Go ahead** (runs by itself) or **✋ Ask me first**.
+   Your edits are yours: a later AI plan never replaces them — it is shown next to yours (**Use their plan** /
+   **Keep mine**). Nothing runs until you press **▶ Run**.
+3. **🗂 Board** and **⏱ Timeline:** every step's state (waiting, working with % and time left, ✋ needs you, done,
+   failed) and the whole project's time left, learned from how long your own runs took. **✔ Go ahead** on a step that
+   waits, **🔁 Retry** / **⏭ Skip** a failed one (the error says what to do in plain words), **🔁 Redo** a done one.
+   **⏸ Pause** lets the step that is working finish; **⏹ Stop** stops now — everything made so far is kept.
+4. **🖼 Assets:** everything the project made (books, pictures, avatars, clips, episodes, exports), filtered by kind or
+   step; **open it in its workshop** (the Akọwe book, the 🎨 picture, the 📺 episode…) or open the file.
+
+**What asks you first:** anything public (an upload or post) always waits for your OK unless you set that step to
+✅ Go ahead yourself — and ✔ Go ahead on an upload asks once more. Long graphics-card work (about 20 minutes or more)
+asks too. Starting a **story** or **collection** step counts as your OK as the author, the same as pressing
+⚡ Make a book for me (the step says so). Steps that need the graphics card run one at a time across all projects;
+steps marked "when idle" wait until nobody has used the PC for a while. A step that needs something set up first
+(Stable Diffusion, YouTube sign-in…) stops with ✋ and says what; **🔁 Try again** once it is done.
+
+**Safe across restarts:** each project is saved after every change (`stuff and thing/studio/<id>/project.json`, with a
+`.bak`; `AUTOINJECTOR_ST_DIR` overrides). If the app closes mid-step, that step simply starts again on the next run
+(steps remember what they already finished). **🗑 Remove** moves a project to `studio/.removed/`; what it made stays
+in its own tab. 🎩 Alfred can do all of it (`st.*` tools — starting, planning, editing, running, approving) and the
+📱 phone has a 🎬 Studio screen (projects, the stage board, ✔ Go ahead / ⏸ / ⏹ / 🔁 / ⏭).
+
+**For developers:** `st-store.js` (projects on disk, the stage graph), `st-flow.js` (the runner: order, gates,
+pause / resume / stop, restart safety, idle and graphics-card rules, estimates), `st-main.js` (the `st:*` IPC
+channels), `st-studio.js` (the tab), `st-phone.js` + `phone-st.js` (the phone). The step kinds themselves (what a
+"cover" or "episode" step really does in the other tabs) live in `st-kinds.js`. `AUTOINJECTOR_ST_DEMO=1` swaps in
+small demo kinds that only write text files — for tests and trying the tab out.
+
 ## 13. 🎩 Alfred, your assistant
 
 Alfred can use everything in AutoInjector for you: your Akọwe books, pictures, video, YouTube, avatars, the three AI
@@ -1133,7 +1233,8 @@ Use AutoInjector from your phone, on its own screen made for a thumb; the PC doe
   (talk to the three AIs, a big ⏹ Stop), **📖 Book** (the book's questions with big answer buttons, and a comfortable
   chapter reader), **🎩 Alfred** (anything he wants to *do* still waits for your OK on the PC) and **🔔 Alerts**. Plus a
   **📺 YouTube** screen (review queue with the video, approve / remake / reschedule / drop, the dashboard, ⏹ stop
-  Autopilot) and a **🧑‍🎨 Avatars** screen (browse, make a picture, see the same-person score).
+  Autopilot) and a **🧑‍🎨 Avatars** screen (browse, make a picture, see the same-person score) and a **🎬 Studio** screen (your
+  projects, each one's steps, ✔ Go ahead on what waits, ⏸ Pause / ⏹ Stop / 🔁 Retry / ⏭ Skip).
 - **🌍 From anywhere (Tailscale):** install the free Tailscale app on the PC and the phone with the same account; the
   📱 Phone window then shows a **From anywhere** code. **🔒 Turn on the secure link** makes an `https://…ts.net` address
   through Tailscale — on it the phone's own 🎤 works inside the app, it installs as a real app, and YouTube alerts can
@@ -1171,6 +1272,7 @@ Use AutoInjector from your phone, on its own screen made for a thumb; the PC doe
 | ComfyUI workflows | `stuff and thing/workflows/` |
 | YouTube channels and episodes | `stuff and thing/youtube/` (one folder per channel) |
 | Avatars | `stuff and thing/avatars/` (one folder per avatar) |
+| 🎬 Studio projects | `stuff and thing/studio/<id>/` (`project.json` + the step files; removed ones in `.removed/`) |
 | Reports, test results, support reports, logs | `stuff and thing/logs/` |
 | Your books (one folder each) | `Documents\Akowe Books\` — change it in Akọwe → ⚙️ Settings → 📁 Where books are saved |
 | Akọwe's working data, settings and backups | `%LOCALAPPDATA%\Akowe` (Windows), `~/.local/share/akowe` (elsewhere) |
@@ -1256,6 +1358,34 @@ value, API-key shapes and `Bearer …` values by pattern, and private paths beco
   (`/image/request`, `/render/image`, `/render/pdf`…).
 - Everything listens on `127.0.0.1` only, except the phone server, which you switch on yourself.
 
+### 🎬 Studio: how a project flows through the parts (the stage kinds)
+
+A 🎬 Studio project is a list of **stages**; each stage kind calls one part through the very handlers its own tab
+uses (`desktop-app/st-kinds.js` — no second pipeline). What one stage makes (its **assets**) is what the next takes in:
+
+| Stage | Calls | Takes in → makes | Asks first? |
+|---|---|---|---|
+| 🧠 plan | the 3 AIs: each pitches a plan blind, each ranks the others' (never its own), Borda decides | the idea → title, logline, cast, outputs, stages | — |
+| 🧑‍🎨 cast | `av:plan` (one avatar per cast member; an avatar you linked is used as it is) | the plan → characters | go ahead |
+| 🖼 faces | `av:refs-make`, the first face made the main one (`av:ref-set`) | characters → face pictures + the character lock | go ahead |
+| 📖 story | Akọwe: a new book, the cast put in (`av:use-book`), then ⚡ Make a book for me on it, followed to the end — or one of your books, taken as it is | characters → book + chapters | go ahead |
+| 📚 collection | Akọwe 📥 bring in a book: each short story becomes one chapter of a new book (the stories are untouched) | books → one book | go ahead |
+| 🎨 cover / pictures | 🎨 Images (`requestFrom`, with the cast's character lock); the picture prompts from one AI or yours | book, characters → cover, pictures | go ahead |
+| 🎞 trailer | `video-trailer.js`: title cards + the pictures as moving stills (or video shots: asks first) | pictures, cover → video | go ahead |
+| 🗣 voice | the app's voice (piper / Kokoro) reads chapter 1 or your text | book / chapter → audio | go ahead |
+| 📺 episode / series | the project's own channel (made once, your avatar as host), then `yt:book-make` (from the book) or `yt:episode-make` / `yt:series` — made to ✔ Review, never uploaded | book, characters → videos + thumbnails | **asks** (long GPU work) |
+| ✂ shorts | `yt:shorts` | videos → Shorts | go ahead |
+| 🃏 card | `av:card` | characters → cards | go ahead |
+| 📤 upload | `yt:approve` (or "export only" when YouTube isn't connected) | videos → uploads | **always asks** |
+| 📦 export | every file the project made, one folder, each episode with its metadata | everything → a folder | go ahead |
+
+Templates are fixed output lists turned into stages the same way the plan is: **Story → book + cover + trailer**,
+**Idea → YouTube series**, **Book → YouTube channel** (you pick the book), **Character → short stories + cards**,
+**Short story collection** and **One video**. A stage that stops says what to do in plain words (Akọwe not running,
+Akọwe waiting for your decision, 🎨 Images not connected …); 🔁 Retry carries on where it stopped (the same Akọwe
+run, the pictures already made, the episodes already approved are not made again). Every asset opens in its
+workshop tab (📖 Akọwe, 🧑‍🎨 Avatars, 🎨 Images, 🎬 Video, 📺 YouTube).
+
 ## 19. The service bridge and other APIs
 
 ### The service bridge (127.0.0.1:8765)
@@ -1301,6 +1431,20 @@ bodies up to 1 MiB, a DNS-rebinding guard, and prompts and replies are never log
 (each site's ready / busy / self-repair state), `POST /v1/complete {site, prompt, request_id, timeout_ms}`,
 `POST /v1/pair`, `POST /v1/status` (what Akọwe is doing) and `POST /v1/probe`. `AUTOINJECTOR_AKOWE_PORT` changes the
 port. Full contract: **[docs/AKOWE_AUTOINJECTOR_BRIDGE.md](docs/AKOWE_AUTOINJECTOR_BRIDGE.md)**.
+With 🔀 AI lanes (`desktop-app/ai-lanes.js`), a `/v1/complete` the pane can't take (not ready, repairing, broken, or
+"Official only") is answered by that AI's API / local lane: the same 200 plus `lane: "api"|"local"`, `seq = reply_to =
+"<lane>-<n>"` and `followup: false`; no lane → the usual 503 `SITE_NOT_READY`.
+
+### 🔀 AI lanes (`ai-lanes.js`, `ai-lanes-main.js`, `ai-lanes-ui.js`)
+
+`createLanes({secrets, fetch, panes, local, log, settings, notify})` → `ask({who, prompt, attach?, timeoutMs, signal})
+→ {ok, text, who, lane:'web'|'api'|'local', switched?}`, `status()`, `checkSites()`; `createDailyCheck()` is the daily
+site check (self-repair check-ins). main.js routes Alfred's `askPane`, the 📺 / 🧑‍🎨 `askOne` and the Akọwe bridge
+(`laneFirst` / `laneAsk`) through it. IPC: `lanes:get`, `lanes:set` (keys go in via `{key:{who,value}}`, refused from
+Alfred, never come back), `lanes:test` (`{who, lane}` or `{daily:true}`), `lanes:status` (for 🩺 health); event `lanes`.
+Files: `autoinjector-lanes.json` (settings, no keys) and `autoinjector-lanes-keys.json` (sealed with
+`secret-store.js`) in the app data folder. Logs carry codes and numbers only. `AUTOINJECTOR_LANES_DAILY=0` stops the
+daily check. Tests: `test/ai-lanes.test.js`, `test/ai-lanes-main.test.js`, `test/ai-lanes-ui.test.js` (fake fetch only).
 
 ### Akọwe's own API (127.0.0.1:8780)
 
@@ -1406,11 +1550,12 @@ after `python -m pip install -r requirements.txt`. It listens on `127.0.0.1:8780
 |---|---|
 | `npm test` (= `npm run test:unit`) | every unit test (`test/*.test.js`): no browser, no display — jsdom for the pages and fakes for servers and child processes |
 | `npm run test:integration` | `test/run.js`: the real `main.js` against a fake Electron (`test/mock-electron.js`), driven through its IPC handlers — House Rules state machines, the `[TO:]` relay, Pause / Resume, roles, folding |
-| `npm run test:e2e` | the real app in Electron (needs a display, or `xvfb-run` on Linux): smoke, rendering, self-repair, the one-app Akọwe start and reconnect, pictures, video, trailer, FramePack, ChatGPT pictures, Alfred, model setup, MCP, media self-test, long runs, voice, downloads, ease, judges, file attach, pane fixes, save state, the run strip, phone, YouTube and Avatars — all with fake sites and servers |
+| `npm run test:e2e` | the real app in Electron (needs a display, or `xvfb-run` on Linux): smoke, rendering, self-repair, the one-app Akọwe start and reconnect, pictures, video, trailer, FramePack, ChatGPT pictures, Alfred, model setup, MCP, media self-test, long runs, voice, downloads, ease, judges, file attach, pane fixes, save state, the run strip, phone, YouTube, Avatars and the 🎬 Studio (demo kinds) — all with fake sites and servers |
 | `npm run test:all` | unit + integration + e2e |
 | `npm run test:browser` | `test/browser.test.js`: the real send / read scripts in a real Chromium against the fixtures in `test/fixtures/`. Playwright is deliberately not a dependency: `npm install --no-save playwright` and `npx playwright install chromium` first |
 | `npm run test:stress` | `test/stress.test.js` |
 | `npm run quality` | `scripts/quality-check.js` |
+| `npm run test:smoke` | `scripts/smoke.js`: **one fast check per part** (the app loading, AI panes and lanes, keys, Alfred, the Akọwe bridge and Akọwe's Python, Images, Video, Voices, YouTube, Avatars, Phone, the Studio, Studio health) in well under 3 minutes; `--list`, `--only=youtube,avatars`. Every part, its tests, its health check and its owner module: **[docs/MAINTENANCE.md](docs/MAINTENANCE.md)** |
 
 **Live checks:** `node scripts/live-check.js` (needs internet; `--only "video"`, `--markdown out.md --json out.json`)
 checks that the outside sites the app depends on still answer the way it expects — the model finder, the Ollama
@@ -1498,6 +1643,7 @@ Then `python -m tools.stress.run --section B`.
   real-browser tests and the e2e tests under xvfb, on every push and pull request.
 - `.github/workflows/akowe-tests.yml` — Akọwe's `pytest`.
 - `.github/workflows/live-sites.yml` — the weekly live check.
+- `.github/workflows/smoke.yml` — `npm run test:smoke` on every push and pull request (any folder).
 
 ## 24. Building installers
 
@@ -1589,7 +1735,7 @@ docs/                 the detailed guides, plans, API contracts and stress repor
 [desktop-app/YOUTUBE.md](desktop-app/YOUTUBE.md) · [desktop-app/AVATARS.md](desktop-app/AVATARS.md) ·
 [docs/CHARACTER_FORGE.md](docs/CHARACTER_FORGE.md) · [docs/COVERS.md](docs/COVERS.md) ·
 [docs/PICTURES.md](docs/PICTURES.md) · [docs/MEDIA_SELFTEST.md](docs/MEDIA_SELFTEST.md) ·
-[docs/FIRST_REAL_TEST.md](docs/FIRST_REAL_TEST.md) · [docs/3AI-Rules-of-Conduct.md](docs/3AI-Rules-of-Conduct.md) ·
+[docs/FIRST_REAL_TEST.md](docs/FIRST_REAL_TEST.md) · [docs/REAL_PC_TEST.md](docs/REAL_PC_TEST.md) (🧪 prove the Studio on your PC) · [docs/3AI-Rules-of-Conduct.md](docs/3AI-Rules-of-Conduct.md) ·
 [docs/WRITING_TOOL_PROMPTS.md](docs/WRITING_TOOL_PROMPTS.md)
 
 **For developers:** [desktop-app/FEATURES.md](desktop-app/FEATURES.md) (the feature list) ·
@@ -1597,7 +1743,7 @@ docs/                 the detailed guides, plans, API contracts and stress repor
 [docs/AKOWE_AUTOINJECTOR_BRIDGE.md](docs/AKOWE_AUTOINJECTOR_BRIDGE.md) · [docs/SD_IMAGE_API.md](docs/SD_IMAGE_API.md) ·
 [akowe/DEVELOPING.md](akowe/DEVELOPING.md) · [docs/CODE_MAP.md](docs/CODE_MAP.md) ·
 [docs/stress/INDEX.md](docs/stress/INDEX.md) · [desktop-app/LIVE_VERIFICATION.md](desktop-app/LIVE_VERIFICATION.md) ·
-[desktop-app/QUALITY_AUDIT.md](desktop-app/QUALITY_AUDIT.md)
+[desktop-app/QUALITY_AUDIT.md](desktop-app/QUALITY_AUDIT.md) · [docs/MAINTENANCE.md](docs/MAINTENANCE.md) (every part, its tests and health check)
 
 **Plans and history:** [docs/WAITING_LIST.md](docs/WAITING_LIST.md) ·
 [docs/AKOWE_IMPROVEMENT_PLAN.md](docs/AKOWE_IMPROVEMENT_PLAN.md) · [desktop-app/FUTURE_PLANS.md](desktop-app/FUTURE_PLANS.md) ·

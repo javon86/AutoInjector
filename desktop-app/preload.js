@@ -44,6 +44,12 @@ contextBridge.exposeInMainWorld("api", {
   saveStateRename: (id, name) => ipcRenderer.invoke("savestate:rename", { id, name }),
   saveStateDelete: (id) => ipcRenderer.invoke("savestate:delete", { id }),
   saveStateView: (id) => ipcRenderer.invoke("savestate:view", { id }),
+  // 🔀 AI lanes (ai-lanes-main.js): web pane / API key / local model per AI. A key goes in (lanesSet({ key:{who,value} })), never comes back out.
+  lanesGet: () => ipcRenderer.invoke("lanes:get"),
+  lanesSet: (patch) => ipcRenderer.invoke("lanes:set", patch || {}),
+  lanesTest: (payload) => ipcRenderer.invoke("lanes:test", payload || {}),
+  lanesStatus: () => ipcRenderer.invoke("lanes:status"),
+  onLanes: (cb) => ipcRenderer.on("lanes", (_e, payload) => cb(payload)),
   sequenceDraft: () => ipcRenderer.invoke("sequence:draft"),
   inspectSite: (site) => ipcRenderer.invoke("site:inspect", site),
   listSites: () => ipcRenderer.invoke("site:list"),
@@ -502,6 +508,13 @@ contextBridge.exposeInMainWorld("api", {
     onShow: (cb) => ipcRenderer.on("ease-show", (_e, payload) => cb(payload)),
   },
   // ==== end ✅ ease of use ====
+  // ==== 🩺 Studio health + 🧪 Prove it on my PC (st-proof-main.js; the UI is st-proof-ui.js) ====
+  stProof: {
+    health: (opts) => ipcRenderer.invoke("st:health", opts || {}),
+    run: (opts) => ipcRenderer.invoke("st:proof-run", Object.assign({}, opts || {}, { action: "start" })),
+    stop: () => ipcRenderer.invoke("st:proof-run", { action: "stop" }),
+    report: (opts) => ipcRenderer.invoke("st:proof-report", opts || {}), // { save: true } 📤 · { show: true } 📂
+  },
   // ==== 📺 YouTube (yt-main.js; the tab is yt-studio.js; every channel in YOUTUBE.md) ====
   yt: {
     channels: () => ipcRenderer.invoke("yt:channels"),
@@ -627,4 +640,26 @@ contextBridge.exposeInMainWorld("api", {
     onEvent: (cb) => ipcRenderer.on("av:event", (_e, payload) => cb(payload)),
   },
   // ==== end 🧑‍🎨 Avatars ====
+  // ==== 🎬 Studio (st-main.js): one project flows through the parts — the tab is st-studio.js ====
+  st: {
+    list: () => ipcRenderer.invoke("st:list"),
+    get: (id) => ipcRenderer.invoke("st:get", { id }),
+    create: (req) => ipcRenderer.invoke("st:create", req || {}),
+    plan: (req) => ipcRenderer.invoke("st:plan", req || {}),
+    planStatus: (job) => ipcRenderer.invoke("st:plan-status", { job }),
+    save: (req) => ipcRenderer.invoke("st:save", req || {}),
+    run: (id) => ipcRenderer.invoke("st:run", { id }),
+    pause: (id, now) => ipcRenderer.invoke("st:pause", { id, now: !!now }),
+    stop: (id) => ipcRenderer.invoke("st:stop", { id }),
+    approve: (id, stage, always) => ipcRenderer.invoke("st:approve", { id, stage, always: !!always }),
+    retry: (id, stage) => ipcRenderer.invoke("st:retry", { id, stage }),
+    skip: (id, stage) => ipcRenderer.invoke("st:skip", { id, stage }),
+    remove: (id) => ipcRenderer.invoke("st:remove", { id }),
+    assets: (req) => ipcRenderer.invoke("st:assets", req || {}),
+    open: (id, asset, file) => ipcRenderer.invoke("st:open", { id, asset, file: !!file }),
+    templates: () => ipcRenderer.invoke("st:templates"),
+    status: (id) => ipcRenderer.invoke("st:status", id ? { id } : {}),
+    onEvent: (cb) => ipcRenderer.on("st:event", (_e, payload) => cb(payload)),
+  },
+  // ==== end 🎬 Studio ====
 });

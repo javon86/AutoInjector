@@ -129,7 +129,10 @@
         h('button', { role: 'menuitem', id: 'ease-m-checklist', onclick: () => { closeMenu(); openChecklist(); } }, '✅ Setup checklist'),
         h('button', { role: 'menuitem', id: 'ease-m-problems', onclick: () => { closeMenu(); openProblems(); } }, "🩺 Something's wrong?"),
         h('button', { role: 'menuitem', id: 'ease-m-guide', onclick: () => { closeMenu(); openGuide(); } }, '📖 User guide'),
-        h('button', { role: 'menuitem', id: 'ease-m-tours', onclick: () => { closeMenu(); replayTours(); } }, '🧭 Replay tours'));
+        h('button', { role: 'menuitem', id: 'ease-m-tours', onclick: () => { closeMenu(); replayTours(); } }, '🧭 Replay tours'),
+        // more items other parts add (st-proof-ui.js: 🩺 Studio health, 🧪 Prove it on my PC)
+        (Array.isArray(win.EASE_MENU_EXTRA) ? win.EASE_MENU_EXTRA : []).filter((x) => x && x.label && typeof x.run === 'function')
+          .map((x) => h('button', { role: 'menuitem', id: x.id || null, onclick: () => { closeMenu(); x.run(); } }, x.label)));
       doc.body.appendChild(menu);
       const w = menu.getBoundingClientRect().width || 220;
       menu.style.top = `${Math.round(r.bottom + 4)}px`;

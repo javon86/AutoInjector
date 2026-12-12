@@ -89,6 +89,12 @@ A('mediatest.stop', 'mediatest:stop', { t: 'Stop the pictures & video self-test'
 A('mediatest.status', 'mediatest:status', { t: 'The pictures & video self-test: running now, and the last report (every step ✅/⚠️/❌, the error and what to try)', c: false });
 A('mediatest.copy', 'mediatest:copy', { t: 'Copy the last pictures & video self-test report to the clipboard', c: true, aa: true });
 A('mediatest.open_report', 'mediatest:open-report', { t: 'Open the last pictures & video self-test report', c: true, aa: true });
+// 🩺 Studio health + 🧪 Prove it on my PC (st-proof-main.js)
+A('st.health', 'st:health', { t: '🩺 Studio health: ONE ✅/⚠️/❌ list of every part (the AI lanes / panes, Akọwe, Stable Diffusion and its face / cut-out add-ons, the video engine, ffmpeg, voices, the YouTube connection, the phone app, the health watch, the last self-test) — each with the one thing to do. Every row comes from that part\'s own check', c: false, a: { fresh: { type: 'boolean', description: 'look again now (default true)' } } });
+A('st.proof_run', 'st:proof-run', { t: '🧪 Prove it on my PC: start the real-PC run — a tiny real project end to end (health → a 1-chapter story in Akọwe → an avatar → 3 pictures → a 10-second clip → a YouTube episode made and saved), each step timed and checked. It takes 30–90 minutes and uses the GPU. upload: true ALSO uploads the episode (private) — only when the user said so', c: true, a: { upload: { type: 'boolean' }, steps: { type: 'array', maxItems: 7, items: { type: 'string', enum: ['health', 'story', 'avatar', 'pictures', 'clip', 'episode', 'upload'] } } }, call: (a) => [{ action: 'start', upload: a.upload === true, steps: a.steps }], ex: { steps: ['health'] } });
+A('st.proof_stop', 'st:proof-run', { t: 'Stop the proof run (the part that is working is asked to stop; the rest is skipped)', c: true, aa: true, call: () => [{ action: 'stop' }] });
+A('st.proof_report', 'st:proof-report', { t: 'The proof run: running or not, every step ✅/❌/⏭ with its seconds and code, and the codes-only report (no book text, prompts, keys or paths)', c: false, call: () => [{}] });
+A('st.proof_save', 'st:proof-report', { t: '📤 Save the proof run\'s codes-only report as a file in the logs folder (to send back for analysis)', c: true, aa: true, call: () => [{ save: true }] });
 A('butler.selfcheck', 'butler:selfcheck', { t: 'System Check (what the butler can do)', c: false });
 A('butler.capability_test', 'butler:capability-test', { t: 'Test all capabilities (really runs them)', c: true });
 A('butler.install_missing', 'butler:install-missing', { t: 'Install what is missing', c: true });
@@ -484,11 +490,45 @@ A('av.story_spark', 'av:story-spark', { t: '✍🧑‍🎨 Short story spark: 1�
 A('av.story_make', 'av:story-make', { t: '📖✍🧑‍🎨 Make one sparked story idea a new short-story book in Akọwe with the avatars as its cast (fills only empty fields) and start ⚡ Make a book for me on it — the user\'s ✔ is the consent for that one run', c: true, a: { spark_id: text(40), pitch: { type: 'integer', minimum: 0, maximum: 5 } }, r: ['spark_id'], call: avOne, ex: { spark_id: 's-0a1b2c3d', pitch: 0 } });
 A('av.stories', 'av:alive', { t: '✨🧑‍🎨 What is alive: one avatar\'s voice, talking clips, cards, Round Table picks (⭐) and its story ideas (id), or with no id the short-story sparks and the short-story collection made in Akọwe', c: false, a: { id: opt(80) }, call: avOne, ex: { id: 'av-mara' } });
 
+// ---- 🎬 Studio (st-main.js): one project flows idea → plan → stages (Akọwe, 🧑‍🎨, 🎨, 🎬, 📺) → finished; look-ups direct, changes ask
+const stId = { type: 'string', minLength: 1, maxLength: 80, description: 'the project id (from st.list)' };
+const stStage = { type: 'string', minLength: 1, maxLength: 40, description: 'the stage id (from st.show)' };
+const stOne = (a) => [a];
+A('st.list', 'st:list', { t: '🎬 The Studio projects: title, state (draft / running / paused / done / failed), how far, time left, what runs now, what needs the user', c: false });
+A('st.show', 'st:get', { t: '🎬 One Studio project in full: the plan (logline, cast, outputs), every stage (kind, needs, gate ask / go, state, progress, error + what to do, time left) and its assets', c: false, a: { id: stId }, r: ['id'], call: stOne, ex: { id: 'st-0a1b2c3d' } });
+A('st.templates', 'st:templates', { t: '🎬 The Studio templates (Story → book + cover + trailer, Idea → YouTube series, Book → YouTube channel, Character → short stories + cards, Short story collection, One video) and the stage kinds', c: false });
+A('st.status', 'st:status', { t: '🎬 What the Studio is doing: running projects, the stage working now, what needs the user (an OK before an upload / long GPU work, a review), plans being made — one project (id) or all', c: false, a: { id: { type: 'string', maxLength: 80 } }, call: stOne, ex: { id: 'st-0a1b2c3d' } });
+A('st.assets', 'st:assets', { t: '🎬 A Studio project\'s asset library: characters, the book / script, pictures, clips, audio, cover, thumbnails, uploads — which stage made each and where it is used (kind / stage filter)', c: false, a: { id: stId, kind: opt(20), stage: opt(40) }, r: ['id'], call: stOne, ex: { id: 'st-0a1b2c3d', kind: 'picture' } });
+A('st.open', 'st:open', { t: '🎬 Open one of a project\'s assets: in its workshop tab (📖 / 🧑‍🎨 / 🎨 / 🎬 / 📺), or file: true = the file in the system viewer', c: false, a: { id: stId, asset: text(80), file: { type: 'boolean' } }, r: ['id', 'asset'], call: stOne, ex: { id: 'st-0a1b2c3d', asset: 'as-0a1b2c3d' } });
+A('st.create', 'st:create', { t: '🎬 A new Studio project (a draft) from the user\'s idea in their words; template = start from a template\'s stages (no AI). Use st.plan for "plan it with the 3 AIs"', c: true, a: { idea: text(4000), title: opt(200), template: opt(60) }, r: ['idea'], call: stOne, ex: { idea: 'a cozy mystery about a lighthouse keeper\'s cat — a short story, a trailer and a 3-part YouTube series', template: 'story-book' } });
+A('st.plan', 'st:plan', { t: '🧠🎬 Plan a Studio project with the 3 AIs (title, logline, cast, outputs → stages with checkpoints): a new one from the idea, or an existing project (id). Uses AI answers, returns a job; a plan the user already edited is kept and the AI plan is offered beside it. Nothing runs until st.run', c: true, a: { id: { type: 'string', maxLength: 80 }, idea: opt(4000), template: opt(60), who: { type: 'array', items: { type: 'string', enum: ['chatgpt', 'claude', 'gemini', 'local'] }, maxItems: 4 } }, call: stOne, ex: { idea: 'a 3-part YouTube series about lighthouses', who: ['chatgpt', 'claude', 'gemini'] } });
+A('st.edit', 'st:save', { t: '🎬 Change a Studio project (only what the user asked): title, plan {logline, cast}, stages (the whole list: id, kind, title, needs, params, gate ask|go), use_proposal / drop_proposal for the AIs\' other plan', c: true, a: { id: stId, title: opt(200), plan: pass, stages: { type: 'array', maxItems: 60, items: { 'x-passthrough': true } }, use_proposal: { type: 'boolean' }, drop_proposal: { type: 'boolean' } }, r: ['id'], call: stOne, ex: { id: 'st-0a1b2c3d', title: 'The Keeper\'s Cat' } });
+A('st.run', 'st:run', { t: '▶🎬 Run (or resume) a Studio project: its stages go by themselves in order; stages set to "ask me" wait for the user\'s OK', c: true, a: { id: stId }, r: ['id'], call: stOne, ex: { id: 'st-0a1b2c3d' } });
+A('st.pause', 'st:pause', { t: '⏸🎬 Pause a Studio project (the stage working now finishes first; now: true stops it at once and it starts again on resume)', c: true, aa: true, a: { id: stId, now: { type: 'boolean' } }, r: ['id'], call: stOne, ex: { id: 'st-0a1b2c3d' } });
+A('st.stop', 'st:stop', { t: '⏹🎬 Stop a Studio project now (the running stage is stopped; everything made is kept; run resumes it). Do it at once when the user says stop', c: true, aa: true, a: { id: stId }, r: ['id'], call: stOne, ex: { id: 'st-0a1b2c3d' } });
+A('st.approve', 'st:approve', { t: '✔🎬 Say go ahead for a stage that waits for the user (an upload, a post, long GPU work, a review) — only when the user said so; always: true = this stage never asks again', c: true, a: { id: stId, stage: stStage, always: { type: 'boolean' } }, r: ['id', 'stage'], call: stOne, ex: { id: 'st-0a1b2c3d', stage: 'upload' } });
+A('st.retry', 'st:retry', { t: '🔁🎬 Try a failed (or done) stage of a Studio project again; the rest is kept', c: true, a: { id: stId, stage: stStage }, r: ['id', 'stage'], call: stOne, ex: { id: 'st-0a1b2c3d', stage: 'cover' } });
+A('st.skip', 'st:skip', { t: '⏭🎬 Skip a stage of a Studio project (the stages after it carry on without its output)', c: true, a: { id: stId, stage: stStage }, r: ['id', 'stage'], call: stOne, ex: { id: 'st-0a1b2c3d', stage: 'cover' } });
+A('st.remove', 'st:remove', { t: '🗑🎬 Remove a Studio project (moved to studio/.removed; the books, avatars, pictures and episodes it made stay in their own tabs)', c: true, a: { id: stId }, r: ['id'], call: stOne, ex: { id: 'st-0a1b2c3d' } });
+
 // ---- 🪟 what the window shows (inside Alfred: no IPC) ---------------------------------------------------------
-A('ui.show_tab', null, { t: 'Show a tab (🤖 AutoInjector, 📖 Akọwe, 🎨 Images, 🎬 Video, 📺 YouTube, 🧑‍🎨 Avatars)', c: false, local: 'showTab', a: { tab: { type: 'string', enum: ['main', 'akowe', 'images', 'video', 'youtube', 'avatars'] } }, r: ['tab'], ex: { tab: 'images' } });
+A('ui.show_tab', null, { t: 'Show a tab (🎬 Studio, 🤖 AutoInjector, 📖 Akọwe, 🎨 Images, 🎬 Video, 📺 YouTube, 🧑‍🎨 Avatars)', c: false, local: 'showTab', a: { tab: { type: 'string', enum: ['studio', 'main', 'akowe', 'images', 'video', 'youtube', 'avatars'] } }, r: ['tab'], ex: { tab: 'images' } });
 
 /** Channels the AI must not drive — each with the reason. The coverage test checks every channel is
  *  either an ACTIONS entry, a direct Alfred tool (TOOL_CHANNELS), or here. */
+// ---- 🔀 AI lanes (ai-lanes.js): web pane / API key / local model per AI -------------------------------------------
+// Alfred reads them and may change the order / "Official only" / automatic switching (with a card). Switching on a PAID
+// API lane and API keys are the user's alone (⚙ AI lanes): lanes.set never carries them (the handler refuses keys from him).
+const laneOrder = { type: 'array', items: { type: 'string', enum: ['web', 'api', 'local'] }, minItems: 1, maxItems: 3 };
+A('lanes.status', 'lanes:status', { t: '🔀 AI lanes: which lane each AI uses now (🌐 web pane / 🔑 API key / 💻 local model), switches, problems, this month\'s API use and cost', c: false });
+A('lanes.get', 'lanes:get', { t: '🔀 AI lanes settings: the order per AI, which lanes are on, "Official only", the API model names (never the keys)', c: false });
+A('lanes.set', 'lanes:set', { t: '🔀 Change the AI lanes: "Official only" (only API / local lanes, no web-page automation), automatic switching, or the lane order for one AI. Paid API lanes and keys are switched on by the user only', c: true,
+  a: { officialOnly: { type: 'boolean' }, autoSwitch: { type: 'boolean' }, who: { type: 'string', enum: S.concat(['local']) }, order: laneOrder },
+  call: (a) => [Object.assign({}, typeof a.officialOnly === 'boolean' ? { officialOnly: a.officialOnly } : {}, typeof a.autoSwitch === 'boolean' ? { autoSwitch: a.autoSwitch } : {}, a.who && a.order ? { order: { [a.who]: a.order } } : {})],
+  ex: { who: 'claude', order: ['web', 'local', 'api'] } });
+A('lanes.test', 'lanes:test', { t: '🔀 Test one AI lane now (web = a check-in of the pane; api = ONE small paid call on the user\'s key, only if that lane is on; local = Alfred\'s model), or daily: true = the site-change check of every pane now', c: true,
+  a: { who: { type: 'string', enum: S.concat(['local']) }, lane: { type: 'string', enum: ['web', 'api', 'local'] }, daily: { type: 'boolean' } }, ex: { who: 'gemini', lane: 'web' } });
+
 const EXCLUDED = {
   // 🪪 the channel profile's pictures (yt-profile.js): Alfred makes host test pictures with yt.host_test and reads the main picture with yt.profile
   // 🤖 the user's own switch: Autopilot / Round Table on, its daily limits, the extra voter (the handler also refuses Alfred's calls)
@@ -559,6 +599,7 @@ const EXCLUDED = {
   'lockers:set-enabled': 'the ⚙ Advanced switch that brings back the hidden AI lockers (file commands for the web AIs) — only the person at the screen turns it on, never an AI',
   'savestate:view': 'the 📂 read-only viewer of a save\'s backup text, for the person at the screen (whole chat replies) — Alfred lists saves with saves.list and loads one with saves.load',
   'sequence:draft': 'internal: the 🧵 Sequence editor picks up the steps a loaded save put back',
+  'st:plan-status': 'internal: the 🎬 Studio tab follows its own planning job — Alfred reads the same with st.status and st.show',
   'video:framepack-choose-folder': 'opens a folder chooser for the person at the screen — Alfred sets the FramePack folder by path through video_call video.settings { framepackDir }',
 };
 /** IPC channels that a dedicated Alfred tool covers (alfred-tools.js). */

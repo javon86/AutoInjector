@@ -104,6 +104,9 @@ class FakeBridge:
                 bridge.sends.append(body)
                 res = {"ok": True, "site": site, "request_id": rid, "text": step[1],
                        "seq": f"{len(bridge.sends):04d}", "elapsed_ms": 5}
+                if step[0] == "lane":  # 🔀 AutoInjector answered from the AI's API / local lane
+                    res.update(seq=f"{step[2]}-{len(bridge.sends)}", reply_to=f"{step[2]}-{len(bridge.sends)}",
+                               lane=step[2], followup=False)
                 bridge.cache[rid] = res
                 if step[0] == "timeout_then_cache":
                     return self._err(504, "TIMEOUT", ambiguous=True)
@@ -154,6 +157,17 @@ def free_port():
 
 
 # ---------------------------------------------------------------------------- happy path
+def test_answer_from_an_ai_lane_is_used_and_recorded(h, bridge):
+    """🔀 AI lanes: the bridge answered from Claude's API lane (its pane was down) — Akọwe uses it (seq = reply_to)
+    and the provenance says api:claude, not web:claude."""
+    connect(h, bridge.url)
+    bridge.script.append(("lane", json.dumps(B01_OUT), "api"))
+    r = b01(h)
+    assert r["status"] == "DRAFT", r
+    assert h.record(r["output_refs"][0])["data"] == B01_OUT
+    assert provenance_resource(h, r["output_refs"][0])["model"] == "api:claude"
+
+
 def test_b01_create_through_bridge(h, bridge, caplog):
     caplog.set_level(logging.DEBUG)
     slot = connect(h, bridge.url)

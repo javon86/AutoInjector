@@ -150,7 +150,7 @@ async function main() {
   const app = w.PhoneApp.start(w.document, { fetch: fetchFn, poll: false, location: w.location, history: w.history });
   const $ = (id) => w.document.getElementById(id);
   await tick(100);
-  assert(w.document.querySelectorAll('#tabs button').length === 7 && w.document.querySelector('#tabs button[data-tab="av"]'), 'a 🧑‍🎨 Avatars tab in the bar');
+  assert(w.document.querySelectorAll('#tabs button').length >= 7 && w.document.querySelector('#tabs button[data-tab="av"]'), 'a 🧑‍🎨 Avatars tab in the bar');
   w.document.querySelector('#tabs button[data-tab="av"]').click();
   await until(() => $('av-list'));
   assert(!$('s-av').hidden && $('s-home').hidden && app.av, 'the 🧑‍🎨 screen');

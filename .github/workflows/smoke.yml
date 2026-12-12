@@ -1,0 +1,39 @@
+name: Smoke test (one fast check per part)
+
+# `npm run test:smoke` (desktop-app/scripts/smoke.js): one fast check for every part of AutoInjector — AI panes and
+# lanes, keys, Alfred, the Akọwe bridge and Akọwe itself, Images, Video, Voices, YouTube, Avatars, Phone, the Studio,
+# Studio health and the proof kit — in under 3 minutes, on every push and pull request (any folder: a change in one
+# part can break another). Fakes only — never a real AI site, Google or paid API. The full suites stay in
+# desktop-app-tests.yml / akowe-tests.yml. docs/MAINTENANCE.md lists the parts, their tests and their owners.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    name: Smoke (≤ 3 min of checks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: desktop-app
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: desktop-app/package-lock.json
+      # no Electron binary needed: the checks run main.js under the mock Electron
+      - run: npm ci --ignore-scripts
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install pytest -r ../akowe/requirements.txt
+      - run: timeout -k 10s 5m npm run test:smoke

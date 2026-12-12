@@ -322,6 +322,7 @@ function renderPicker(site, menuEl) {
   const tt = st.repair && st.repair.teach;
   if (tt && tt.result && /^🔢 Type /.test(ps.msg || "")) { ps.msg = ""; if (sEl) sEl.textContent = ""; }
   renderPickerTeach(site, menu.querySelector(".pk-teach"), tt);
+  try { if (window.AiLanesUI) window.AiLanesUI.renderCard(site, menu); } catch (_) {} // 🔀 the AI's lanes (ai-lanes-ui.js)
 }
 function renderPickerTeach(site, box, t) {
   if (!box) return;
@@ -5594,14 +5595,14 @@ function wireAkoweTab() {
   el("app-tabs").addEventListener("keydown", (e) => {
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
     // The tabs: 🤖 AutoInjector · 📖 Akọwe · 🎨 Images · 🎬 Video · 📺 YouTube · 🧑‍🎨 Avatars (when present).
-    const order = ["main", "akowe"];
+    const order = el("tab-app-studio") && typeof window.stShowTab === "function" ? ["studio", "main", "akowe"] : ["main", "akowe"];
     if (el("tab-app-images") && typeof window.sdShowImagesTab === "function") order.push("images");
     if (el("tab-app-video") && typeof window.vdShowVideoTab === "function") order.push("video");
     if (el("tab-app-youtube") && typeof window.ytShowTab === "function") order.push("youtube");
     if (el("tab-app-avatars") && typeof window.avShowTab === "function") order.push("avatars");
     const cur = Math.max(0, order.indexOf(document.body.dataset.appTab || "main"));
     const next = order[(cur + (e.key === "ArrowRight" ? 1 : order.length - 1)) % order.length];
-    if (next === "images") window.sdShowImagesTab(); else if (next === "video") window.vdShowVideoTab(); else if (next === "youtube") window.ytShowTab(); else if (next === "avatars") window.avShowTab(); else setTab(next);
+    if (next === "images") window.sdShowImagesTab(); else if (next === "video") window.vdShowVideoTab(); else if (next === "youtube") window.ytShowTab(); else if (next === "avatars") window.avShowTab(); else if (next === "studio") window.stShowTab(); else setTab(next);
     el(`tab-app-${next}`).focus();
     e.preventDefault();
   });
