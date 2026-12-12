@@ -97,7 +97,7 @@ const inv = (ch) => (p) => handlers[ch]({}, p || {});
   assert(true, 'saved: the languages');
   await until(() => $('yt-lg-limits') && $('btn-yt-lg-translate'));
   assert(/cannot add a second audio track/.test($('yt-lg-limits').textContent), 'what YouTube allows (and does not) is shown');
-  click('btn-yt-lg-translate');
+  click(await until(() => $('btn-yt-lg-translate'))); // re-found right before the click: a live refresh may have redrawn the panel
   await until(() => /Translating/.test($('yt-notice').textContent));
   const id = rq.queue[0].id;
   const st = await until(async () => { const s = await yt.lang({ id }); return s.langs.es && s.langs.es.state === 'ready' ? s : null; });
