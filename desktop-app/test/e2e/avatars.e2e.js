@@ -65,6 +65,9 @@ async function main() {
     await c.setViewportSize({ width: 1400, height: 900 }).catch(() => {});
     c.on('dialog', (d) => d.accept().catch(() => {}));
     await c.evaluate((base) => window.api.alfredSettings({ local: { endpoint: base, model: 'fake-writer' } }), ai.base);
+    // 🔀 "Official only": no AI web panes — this test talks to Alfred's local AI only. Without it the "auto" asks
+    // (plain words, the interview) try the panes first, and on CI the real AI sites load and take minutes to refuse.
+    { const lr = await c.evaluate(() => (window.api.lanesSet ? window.api.lanesSet({ officialOnly: true }) : { ok: true, skipped: true })); assert(lr && lr.ok !== false, '🔀 Official only is on (local AI only, no web panes)'); }
     await c.click('#tab-app-avatars');
     await c.waitForSelector('#avatars-tab:not([hidden])', { timeout: 10000 });
     assert(await c.evaluate(() => document.body.dataset.appTab === 'avatars' && document.getElementById('youtube-tab').hidden && getComputedStyle(document.getElementById('wrap')).display === 'none'), 'the tab opens (the others hidden)');
