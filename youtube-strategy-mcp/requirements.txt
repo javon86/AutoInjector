@@ -1,0 +1,4 @@
+mcp>=1.9
+pydantic>=2
+# tests only
+pytest>=8
