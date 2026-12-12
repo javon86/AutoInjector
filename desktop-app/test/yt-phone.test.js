@@ -168,8 +168,9 @@ function phoneSub(endpoint) {
   r = await req(port, 'GET', vid.video);
   const mp4 = fs.readFileSync((await inv('yt:episodes', { id: e1.id })).episode.files.video);
   assert(r.status === 200 && r.headers['content-type'] === 'video/mp4' && r.buf.equals(mp4) && r.headers['accept-ranges'] === 'bytes', 'the video streams without the key header (the link is signed)');
-  r = await req(port, 'GET', vid.video, { headers: { Range: 'bytes=0-99' } });
-  assert(r.status === 206 && r.buf.length === 100 && r.headers['content-range'] === `bytes 0-99/${mp4.length}`, 'ranges (phones seek with them)');
+  const end = Math.min(99, mp4.length - 2); // a real MP4 → 0-99; the tiny no-ffmpeg stand-in (CI) → a shorter range, still partial
+  r = await req(port, 'GET', vid.video, { headers: { Range: `bytes=0-${end}` } });
+  assert(r.status === 206 && r.buf.length === end + 1 && r.buf.equals(mp4.subarray(0, end + 1)) && r.headers['content-range'] === `bytes 0-${end}/${mp4.length}`, 'ranges (phones seek with them)');
   r = await req(port, 'GET', vid.thumb);
   assert(r.status === 200 && /^image\//.test(r.headers['content-type']), 'the thumbnail');
   assert((await req(port, 'GET', vid.video.replace(/s=[0-9a-f]+/, 's=' + '0'.repeat(32)))).status === 403, 'a wrong signature → refused');

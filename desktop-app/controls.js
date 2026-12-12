@@ -5612,3 +5612,23 @@ function wireAkoweTab() {
   Promise.resolve(api.akoweServerStatus()).then(render).catch(() => {});
 }
 try { wireAkoweTab(); } catch (e) { console.error("Akọwe tab init failed", e); }
+
+// ---- the title bar's tab row: in a narrow window it scrolls sideways instead of covering the 🎤 / 🎩 buttons.
+// The mouse wheel scrolls it, and whichever tab gets selected (by a click, Alfred, the phone…) is brought into view.
+(function tabRowScroll() {
+  try {
+    const row = document.getElementById('app-tabs');
+    if (!row || row.dataset.scrollWired) return;
+    row.dataset.scrollWired = '1';
+    row.addEventListener('wheel', (e) => {
+      if (row.scrollWidth <= row.clientWidth || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      row.scrollLeft += e.deltaY; e.preventDefault();
+    }, { passive: false });
+    const reveal = (tab) => { try { if (tab && typeof tab.scrollIntoView === 'function') tab.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (_) {} };
+    if (typeof MutationObserver === 'function') {
+      new MutationObserver((list) => {
+        for (const m of list) if (m.target && m.target.getAttribute && m.target.getAttribute('aria-selected') === 'true') reveal(m.target);
+      }).observe(row, { subtree: true, attributes: true, attributeFilter: ['aria-selected'] });
+    }
+  } catch (_) { /* the tab row works without this; it only helps narrow windows */ }
+})();

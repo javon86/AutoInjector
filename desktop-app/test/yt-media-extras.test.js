@@ -61,7 +61,7 @@ function fakeVideo(ready) {
   const asked = [];
   return { asked, api: { video: {
     async status() { return { ok: true, backend: ready ? 'comfy-wan' : '' }; },
-    async animate(p) { asked.push(p); const f = path.join(TMP, `clip-${Date.now()}-${asked.length}.mp4`); ffRun(['-loglevel', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc2=s=480x832:r=16:d=2', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', f]); return { ok: true, path: f, seconds: 2, engine: 'comfy-wan' }; },
+    async animate(p) { asked.push(p); const f = path.join(TMP, `clip-${Date.now()}-${asked.length}.mp4`); if (FF) ffRun(['-loglevel', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc2=s=480x832:r=16:d=2', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', f]); if (!fs.existsSync(f)) fs.writeFileSync(f, Buffer.alloc(64)); /* no ffmpeg (CI): a stand-in file — the host checks don't play it */ return { ok: true, path: f, seconds: 2, engine: 'comfy-wan' }; },
   } } };
 }
 

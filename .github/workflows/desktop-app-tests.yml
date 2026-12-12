@@ -24,7 +24,7 @@ jobs:
   test:
     name: Mocked + jsdom suites
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 35 # all 193 files in one chain; yt-dom-coverage alone clicks every 📺 control (~7–10 min on CI)
     defaults:
       run:
         working-directory: desktop-app

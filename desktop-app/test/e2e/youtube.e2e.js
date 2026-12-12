@@ -9,7 +9,7 @@ const os = require('os');
 const path = require('path');
 const http = require('http');
 const { findWindow, makeAsserts, APP_DIR, SHOT_DIR } = require('./helpers');
-const { answerYouTubePrompt } = require('../fixtures/yt-fakes');
+const { answerYouTubePrompt, FF } = require('../fixtures/yt-fakes');
 
 let electron;
 try { electron = require('playwright')._electron; } catch (_) { console.error('needs playwright'); process.exit(2); }
@@ -88,6 +88,10 @@ async function main() {
     assert((await c.$$('#yt-view-channels .yt-item')).length === 1, 'the channel is saved and listed');
     assert(fs.existsSync(ytDir) && fs.readdirSync(ytDir).some((d) => d.startsWith('ch-')), 'its folder is under the youtube folder');
 
+    // 🔎 topic research asks the AI web panes first (they browse); this test is the writer → review flow, and on CI
+    // the real AI sites load and take minutes to refuse — so research is off for this channel (yt-research tests cover it)
+    await c.evaluate(async () => { const chs = await window.api.yt.channels(); const id = chs.channels[0].id; await window.api.yt.insightSettings(id, { research: { enabled: false } }); });
+
     // make an episode
     await c.click('#yt-sub-episodes');
     await c.waitForSelector('#btn-yt-make');
@@ -98,12 +102,19 @@ async function main() {
     if (!/\(\d\)/.test(await c.textContent('#yt-review-count'))) {
       const eps = await c.evaluate(() => window.api.yt.episodes({}));
       console.log('  episodes:', JSON.stringify((eps.episodes || []).map((e) => ({ state: e.state, errors: e.errors, needs: e.needs }))).slice(0, 800));
+      // what the runner is doing, and the app's own 📺 / 🔀 log lines (codes and numbers only) — so a CI-only stall says where
+      const st = await c.evaluate(() => window.api.yt.status()).catch((e) => ({ error: String(e && e.message) }));
+      console.log('  yt:status:', JSON.stringify(st && (st.pipeline || st.queue || st)).slice(0, 600));
+      const lines = [];
+      (function walk(d, depth) { let ents = []; try { ents = fs.readdirSync(d, { withFileTypes: true }); } catch (_) { return; } for (const e of ents) { const f = path.join(d, e.name); if (e.isDirectory()) { if (depth < 6) walk(f, depth + 1); } else if (/\.(log|jsonl|ndjson|txt)$/.test(e.name)) { try { for (const l of fs.readFileSync(f, 'utf8').split('\n')) if (/yt-(ai|step|episode|pipeline)|lanes|local/.test(l)) lines.push(l.slice(0, 300)); } catch (_) {} } } })(tmp, 0);
+      console.log(`  app log (${lines.length} 📺/🔀 lines, last 25):\n    ${lines.slice(-25).join('\n    ')}`);
     }
     await shot(c, 'yt03-episodes');
     await c.click('#yt-sub-review');
     await c.waitForSelector('#yt-review-detail');
     const vid = await c.waitForFunction(() => { const v = document.getElementById('yt-rv-video'); return v && v.readyState >= 1 && v.duration > 0 ? { d: v.duration, w: v.videoWidth, h: v.videoHeight } : null; }, null, { timeout: 15000 }).then((x) => x.jsonValue()).catch(() => null);
-    assert(vid && vid.d > 0 && vid.h > vid.w, `the review player loads the real MP4 (${vid ? `${vid.d.toFixed(1)} s, ${vid.w}×${vid.h}, vertical` : 'not loaded'})`);
+    if (!FF) console.log('  (ffmpeg not found — the stand-in video is not a playable MP4, so the player check is skipped)');
+    else assert(vid && vid.d > 0 && vid.h > vid.w, `the review player loads the real MP4 (${vid ? `${vid.d.toFixed(1)} s, ${vid.w}×${vid.h}, vertical` : 'not loaded'})`);
     assert((await c.$$('#yt-review-detail .yt-thumbs img')).length === 2, 'two thumbnails to pick from');
     assert(await c.evaluate(() => document.getElementById('yt-rv-synth').checked), 'the synthetic-content label is on');
     assert(/reviewed by the AI that wrote it/.test(await c.textContent('#yt-review-detail')), 'one AI wrote and reviewed it → the review page says so');

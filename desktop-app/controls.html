@@ -36,8 +36,11 @@
     #voice-heard .vh-x { padding:1px 4px; opacity:.7; background:none; border:1px solid transparent; color:inherit; cursor:pointer; }
     /* One app: the 🤖 AutoInjector / 📖 Akọwe tabs in the title bar. The Akọwe tab is a slot the
        real Akọwe page (a native view, like the AI panes) is laid over. */
-    #window-titlebar .wt-name { flex:0 0 auto; }
-    #app-tabs { display:flex; gap:4px; align-items:center; flex:1 1 auto; margin-left:14px; }
+    /* A narrow window (or many tabs): the app name gives way first (it ellipsizes), then the tab row scrolls
+       sideways (wheel / the selected tab is brought into view) — nothing ever sits on top of the 🎤 or the 🎩 switch. */
+    #window-titlebar .wt-name { flex:0 100 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    #app-tabs { display:flex; gap:4px; align-items:center; flex:1 50 auto; min-width:0; margin-left:14px; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; }
+    #app-tabs::-webkit-scrollbar { display:none; }
     .app-tab { font-size:12.5px; padding:4px 12px; border-radius:7px; border:1px solid #2a2a2a; background:#151515; color:#cfcfcf; cursor:pointer; display:inline-flex; align-items:center; gap:6px; }
     .app-tab[aria-selected="true"] { background:#1f2a22; border-color:#3f6b4c; color:#e9fff0; }
     .app-tab:focus-visible { outline:2px solid #7c5ce0; outline-offset:1px; }
