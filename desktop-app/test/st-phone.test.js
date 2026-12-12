@@ -41,7 +41,7 @@ async function main() {
   const handlers = {};
   const studio = require('../st-main').installStudio({
     ipcMain: { handle: (ch, fn) => { handlers[ch] = fn; } }, broadcast: () => {}, logEvent: () => {},
-    root: path.join(TMP, 'studio'), isIdle: () => true, demoKinds: { ms: 5 }, kinds: null, notice: () => {},
+    root: path.join(TMP, 'studio'), isIdle: () => true, demoKinds: { ms: 5 }, kinds: null, kindsModule: false, notice: () => {},
   });
   const ipc = (ch, p) => handlers[ch]({}, p || {});
 
