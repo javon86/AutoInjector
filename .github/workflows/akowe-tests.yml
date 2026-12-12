@@ -24,10 +24,18 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  test:
-    name: pytest (everything but the browser UI tests)
+  # The suite outgrew one runner: the unit tests alone took 39:43 in one process (PR #162), and from PR #163 on the
+  # job hit the 40-minute limit with no test failing. So it is split: the unit test files are dealt round-robin over
+  # 4 shards (sorted names, file i goes to shard i mod 4) and the campaign tests get their own, all in parallel. Every
+  # test still runs; the "pytest (everything but the browser UI tests)" check below is red if any shard is.
+  shard:
+    name: pytest ${{ matrix.part }}
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ["unit 1/4", "unit 2/4", "unit 3/4", "unit 4/4", "campaign"]
     defaults:
       run:
         working-directory: akowe
@@ -45,27 +53,32 @@ jobs:
         with:
           node-version: "22"
       - run: python -m pip install -r requirements.txt -r requirements-test.txt
-      # Playwright is not installed here, so tests/campaign/ui is skipped (its conftest ignores it); the job below
+      # Playwright is not installed here, so tests/campaign/ui is skipped (its conftest ignores it); the ui-test job
       # runs those. The AutoInjector desktop-app e2e skips too (it needs desktop-app/node_modules).
-      # The suite grew past 40 minutes in one process (≈4,800 tests; PR #159's run timed out at 95% with no
-      # failure), so the unit tests and the campaign tests run side by side (two processes, own temp folders): every
-      # test still runs, the job fails if either half fails, and each half's log is printed after.
-      - name: python -m pytest (unit tests and campaign tests side by side)
-        timeout-minutes: 40
+      - name: python -m pytest (${{ matrix.part }})
+        timeout-minutes: 25
+        env:
+          PART: ${{ matrix.part }}
         run: |
-          python -m pytest -q -p no:cacheprovider --basetemp="$RUNNER_TEMP/pt-unit" --ignore=tests/campaign > "$RUNNER_TEMP/unit.log" 2>&1 &
-          unit=$!
-          python -m pytest -q -p no:cacheprovider --basetemp="$RUNNER_TEMP/pt-camp" tests/campaign > "$RUNNER_TEMP/camp.log" 2>&1 &
-          camp=$!
-          set +e
-          wait $unit; u=$?
-          wait $camp; c=$?
-          set -e
-          echo "::group::unit tests (exit $u)"; cat "$RUNNER_TEMP/unit.log"; echo "::endgroup::"
-          echo "::group::campaign tests (exit $c)"; cat "$RUNNER_TEMP/camp.log"; echo "::endgroup::"
-          echo "unit tests: $(tail -n 1 "$RUNNER_TEMP/unit.log")"
-          echo "campaign tests: $(tail -n 1 "$RUNNER_TEMP/camp.log")"
-          test "$u" -eq 0 && test "$c" -eq 0
+          if [ "$PART" = "campaign" ]; then
+            python -m pytest -q -p no:cacheprovider --basetemp="$RUNNER_TEMP/pt" tests/campaign
+          else
+            n="${PART#unit }"; i="${n%%/*}"; total="${n##*/}"
+            files=$(ls tests/test_*.py | sort | awk -v i="$i" -v t="$total" '(NR - 1) % t == i - 1')
+            echo "shard $i of $total: $(echo "$files" | wc -l) test files"
+            python -m pytest -q -p no:cacheprovider --basetemp="$RUNNER_TEMP/pt" $files
+          fi
+
+  test:
+    name: pytest (everything but the browser UI tests)
+    runs-on: ubuntu-latest
+    needs: shard
+    if: always()
+    steps:
+      - name: every shard passed
+        run: |
+          echo "shards: ${{ needs.shard.result }}"
+          test "${{ needs.shard.result }}" = "success"
 
   ui-test:
     name: Playwright UI campaign tests (Chromium)
