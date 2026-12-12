@@ -435,6 +435,16 @@ says which one and offers 🎯 for just that part. It gives up after 4 minutes a
   on, and shows per AI where messages stop, duplicates, retries and timings. It sends nothing.
 - **🩺 Test pictures & video** (🎬 Video tab) and **🩺 Check everything** (Alfred) — see their sections.
 - **The 📖 Akọwe panel** has its own **🧪 Test the connection** (see [§8](#autoinjector-and-akọwe-the-connection)).
+- **❓ Help → 🩺 Studio health** — ONE ✅ / ⚠️ / ❌ list of every part: each AI (its lane — 🌐 web page, 🔑 API key or
+  💻 local — when the lanes module is in, else its pane), Alfred's AI, Akọwe, Stable Diffusion and its face / cut-out
+  add-ons, the video engine, ffmpeg, voices, the YouTube connection, the phone app, the health watch and the last
+  pictures & video self-test. Every row comes from that part's own check, with the one thing to do as a button. The
+  same list can sit in the 🎬 Studio tab.
+- **❓ Help → 🧪 Prove it on my PC** — a tiny real project end to end on your PC: a 1-chapter story in Akọwe → an
+  avatar → 3 pictures → a 10-second clip → a YouTube episode made from the story and saved (uploaded, as private, only
+  if you tick ⬆). Each step is timed and checked; **📤 Save report** writes a codes-only report (no story text,
+  prompts, keys or paths) to the logs folder for you to send back. The checklist:
+  **[docs/REAL_PC_TEST.md](docs/REAL_PC_TEST.md)**.
 
 ## 8. 📖 Akọwe: the book writer
 
@@ -1411,6 +1421,7 @@ after `python -m pip install -r requirements.txt`. It listens on `127.0.0.1:8780
 | `npm run test:browser` | `test/browser.test.js`: the real send / read scripts in a real Chromium against the fixtures in `test/fixtures/`. Playwright is deliberately not a dependency: `npm install --no-save playwright` and `npx playwright install chromium` first |
 | `npm run test:stress` | `test/stress.test.js` |
 | `npm run quality` | `scripts/quality-check.js` |
+| `npm run test:smoke` | `scripts/smoke.js`: **one fast check per part** (the app loading, AI panes and lanes, keys, Alfred, the Akọwe bridge and Akọwe's Python, Images, Video, Voices, YouTube, Avatars, Phone, the Studio, Studio health) in well under 3 minutes; `--list`, `--only=youtube,avatars`. Every part, its tests, its health check and its owner module: **[docs/MAINTENANCE.md](docs/MAINTENANCE.md)** |
 
 **Live checks:** `node scripts/live-check.js` (needs internet; `--only "video"`, `--markdown out.md --json out.json`)
 checks that the outside sites the app depends on still answer the way it expects — the model finder, the Ollama
@@ -1498,6 +1509,7 @@ Then `python -m tools.stress.run --section B`.
   real-browser tests and the e2e tests under xvfb, on every push and pull request.
 - `.github/workflows/akowe-tests.yml` — Akọwe's `pytest`.
 - `.github/workflows/live-sites.yml` — the weekly live check.
+- `.github/workflows/smoke.yml` — `npm run test:smoke` on every push and pull request (any folder).
 
 ## 24. Building installers
 

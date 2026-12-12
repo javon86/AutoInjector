@@ -502,6 +502,13 @@ contextBridge.exposeInMainWorld("api", {
     onShow: (cb) => ipcRenderer.on("ease-show", (_e, payload) => cb(payload)),
   },
   // ==== end ✅ ease of use ====
+  // ==== 🩺 Studio health + 🧪 Prove it on my PC (st-proof-main.js; the UI is st-proof-ui.js) ====
+  stProof: {
+    health: (opts) => ipcRenderer.invoke("st:health", opts || {}),
+    run: (opts) => ipcRenderer.invoke("st:proof-run", Object.assign({}, opts || {}, { action: "start" })),
+    stop: () => ipcRenderer.invoke("st:proof-run", { action: "stop" }),
+    report: (opts) => ipcRenderer.invoke("st:proof-report", opts || {}), // { save: true } 📤 · { show: true } 📂
+  },
   // ==== 📺 YouTube (yt-main.js; the tab is yt-studio.js; every channel in YOUTUBE.md) ====
   yt: {
     channels: () => ipcRenderer.invoke("yt:channels"),

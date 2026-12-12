@@ -130,6 +130,7 @@ const IPC_INVENTORY = [
   'window:toggle-collapse', 'wizard-window:close', 'wizard:catalog', 'wizard:open', 'wizard:open-app-tab',
   'ease:prefs', 'ease:set-prefs', 'ease:checklist', 'ease:problems', 'ease:report', 'ease:report-show', 'ease:fix', 'ease:guide', // ✅ EASE (ease-main.js)
 ];
+IPC_INVENTORY.push('st:health', 'st:proof-run', 'st:proof-report'); // 🩺 Studio health + 🧪 Prove it on my PC (st-proof-main.js)
 // 📺 YouTube (yt-*.js): its tab and the yt:* channels are added to main.js / controls.html / preload.js by the yt-core
 // work (main.js / yt-main.js). Until they are there, they are left out of the inventory here (the yt.* app actions are still driven through
 // Alfred to their channels in 3a); once main.js has them, every one must be listed, mapped and answer for real.

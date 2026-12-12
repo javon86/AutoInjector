@@ -11390,6 +11390,20 @@ const easeApi = require("./ease-main").installEase({
   },
 });
 // ==== end ✅ EASE OF USE ====
+// ==== 🩺 STUDIO HEALTH + 🧪 PROVE IT ON MY PC (st-health.js / st-proof.js / st-proof-main.js) ====
+// One ✅/⚠️/❌ list from every part's OWN status channel, and the real-PC run kit (a tiny project end to end through
+// the same handlers the buttons call; a codes-only report). st:health, st:proof-run, st:proof-report.
+try {
+  require("./st-proof-main").installProof({
+    ipcMain, logEvent, akoweApi,
+    invoke: (ch, ...a) => require("./alfred-main").invokeChannel(ch, ...a),
+    logsDir: () => outputManager.logsDir(),
+    saveText: (dir, name, text) => outputManager.saveBuffer(dir, name, text),
+    showFile: async (f) => { if (shell && shell.showItemInFolder) shell.showItemInFolder(f); },
+    version: (() => { try { return app.getVersion ? app.getVersion() : ""; } catch (_) { return ""; } })(),
+  });
+} catch (e) { logEvent("st-proof-error", { error: String((e && e.code) || "LOAD_FAILED") }); }
+// ==== end 🩺 STUDIO HEALTH ====
 
 // 🔒 One copy at a time (PR #153): a second copy fought the first over its ports (EADDRINUSE 17891, the log report)
 // and over its files. A second launch now brings the first copy's window to the front and quits. The lock is per
