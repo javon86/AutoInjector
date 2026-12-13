@@ -22,6 +22,8 @@
 
   const STATE_LABEL = { waiting: '⏳ Waiting', ready: '⏳ Ready', running: '⚙ Working', needs_you: '✋ Needs you', done: '✅ Done', failed: '⚠ Failed', skipped: '⏭ Skipped' };
   const PROJECT_LABEL = { draft: '📝 Draft', running: '⚙ Running', paused: '⏸ Paused', done: '✅ Done', failed: '⚠ Needs a fix' };
+  // ⏹ Stop keeps the project paused (▶ Resume starts the stopped step again) but it reads "Stopped", as the message says
+  const projectLabel = (p) => (p.state === 'paused' && p.stopped ? '⏹ Stopped' : PROJECT_LABEL[p.state] || p.state);
   const WHY = { ok: 'Waiting for your OK before it starts', review: 'Made — have a look, then say go ahead', fix: 'Needs something from you first', idle: 'Waits until nobody is using the PC', gpu: 'Waits for the graphics card (another step is using it)' };
   const ASSET_LABEL = { character: '🧑‍🎨 Characters', book: '📖 Books', chapter: '📄 Chapters', script: '📝 Scripts', picture: '🖼 Pictures', clip: '🎞 Clips', audio: '🔊 Audio', cover: '📕 Covers', thumbnail: '🖼 Thumbnails', video: '🎬 Videos', upload: '📤 Uploads', card: '🃏 Cards' };
   const TAB_LABEL = { akowe: '📖 Akọwe', avatars: '🧑‍🎨 Avatars', images: '🎨 Images', video: '🎬 Video', youtube: '📺 YouTube', main: '🤖 AutoInjector' };
@@ -50,10 +52,30 @@
   }
   const btn = (label, onclick, attrs) => h('button', Object.assign({ type: 'button', onclick }, attrs || {}), label);
   const options = (list, cur) => list.map((o) => { const [v, l] = Array.isArray(o) ? o : [o, o]; return h('option', { value: v, selected: v === cur }, l); });
-  function notice(text, tone) {
+  function notice(text, tone, fromState) {
     const n = $('st-notice'); if (!n) return;
+    if (!fromState) st.banner = null; // any other message ends the banner that follows the project's state
     n.textContent = ''; n.hidden = !text; n.dataset.tone = tone || 'ok';
-    if (text) n.append(h('span', { style: 'flex:1 1 auto;' }, text), h('button', { type: 'button', 'aria-label': 'Close', onclick: () => { n.hidden = true; } }, '✕'));
+    if (text) n.append(h('span', { style: 'flex:1 1 auto;' }, text), h('button', { type: 'button', 'aria-label': 'Close', onclick: () => { n.hidden = true; st.banner = null; } }, '✕'));
+  }
+  /** After ▶ Run the banner follows the project's state on every update (so it never still says "Running" once a
+   *  step needs a fix, the project is paused / stopped, or every step is done). */
+  function bannerFor(p) {
+    if (p.state === 'failed' || (p.counts && p.counts.failed)) return ['⚠ A step needs a fix — see ⚠ Failed on the board: 🔁 Retry it or ⏭ Skip it.', 'error'];
+    if (p.counts && p.counts.needs_you) return ['✋ A step is waiting for you — see ✋ Needs you on the board.', 'ok'];
+    if (p.state === 'running') return ['Running — the steps go by themselves; the ones set to “ask me” wait for you.', 'ok'];
+    if (p.state === 'done') return ['✅ Every step is done — the results are in 🖼 Assets.', 'ok'];
+    if (p.state === 'paused') return [p.stopped ? '⏹ Stopped. Everything made so far is kept; ▶ Resume starts the step again.' : '⏸ Paused — ▶ Resume carries on.', 'ok'];
+    return null;
+  }
+  function syncBanner(p) {
+    if (!p || !st.banner || st.banner.id !== p.id) return;
+    const b = bannerFor(p);
+    if (!b) { st.banner = null; return; }
+    const key = b.join('|');
+    if (key === st.banner.key) return; // unchanged: leave it (no flicker, no repeated screen-reader message)
+    notice(b[0], b[1], true);
+    st.banner.key = key;
   }
   function say(r, okText) { if (r && r.ok) { if (okText || r.message) notice(okText || r.message, 'ok'); } else notice((r && (r.message || r.error)) || 'That didn\'t work.', 'error'); return r; }
   function left(s) {
@@ -110,7 +132,11 @@
     .st-stage select { width:auto !important; font-size:11.5px; padding:2px 4px !important; }
     .st-tl { display:grid; grid-template-columns:minmax(140px, 240px) 1fr auto; gap:6px 10px; align-items:center; }
     .st-tl .st-bar { height:12px; }
-    .st-plan-stage { display:grid; grid-template-columns:1fr 130px 120px auto; gap:6px; align-items:start; border-top:1px solid #222; padding-top:6px; margin-top:6px; }
+    .st-plan-stage { display:grid; grid-template-columns:minmax(0, 1fr) auto auto auto; gap:6px; align-items:start; border-top:1px solid #222; padding-top:6px; margin-top:6px; }
+    .st-plan-stage > select { width:auto !important; max-width:240px; }
+    @media (max-width:700px) { .st-plan-stage { grid-template-columns:minmax(0, 1fr); } .st-plan-stage > select { max-width:100%; } }
+    #st-side, #st-main, #st-head .st-row > *, .st-col, .st-stage, .st-item { min-width:0; }
+    #st-head h2, #st-head .st-logline, .st-item .t, .st-item .s, .st-stage .t, .st-stage .st-small, .st-err, .st-todo, .st-proposal, .st-tl > div, .st-asset, #st-notice span { overflow-wrap:anywhere; }
     .st-needs label { font-size:11.5px; margin-right:6px; white-space:nowrap; }
     .st-assets { display:grid; grid-template-columns:repeat(auto-fill, minmax(170px, 1fr)); gap:8px; }
     .st-asset { border:1px solid #2c2c2c; border-radius:8px; padding:6px; background:#161616; }
@@ -216,7 +242,7 @@
     for (const p of st.list) {
       const tone = p.needs_you.length ? 'needs_you' : p.state;
       list.append(h('button', { class: 'st-item', role: 'listitem', 'data-id': p.id, 'aria-current': String(!!(st.current && st.current.id === p.id)), onclick: () => open(p.id) },
-        h('div', { class: 't' }, p.title, h('span', { class: 'st-badge', 'data-tone': tone }, p.needs_you.length ? `✋ ${p.needs_you.length}` : PROJECT_LABEL[p.state] || p.state)),
+        h('div', { class: 't' }, p.title, h('span', { class: 'st-badge', 'data-tone': tone }, p.needs_you.length ? `✋ ${p.needs_you.length}` : projectLabel(p))),
         h('div', { class: 's' }, `${p.counts.done + (p.counts.skipped || 0)} of ${p.counts.total} steps${p.now ? ` · ${p.now.title}` : ''}${p.state === 'running' && p.left_s ? ` · about ${left(p.left_s)} left` : ''}`),
         bar(p.progress, p.state === 'done' ? 'done' : p.state === 'failed' ? 'failed' : '')));
     }
@@ -278,10 +304,11 @@
     const head = $('st-head'); head.textContent = '';
     const p = st.current;
     if (!p) { head.append(h('div', { class: 'st-card' }, h('h3', {}, '🎬 Studio — one project through every part'), h('p', { class: 'st-dim' }, 'Describe an idea once and it goes from the plan to the script, the characters, the pictures, the video and the upload — each step uses the tab that already does it (📖 Akọwe, 🧑‍🎨 Avatars, 🎨 Images, 🎬 Video, 📺 YouTube). Pick or start a project on the left.'))); return; }
+    syncBanner(p);
     const running = p.state === 'running';
     const canRun = !running && p.stages.length > 0 && p.state !== 'done';
     head.append(h('div', { class: 'st-card', 'data-id': p.id },
-      h('div', { class: 'st-row', style: 'margin:0;' }, h('h2', { id: 'st-title-shown' }, p.title), h('span', { class: 'st-badge', 'data-tone': p.state, id: 'st-state' }, PROJECT_LABEL[p.state] || p.state)),
+      h('div', { class: 'st-row', style: 'margin:0;' }, h('h2', { id: 'st-title-shown' }, p.title), h('span', { class: 'st-badge', 'data-tone': p.state, id: 'st-state' }, projectLabel(p))),
       p.plan.logline ? h('div', { class: 'st-logline' }, p.plan.logline) : null,
       h('div', { class: 'st-row' }, h('span', { style: 'flex:1 1 200px;' }, bar(p.progress, p.state === 'done' ? 'done' : p.state === 'failed' ? 'failed' : '')),
         h('span', { class: 'st-small', id: 'st-left' }, `${p.counts.done + p.counts.skipped} of ${p.counts.total} steps${p.counts.needs_you ? ` · ✋ ${p.counts.needs_you} need you` : ''}${p.left_s && p.state !== 'done' ? ` · about ${left(p.left_s)} left` : ''}`)),
@@ -303,6 +330,7 @@
     const p = st.current; if (!p) return;
     const r = await call(what, p.id);
     say(r, { run: 'Running — the steps go by themselves; the ones set to “ask me” wait for you.', pause: null, stop: null }[what]);
+    if (r && r.ok && what === 'run' && r.project) st.banner = { id: r.project.id, key: (bannerFor(r.project) || []).join('|') };
     if (r && r.project) { st.current = r.project; drawAll(); }
     refreshList();
   }
@@ -393,16 +421,24 @@
   }
   async function savePlan() {
     const d = st.draft; if (!d) return;
+    if (!String(d.title || '').trim()) { // a blank title would quietly keep the old one: say so instead of "Plan saved."
+      notice('Give the project a title.', 'error');
+      const t = $('st-title'); if (t) t.focus();
+      return;
+    }
     const stages = d.stages.map((s) => ({ id: s.id, kind: s.kind, title: s.title.trim() || s.kind, needs: s.needs, gate: s.gate, params: s.params }));
-    await save({ title: d.title.trim() || undefined, plan: { logline: d.logline.trim(), cast: d.cast.filter((c) => (c.name || '').trim()) }, stages }, 'Plan saved.');
+    await save({ title: d.title.trim(), plan: { logline: d.logline.trim(), cast: d.cast.filter((c) => (c.name || '').trim()) }, stages }, 'Plan saved.');
   }
 
   // ------------------------------------------------------------ 🗂 Board
+  const words = (t) => String(t || '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim().toLowerCase();
+  const sameWords = (a, b) => words(a) === words(b);
   function stageCard(p, s) {
     const tone = s.state === 'done' || s.state === 'skipped' ? 'done' : s.state === 'failed' ? 'failed' : '';
     const kids = [
       h('div', { class: 't' }, s.title),
-      h('div', { class: 'st-small' }, `${s.kind_title}${s.available ? '' : ' · not set up in this build'}${s.attempts > 1 ? ` · try ${s.attempts}` : ''}`),
+      // the kind under the title only when it says something new (a step keeps its kind's title by default)
+      ((t) => (t ? h('div', { class: 'st-small st-kind' }, t) : null))([sameWords(s.kind_title, s.title) ? '' : s.kind_title, s.available ? '' : 'not set up in this build', s.attempts > 1 ? `try ${s.attempts}` : ''].filter(Boolean).join(' · ')),
     ];
     if (s.state === 'running') kids.push(bar(s.progress), h('div', { class: 'st-small' }, `${s.step && s.step !== 'starting' ? `${s.step} · ` : ''}${s.left_s ? `about ${left(s.left_s)} left` : ''}`));
     else if (s.state === 'waiting' || s.state === 'ready') kids.push(h('div', { class: 'st-small' }, s.waiting_for ? WHY[s.waiting_for] || s.waiting_for : s.needs.length ? `After: ${s.needs.map((n) => (p.stages.find((x) => x.id === n) || { title: n }).title).join(', ')}` : 'Next', s.est_s ? ` · about ${left(s.est_s)}` : ''));
@@ -424,6 +460,8 @@
     if (what === 'approve' && s.kind === 'upload' && s.waiting_for === 'ok' && !window.confirm(`Go ahead with “${s.title}”? This makes something public.`)) return;
     const r = await call(what, p.id, s.id);
     say(r, { approve: 'Going ahead.', retry: 'Trying it again.', skip: 'Skipped — the rest carries on without it.' }[what]);
+    // it runs on: this message stays until the project's state changes, then the banner follows it again (#9)
+    if (r && r.ok && r.project && r.project.state === 'running') st.banner = { id: r.project.id, key: (bannerFor(r.project) || []).join('|') };
     if (r && r.project) { st.current = r.project; drawAll(); }
     refreshList();
   }

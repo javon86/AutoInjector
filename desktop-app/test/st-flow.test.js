@@ -130,8 +130,29 @@ async function main() {
     const q = store.get(p.id);
     assert(st.ok && st.stopped === 1 && q.state === 'paused' && q.stopped && q.stages[1].state === 'waiting' && q.stages[1].step === 'stopped', '⏹ stop aborts the running stage now; it waits to start again');
     assert(q.stages[0].state === 'done' && q.assets.length === 1, 'stop keeps what was made');
+    assert(flow.summary(q).stopped === true && flow.summary(q).state === 'paused', 'the summary says it was stopped (the UI reads "⏹ Stopped", with ▶ Resume)');
     flow.run(p.id);
     assert(!!await until(() => store.get(p.id).state === 'done'), 'resume carries on to the end');
+    assert(flow.summary(store.get(p.id)).stopped === false, '▶ Resume clears "stopped"');
+    flow.dispose();
+  }
+
+  console.log('\n== ⏹ stop: the work the step started would not stop (#4) ==');
+  {
+    // a kind that, when stopped, cannot stop what it started (an Akọwe run that refuses the cancel): stopFailed
+    const k = {
+      book: { title: 'Book', run: (stage, project, ctx) => new Promise((res, rej) => {
+        ctx.signal.addEventListener('abort', () => { const e = new Error('Stopped here, but Akọwe did not stop its writing run (HTTP 409) — the book may still be writing.'); e.code = 'AKOWE_CANCEL_FAILED'; e.stopFailed = true; e.todo = 'Open the book in 📖 Akọwe and press ✖ Cancel there.'; setTimeout(() => rej(e), 5); }, { once: true });
+      }) },
+    };
+    const { store, flow } = kit({ kinds: k });
+    const p = store.create({ idea: 'x', stages: [S('a', 'book')] });
+    flow.run(p.id);
+    await until(() => store.get(p.id).stages[0].state === 'running');
+    flow.stop(p.id);
+    const q = await until(() => { const x = store.get(p.id); return x.stages[0].state === 'needs_you' ? x : null; }, 2000);
+    assert(!!q && q.stages[0].waiting_for === 'fix' && q.stages[0].error.code === 'AKOWE_CANCEL_FAILED' && /did not stop/.test(q.stages[0].error.message) && /✖ Cancel/.test(q.stages[0].error.todo), 'the step says plainly that the book run did not stop, and what to do (not a quiet "stopped")');
+    assert(q && q.state === 'paused' && q.stopped, 'the project stays stopped');
     flow.dispose();
   }
 
@@ -191,6 +212,16 @@ async function main() {
     assert(est.left_s === 3610 && est.stages.s.est_s === 3600, 'time left = the stages\' estimates');
     const d = f3.decorate(s3.get(p3.id));
     assert(d.counts.total === 2 && d.stages[0].kind_title === 'Slow' && d.left_s === 3610, 'decorate: counts, kind titles, time left');
+    // #13 a kind that knows its own time left (the story step: Akọwe's run estimate) → that is what shows while it runs
+    const k4 = { own: { title: 'Own', estimate: () => ({ seconds: 9780, left_s: 9000 }), run: () => new Promise(() => {}) } };
+    const { store: s4, flow: f4 } = kit({ kinds: k4 });
+    const p4 = s4.create({ idea: 'o', stages: [S('o', 'own')] });
+    assert(f4.estimate(s4.get(p4.id)).stages.o.est_s === 9780 && f4.estimate(s4.get(p4.id)).left_s === 9780, 'an estimate object: its seconds before it runs');
+    f4.run(p4.id);
+    await until(() => s4.get(p4.id).stages[0].state === 'running');
+    s4.update(p4.id, (x) => { x.stages[0].progress = 0.5; });
+    assert(f4.estimate(s4.get(p4.id)).left_s === 9000, 'while it runs: the part\'s own time left (not Studio\'s guess from the progress bar)');
+    f4.dispose();
     const unknown = s3.create({ idea: 'u', stages: [S('m', 'mystery')] });
     f3.run(unknown.id);
     const mu = await until(() => { const x = s3.get(unknown.id); return x.state === 'failed' ? x : null; });

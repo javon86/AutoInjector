@@ -1137,7 +1137,8 @@ cards — made by the other tabs, in the right order, mostly by themselves. The 
 3. **🗂 Board** and **⏱ Timeline:** every step's state (waiting, working with % and time left, ✋ needs you, done,
    failed) and the whole project's time left, learned from how long your own runs took. **✔ Go ahead** on a step that
    waits, **🔁 Retry** / **⏭ Skip** a failed one (the error says what to do in plain words), **🔁 Redo** a done one.
-   **⏸ Pause** lets the step that is working finish; **⏹ Stop** stops now — everything made so far is kept.
+   **⏸ Pause** lets the step that is working finish; **⏹ Stop** stops now — everything made so far is kept, a book
+   the story step was writing is cancelled in 📖 Akọwe too, and the project reads **⏹ Stopped** until **▶ Resume**.
 4. **🖼 Assets:** everything the project made (books, pictures, avatars, clips, episodes, exports), filtered by kind or
    step; **open it in its workshop** (the Akọwe book, the 🎨 picture, the 📺 episode…) or open the file.
 

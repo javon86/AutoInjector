@@ -67,10 +67,18 @@ async function main() {
     await c.waitForSelector('#st-board .st-stage[data-stage="upload"][data-state="needs_you"] .st-approve', { timeout: 30000 });
     assert((await c.$$eval('#st-board .st-stage[data-state="done"]', (x) => x.length)) === 4, 'it runs by itself up to the upload, which waits for the user');
     assert(await c.$$eval('#st-board .st-col[data-col="needs_you"] .st-stage', (x) => x.map((e) => e.dataset.stage).join()) === 'upload', 'the upload is in the ✋ Needs you column');
+    // #9 the banner follows the project: no longer "Running" once a step waits for the user
+    await c.waitForFunction(() => /waiting for you/.test(document.getElementById('st-notice').textContent), null, { timeout: 10000 }).catch(() => {});
+    assert(/A step is waiting for you/.test(await c.textContent('#st-notice')) && !/^Running/.test(await c.textContent('#st-notice')), `the banner follows the project's state (“${(await c.textContent('#st-notice')).trim()}”)`);
+    // #20 a stage's kind is shown under its title only when it says something new (no bold + grey twice)
+    const dup = await c.$$eval('#st-board .st-stage', (els) => els.filter((e) => { const t = e.querySelector('.t'); const k = e.querySelector('.st-kind'); const w = (x) => String(x || '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim().toLowerCase(); return k && w(k.textContent) === w(t.textContent); }).length);
+    assert(dup === 0, 'no board card shows its title twice');
     await shot(c, 'st03-board');
     await c.click('#st-board .st-stage[data-stage="upload"] .st-approve');
     await c.waitForFunction(() => { const s = document.getElementById('st-state'); return s && /Done/.test(s.textContent); }, null, { timeout: 30000 });
     assert(dialogs.some((m) => /makes something public/.test(m)), '✔ Go ahead on an upload asks "this makes something public?" first');
+    await c.waitForFunction(() => /Every step is done/.test(document.getElementById('st-notice').textContent), null, { timeout: 10000 }).catch(() => {});
+    assert(/Every step is done/.test(await c.textContent('#st-notice')), 'the banner says it is done when it is done');
     const st = await c.evaluate(async (pid) => window.api.st.get(pid), id);
     assert(st.ok && st.project.state === 'done' && st.project.stages.every((s) => s.state === 'done'), 'the project is done');
     await shot(c, 'st04-done');
@@ -98,6 +106,33 @@ async function main() {
     const s2 = await c.evaluate(async () => window.api.st.status());
     assert(s2.ok && s2.projects === 2 && s2.running.length === 0 && s2.needs_you.length === 0, 'st:status: two projects, nothing running, nothing waiting');
     await shot(c, 'st06-consent');
+
+    // #20 the kind dropdowns show their whole label (no "The cast (avat")
+    const cut = await c.$$eval('#st-plan-stages .st-plan-stage > select', (sels) => sels.filter((sel) => {
+      const m = document.createElement('span'); const cs = getComputedStyle(sel);
+      m.style.cssText = `position:absolute;visibility:hidden;white-space:nowrap;font:${cs.font};`;
+      m.textContent = sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].textContent : '';
+      document.body.append(m); const w = m.offsetWidth; m.remove();
+      return w > sel.clientWidth - 8; // the arrow and padding take a little
+    }).map((sel) => sel.value));
+    assert(cut.length === 0, `the step-kind dropdowns are wide enough for their labels (${cut.join(', ') || 'none cut'})`);
+    // #10 a blank title is not "saved" (the old one quietly coming back): the user is told and the field is focused
+    const pid2 = await c.evaluate(() => document.querySelector('#st-head .st-card').dataset.id);
+    const before = JSON.parse(fs.readFileSync(path.join(stDir, pid2, 'project.json'), 'utf8')).title;
+    await c.fill('#st-title', '   ');
+    await c.click('#btn-st-save');
+    await c.waitForFunction(() => /Give the project a title/.test(document.getElementById('st-notice').textContent), null, { timeout: 5000 }).catch(() => {});
+    assert(/Give the project a title/.test(await c.textContent('#st-notice')) && !/Plan saved/.test(await c.textContent('#st-notice')), 'a blank title → "Give the project a title." (not "Plan saved.")');
+    assert(await c.evaluate(() => document.activeElement && document.activeElement.id === 'st-title'), 'the title field gets the focus');
+    assert(JSON.parse(fs.readFileSync(path.join(stDir, pid2, 'project.json'), 'utf8')).title === before, 'nothing was saved');
+    // #18 a long unbroken title wraps instead of pushing the page sideways
+    await c.fill('#st-title', 'L'.repeat(200));
+    await c.click('#btn-st-save');
+    await c.waitForFunction(() => /Plan saved/.test(document.getElementById('st-notice').textContent), null, { timeout: 5000 }).catch(() => {});
+    await c.click('#st-sub-board');
+    const wide = await c.evaluate(() => { const b = document.getElementById('st-body'); return { sw: b.scrollWidth, cw: b.clientWidth }; });
+    assert(wide.sw <= wide.cw + 2, `a 200-letter title does not overflow the Studio (#st-body ${wide.sw} vs ${wide.cw})`);
+    await shot(c, 'st07-long-title');
 
     // 🩺 / 🧪 proof's panels (st-proof-ui.js, in this build): mounted in the tab when it opens
     await c.waitForSelector('#st-health:not([hidden])', { timeout: 5000 });
