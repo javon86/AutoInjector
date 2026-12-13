@@ -512,7 +512,7 @@ A('st.skip', 'st:skip', { t: '⏭🎬 Skip a stage of a Studio project (the stag
 A('st.remove', 'st:remove', { t: '🗑🎬 Remove a Studio project (moved to studio/.removed; the books, avatars, pictures and episodes it made stay in their own tabs)', c: true, a: { id: stId }, r: ['id'], call: stOne, ex: { id: 'st-0a1b2c3d' } });
 
 // ---- 🪟 what the window shows (inside Alfred: no IPC) ---------------------------------------------------------
-A('ui.show_tab', null, { t: 'Show a tab (🎛️ Studio, 🤖 AutoInjector, 📖 Akọwe, 🎨 Images, 🎬 Video, 📺 YouTube, 🧑‍🎨 Avatars)', c: false, local: 'showTab', a: { tab: { type: 'string', enum: ['studio', 'main', 'akowe', 'images', 'video', 'youtube', 'avatars'] } }, r: ['tab'], ex: { tab: 'images' } });
+A('ui.show_tab', null, { t: 'Show a tab (🏠 Home, 💬 Chat = main, 📖 Books = akowe, 🎨 Pictures = images, 🎬 Videos = video, 📺 YouTube, 🧑‍🎨 Characters = avatars, 🎛️ Studio)', c: false, local: 'showTab', a: { tab: { type: 'string', enum: ['home', 'studio', 'main', 'akowe', 'images', 'video', 'youtube', 'avatars'] } }, r: ['tab'], ex: { tab: 'images' } });
 
 /** Channels the AI must not drive — each with the reason. The coverage test checks every channel is
  *  either an ACTIONS entry, a direct Alfred tool (TOOL_CHANNELS), or here. */

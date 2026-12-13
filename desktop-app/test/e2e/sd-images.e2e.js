@@ -7,7 +7,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { findWindow, makeAsserts, APP_DIR, SHOT_DIR } = require('./helpers');
+const { findWindow, makeAsserts, APP_DIR, SHOT_DIR, revealClick } = require('./helpers');
 const { fakeA1111 } = require('../fixtures/fake-sd');
 
 let electron;
@@ -120,7 +120,7 @@ async function main() {
     await c.selectOption('#sd-checkpoint', 'dreamshaper_8.safetensors [879db523c3]');
 
     // ---- more settings: hires fix, then a real inpaint with the mask brush
-    await c.click('#sd-sec-hires > summary');
+    await revealClick(c, '#sd-sec-hires > summary');
     await c.check('#sd-hr-on');
     await c.fill('#sd-hr-scale', '1.5');
     await c.waitForFunction(() => [...document.getElementById('sd-hr-upscaler').options].some((o) => o.value === 'R-ESRGAN 4x+'), null, { timeout: 10000 }).catch(() => {});
@@ -130,7 +130,7 @@ async function main() {
     const hb = forge.state.lastTxt2img || {};
     assert(hb.enable_hr === true && hb.hr_scale === 1.5 && hb.hr_upscaler === 'R-ESRGAN 4x+', `hires fix reaches Forge (enable_hr ${hb.enable_hr}, hr_scale ${hb.hr_scale}, hr_upscaler ${hb.hr_upscaler})`);
     await c.uncheck('#sd-hr-on');
-    await c.click('#sd-sec-img2img > summary');
+    await revealClick(c, '#sd-sec-img2img > summary');
     await c.selectOption('#sd-i2i-mode', 'inpaint');
     await c.click('#btn-sd-i2i-current');
     await c.waitForFunction(() => { const i = document.getElementById('sd-i2i-img'); return i.complete && i.naturalWidth > 0 && document.getElementById('sd-mask-canvas').width === i.naturalWidth; }, null, { timeout: 10000 }).catch(() => {});
@@ -149,7 +149,7 @@ async function main() {
     try { const buf = Buffer.from(ib.mask, 'base64'); maskOk = buf.subarray(1, 4).toString() === 'PNG' && buf.length > 60; } catch (_) {}
     assert(maskOk, 'the brushed mask arrives as a real PNG');
     await c.selectOption('#sd-i2i-mode', '');
-    await c.click('#sd-sec-adv > summary');
+    await revealClick(c, '#sd-sec-adv > summary');
     await c.fill('#sd-opt-key', 'CLIP_stop_at_last_layers');
     await c.fill('#sd-opt-value', '2');
     await c.click('#btn-sd-opt-set');
@@ -178,7 +178,7 @@ async function main() {
     assert(libJson.user['lora:odile_face'] && libJson.user['lora:odile_face'].tags.includes('heroine'), 'stored in AutoInjector\'s own sd-library.json');
     await shot(c, '04-images-library');
 
-    await c.click('#sd-sub-locks');
+    await revealClick(c, '#sd-sub-locks');
     await c.fill('#sd-lk-character', 'Odile');
     await c.fill('#sd-lk-loras', 'odile_face:0.75');
     await c.fill('#sd-lk-prompt', 'short silver hair, navy wool coat');
@@ -210,7 +210,7 @@ async function main() {
     //      and Forge's own Extensions page in an in-app window with its Extensions tab clicked
     const fr = await c.evaluate((d) => window.api.sd.addonsFolder(d), forgeDir);
     assert(fr && fr.ok && fr.kind === 'forge', `the Forge folder is remembered (${fr && fr.message})`);
-    await c.click('#sd-sub-addons');
+    await revealClick(c, '#sd-sub-addons');
     await c.waitForSelector('#sd-ao-catalog .sd-ao-item[data-id="regional-prompter"]', { timeout: 15000 }).catch(() => {});
     assert(/built in/.test(await c.textContent('#sd-ao-catalog .sd-ao-item[data-id="controlnet"]').catch(() => '')), 'ControlNet shows as built into Forge');
     assert(/extensions/.test(await c.textContent('#sd-ao-where')), 'the panel shows Forge\'s add-ons folder');

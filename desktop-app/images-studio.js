@@ -2144,7 +2144,7 @@
         showFound(r);
         if (r.ok) await loadLists();
       } else {
-        hint('Not connected yet. Press ▶ Start (if AutoInjector found Forge / ComfyUI from Stability Matrix), start your SD app yourself and press 🔍 Find my SD app, or install it under ⚙ Start & install. Setup guide: docs/STABLE_DIFFUSION_SETUP.md', 'warn');
+        hint('Not connected yet. Press ▶ Start (if AutoInjector found Forge / ComfyUI from Stability Matrix), start your SD app yourself and press 🔍 Find my SD app, or install it under ⚙ Set up. Setup guide: docs/STABLE_DIFFUSION_SETUP.md', 'warn');
       }
     }
     await refreshLibraryData();

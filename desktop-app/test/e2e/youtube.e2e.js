@@ -8,7 +8,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const http = require('http');
-const { findWindow, makeAsserts, APP_DIR, SHOT_DIR } = require('./helpers');
+const { findWindow, makeAsserts, APP_DIR, SHOT_DIR, revealClick } = require('./helpers');
 const { answerYouTubePrompt, FF } = require('../fixtures/yt-fakes');
 
 let electron;
@@ -158,7 +158,7 @@ async function main() {
     }
     // 🤖 Autopilot: the user's switch (with a confirm), the ⏹ in the bar
     c.on('dialog', (d) => d.accept().catch(() => {}));
-    await c.click('#yt-sub-autopilot');
+    await revealClick(c, '#yt-sub-autopilot');
     await c.waitForSelector('#yt-ap-mode-off');
     assert(await c.isChecked('#yt-ap-mode-off'), '🤖 Autopilot is Off by default');
     await c.check('#yt-ap-mode-autopilot');

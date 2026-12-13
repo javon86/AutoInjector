@@ -1754,22 +1754,24 @@
       .bf-panel *, .bf-panel *::after, .bf-panel::before { animation:none !important; transition:none !important; }
     }
   </style>
+  <link rel="stylesheet" href="ui-simple.css"><!-- 🧭 the simple look: one set of colours, sizes and focus rings for every tab (loaded last so it wins) -->
 </head>
 <body>
   <div id="window-titlebar">
-    <span class="wt-name">AutoInjector Desktop — Automation</span>
+    <span class="wt-name" title="AutoInjector — ask ChatGPT, Claude and Gemini together, then make books, pictures, videos and YouTube episodes">AutoInjector</span>
     <!-- the tab row: when the title bar is short of room the tabs get tighter, then show only their icons (the
          name stays in the tooltip and for screen readers), and ◀ ▶ appear when some are still out of view -->
     <div id="app-tabs-wrap">
     <button id="tabs-scroll-prev" class="tabs-arrow" type="button" tabindex="-1" aria-label="Show the tabs to the left" title="More tabs to the left" hidden>◀</button>
     <div id="app-tabs" role="tablist" aria-label="What this window shows">
-      <button id="tab-app-studio" class="app-tab" role="tab" aria-selected="false" aria-controls="studio-tab" title="Studio: describe an idea once — it goes through the plan, the story, the characters, pictures, video and the upload by itself, asking you at the checkpoints">🎛️ <span class="tab-lbl">Studio</span></button>
-      <button id="tab-app-main" class="app-tab" role="tab" aria-selected="true" aria-controls="wrap" title="The AIs, the butler and everything else">🤖 <span class="tab-lbl">AutoInjector</span></button>
-      <button id="tab-app-akowe" class="app-tab" role="tab" aria-selected="false" aria-controls="akowe-tab" title="Akọwe, the book workspace — it starts with AutoInjector">📖 <span class="tab-lbl">Akọwe</span> <span id="akowe-tab-dot" class="ak-dot" data-tone="off" aria-hidden="true"></span></button>
-      <button id="tab-app-images" class="app-tab" role="tab" aria-selected="false" aria-controls="images-tab" title="Stable Diffusion: make pictures with your checkpoints and LoRAs, and organise them">🎨 <span class="tab-lbl">Images</span> <span id="sd-tab-dot" class="ak-dot" data-tone="off" aria-hidden="true"></span></button>
-      <button id="tab-app-video" class="app-tab" role="tab" aria-selected="false" aria-controls="video-tab" title="Make short videos from text or from a picture (Wan on ComfyUI, installs inside AutoInjector)">🎬 <span class="tab-lbl">Video</span> <span id="vd-tab-dot" class="ak-dot" data-tone="off" aria-hidden="true"></span></button>
+      <button id="tab-app-home" class="app-tab" role="tab" aria-selected="false" aria-controls="home-tab" title="Home: what AutoInjector does, where to start, and how each part is doing">🏠 <span class="tab-lbl">Home</span></button>
+      <button id="tab-app-main" class="app-tab" role="tab" aria-selected="true" aria-controls="wrap" title="Chat: ask ChatGPT, Claude and Gemini at once, compare their answers, pass replies between them, and Alfred, your assistant">💬 <span class="tab-lbl">Chat</span></button>
+      <button id="tab-app-akowe" class="app-tab" role="tab" aria-selected="false" aria-controls="akowe-tab" title="Books (Akọwe): plan and write a whole book with the AIs, chapter by chapter">📖 <span class="tab-lbl">Books</span> <span id="akowe-tab-dot" class="ak-dot" data-tone="off" aria-hidden="true"></span></button>
+      <button id="tab-app-images" class="app-tab" role="tab" aria-selected="false" aria-controls="images-tab" title="Pictures: describe a picture and make it (Stable Diffusion on this PC, or ChatGPT), and keep your gallery">🎨 <span class="tab-lbl">Pictures</span> <span id="sd-tab-dot" class="ak-dot" data-tone="off" aria-hidden="true"></span></button>
+      <button id="tab-app-video" class="app-tab" role="tab" aria-selected="false" aria-controls="video-tab" title="Make short videos from text or from a picture (Wan on ComfyUI, installs inside AutoInjector)">🎬 <span class="tab-lbl">Videos</span> <span id="vd-tab-dot" class="ak-dot" data-tone="off" aria-hidden="true"></span></button>
       <button id="tab-app-youtube" class="app-tab" role="tab" aria-selected="false" aria-controls="youtube-tab" title="A faceless YouTube channel: scripts, voice, pictures, video, thumbnails and uploads on a schedule — you check each video first">📺 <span class="tab-lbl">YouTube</span> <span id="yt-tab-dot" class="ak-dot" data-tone="off" aria-hidden="true"></span></button>
-      <button id="tab-app-avatars" class="app-tab" role="tab" aria-selected="false" aria-controls="avatars-tab" title="Avatars: characters with a fixed face and look — change the outfit, pose and place, keep the person; use them in books, YouTube and video">🧑‍🎨 <span class="tab-lbl">Avatars</span></button>
+      <button id="tab-app-avatars" class="app-tab" role="tab" aria-selected="false" aria-controls="avatars-tab" title="Characters (avatars): people with a fixed face and look — change the outfit, pose and place, keep the person; use them in books, YouTube and video">🧑‍🎨 <span class="tab-lbl">Characters</span></button>
+      <button id="tab-app-studio" class="app-tab" role="tab" aria-selected="false" aria-controls="studio-tab" title="Studio — a whole project: describe an idea once — it goes through the plan, the story, the characters, pictures, video and the upload by itself, asking you at the checkpoints">🎛️ <span class="tab-lbl">Studio</span></button>
     </div>
     <button id="tabs-scroll-next" class="tabs-arrow" type="button" tabindex="-1" aria-label="Show the tabs to the right" title="More tabs to the right" hidden>▶</button>
     </div>
@@ -1781,11 +1783,13 @@
     <!-- 💾 / 📂 save where you are (the three chats + the set-up) and come back to it later (save-state-ui.js) -->
     <!-- ⏳ the book run's progress: title, step, time left, finish time (run-strip-ui.js); click → the run in Akọwe -->
     <button id="btn-run-strip" type="button" data-testid="run-strip" aria-label="Book progress: open the run window" title="Book progress" hidden><span class="rsx-long"></span><span class="rsx-short"></span><span class="rsx-tiny"></span><span class="rsx-bar" aria-hidden="true"><span class="rsx-fill"></span></span></button>
-    <button id="btn-save-state" type="button" class="ss-top" title="Save state: the chat each AI pane is on, a copy of their recent replies, and how everything is set up — under a name you choose, on this PC" aria-label="Save state">💾<span class="ss-lbl"> Save state</span></button>
-    <button id="btn-load-state" type="button" class="ss-top" title="Load state: pick a save and all three AI panes go back to their saved chats, with everything else put back" aria-label="Load state">📂<span class="ss-lbl"> Load state</span></button>
+    <button id="btn-save-state" type="button" class="ss-top" title="Save session: the chat each AI pane is on, a copy of their recent replies, and how everything is set up — under a name you choose, on this PC" aria-label="Save session">💾<span class="ss-lbl"> Save session</span></button>
+    <button id="btn-load-state" type="button" class="ss-top" title="Open session: pick a save and all three AI panes go back to their saved chats, with everything else put back" aria-label="Open a saved session">📂<span class="ss-lbl"> Open session</span></button>
     <button id="btn-ease-help" type="button" aria-haspopup="menu" title="Setup checklist, Something's wrong?, the user guide and the guided tours">❓ Help</button>
     <button id="btn-collapse-window" title="Collapse this window to a titlebar" aria-label="Collapse this window to a titlebar">⌄</button>
   </div>
+  <!-- 🏠 Home: what the app does, where to start, how each part is doing (simple-ui.js builds it) -->
+  <div id="home-tab" role="tabpanel" aria-labelledby="tab-app-home" hidden></div>
   <!-- 📖 Akọwe tab: AutoInjector runs Akọwe's server itself and lays the real Akọwe page over #akowe-slot. -->
   <div id="akowe-tab" role="tabpanel" aria-labelledby="tab-app-akowe" hidden>
     <div id="akowe-tab-bar">
@@ -1814,7 +1818,7 @@
         <button class="sd-subtab sd-fixed" id="sd-sub-generate" role="tab" aria-selected="true" aria-controls="sd-view-generate">🖌 Generate</button>
         <button class="sd-subtab sd-fixed" id="sd-sub-library" role="tab" aria-selected="false" aria-controls="sd-view-library">📚 Library</button>
         <button class="sd-subtab sd-fixed" id="sd-sub-locks" role="tab" aria-selected="false" aria-controls="sd-view-locks">🔒 Character locks</button>
-        <button class="sd-subtab sd-fixed" id="sd-sub-setup" role="tab" aria-selected="false" aria-controls="sd-view-setup">⚙ Start &amp; install</button>
+        <button class="sd-subtab sd-fixed" id="sd-sub-setup" role="tab" aria-selected="false" aria-controls="sd-view-setup" title="Start and install: connect or install the picture maker (Stable Diffusion)">⚙ Set up</button>
         <button class="sd-subtab sd-fixed" id="sd-sub-addons" role="tab" aria-selected="false" aria-controls="sd-view-addons" title="Add-ons (extensions) for your SD app: ADetailer, Regional Prompter, … — install, update, remove">🧩 Add-ons</button>
         <button class="sd-fixed" id="btn-sd-mediatest" type="button" title="One press checks pictures AND video (and Alfred, Akọwe's link) and writes one report — opens 🎬 Video → 🩺 Test">🩺 Test pictures &amp; video</button>
       </div>
@@ -1963,6 +1967,7 @@
           <div id="sd-vae-warn" class="sd-warn" role="note" hidden></div>
           <div class="sd-note" id="sd-book-note"></div>
         </div></details>
+        <details class="sd-adv sd-adv-group" id="sd-adv-group"><summary>🧰 Advanced picture settings <span class="sd-on" id="sd-adv-group-sum"></span><span class="sd-oneline">reference views, AI judge, hires fix, refiner, img2img, ControlNet, faces, upscale…</span></summary><div class="sd-adv-body">
         <div id="sd-advanced" aria-label="Extra steps (all off by default)">
           <details class="sd-adv" id="sd-sec-views"><summary>Reference views — portrait, 10 full-body views, turnaround sheet <span class="sd-on" id="sd-rv-badge"></span></summary><div class="sd-adv-body">
             <div class="sd-row"><div><label class="sd-l" for="sd-rv-lock">Character</label><select id="sd-rv-lock"><option value="">— no lock: describe them below —</option></select></div></div>
@@ -2073,6 +2078,7 @@
             <div class="sd-note" id="sd-wf-msg"></div>
           </div></details>
         </div>
+        </div></details>
         <div class="sd-gobar">
           <div class="sd-row">
             <button id="btn-sd-generate" class="primary">🎨 Generate</button>
@@ -2294,7 +2300,7 @@
       <div role="tablist" aria-label="Video views" class="sd-row" style="flex:0 0 auto;">
         <button class="sd-subtab sd-fixed" id="vd-sub-make" role="tab" aria-selected="true" aria-controls="vd-view-make">🎬 Make video</button>
         <button class="sd-subtab sd-fixed" id="vd-sub-trailer" role="tab" aria-selected="false" aria-controls="vd-view-trailer" title="Join several shots and title cards into one book trailer">🎞 Trailer</button>
-        <button class="sd-subtab sd-fixed" id="vd-sub-setup" role="tab" aria-selected="false" aria-controls="vd-view-setup">⚙ Setup &amp; models</button>
+        <button class="sd-subtab sd-fixed" id="vd-sub-setup" role="tab" aria-selected="false" aria-controls="vd-view-setup" title="Set up video: install ComfyUI and a video model, or use FramePack">⚙ Set up</button>
         <button class="sd-subtab sd-fixed" id="vd-sub-selftest" role="tab" aria-selected="false" aria-controls="vd-view-selftest" title="One press checks pictures, video, the trailer, Alfred and Akọwe's link — and writes one report">🩺 Test pictures &amp; video</button>
       </div>
     </div>
@@ -2592,10 +2598,10 @@
       <span class="spacer"></span>
       <div role="tablist" aria-label="Avatar views" class="sd-row sub-tabrow">
         <button class="sd-subtab" id="av-sub-profile" role="tab" aria-selected="true" aria-controls="av-view-profile">📝 Profile</button>
-        <button class="sd-subtab" id="av-sub-pitches" role="tab" aria-selected="false" aria-controls="av-view-pitches">🧠 The AIs' pitches</button>
+        <button class="sd-subtab" id="av-sub-pitches" role="tab" aria-selected="false" aria-controls="av-view-pitches" title="The AIs' pitches: each AI suggests a version of this character">🧠 AI ideas</button>
         <button class="sd-subtab" id="av-sub-look" role="tab" aria-selected="false" aria-controls="av-view-look">🖼 Look &amp; gallery</button>
         <button class="sd-subtab" id="av-sub-render" role="tab" aria-selected="false" aria-controls="av-view-render">🎬 New picture</button>
-        <button class="sd-subtab" id="av-sub-presets" role="tab" aria-selected="false" aria-controls="av-view-presets">👗 Outfits, poses, places</button>
+        <button class="sd-subtab" id="av-sub-presets" role="tab" aria-selected="false" aria-controls="av-view-presets" title="Outfits, poses and places for this character">👗 Outfits &amp; poses</button>
         <button class="sd-subtab" id="av-sub-used" role="tab" aria-selected="false" aria-controls="av-view-used">🔗 Used in</button>
         <button class="sd-subtab" id="av-sub-sheets" role="tab" aria-selected="false" aria-controls="av-view-sheets">🗂 Sheets &amp; tools</button>
         <button class="sd-subtab" id="av-sub-interview" role="tab" aria-selected="false" aria-controls="av-view-interview" title="Chat with the avatar in character; new facts come back as suggestions you can keep">🎙 Interview</button>
@@ -2653,8 +2659,8 @@
          in the middle; the Messages-to-you feed on the right. -->
     <div id="col-userpanel" class="col">
       <div class="up-zone" id="up-zone-compose">
-        <p class="zone-label">User Panel — Compose</p>
-        <textarea id="composer-text" placeholder="Type a message and click an AI's name — or type a command and press Enter to run it"></textarea>
+        <p class="zone-label" id="compose-label">✍ Your message</p>
+        <textarea id="composer-text" aria-labelledby="compose-label" placeholder="Ask the AIs anything. Tick who should answer on the right, then press ➤ Send. (Type a command and press Enter to run it.)"></textarea>
         <div id="compose-attachments" aria-label="Files to upload with your next send"></div>
         <!-- compose / send messages show here, under the box the person is typing in (they also go to #status) -->
         <div id="compose-foot"><div id="compose-msg" role="status" aria-live="polite" hidden></div><div id="char-count">0 chars</div></div>
@@ -2664,8 +2670,8 @@
       <div class="up-zone" id="up-zone-actions">
         <div class="send-active-col">
           <div class="send-active-grid" id="send-active-grid">
-            <p class="zone-label">Send</p>
-            <p class="zone-label">Active</p>
+            <p class="zone-label" title="Send to just this one">Send to</p>
+            <p class="zone-label" title="Ticked AIs get your message when you press ➤ Send">Include</p>
           </div>
           <button id="btn-butler-mode" class="butler-mode mode-auto" title="What 🎩 Alfred thinks with — click to change: Auto (a local model, else the connected AI) → Local (Ollama on this PC) → Connected AI → a Web AI pane. Set it up in the 🎩 Butler section." aria-label="What Alfred thinks with — click to change">
             <span class="mode-ic">🧠</span><span class="mode-tx">Auto</span>
@@ -2675,18 +2681,20 @@
           <button id="btn-butler-status" class="grid-full butler-status off" title="🎩 Alfred's state: off · idle · working · needs you (a card is waiting). Click to open his side panel (turns him on when he is off)." aria-label="Alfred's state — click to open his side panel">
             <span class="dot"></span><span class="txt">🎩 Alfred off</span>
           </button>
-          <button id="btn-open-roles">🎭 Roles</button>
-          <button id="btn-open-sequence" title="Build a numbered list of prompts to fire off one after another" aria-label="Build a numbered list of prompts to fire off one after another">🧵 Sequence</button>
+          <button id="btn-open-roles" title="Give each AI a role (for example writer, critic, fact-checker)">🎭 Roles</button>
+          <button id="btn-open-sequence" class="up-more" title="Build a numbered list of prompts to fire off one after another" aria-label="Build a numbered list of prompts to fire off one after another">🧵 Sequence</button>
           <button id="btn-open-wizard" title="Set up local AI, image generation, voice, and guided installs" aria-label="Set up local AI, image generation, voice, and guided installs">🧙 Setup</button>
-          <button id="btn-open-image" title="Open the 🎨 Images tab — make pictures, set up Stable Diffusion (⚙ Start &amp; install)" aria-label="Open the Images tab">🎨 Images</button>
-          <button id="btn-open-video" title="Open the 🎬 Video tab — make clips, set up video (⚙ Setup &amp; models)" aria-label="Open the Video tab">🎬 Video</button>
+          <button id="btn-open-image" class="up-more" title="Open the 🎨 Pictures tab — make pictures, set up Stable Diffusion (⚙ Set up)" aria-label="Open the Pictures tab">🎨 Pictures</button>
+          <button id="btn-open-video" class="up-more" title="Open the 🎬 Videos tab — make clips, set up video (⚙ Set up)" aria-label="Open the Videos tab">🎬 Videos</button>
           <button id="btn-new-chat-all" title="Start a fresh chat in all three AIs at once (ChatGPT, Claude and Gemini)" aria-label="Start a fresh chat in all three AIs at once (ChatGPT, Claude and Gemini)">🆕 New Chat</button>
-          <button id="btn-ai-toggle" class="auto-toggle" role="switch" aria-checked="false" title="Turn 🎩 Alfred on or off (the same as the 🎩 switch in the title bar). On: his side panel opens beside the app." aria-label="Turn Alfred on or off">🎩 Alfred: Off</button>
-          <button id="btn-open-feed" title="Open a separate window that shows every AI's messages as colour-coded bubbles — open/close it any time" aria-label="Open a separate window that shows every AI's messages as colour-coded bubbles — open/close it any time">💬 AI Feed</button>
+          <button id="btn-ai-toggle" class="auto-toggle up-more" role="switch" aria-checked="false" title="Turn 🎩 Alfred on or off (the same as the 🎩 switch in the title bar). On: his side panel opens beside the app." aria-label="Turn Alfred on or off">🎩 Alfred: Off</button>
+          <button id="btn-open-feed" class="up-more" title="Open a separate window that shows every AI's messages as colour-coded bubbles — open/close it any time" aria-label="Open a separate window that shows every AI's messages as colour-coded bubbles — open/close it any time">💬 AI Feed</button>
           <button id="btn-open-phone" title="Your phone: see the book, answer its questions, read chapters, talk to the AIs and Alfred — on the same Wi-Fi. The PC does all the work." aria-label="Connect your phone">📱 Phone</button>
-          <button id="btn-capability-test" title="🩺 Check Alfred: his AI (installed, running, answering) and the whole app (disk, Stable Diffusion, Akọwe, the AI panes) — no AI needed. The results show in his side panel, or in the Activity Log while he is off." aria-label="Check Alfred and the whole app; results in his side panel or the Activity Log">🩺 Check Alfred</button>
-          <button id="btn-feature-test" title="Feature Test: walks every Active AI through every feature for real (reply, locker write/read/give/send/share, safety, routing) one step at a time, checks each result itself, and shows what works and what doesn't — plus a saved report of how each AI's replies actually end. Click again to stop." aria-label="Run the feature test on every active AI">🔬 Feature Test</button>
-          <button id="btn-extract-all" title="Save the AI conversation and the activity/error log to a text file in the program's logs folder — you choose what goes in (this Akọwe book only, a time range, or everything) and see a preview first" aria-label="Extract: choose what to save (this book only, a time range, or everything) and save it to a text file">⤓ Extract All</button>
+          <button id="btn-capability-test" class="up-more" title="🩺 Check Alfred: his AI (installed, running, answering) and the whole app (disk, Stable Diffusion, Akọwe, the AI panes) — no AI needed. The results show in his side panel, or in the Activity Log while he is off." aria-label="Check Alfred and the whole app; results in his side panel or the Activity Log">🩺 Check Alfred</button>
+          <button id="btn-feature-test" class="up-more" title="Feature Test: walks every Active AI through every feature for real (reply, locker write/read/give/send/share, safety, routing) one step at a time, checks each result itself, and shows what works and what doesn't — plus a saved report of how each AI's replies actually end. Click again to stop." aria-label="Run the feature test on every active AI">🔬 Feature Test</button>
+          <button id="btn-extract-all" class="up-more" title="Save the AI conversation and the activity/error log to a text file in the program's logs folder — you choose what goes in (this Akọwe book only, a time range, or everything) and see a preview first" aria-label="Extract: choose what to save (this book only, a time range, or everything) and save it to a text file">⤓ Extract All</button>
+          <button id="btn-toggle-terminal" type="button" aria-pressed="false" aria-controls="up-zone-messages" title="Show or hide the command terminal and the AIs' messages to you">⌨ Terminal <span class="msg-badge" id="term-toggle-badge" data-zero>0</span></button>
+          <button id="btn-more-tools" type="button" aria-expanded="false" title="More tools: sequences, the AI feed window, checks and tests, saving the conversation">⋯ More tools</button>
           <button id="btn-silence" class="danger grid-full" title="Stop the AIs messaging each other — halts Auto, House Rules, Sequences and the Butler at once (keeps your participants checked)" aria-label="Stop the AIs messaging each other — halts all relay at once">🛑 Stop AIs Talking</button>
           <span id="extract-status" class="grid-full" style="font-size:11px; opacity:.8;"></span>
         </div>
@@ -3380,6 +3388,7 @@
   <script src="save-state-ui.js"></script><!-- 💾 Save state / 📂 Load state (save-state.js in main) -->
   <script src="ai-lanes-ui.js"></script><!-- 🔀 AI lanes: ⚙ More settings → 🔀 AI lanes + the line on each 🎯 card (ai-lanes-main.js) -->
   <script src="ease-ui.js"></script><!-- ✅ EASE: Setup checklist, Something's wrong?, guided tours, ❓ Help (ease-main.js) -->
-  <script src="st-proof-ui.js"></script><!-- 🩺 Studio health + 🧪 Prove it on my PC (st-proof-main.js): in ❓ Help, and window.StudioProof.mount* for the 🎛️ Studio tab -->
+  <script src="st-proof-ui.js"></script>
+  <script src="simple-ui.js"></script><!-- 🏠 Home, ⋯ More tools, the terminal toggle, sub-tab ⋯ More menus (after every tab module) --><!-- 🩺 Studio health + 🧪 Prove it on my PC (st-proof-main.js): in ❓ Help, and window.StudioProof.mount* for the 🎛️ Studio tab -->
 </body>
 </html>

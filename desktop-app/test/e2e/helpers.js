@@ -70,4 +70,21 @@ function makeAsserts() {
   return { assert, state };
 }
 
-module.exports = { launchApp, findWindow, shot, makeAsserts, APP_DIR, SHOT_DIR };
+
+/** Click something that the simple UI may have folded away: a view inside a sub-tab row's ⋯ More menu, a section
+ *  inside a closed <details> (🧰 Advanced picture settings), or a tool under 💬 ⋯ More tools — opened the way a person
+ *  would (the ⋯ More button / the group), then clicked for real. */
+async function revealClick(page, sel) {
+  await page.evaluate((s) => {
+    const el = document.querySelector(s);
+    if (!el) return;
+    const menu = el.closest('.sub-more-menu');
+    if (menu && menu.hidden) { const b = menu.parentElement && menu.parentElement.querySelector('.sub-more-btn'); if (b) b.click(); }
+    for (let p = el.parentElement; p; p = p.parentElement) if (p.tagName === 'DETAILS' && !p.open && !(el.tagName === 'SUMMARY' && el.parentElement === p)) p.open = true;
+    const tools = el.closest('#up-actions-extra');
+    if (tools && el.classList.contains('up-more') && !tools.classList.contains('show-more')) { const m = document.getElementById('btn-more-tools'); if (m) m.click(); }
+  }, sel);
+  await page.click(sel);
+}
+
+module.exports = { revealClick, launchApp, findWindow, shot, makeAsserts, APP_DIR, SHOT_DIR };

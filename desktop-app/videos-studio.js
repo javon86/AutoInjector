@@ -75,14 +75,14 @@
     if (fp.stopping) return { tone: 'busy', text: '⏹ Stopping FramePack…' };
     if (fp.loading) {
       const l = fp.loading; const secs = (l.stageSeconds || 0) + (st.fpAt ? (Date.now() - st.fpAt) / 1000 : 0);
-      return { tone: l.stuck ? 'warn' : 'busy', text: `⏳ Loading FramePack… ${l.text || l.stage || ''} · ${clock(secs)}${l.stuck ? ' — it seems stuck (⚙ Setup & models → FramePack)' : ''}` };
+      return { tone: l.stuck ? 'warn' : 'busy', text: `⏳ Loading FramePack… ${l.text || l.stage || ''} · ${clock(secs)}${l.stuck ? ' — it seems stuck (⚙ Set up → FramePack)' : ''}` };
     }
     // loaded, but the last video (or 🧪 test) failed: both stay visible — amber, until a video works or the error is dismissed
     const jobErr = fpJobError(fp);
     if (fp.loaded && jobErr) return { tone: 'warn', text: `✔ FramePack is loaded — ⚠ the last ${jobErr.test ? 'test clip' : 'video'} failed (see below)`, title: `FramePack is loaded, but the last ${jobErr.test ? 'test clip' : 'video'} failed: ${jobErr.message}` };
     if (fp.loaded) return { tone: 'ok', text: null };
     // loading failed (▶ Load, 🧪 Test or a video): red, and where to look — the reason is on the FramePack card
-    if (fp.lastError && fp.lastError.message && fp.ready && fp.lastError.load) return { tone: 'error', text: '✖ FramePack couldn\'t load — see the details (⚙ Setup & models → FramePack)', title: `FramePack couldn't load: ${fp.lastError.message}` };
+    if (fp.lastError && fp.lastError.message && fp.ready && fp.lastError.load) return { tone: 'error', text: '✖ FramePack couldn\'t load — see the details (⚙ Set up → FramePack)', title: `FramePack couldn't load: ${fp.lastError.message}` };
     if (fp.lastError && fp.lastError.message && fp.ready && !fpDismissed(fp.lastError)) return { tone: 'error', text: `✖ FramePack: ${fp.lastError.message}` };
     if (s.ready) return { tone: 'standby', text: null };
     return null;
@@ -115,7 +115,7 @@
     setText('vd-status-text', text);
     $('vd-status').title = (light && light.title) || text;
     headerTicker(!!(s.framepack && (s.framepack.loading || s.framepack.stopping)));
-    if (!s.ready && !st.generating) hint(`${text}\nOpen ⚙ Setup & models to finish (one click).`, 'warn'); else if (s.ready && !st.generating) hint('', '');
+    if (!s.ready && !st.generating) hint(`${text}\nOpen ⚙ Set up to finish (one click).`, 'warn'); else if (s.ready && !st.generating) hint('', '');
     // FramePack's model files in "stuff and thing" while FramePack itself isn't ready yet (the Setup card says what is missing).
     const lm = $('vd-local-models');
     if (lm) { const note = (s.localModels && s.localModels.framepack && s.localModels.note) || ''; lm.hidden = !note; lm.textContent = note ? `🎞 ${note}` : ''; }

@@ -280,6 +280,7 @@ const TABS = { 'tab-app-main': 'app_info:ui.show_tab', 'tab-app-akowe': 'open_ak
   if (/id="tab-app-youtube"/.test(html)) TABS['tab-app-youtube'] = 'app_info:ui.show_tab (tab "youtube")';
   if (/id="tab-app-avatars"/.test(html)) TABS['tab-app-avatars'] = 'app_info:ui.show_tab (tab "avatars")'; // 🧑‍🎨 (av-core)
   if (/id="tab-app-studio"/.test(html)) TABS['tab-app-studio'] = 'app_info:ui.show_tab (tab "studio")'; // 🎬 (st-flow)
+  if (/id="tab-app-home"/.test(html)) TABS['tab-app-home'] = 'app_info:ui.show_tab (tab "home")'; // 🏠 (simple UI)
   const pre = fs.readFileSync(path.join(ROOT, 'preload.js'), 'utf8');
   const YT_EVENTS = { 'yt-episode': 'watcher: 📺 "ready to review / uploaded / scheduled for … / upload failed — what to do" notices (yt-notices.js)', yt: 'watcher: 📺 the same YouTube episode notices (yt-notices.js)', 'yt-progress': 'UI live update (📺 a step / the upload is working — Alfred reads yt.status)' };
   for (const [ev, why] of Object.entries(YT_EVENTS)) if (new RegExp(`ipcRenderer\\.on\\(\\s*['"]${ev}['"]`).test(pre)) EVENTS[ev] = why;

@@ -58,27 +58,33 @@
 
   // One sentence per step; a step whose target is not on the screen is left out.
   const TOURS = {
-    main: { title: 'AutoInjector', steps: [
-      { sel: '#up-zone-compose', text: 'Type your message here, then click an AI\'s name (or → All) to send it.' },
-      { sel: '#send-active-grid', text: 'Send to one AI or to all of them. Untick Active to leave an AI out.' },
-      { sel: '#ai-row', text: 'These are the real ChatGPT, Claude and Gemini websites. Sign in once in each; they remember you.' },
-      { sel: '#app-tabs', text: '🎛️ Studio runs a whole project, 📖 Akọwe writes your books, 🎨 Images and 🎬 Video make pictures and clips, 📺 YouTube runs a channel and 🧑‍🎨 Avatars keeps your characters.' },
-      { sel: '#btn-ease-help', text: 'Stuck? ❓ Help has the setup checklist, "Something\'s wrong?" and the user guide.' },
+    home: { title: '🏠 Home', steps: [
+      { sel: '#home-cards', text: 'Start here: pick what you want to do and the right tab opens. Each card says whether that part is ready.' },
+      { sel: '#home-setup', text: 'Getting set up shows what is still needed (signing in to the AIs, Akọwe, a content folder, disk space).' },
+      { sel: '#app-tabs', text: 'The same places are always in the tabs at the top. 🏠 Home brings you back here.' },
+      { sel: '#btn-ease-help', text: 'Stuck? ❓ Help has the setup checklist, "Something\'s wrong?", the user guide and these tours.' },
     ] },
-    akowe: { title: '📖 Akọwe', steps: [
-      { sel: '#tab-app-akowe', text: 'This is Akọwe, the book writer. It starts together with AutoInjector.' },
+    main: { title: '💬 Chat', steps: [
+      { sel: '#up-zone-compose', text: 'Type your message here, then press ➤ Send (or an AI\'s name to ask just that one).' },
+      { sel: '#send-active-grid', text: 'Tick who answers when you press ➤ Send. → ChatGPT, → Claude… ask just one.' },
+      { sel: '#ai-row', text: 'These are the real ChatGPT, Claude and Gemini websites. Sign in once in each; they remember you.' },
+      { sel: '#btn-more-tools', text: '⋯ More tools has the rest: sequences, the AI feed window, checks and tests, saving the conversation.' },
+      { sel: '#app-tabs', text: '📖 Books writes your books, 🎨 Pictures and 🎬 Videos make pictures and clips, 📺 YouTube runs a channel, 🧑‍🎨 Characters keeps your characters and 🎛️ Studio runs a whole project. Stuck? ❓ Help, top right.' },
+    ] },
+    akowe: { title: '📖 Books', steps: [
+      { sel: '#tab-app-akowe', text: 'This is 📖 Books (Akọwe), the book writer. It starts together with AutoInjector.' },
       { sel: '#akowe-tab-state', text: 'This line says whether Akọwe is running.' },
       { sel: '#akowe-slot', text: 'Akọwe\'s own pages show here: start one with ➕ New book, or let the AI write it all with ⚡ AI writes the whole book.' },
       { sel: '#btn-akowe-reload', text: 'If the page looks stuck, press ↻ Reload. ⇱ Pop out gives Akọwe its own window.' },
     ] },
-    images: { title: '🎨 Images', steps: [
+    images: { title: '🎨 Pictures', steps: [
       { sel: '#sd-engine', text: 'Choose who draws: Stable Diffusion on your PC, ChatGPT, or Auto.' },
       { sel: '#sd-prompt', text: 'Describe the picture you want here.' },
       { sel: '#btn-sd-generate', text: 'Press 🎨 Generate to make it. Pictures are saved in "stuff and thing/images".' },
-      { sel: '#sd-sub-setup', text: 'No Stable Diffusion yet? ⚙ Start & install finds, starts or installs one.' },
+      { sel: '#sd-sub-setup', text: 'No Stable Diffusion yet? ⚙ Set up finds, starts or installs one. Extras like hires fix or ControlNet are under 🧰 Advanced picture settings.' },
     ] },
-    video: { title: '🎬 Video', steps: [
-      { sel: '#vd-sub-setup', text: '⚙ Setup & models: connect FramePack or install ComfyUI and a Wan video model.' },
+    video: { title: '🎬 Videos', steps: [
+      { sel: '#vd-sub-setup', text: '⚙ Set up: connect FramePack or install ComfyUI and a Wan video model.' },
       { sel: '#vd-prompt', text: 'Describe what happens in the clip.' },
       { sel: '#btn-vd-generate', text: 'Press 🎬 Make video. Clips are saved in "stuff and thing/videos".' },
       { sel: '#vd-sub-trailer', text: '🎞 Trailer joins shots and title cards into a book trailer.' },
@@ -98,10 +104,10 @@
       { sel: '#yt-sub-autopilot', text: '🤖 Autopilot: ✨ Suggest a whole channel set-up from an idea, or let Alfred run a channel within your limits.' },
       { sel: '#yt-sub-settings', text: '⚙ Settings: connect your YouTube account (or only export the videos) and the scheduler.' },
     ] },
-    avatars: { title: '🧑‍🎨 Avatars', steps: [
+    avatars: { title: '🧑‍🎨 Characters', steps: [
       { sel: '#av-create-text', text: 'Describe a character in your own words: who they are and how they look.' },
       { sel: '#btn-av-plan', text: '🧠 Plan with the 3 AIs: each pitches the character and they vote or merge. ＋ Start empty lets you write it yourself.' },
-      { sel: '#av-list', text: 'Your avatars. Pick one to see and edit its profile.' },
+      { sel: '#av-list', text: 'Your characters. Pick one to see and edit its profile.' },
       { sel: '#av-sub-render', text: '🎬 New picture: the same face in a new outfit, pose or place.' },
       { sel: '#av-sub-used', text: '🔗 Used in: the books, YouTube channels and videos this avatar is in.' },
     ] },

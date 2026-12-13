@@ -36,7 +36,7 @@ const BACKUP_TURNS = 30;           // recent replies kept per pane
 const BACKUP_TURN_CHARS = 12000;   // each reply cut to this
 const BACKUP_SITE_CHARS = 200000;  // all of one pane's backup
 const COMPOSER_MAX = 20000;
-const TABS = ['main', 'akowe', 'images', 'video'];
+const TABS = ['main', 'akowe', 'images', 'video', 'home'];
 const PANE_STATES = ['open', 'reduced', 'min'];
 const PANELS = ['global', 'houserules', 'prompts', 'gpu', 'systemai', 'akowe'];
 

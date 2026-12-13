@@ -201,14 +201,20 @@ Your books, settings, sign-ins and the "stuff and thing" folder are kept when yo
 
 ## 4. The window at a glance
 
-The window has **seven tabs** at the top: **🎛️ Studio** (one idea → everything, see [§12b](#12b--studio-one-idea--everything)),
-**🤖 AutoInjector** (the three AIs), **📖 Akọwe** (your books), **🎨 Images** (pictures), **🎬 Video** (clips and
-trailers), **📺 YouTube** (channels) and **🧑‍🎨 Avatars** (characters).
+The window opens on **🏠 Home**: what the app does, **"What would you like to do?"** cards that open the right tab
+(each says whether that part is ready), what is still needed to get set up, and help. Untick **"Show this page when
+AutoInjector starts"** to start where you left off instead.
+
+There are **eight tabs** at the top: **🏠 Home**, **💬 Chat** (the three AIs — it used to be called "AutoInjector"),
+**📖 Books** (Akọwe, your books), **🎨 Pictures**, **🎬 Videos** (clips and trailers), **📺 YouTube** (channels),
+**🧑‍🎨 Characters** (your avatars) and **🎛️ Studio** (one idea → everything, see [§12b](#12b--studio-one-idea--everything)).
+Rarely needed things are folded away, never removed: **⋯ More tools** and **⌨ Terminal** on 💬 Chat, **⋯ More** at the
+end of a busy row of views, and **🧰 Advanced picture settings** on 🎨 Pictures.
 
 The top bar also has:
 
 - **🎤** — talk to the AIs (see [§15](#15--voice-and-the-microphone)).
-- **💾 Save state / 📂 Load state** — come back to exactly where you were (see [below](#-save-state---load-state)).
+- **💾 Save session / 📂 Open session** — come back to exactly where you were (see [below](#-save-state---load-state)).
 - **❓ Help** — ✅ Setup checklist, 🩺 Something's wrong?, 📖 User guide, 🧭 Replay tours, **ℹ About** (the app's
   version, build and branch, Electron and Node — the same as the window's Help → About AutoInjector), and the Studio's
   🩺 Studio health and 🧪 Prove it.

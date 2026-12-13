@@ -14,7 +14,7 @@ const os = require('os');
 const path = require('path');
 const net = require('net');
 const childProcess = require('child_process');
-const { findWindow, makeAsserts, APP_DIR, SHOT_DIR } = require('./helpers');
+const { findWindow, makeAsserts, APP_DIR, SHOT_DIR, revealClick } = require('./helpers');
 const { fakeA1111 } = require('../fixtures/fake-sd');
 const FF = require('../fixtures/fake-framepack');
 const VT = require('../../video-trailer');
@@ -63,8 +63,8 @@ async function main() {
     await c.click('#btn-sd-connect');
     await c.waitForFunction(() => /Connected to Forge/.test(document.getElementById('sd-status-text').textContent), null, { timeout: 15000 }).catch(() => {});
     assert(/Connected to Forge/.test(await c.textContent('#sd-status-text')), 'Forge (fake) is connected');
-    assert(await c.isVisible('#btn-sd-mediatest'), '🎨 Images has the 🩺 Test pictures & video button');
-    await c.click('#btn-sd-mediatest');
+    assert(!!(await c.$('#sd-sub-more-menu #btn-sd-mediatest')), '🎨 Pictures has the 🩺 Test pictures & video button (in its ⋯ More menu)');
+    await revealClick(c, '#btn-sd-mediatest');
     await c.waitForSelector('#vd-view-selftest:not([hidden])', { timeout: 10000 }).catch(() => {});
     assert(await c.evaluate(() => !document.getElementById('video-tab').hidden && !document.getElementById('vd-view-selftest').hidden), '…it opens 🎬 Video → 🩺 Test pictures & video');
     // …and starts the Quick test itself (report #14: it only switched tabs); let that run finish first

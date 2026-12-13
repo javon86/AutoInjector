@@ -65,7 +65,7 @@ async function main() {
       if (want !== 'rsx-long') assert(!m.clipped, `${width} px: the ${want} line is not cut off`);
       assert(m.over <= 0 && m.doc <= 0, `${width} px: no sideways scrolling (title bar +${m.over}, page +${m.doc})`);
       assert(m.help && m.save && m.load && m.collapse, `${width} px: 💾 / 📂 / ❓ Help / ⌄ stay visible`);
-      assert(m.tabs === 7 && m.tabsOk, `${width} px: all 7 tabs can be reached (in view, or ◀ ▶ shown) — report #1`);
+      assert(m.tabs === 8 && m.tabsOk, `${width} px: all 8 tabs can be reached (in view, or ◀ ▶ shown) — report #1`);
       if (want === 'rsx-long') assert(/Step 12 of 19 — Writing chapter 2 of 10 · ⏳ 1 h 40 m left \(estimate at start: 4 h 10 m\) · ends ~/.test(m.text), 'the whole line: step, time left, estimate, finish');
       else if (want === 'rsx-short') assert(/^⏳ 1 h 40 m left · ~.+ · 12\/19$/.test(m.text), 'the short line: time left, finish, step');
       else assert(m.text === '⏳ 1 h 40 m', 'the tiny line: time left');

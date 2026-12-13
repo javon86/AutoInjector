@@ -78,7 +78,7 @@ const inv = (ch) => (p) => handlers[ch]({}, p || {});
   const setVal = (id, v) => { $(id).value = v; $(id).dispatchEvent(new w.Event('input', { bubbles: true })); };
 
   console.log('\n== the tab ==');
-  assert($('tab-app-avatars') && /Avatars/.test($('tab-app-avatars').textContent) && $('avatars-tab').hidden, 'the 🧑‍🎨 Avatars tab button is there; the panel starts hidden');
+  assert($('tab-app-avatars') && /Characters/.test($('tab-app-avatars').textContent) && $('avatars-tab').hidden, 'the 🧑‍🎨 Characters (avatars) tab button is there; the panel starts hidden');
   click('tab-app-avatars');
   await until(() => /avatar/.test($('av-status').textContent));
   assert(d.body.dataset.appTab === 'avatars' && !$('avatars-tab').hidden && $('tab-app-avatars').getAttribute('aria-selected') === 'true', 'it opens');

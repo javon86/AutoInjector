@@ -940,7 +940,7 @@ async function testUserPanelMergedAndNeverCollapses() {
   // aligned) in ChatGPT/Claude/Gemini order, then → All on its own row.
   const grid = doc.getElementById("send-active-grid");
   const headers = Array.from(grid.querySelectorAll("p.zone-label")).map((p) => p.textContent);
-  assert(JSON.stringify(headers) === JSON.stringify(["Send", "Active"]), `the grid's own Send/Active column headers are present, in order (got ${JSON.stringify(headers)})`);
+  assert(JSON.stringify(headers) === JSON.stringify(["Send to", "Include"]), `the grid's own Send to / Include column headers (plain words, simple UI) are present, in order (got ${JSON.stringify(headers)})`);
 
   const children = Array.from(grid.children).filter((c) => c.tagName !== "P");
   // 4 participant rows (ChatGPT, Claude, Gemini, Butler — each button+checkbox)
@@ -953,7 +953,7 @@ async function testUserPanelMergedAndNeverCollapses() {
   }
   assert(children[6].tagName === "BUTTON" && children[6].id === "btn-send-butler" && children[6].textContent === "→ 🎩 Alfred", "🎩 Alfred is a 4th participant row: his → send button sits in the Send column");
   assert(children[7].id === "p-butler" && children[7].tagName === "INPUT" && /Alfred/.test(children[7].title), "Alfred has his own Active checkbox in the Active column, like the three AIs");
-  assert(children[8].tagName === "BUTTON" && children[8].textContent.trim() === "→ All", "→ All is the final row, spanning just the Send column (no checkbox of its own)");
+  assert(children[8].tagName === "BUTTON" && children[8].textContent.trim() === "➤ Send" && children[8].id === "btn-send-all", "➤ Send (to every ticked AI) is the final row, spanning just the Send column (no checkbox of its own)");
 }
 const SITE_LABELS_FOR_TEST = { chatgpt: "ChatGPT", claude: "Claude", gemini: "Gemini" };
 
@@ -1465,7 +1465,7 @@ async function testComposeMessagesShowUnderTheBox() {
   const msg = doc.getElementById("compose-msg");
   assert(msg && msg.hidden && msg.getAttribute("role") === "status", "the line under the box exists, empty and hidden at first");
   doc.getElementById("composer-text").value = "";
-  const allBtn = [...doc.querySelectorAll("#send-active-grid button")].find((b) => b.textContent === "→ All");
+  const allBtn = [...doc.querySelectorAll("#send-active-grid button")].find((b) => b.id === "btn-send-all");
   allBtn.click();
   await new Promise((r) => setTimeout(r, 10));
   assert(!msg.hidden && msg.textContent === "Type a message first." && msg.dataset.tone === "warn" && doc.getElementById("status").textContent === "Type a message first.", `→ All with an empty box says so under the box: “${msg.textContent}”`);
@@ -1500,14 +1500,14 @@ async function testPopupsCloseOnEsc() {
 // report #1: the 7 tabs were cut off with no sign that more existed. jsdom has no layout, so the row's widths are
 // stood in for: each step (tb-fit1…4) and each icon-only tab makes the tabs narrower.
 async function testTabRowFitsOrShowsArrows() {
-  console.log("\n== Title-bar tabs: step down until all 7 fit, ◀ ▶ only while some are still out of view ==");
+  console.log("\n== Title-bar tabs: step down until all 8 fit, ◀ ▶ only while some are still out of view ==");
   const api = makeApi();
   const dom = await loadWindow(api);
   const doc = dom.window.document;
   const bar = doc.getElementById("window-titlebar");
   const row = doc.getElementById("app-tabs");
   const prev = doc.getElementById("tabs-scroll-prev"); const next = doc.getElementById("tabs-scroll-next");
-  assert(row.querySelectorAll(".app-tab").length === 7 && [...row.querySelectorAll(".app-tab")].every((t) => t.querySelector(".tab-lbl") && t.title), "7 tabs, each with its name in a label (hidden visually in icon-only mode) and a tooltip");
+  assert(row.querySelectorAll(".app-tab").length === 8 && [...row.querySelectorAll(".app-tab")].every((t) => t.querySelector(".tab-lbl") && t.title), "8 tabs (🏠 Home first), each with its name in a label (hidden visually in icon-only mode) and a tooltip");
   let room = 2000;
   const need = () => { let w = 0; for (const t of row.querySelectorAll(".app-tab")) w += t.classList.contains("tab-icon") && bar.classList.contains("tb-fit3") ? 34 : 110; for (let i = 1; i <= 2; i++) if (bar.classList.contains(`tb-fit${i}`)) w -= 20; return w; };
   Object.defineProperty(row, "scrollWidth", { configurable: true, get: () => need() });
@@ -1515,14 +1515,14 @@ async function testTabRowFitsOrShowsArrows() {
   const fit = (w) => { room = w; dom.window.tabRowFit(); return { level: bar.dataset.tabFit, icons: row.querySelectorAll(".tab-icon").length, arrows: !next.hidden && !prev.hidden }; };
   let r = fit(2000);
   assert(r.level === "0" && r.icons === 0 && !r.arrows, `plenty of room: nothing changes, no arrows (${JSON.stringify(r)})`);
-  r = fit(760);
+  r = fit(870);
   assert(r.level === "1" && !r.arrows, `a little short: step 1 only (${JSON.stringify(r)})`);
   r = fit(600);
   const sel = row.querySelector('[aria-selected="true"]');
-  assert(r.level === "3" && r.icons >= 1 && r.icons < 6 && !sel.classList.contains("tab-icon") && !r.arrows, `shorter: only as many tabs as needed show just their icon, never the selected one (${JSON.stringify(r)})`);
+  assert(r.level === "3" && r.icons >= 1 && r.icons < 7 && !sel.classList.contains("tab-icon") && !r.arrows, `shorter: only as many tabs as needed show just their icon, never the selected one (${JSON.stringify(r)})`);
   assert(row.lastElementChild.classList.contains("tab-icon") && !row.firstElementChild.classList.contains("tab-icon"), "…from the right");
   r = fit(150);
-  assert(r.level === "4" && r.icons === 6 && r.arrows && next.disabled === false && prev.disabled === true, `no room even then: ◀ ▶ show (◀ greyed at the start) (${JSON.stringify(r)})`);
+  assert(r.level === "4" && r.icons === 7 && r.arrows && next.disabled === false && prev.disabled === true, `no room even then: ◀ ▶ show (◀ greyed at the start) (${JSON.stringify(r)})`);
   r = fit(2000);
   assert(r.level === "0" && r.icons === 0 && !r.arrows && !row.dataset.more, `room again: back to full names, arrows gone (${JSON.stringify(r)})`);
 }
@@ -1722,7 +1722,7 @@ async function testAlfredUserPanelButtons() {
   doc.getElementById("p-butler").checked = true;
   doc.getElementById("p-butler").dispatchEvent(new dom.window.Event("change"));
   doc.getElementById("composer-text").value = "hello everyone";
-  const allBtn = Array.from(doc.getElementById("send-active-grid").querySelectorAll("button")).find((b) => b.textContent === "→ All");
+  const allBtn = Array.from(doc.getElementById("send-active-grid").querySelectorAll("button")).find((b) => b.id === "btn-send-all");
   allBtn.dispatchEvent(new dom.window.Event("click", { bubbles: true })); await tick();
   assert(api.calls.some((c) => c.fn === "alfredAsk" && c.text === "hello everyone"), "→ All includes Alfred when his Active box is ticked");
 
@@ -1967,7 +1967,7 @@ async function testCapabilityPanelsWired() {
   // ONE way to make pictures and clips: the 🎨 Images / 🎬 Video buttons in the action bar
   // switch the main window to that tab (the old Image/Video Generation panels are gone).
   assert(doc.getElementById("btn-open-image") && doc.getElementById("btn-open-video"), "the 🎨 Images and 🎬 Video buttons are present in the action bar");
-  assert(/Images/.test(doc.getElementById("btn-open-image").textContent) && /Video/.test(doc.getElementById("btn-open-video").textContent), "they are labelled 🎨 Images and 🎬 Video, like the tabs they open");
+  assert(/Pictures/.test(doc.getElementById("btn-open-image").textContent) && /Video/.test(doc.getElementById("btn-open-video").textContent), "they are labelled 🎨 Pictures and 🎬 Videos, like the tabs they open");
   const shown = [];
   dom.window.sdShowImagesTab = () => shown.push("images");
   dom.window.vdShowVideoTab = () => shown.push("video");

@@ -17,7 +17,7 @@ const os = require('os');
 const net = require('net');
 const http = require('http');
 const path = require('path');
-const { makeAsserts, APP_DIR } = require('./helpers');
+const { makeAsserts, APP_DIR, revealClick } = require('./helpers');
 const { sniff } = require('../../chatgpt-image');
 
 let electron;
@@ -112,7 +112,7 @@ async function main() {
     assert(!/Creating image/.test(chatTurns), 'the image turn never reaches the conversation (held, not relayed)');
 
     console.log('\n== Reference views → Side ==');
-    await c.click('#sd-sec-views > summary');
+    await revealClick(c, '#sd-sec-views > summary');
     await c.fill('#sd-rv-appearance', 'a wiry courier in a yellow rain cape');
     await c.click('#btn-sd-rv-side');
     await c.waitForFunction(() => /drawn by ChatGPT/.test(document.getElementById('sd-msg').textContent) && !document.getElementById('btn-sd-generate').disabled, null, { timeout: 60000 }).catch(() => {});

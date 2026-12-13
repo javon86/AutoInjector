@@ -188,6 +188,8 @@
       "shared/**/*.js",
       "controls.html",
       "controls.js",
+      "simple-ui.js",
+      "ui-simple.css",
       "mobile.html",
       "phone-core.js",
       "phone-server.js",

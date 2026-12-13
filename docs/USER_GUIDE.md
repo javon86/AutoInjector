@@ -20,12 +20,25 @@ menu) opens this page. For how the parts work behind the buttons, see
 start installs what it needs (a minute or two). After that the window opens in a few seconds. Akọwe starts by
 itself with it — you do not need to start Akọwe separately.
 
-**The window** has seven tabs at the top: **🎛️ Studio** (one idea → everything, see [2b](#2b--studio-one-idea--everything)),
-**🤖 AutoInjector** (the three AIs), **📖 Akọwe** (your books), **🎨 Images** (pictures), **🎬 Video** (short clips),
-**📺 YouTube** (channels) and **🧑‍🎨 Avatars** (characters). On the right of the top bar are **🎤** (talk to the
-AIs), **❓ Help** and the **🎩 Alfred** switch. **❓ Help → ℹ About** shows the app's version and build.
+**The window** opens on **🏠 Home**. It says what AutoInjector does and asks **"What would you like to do?"** —
+press a card (Ask the AIs, Write a book, Make pictures, Make a video, Run a YouTube channel, Create a character, Do
+a whole project) and the right tab opens. Each card also says, in plain words, whether that part is ready
+("Ready", "Not set up yet — one-click install inside", "Needs attention"…). Below the cards, **Getting set up**
+lists what is still needed, and **Need help?** has the user guide and "Something's wrong?". Untick **"Show this page
+when AutoInjector starts"** at the bottom to start where you left off instead.
 
-**Sign in once:** in the 🤖 AutoInjector tab, sign in to ChatGPT, Claude and Gemini inside their own panes. The
+The tabs at the top are always the same eight: **🏠 Home**, **💬 Chat** (the three AIs — this was called
+"AutoInjector"), **📖 Books** (Akọwe, your books), **🎨 Pictures**, **🎬 Videos**, **📺 YouTube**, **🧑‍🎨 Characters**
+(your avatars) and **🎛️ Studio** (one idea → everything, see [2b](#2b--studio-one-idea--everything)). With a tab
+selected, **←** and **→** move between tabs. On the right of the top bar are **🎤** (talk to the AIs), the **🎩
+Alfred** switch, **💾 Save session** / **📂 Open session**, and **❓ Help**. **❓ Help → ℹ About** shows the app's
+version and build.
+
+**Things most people never need are folded away, never removed:** **⋯ More tools** on 💬 Chat, **⋯ More** at the end
+of a busy row of views (🎨 Pictures, 📺 YouTube, 🧑‍🎨 Characters — when you are on one of those views the button shows
+its name), and **🧰 Advanced picture settings** on 🎨 Pictures (it opens by itself when one of those settings is in use).
+
+**Sign in once:** in the 💬 Chat tab, sign in to ChatGPT, Claude and Gemini inside their own panes. The
 sites remember you, so you only do this once.
 
 ### ✅ The setup checklist
@@ -44,16 +57,22 @@ always open it from **❓ Help → ✅ Setup checklist**.
 
 ### 🧭 Guided tours
 
-The first time you open each main page (🎛️ Studio, the AutoInjector page, 📖 Akọwe, 🎨 Images, 🎬 Video, 📺 YouTube,
-🧑‍🎨 Avatars and Alfred's panel), a
+The first time you open each main page (🏠 Home, 💬 Chat, 📖 Books, 🎨 Pictures, 🎬 Videos, 📺 YouTube,
+🧑‍🎨 Characters, 🎛️ Studio and Alfred's panel), a
 short tour points at the important parts, one sentence at a time. Press **Next**, **Done** or **Skip**. A tour you
 finished or skipped does not come back. **❓ Help → 🧭 Replay tours** shows them again. Akọwe's own My books page has
 its own short tour too (Akọwe → ❓ Help → 🧭 Take the tour).
 
 ## 2. Talking to the three AIs
 
-- Type in the **Compose** box at the top left, then click an AI's name (**→ ChatGPT**, **→ Claude**, **→ Gemini**) or
-  **→ All**. Untick **Active** to leave an AI out.
+- Type in **Your message** at the top left, then press **➤ Send** — it goes to every AI ticked under **Include**.
+  To ask just one, press its name (**→ ChatGPT**, **→ Claude**, **→ Gemini**, **→ 🎩 Alfred**).
+- Under each pane, **Pass reply to:** sends that AI's last reply to another AI once; **Keep passing:** keeps doing it
+  for every new reply until you click it again.
+- The everyday buttons are beside the message box (🎭 Roles, 🧙 Setup, 🆕 New Chat, 📱 Phone, 🛑 Stop AIs Talking).
+  **⋯ More tools** shows the rest: 🧵 Sequence, the 💬 AI Feed window, 🩺 Check Alfred, 🔬 Feature Test, ⤓ Extract All
+  and the shortcuts to 🎨 Pictures / 🎬 Videos. **⌨ Terminal** shows the command terminal and the AIs' 💬 messages to
+  you; its badge counts what is waiting, and it opens by itself when an AI asks to run a command.
 - Each AI answers in its own pane. The AIs can pass replies to each other; **🛑 Stop AIs Talking** stops that.
 - **⟳** on a pane reloads that website. **🆕 New Chat** starts a fresh chat in all three.
 - **The AIs repair themselves.** About every 20 minutes AutoInjector sends each idle AI a tiny test message. If an AI
@@ -70,14 +89,14 @@ its own short tour too (Akọwe → ❓ Help → 🧭 Take the tour).
 - **"Akọwe is using this AI":** while Akọwe waits for an answer, that AI's card shows a yellow note. Don't type in that
   AI's window until it is done; use another AI meanwhile.
 
-### 💾 Save state / 📂 Load state — come back to where you were
+### 💾 Save session / 📂 Open session — come back to where you were
 
-- **💾 Save state** (top bar): type a name, for example *Salt Keeper ch 12*, and press **💾 Save**. AutoInjector
+- **💾 Save session** (top bar): type a name, for example *Salt Keeper ch 12*, and press **💾 Save**. AutoInjector
   remembers the chat each AI is on (ChatGPT, Claude and Gemini), a copy of their recent replies, what is in the
   Compose box, which AIs are **Active** (and whether 🎩 Alfred is in **→ All**), the open tab, how big each pane is,
   the folded panels, the window size, who forwards to whom, the AIs' roles, your 🧵 prompt sequence and the 📖 book
   that was open. Saving again with the same name asks before it replaces the old one.
-- **📂 Load state** shows your saves with their name, date and time. **📂 Load** sends all three AIs back to their
+- **📂 Open session** shows your saves with their name, date and time. **📂 Load** sends all three AIs back to their
   saved chats at once, so you can keep talking where you stopped, and puts everything else back. A loaded 🧵
   sequence waits in **🧵 Sequence** — nothing is sent until you press Run there.
 - **If a chat is gone** (deleted on the site, the site opened a new chat instead, or you are signed out), the result
@@ -93,7 +112,7 @@ its own short tour too (Akọwe → ❓ Help → 🧭 Take the tour).
 
 ## 2b. 🎛️ Studio: one idea → everything
 
-The **🎛️ Studio** tab is the first tab. Describe an idea once (for example a story with a cover and a trailer, or a
+The **🎛️ Studio** tab is the last tab (🏠 Home → **Do a whole project** opens it too). Describe an idea once (for example a story with a cover and a trailer, or a
 YouTube series) and the Studio makes it with the other tabs, step by step. Pick a **template**, or press
 **🧠 Plan with the 3 AIs** to get a plan you can edit. **Nothing runs until you press ▶ Run**; **⏸ Pause** and
 **⏹ Stop** keep everything made so far. **🗂 Board** shows each step, **🖼 Assets** everything the project made.

@@ -3,7 +3,7 @@
 // the Setup Wizard actually render and respond. This is the test that catches
 // the visual/layout things unit tests can't. Run under a display:
 //   xvfb-run -a node test/e2e/smoke.e2e.js
-const { launchApp, findWindow, shot, makeAsserts } = require('./helpers');
+const { launchApp, findWindow, shot, makeAsserts, revealClick } = require('./helpers');
 
 async function main() {
   const { assert, state } = makeAsserts();
@@ -136,7 +136,7 @@ async function main() {
       await controls.screenshot({ path: file, clip: { x: 0, y: 0, width: vp.w, height: Math.min(vp.h, 520) } });
       try { fs.copyFileSync(file, pathMod.join(__dirname, '..', '..', '..', 'shots', 'control-panel-clean.png')); } catch (_) {}
     }
-    await controls.click('#btn-open-image');
+    await revealClick(controls, '#btn-open-image');
     const imagesShown = await controls.waitForFunction(() => document.body.dataset.appTab === 'images' && !document.getElementById('images-tab').hidden, { timeout: 6000 }).then(() => true).catch(() => false);
     assert(imagesShown, '🎨 Images in the action bar opens the 🎨 Images tab');
     await controls.click('#sd-sub-setup');
@@ -155,7 +155,7 @@ async function main() {
     await controls.waitForFunction(() => document.body.dataset.appTab === 'main', { timeout: 4000 }).catch(() => {});
 
     console.log('\n== Activity trace: a real button click is logged as ui-click ==');
-    await controls.click('#btn-extract-all');
+    await revealClick(controls, '#btn-extract-all');
     const loggedClick = await controls.waitForFunction(
       () => { const b = document.getElementById('activity-log'); return !!(b && /ui-click/.test(b.textContent) && /extract/i.test(b.textContent)); },
       { timeout: 6000 }).then(() => true).catch(() => false);
@@ -170,7 +170,7 @@ async function main() {
     await controls.click('#btn-extract-cancel');
 
     console.log('\n== ⤓ Extract All writes the conversation + activity log to a text file ==');
-    await controls.click('#btn-extract-all');
+    await revealClick(controls, '#btn-extract-all');
     await controls.waitForFunction(() => { const c = document.getElementById('ex-counts'); return !!(c && /Will save:/.test(c.textContent)); }, { timeout: 6000 }).catch(() => {});
     await controls.click('#btn-extract-save'); // the safe default (no Akọwe book here: the last 24 hours)
     const wroteLog = await controls.waitForFunction(
@@ -191,7 +191,7 @@ async function main() {
     await shot(controls, 'control-panel-extracted');
 
     console.log('\n== ⤓ Everything needs a second, explicit confirmation that names what is in it ==');
-    await controls.click('#btn-extract-all');
+    await revealClick(controls, '#btn-extract-all');
     await controls.waitForFunction(() => { const c = document.getElementById('ex-counts'); return !!(c && /Will save:/.test(c.textContent)); }, { timeout: 6000 }).catch(() => {});
     await controls.click('#ex-scope-all');
     await controls.waitForFunction(() => document.getElementById('ex-scope-all-row').classList.contains('sel'), { timeout: 6000 }).catch(() => {});
@@ -207,7 +207,7 @@ async function main() {
     assert(noEverythingFile, 'nothing is written before the confirmation');
     await controls.click('#btn-extract-confirm-back');
     await controls.click('#btn-extract-cancel');
-    await controls.click('#btn-extract-all');
+    await revealClick(controls, '#btn-extract-all');
     await controls.waitForFunction(() => { const c = document.getElementById('ex-counts'); return !!(c && /Will save:/.test(c.textContent)); }, { timeout: 6000 }).catch(() => {});
     assert(await controls.evaluate(() => !document.getElementById('ex-scope-all').checked && document.getElementById('ex-scope-time').checked), 'reopening remembers the last saved choice, never Everything');
     await controls.click('#btn-extract-cancel');

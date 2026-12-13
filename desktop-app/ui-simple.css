@@ -1,0 +1,169 @@
+/* ui-simple.css — the simple, consistent look for every tab of AutoInjector.
+ * Loaded after controls.html's own styles, so the same rule here wins. It changes how things look, never what they
+ * do: one set of colours and sizes, readable text, clear main buttons, a visible keyboard focus ring everywhere,
+ * and the 🏠 Home page / ⋯ More menus / ⌨ terminal toggle from simple-ui.js.
+ * Contrast: body text #ececec and dim text #b8b8b8 on #111 are both above 7:1; the green main button's white text
+ * on #1d6b3c is about 6.8:1; the focus ring #9d8cff stands out on every surface we use. */
+:root {
+  --ui-bg: #111111;
+  --ui-surface: #171717;
+  --ui-surface-2: #1d1d1d;
+  --ui-border: #2e2e2e;
+  --ui-border-strong: #454545;
+  --ui-text: #ececec;
+  --ui-dim: #b8b8b8;
+  --ui-accent: #1d6b3c;        /* the main action: Send, Generate, Make… */
+  --ui-accent-hover: #24814a;
+  --ui-accent-border: #3a9a62;
+  --ui-accent-text: #ffffff;
+  --ui-ok: #6fd391;
+  --ui-warn: #f0c75e;
+  --ui-error: #ff8f8f;
+  --ui-focus: #9d8cff;
+  --ui-radius: 8px;
+  --ui-font: 13.5px;
+  --ui-control-font: 12.5px;
+}
+
+body { background: var(--ui-bg); color: var(--ui-text); font-size: var(--ui-font); -webkit-font-smoothing: antialiased; }
+
+/* ---- controls: one readable size, one look ------------------------------------------------------------------ */
+select, input, textarea, button { font-size: var(--ui-control-font); border-color: var(--ui-border); border-radius: 6px; }
+button { padding: 4px 9px; transition: background-color .12s, border-color .12s; }
+button:hover:not(:disabled) { border-color: var(--ui-border-strong); }
+textarea::placeholder, input::placeholder { color: #8e8e8e; }
+button.primary, .primary {
+  background: var(--ui-accent); border-color: var(--ui-accent-border); color: var(--ui-accent-text); font-weight: 600;
+}
+button.primary:hover:not(:disabled) { background: var(--ui-accent-hover); }
+button.danger { color: #ffd9d9; }
+
+/* the keyboard focus ring: every control, every tab, every popup */
+:where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--ui-focus) !important; outline-offset: 2px;
+}
+summary { cursor: pointer; }
+.sr-only { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+kbd { font: 11.5px/1 ui-monospace, SFMono-Regular, Consolas, monospace; padding: 2px 5px; border: 1px solid var(--ui-border-strong); border-bottom-width: 2px; border-radius: 4px; background: var(--ui-surface-2); color: var(--ui-text); }
+
+/* ---- the title bar ------------------------------------------------------------------------------------------ */
+#window-titlebar { height: 42px; background: #161616; }
+#window-titlebar .wt-name { font-size: 14px; letter-spacing: .01em; }
+.app-tab { font-size: 13px; padding: 5px 12px; border-radius: var(--ui-radius); border-color: transparent; background: transparent; color: #d4d4d4; position: relative; }
+.app-tab:hover { background: var(--ui-surface-2); border-color: var(--ui-border); color: #fff; }
+.app-tab[aria-selected="true"] { background: #1c2a21; border-color: #3f7a55; color: #fff; font-weight: 600; }
+.app-tab[aria-selected="true"]::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 2px; border-radius: 2px; background: var(--ui-ok); }
+#window-titlebar.tb-fit1 .app-tab { padding: 4px 9px; }
+.ss-top { background: transparent; border-color: var(--ui-border); }
+
+/* ---- tab headers and sub-tabs: one look everywhere ----------------------------------------------------------- */
+#sd-bar, #vd-bar, #yt-bar, #av-bar, #akowe-tab-bar, #st-bar { background: var(--ui-surface); border-bottom: 1px solid var(--ui-border); }
+#sd-status, #vd-status, #yt-status, #av-status, #akowe-tab-state, #st-status { font-size: 13px; }
+.sd-subtab, .st-sub { font-size: 12.5px; padding: 5px 11px; border-radius: var(--ui-radius); white-space: nowrap; }
+.sd-subtab[aria-selected="true"], .st-sub[aria-selected="true"] { background: #232038; border-color: #6d5fd6; color: #fff; font-weight: 600; }
+.sub-tabrow, #sd-bar [role="tablist"], #av-bar [role="tablist"], #yt-bar [role="tablist"] { flex-wrap: nowrap; gap: 4px; }
+
+/* ⋯ More on busy sub-tab rows (simple-ui.js) */
+.sub-more { position: relative; display: inline-flex; flex: 0 0 auto; }
+.sub-more[hidden] { display: none; }
+.sub-more-btn { max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+.sub-more-menu { position: absolute; top: calc(100% + 4px); right: 0; z-index: 60; min-width: 220px; display: flex; flex-direction: column; gap: 2px; padding: 6px;
+  background: #1b1b1b; border: 1px solid var(--ui-border-strong); border-radius: 10px; box-shadow: 0 12px 28px rgba(0,0,0,.6); }
+.sub-more-menu[hidden] { display: none; }
+.sub-more-menu > button { display: block; width: 100%; text-align: left; border-color: transparent; background: transparent; padding: 7px 10px; font-size: 13px; }
+.sub-more-menu > button:hover, .sub-more-menu > button:focus-visible { background: var(--ui-surface-2); border-color: var(--ui-border); }
+.sub-more-menu > button[aria-selected="true"] { background: #232038; border-color: #6d5fd6; }
+
+/* panels and the folded "Advanced" sections */
+details.sd-adv { border-radius: var(--ui-radius); }
+details.sd-adv > summary { font-size: 12.5px; padding: 6px 9px; opacity: 1; color: #dcdcdc; }
+details.sd-adv-group { margin-top: 8px; border-color: #3a3550; background: #15131d; }
+details.sd-adv-group > summary { font-weight: 600; color: #ece8ff; }
+details.sd-adv-group > summary .sd-oneline { font-weight: 400; color: var(--ui-dim); font-size: 11.5px; }
+details.sd-adv-group > .sd-adv-body { padding: 4px 6px 8px; }
+
+/* hint / notice boxes: info, warning, error, success read the same in every tab */
+#sd-hint, #vd-hint, #yt-notice, #av-notice, #st-notice { border-radius: var(--ui-radius); font-size: 13px; line-height: 1.5; }
+
+/* ---- 💬 Chat --------------------------------------------------------------------------------------------- */
+.up-zone .zone-label { font-size: 11.5px; color: #9bf0bd; opacity: 1; letter-spacing: .05em; }
+#composer-text { font-size: 13.5px; line-height: 1.5; padding: 8px 10px; border-radius: var(--ui-radius); }
+#btn-send-all { font-size: 13.5px; padding: 6px 10px; letter-spacing: .02em; }
+#up-actions-extra button { font-size: 12px; padding: 4px 8px; }
+#up-actions-extra:not(.show-more) > .up-more { display: none; }
+#btn-more-tools, #btn-toggle-terminal { color: #d8d8d8; }
+#btn-more-tools { border-style: dashed; }
+#btn-toggle-terminal .msg-badge { margin-left: 4px; }
+#btn-toggle-terminal[aria-pressed="true"] { background: #1e1e2a; border-color: #4b4570; }
+body.term-hidden #up-zone-messages { display: none !important; }
+.fwd-row .row-label, .auto-row .row-label { color: var(--ui-dim); font-size: 11.5px; min-width: 86px; }
+
+/* ---- 🏠 Home ------------------------------------------------------------------------------------------------ */
+body[data-app-tab="home"] #wrap { display: none; }
+body.window-collapsed #home-tab { display: none; }
+#home-tab { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; background: var(--ui-bg); }
+#home-tab[hidden] { display: none; }
+.home-wrap { max-width: 1180px; margin: 0 auto; padding: 28px 24px 40px; display: flex; flex-direction: column; gap: 26px; }
+.home-hero { padding: 26px 28px; border-radius: 14px; border: 1px solid #2f4a3a; background: linear-gradient(135deg, #15241b 0%, #141414 60%, #1b1730 100%); }
+.home-hero h1 { margin: 0 0 8px; font-size: 26px; line-height: 1.25; letter-spacing: -.01em; }
+.home-lead { margin: 0 0 18px; max-width: 760px; font-size: 15px; line-height: 1.6; color: #d9d9d9; }
+.home-actions, .home-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.home-row { margin-top: 12px; }
+button.big { font-size: 14px; padding: 9px 16px; border-radius: 9px; }
+.home-section h2 { margin: 0 0 12px; font-size: 17px; }
+.home-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+.home-card { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left; padding: 16px 16px 14px; min-height: 168px;
+  border-radius: 12px; border: 1px solid var(--ui-border); background: var(--ui-surface); color: var(--ui-text); font-size: 13.5px; cursor: pointer; }
+.home-card:hover { background: #1c1c1c; border-color: #4a6f58; transform: translateY(-1px); }
+.home-card-icon { font-size: 26px; line-height: 1; }
+.home-card-title { font-size: 15.5px; font-weight: 700; }
+.home-card-sub { font-weight: 400; color: var(--ui-dim); font-size: 13px; }
+.home-card-text { color: #c9c9c9; line-height: 1.5; flex: 1 1 auto; }
+.home-card-go { font-size: 12.5px; color: #9bf0bd; font-weight: 600; }
+.home-status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ui-dim); }
+.home-status[hidden] { display: none; }
+.home-status::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #777; flex: 0 0 auto; }
+.home-status[data-tone="ok"] { color: var(--ui-ok); } .home-status[data-tone="ok"]::before { background: var(--ui-ok); }
+.home-status[data-tone="busy"], .home-status[data-tone="warn"] { color: var(--ui-warn); }
+.home-status[data-tone="busy"]::before, .home-status[data-tone="warn"]::before { background: var(--ui-warn); }
+.home-status[data-tone="error"] { color: var(--ui-error); } .home-status[data-tone="error"]::before { background: var(--ui-error); }
+.home-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+.home-box { padding: 18px 20px; border-radius: 12px; border: 1px solid var(--ui-border); background: var(--ui-surface); }
+.home-dim { color: var(--ui-dim); }
+.home-checks, .home-tips { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+.home-checks li { display: flex; gap: 8px; line-height: 1.45; }
+.home-mark { flex: 0 0 18px; text-align: center; font-weight: 700; }
+.home-checks li[data-tone="ok"] .home-mark { color: var(--ui-ok); }
+.home-checks li[data-tone="error"] .home-mark { color: var(--ui-error); }
+.home-checks li[data-tone="busy"] .home-mark { color: var(--ui-warn); }
+.home-tips li { line-height: 1.55; color: #d4d4d4; padding-left: 14px; position: relative; }
+.home-tips li::before { content: '•'; position: absolute; left: 2px; color: var(--ui-dim); }
+.home-start-pref { display: inline-flex; align-items: center; gap: 8px; color: var(--ui-dim); font-size: 13px; align-self: flex-start; cursor: pointer; }
+.home-start-pref input { width: 16px; height: 16px; accent-color: #3a9a62; }
+
+/* ---- narrow windows --------------------------------------------------------------------------------------- */
+@media (max-width: 760px) {
+  .home-wrap { padding: 16px 16px 28px; gap: 18px; }
+  .home-hero { padding: 18px; }
+  .home-hero h1 { font-size: 21px; }
+  .home-cards { grid-template-columns: 1fr; }
+  .home-card { min-height: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-card, button { transition: none !important; transform: none !important; }
+}
+
+/* ---- 🎛️ Studio: the same main-button and selected-view colours as every other tab (st-studio.js adds its own
+ * styles at run time, so these use a higher specificity) ---- */
+body #studio-tab button.primary { background: var(--ui-accent); border-color: var(--ui-accent-border); color: var(--ui-accent-text); font-weight: 600; }
+body #studio-tab button.primary:hover:not(:disabled) { background: var(--ui-accent-hover); }
+body #studio-tab button.st-sub[aria-selected="true"] { background: #232038; border-color: #6d5fd6; color: #fff; font-weight: 600; }
+body #studio-tab .st-item[aria-current="true"] { border-color: #6d5fd6 !important; background: #1b1830 !important; }
+
+/* sub-tab rows: buttons keep their own width (no stretching) */
+.sub-tabrow > .sd-subtab, .sub-tabrow > .sub-more { flex: 0 0 auto; }
+/* the advanced group's title stays on one line; its list of contents gives way */
+details.sd-adv-group > summary { flex-wrap: nowrap; white-space: nowrap; overflow: hidden; }
+details.sd-adv-group > summary .sd-oneline { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+/* what Alfred thinks with (the 🧠 button under ➤ Send): say whose setting it is */
+#btn-butler-mode .mode-tx::before { content: 'Alfred: '; color: var(--ui-dim); font-weight: 400; }

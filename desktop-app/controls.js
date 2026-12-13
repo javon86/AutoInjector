@@ -701,8 +701,11 @@ function buildComposerButtons() {
 
   // → All: send to every checked AI, plus Alfred when his box is checked.
   const all = document.createElement("button");
-  all.className = "primary";
-  all.textContent = "→ All";
+  all.className = "primary send-all";
+  all.id = "btn-send-all";
+  all.textContent = "➤ Send";
+  all.title = "Send your message to every AI ticked on the right (and Alfred when his box is ticked). The → buttons above send to just one.";
+  all.setAttribute("aria-label", "Send to every ticked AI");
   all.onclick = () => { const text = el("composer-text").value.trim(); sendCompose(SITES.filter((s) => enabled[s])); if (butlerActive) sendToAlfred(text); };
   grid.appendChild(all);
 }
@@ -1199,7 +1202,7 @@ function buildAiColumn(site) {
   const fwdRow = document.createElement("div");
   fwdRow.className = "btns fwd-row";
   fwdRow.style.marginTop = "5px";
-  fwdRow.innerHTML = `<span class="row-label">Forward:</span>`;
+  fwdRow.innerHTML = `<span class="row-label" title="Send this AI's last reply to another AI, once">Pass reply to:</span>`;
   for (const target of otherSites(site)) {
     const btn = document.createElement("button");
     btn.textContent = `→${SITE_LABELS[target]}`;
@@ -1230,7 +1233,7 @@ function buildAiColumn(site) {
 
   const autoRow = document.createElement("div");
   autoRow.className = "btns auto-row";
-  autoRow.innerHTML = `<span class="row-label">Auto:</span>`;
+  autoRow.innerHTML = `<span class="row-label" title="Keep passing every new reply from this AI to another AI automatically (click again to stop)">Keep passing:</span>`;
   for (const target of otherSites(site)) {
     const btn = document.createElement("button");
     btn.className = "auto-toggle";
@@ -5645,15 +5648,16 @@ function wireAkoweTab() {
   // Arrow keys move between the two tabs (tablist pattern).
   el("app-tabs").addEventListener("keydown", (e) => {
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-    // The tabs: 🤖 AutoInjector · 📖 Akọwe · 🎨 Images · 🎬 Video · 📺 YouTube · 🧑‍🎨 Avatars (when present).
-    const order = el("tab-app-studio") && typeof window.stShowTab === "function" ? ["studio", "main", "akowe"] : ["main", "akowe"];
+    // The tabs, in title-bar order: 🏠 Home · 💬 Chat · 📖 Books · 🎨 Pictures · 🎬 Videos · 📺 YouTube · 🧑‍🎨 Characters · 🎛️ Studio (when present).
+    const order = el("tab-app-home") && typeof window.homeShowTab === "function" ? ["home", "main", "akowe"] : ["main", "akowe"];
     if (el("tab-app-images") && typeof window.sdShowImagesTab === "function") order.push("images");
     if (el("tab-app-video") && typeof window.vdShowVideoTab === "function") order.push("video");
     if (el("tab-app-youtube") && typeof window.ytShowTab === "function") order.push("youtube");
     if (el("tab-app-avatars") && typeof window.avShowTab === "function") order.push("avatars");
+    if (el("tab-app-studio") && typeof window.stShowTab === "function") order.push("studio");
     const cur = Math.max(0, order.indexOf(document.body.dataset.appTab || "main"));
     const next = order[(cur + (e.key === "ArrowRight" ? 1 : order.length - 1)) % order.length];
-    if (next === "images") window.sdShowImagesTab(); else if (next === "video") window.vdShowVideoTab(); else if (next === "youtube") window.ytShowTab(); else if (next === "avatars") window.avShowTab(); else if (next === "studio") window.stShowTab(); else setTab(next);
+    if (next === "images") window.sdShowImagesTab(); else if (next === "video") window.vdShowVideoTab(); else if (next === "youtube") window.ytShowTab(); else if (next === "avatars") window.avShowTab(); else if (next === "studio") window.stShowTab(); else if (next === "home") window.homeShowTab(); else setTab(next);
     el(`tab-app-${next}`).focus();
     e.preventDefault();
   });

@@ -8,7 +8,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const http = require('http');
-const { findWindow, makeAsserts, APP_DIR, SHOT_DIR } = require('./helpers');
+const { findWindow, makeAsserts, APP_DIR, SHOT_DIR, revealClick } = require('./helpers');
 
 let electron;
 try { electron = require('playwright')._electron; } catch (_) { console.error('needs playwright'); process.exit(2); }
@@ -120,14 +120,14 @@ async function main() {
     await c.click('#btn-av-words');
     await c.waitForSelector('#av-words-parts', { timeout: 20000 });
     assert((await c.inputValue('#av-r-outfit-text')) === 'a yellow raincoat' && (await c.inputValue('#av-r-place-text')) === 'on a rainy pier', '💬 plain words: split into the form');
-    await c.click('#av-sub-interview');
+    await revealClick(c, '#av-sub-interview');
     await c.fill('#av-iv-q', 'Do you like the sea?');
     await c.click('#btn-av-iv-ask');
     await c.waitForSelector('#av-iv-chat .av-a[data-who]', { timeout: 20000 });
     assert(/I respect it/.test(await c.textContent('#av-iv-chat')) && await c.$$eval('#av-iv-chat .av-iv-keep', (x) => x.length) === 1, '🎙 interview: an answer in character and a suggestion to keep');
     await shot(c, 'av04b-interview');
 
-    await c.click('#av-sub-used');
+    await revealClick(c, '#av-sub-used');
     await c.waitForSelector('#av-used-list');
     assert(/Not used anywhere yet/.test(await c.textContent('#av-used-list')), '"used in" lists nothing yet');
     const st = await c.evaluate(async () => window.api.av.status());
@@ -139,7 +139,7 @@ async function main() {
 
     // keep (av-keep.js / av-keep-ui.js): the library card, 🕘 History, a backup in the real app
     assert(await c.evaluate(() => !!document.getElementById('av-lib-q') && !!document.getElementById('btn-av-places')), 'keep: the library card and 🔄 Update everywhere are in the real tab');
-    await c.click('#av-sub-history');
+    await revealClick(c, '#av-sub-history');
     await c.waitForSelector('#av-history-list');
     assert(await c.evaluate(() => !document.getElementById('av-view-history').hidden && document.getElementById('av-view-used').hidden), 'keep: 🕘 History opens as its own view');
     const ex = await c.evaluate(async () => window.api.av.exportAvatars({ all: true }));
@@ -147,7 +147,7 @@ async function main() {
     await c.click('#av-sub-profile');
     await shot(c, 'av06-keep');
     // ✨ Alive (av-alive-ui.js / av-alive.js): the sub-tab, the voice picker, a REAL card PNG drawn offscreen
-    await c.click('#av-sub-alive');
+    await revealClick(c, '#av-sub-alive');
     await c.waitForSelector('#btn-av-card', { timeout: 10000 });
     assert(await c.evaluate(() => !document.getElementById('av-view-alive').hidden && document.getElementById('av-view-used').hidden && !!document.getElementById('av-voice-piper')), '✨ Alive opens in place of the other views, with the voice picker');
     assert(/no lip-sync/.test(await c.textContent('#av-view-alive')), 'the talking clip says plainly: no lip-sync');

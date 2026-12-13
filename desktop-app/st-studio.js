@@ -303,7 +303,7 @@
   function drawHead() {
     const head = $('st-head'); head.textContent = '';
     const p = st.current;
-    if (!p) { head.append(h('div', { class: 'st-card' }, h('h3', {}, '🎛️ Studio — one project through every part'), h('p', { class: 'st-dim' }, 'Describe an idea once and it goes from the plan to the script, the characters, the pictures, the video and the upload — each step uses the tab that already does it (📖 Akọwe, 🧑‍🎨 Avatars, 🎨 Images, 🎬 Video, 📺 YouTube). Pick or start a project on the left.'))); return; }
+    if (!p) { head.append(h('div', { class: 'st-card' }, h('h3', {}, '🎛️ Studio — one project through every part'), h('p', { class: 'st-dim' }, 'Describe an idea once and it goes from the plan to the script, the characters, the pictures, the video and the upload — each step uses the tab that already does it (📖 Books, 🧑‍🎨 Characters, 🎨 Pictures, 🎬 Videos, 📺 YouTube). Pick or start a project on the left.'))); return; }
     syncBanner(p);
     const running = p.state === 'running';
     const canRun = !running && p.stages.length > 0 && p.state !== 'done';

@@ -32,7 +32,7 @@ function setup(over = {}) {
     <div id="window-titlebar"><span class="wt-name">AutoInjector</span>
       <div id="app-tabs"><button id="tab-app-main">🤖</button><button id="tab-app-akowe">📖</button><button id="tab-app-images">🎨</button><button id="tab-app-video">🎬</button></div>
       <button id="btn-alfred-switch">🎩 Alfred: Off</button><button id="btn-ease-help" type="button">❓ Help</button></div>
-    <div id="up-zone-compose">compose</div><div id="send-active-grid">send</div>
+    <div id="up-zone-compose">compose</div><div id="send-active-grid">send</div><button id="btn-more-tools">⋯ More tools</button>
     <div id="ai-row"><div id="col-chatgpt">c</div><div id="col-claude">c</div><div id="col-gemini">g</div></div>
     <div id="video-tab" hidden><button id="vd-sub-setup">setup</button><textarea id="vd-prompt"></textarea><button id="btn-vd-generate">go</button><button id="vd-sub-trailer">t</button><button id="vd-sub-selftest">s</button></div>
   </body>`, { runScripts: 'outside-only', pretendToBeVisual: true, url: 'http://localhost/controls.html' });
@@ -171,12 +171,12 @@ async function main() {
   for (let i = 0; i < 8; i++) {
     texts.push(t.d.getElementById('ease-tip-text').textContent);
     const hole = t.d.querySelector('#ease-tour .ease-hole');
-    if (i === 0) assert(hole.style.width === '208px' && t.d.querySelector('.ease-tip-n').textContent === 'AutoInjector · 1 of 5', 'a highlight around the target and "1 of 5"');
+    if (i === 0) assert(hole.style.width === '208px' && t.d.querySelector('.ease-tip-n').textContent === '💬 Chat · 1 of 5', 'a highlight around the target and "1 of 5"');
     if (t.d.getElementById('ease-tour-done')) { t.d.getElementById('ease-tour-done').click(); break; }
     assert(t.d.getElementById('ease-tour-skip'), `step ${i + 1}: Skip and Next`);
     t.d.getElementById('ease-tour-next').click();
   }
-  assert(texts.length === 5 && /Compose|Type your message/.test(texts[0]) && /❓ Help/.test(texts[4]), `5 steps, one sentence each (${texts.length})`);
+  assert(texts.length === 5 && /Compose|Type your message|Your message/.test(texts[0]) && /More tools/.test(texts[3]) && /❓ Help/.test(texts[4]), `5 steps, one sentence each (${texts.length})`);
   assert(!t.d.getElementById('ease-tour') && t.calls.some((c) => c[0] === 'setPrefs' && c[1].tourSeen === 'main'), 'Done closes it and saves "seen"');
   assert(!t.ui.maybeTour('main'), 'it does not come back after Done');
   // a tab's first opening → its tour (hidden targets left out)
@@ -215,7 +215,7 @@ async function main() {
   console.log('\n== every main page has a tour, and every step points at a real element ==');
   const SRCS = HTML + fs.readdirSync(path.join(__dirname, '..')).filter((f) => /\.js$/.test(f)).map((f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8')).join('\n');
   const TOURS = t.ui.TOURS;
-  assert(['main', 'studio', 'akowe', 'images', 'video', 'youtube', 'avatars'].every((k) => TOURS[k] && TOURS[k].steps.length >= 4 && TOURS[k].steps.length <= 5), 'a 4–5 step tour for each of the seven tabs (🎛️ Studio, 📺 YouTube, 🧑‍🎨 Avatars added)');
+  assert(['home', 'main', 'studio', 'akowe', 'images', 'video', 'youtube', 'avatars'].every((k) => TOURS[k] && TOURS[k].steps.length >= 4 && TOURS[k].steps.length <= 5), 'a 4–5 step tour for each of the eight tabs (🏠 Home, 🎛️ Studio, 📺 YouTube, 🧑‍🎨 Characters…)');
   const missing = [];
   for (const [k, def] of Object.entries(TOURS)) for (const s of def.steps) { const id = (/^#([\w-]+)$/.exec(s.sel) || [])[1]; const re = new RegExp(`id="${id}"|id: '${id}'|id: "${id}"`); if (!id || !re.test(SRCS)) missing.push(`${k}:${s.sel}`); }
   assert(!missing.length, `each step's target is an element id the app really has (${missing.join(', ') || 'all found'})`);
