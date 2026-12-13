@@ -1,6 +1,6 @@
 'use strict';
 // run-strip.e2e.js — ⏳ the book run's progress in the REAL title bar (run-strip-ui.js), at real widths:
-//   * at 1600 px the whole line shows (title, step, time left against the start estimate, finish time)
+//   * at 1920 px the whole line shows (at 1600 the 7 tabs come first since report #1, so the short line) (title, step, time left against the start estimate, finish time)
 //   * at 1280 px it shrinks to the short line ("⏳ 1 h 40 m left · ~11:05 · 12/19"; 💾 / 📂 show their icons only),
 //     at 1024 px to the tiny one ("⏳ 1 h 40 m") — the title bar never scrolls sideways, and 💾 / 📂 / ❓ Help stay
 //     whole and visible
@@ -49,13 +49,14 @@ async function main() {
       const shown = [lng, sht, tny].filter((n) => getComputedStyle(n).display !== 'none');
       return { over: bar.scrollWidth - bar.clientWidth, doc: document.documentElement.scrollWidth - window.innerWidth, w: b.getBoundingClientRect().width,
         which: shown.map((n) => n.className).join(','), text: shown.map((n) => n.textContent).join(' | '), clipped: shown.some((n) => n.scrollWidth > n.clientWidth + 1),
+        tabs: [...document.querySelectorAll('#app-tabs .app-tab')].length, tabsOk: (() => { const row = document.getElementById('app-tabs'); const ts = [...row.querySelectorAll('.app-tab')]; const inView = ts.filter((t) => { const r = t.getBoundingClientRect(), rr = row.getBoundingClientRect(); return r.width > 0 && r.left >= rr.left - 1 && r.right <= rr.right + 1; }).length; const arrows = [...document.querySelectorAll('.tabs-arrow')].some((a) => !a.hidden); return inView === ts.length || arrows; })(),
         help: vis('btn-ease-help'), save: vis('btn-save-state'), load: vis('btn-load-state'), collapse: vis('btn-collapse-window') };
     });
     // akowe-run.js shapes the summary in main; here the same shape by hand (progress + state words)
     const sumOf = (r) => ({ id: r.id, title: r.title, state: r.state === 'working' ? 'writing' : r.state, total: r.steps_total, done: r.steps_done,
       progress: { total_estimate_s: r.total_estimate_s, left_s: r.left_s, percent: r.percent, step_index: r.step_index, step_total: r.step_total, step_label: r.step_label,
         finish_at: r.finish_at, started_at: r.started_at, waiting_since: r.waiting_since || null, actual_s: r.actual_s || null, finished_at: r.finished_at || null, run_url: null } });
-    for (const [width, want] of [[1600, 'rsx-long'], [1280, 'rsx-short'], [1024, 'rsx-tiny']]) {
+    for (const [width, want] of [[1920, 'rsx-long'], [1600, 'rsx-short'], [1280, 'rsx-short'], [1024, 'rsx-tiny']]) {
       await controls.setViewportSize({ width, height: 760 }).catch(() => {});
       await show(sumOf(run()));
       await controls.waitForTimeout(150);
@@ -64,6 +65,7 @@ async function main() {
       if (want !== 'rsx-long') assert(!m.clipped, `${width} px: the ${want} line is not cut off`);
       assert(m.over <= 0 && m.doc <= 0, `${width} px: no sideways scrolling (title bar +${m.over}, page +${m.doc})`);
       assert(m.help && m.save && m.load && m.collapse, `${width} px: 💾 / 📂 / ❓ Help / ⌄ stay visible`);
+      assert(m.tabs === 7 && m.tabsOk, `${width} px: all 7 tabs can be reached (in view, or ◀ ▶ shown) — report #1`);
       if (want === 'rsx-long') assert(/Step 12 of 19 — Writing chapter 2 of 10 · ⏳ 1 h 40 m left \(estimate at start: 4 h 10 m\) · ends ~/.test(m.text), 'the whole line: step, time left, estimate, finish');
       else if (want === 'rsx-short') assert(/^⏳ 1 h 40 m left · ~.+ · 12\/19$/.test(m.text), 'the short line: time left, finish, step');
       else assert(m.text === '⏳ 1 h 40 m', 'the tiny line: time left');
