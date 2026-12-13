@@ -9,7 +9,7 @@
  *     askPane(site, text, opts)      the pane path (main.js alfredAskPane)
  *     paneProblem(site)              -> {code, say}|null (TURNED_OFF / AKOWE_USING / BUSY / the page's own problem)
  *     paneState(site)                -> self-repair health {state, problem, since, last_probe_ok_at}
- *     localAsk(prompt, {signal}), localReady()   Alfred's local model (Ollama)
+ *     localAsk(prompt, {signal}), localReady(), localStatus()?   Alfred's local model (Ollama; status → {ready, code, say})
  *     probe(sites|null)              -> {started, skipped}   (self-repair check-ins)
  *     notice(kind, key, text, opts)  Alfred's notices
  *     fetch?                         (tests)
@@ -69,7 +69,8 @@ function installLanes(h) {
       problem: (site) => (typeof h.paneProblem === 'function' ? h.paneProblem(site) : null),
       state: (site) => (typeof h.paneState === 'function' ? h.paneState(site) : null),
     },
-    local: typeof h.localAsk === 'function' ? { ask: (p, o) => h.localAsk(p, o || {}), ready: () => (typeof h.localReady === 'function' ? h.localReady() : true) } : null,
+    local: typeof h.localAsk === 'function' ? Object.assign({ ask: (p, o) => h.localAsk(p, o || {}), ready: () => (typeof h.localReady === 'function' ? h.localReady() : true) },
+      typeof h.localStatus === 'function' ? { status: () => h.localStatus() } : {}) : null,
     settings: { load: () => readJson(settingsFile()), save: (obj) => writeJson(settingsFile(), obj) },
     log, notify,
   });

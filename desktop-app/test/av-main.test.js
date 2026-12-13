@@ -128,6 +128,35 @@ function install(root, extra = {}) {
   assert(!r.ok && r.error === 'EMPTY', 'planning nothing → said plainly');
   assert((await call('av:remove', { id: id2 })).ok && (await call('av:list')).avatars.length === 1, 'av:remove');
 
+  console.log('\n== 🧠 a plan that fails makes no empty avatar and names the AIs that were down (report #3) ==');
+  {
+    const down = install(path.join(TMP, 'down'), { paneProblem: () => ({ code: 'LOGGED_OUT', say: 'signed out' }), localAsk: async () => ({ ok: false, error: 'NETWORK' }), localReady: async () => false });
+    await down.call('av:save', { name: 'One' }); await down.call('av:save', { name: 'Two' });
+    const count = async () => (await down.call('av:list')).avatars.length;
+    let x = await down.call('av:plan', { text: 'A ginger lighthouse cat named <Saffron>', wait: true, ais: ['chatgpt', 'claude', 'gemini'] });
+    assert(!x.ok && x.error === 'NO_AI' && /ChatGPT, Claude and Gemini aren't open — sign in to their panes, or turn on Alfred's local AI/.test(x.message), `the ticked AIs are named, never dropped silently (${x.message})`);
+    assert(await count() === 2 && !x.avatar, 'no empty "New avatar" is left behind (still 2)');
+    // Ollama not running: a model name alone no longer makes the local AI "available"
+    x = await down.call('av:plan', { text: 'a cat', wait: true, ais: ['chatgpt', 'claude', 'gemini', 'local'] });
+    assert(!x.ok && /local AI isn't answering/.test(x.message) && (x.pitches || []).length === 0 && await count() === 2, 'the local AI is not asked when it is not really answering; still 2 avatars');
+    // the async path (the 🧑‍🎨 tab): a job that fails leaves nothing behind, and its event says it failed (not "created")
+    x = await down.call('av:plan', { text: 'a cat', ais: ['chatgpt'] });
+    assert(x.ok && x.started && x.id === null && !x.avatar, 'a new plan starts as a job with no avatar yet');
+    const fin = await until(async () => { const j = await down.call('av:plan-status', { job: x.job }); return j.state !== 'running' ? j : null; });
+    const ev = down.events.filter((e) => e.job === x.job && e.state !== 'running').pop();
+    assert(fin && fin.state === 'failed' && ev && ev.ok === false && !ev.created && await count() === 2, 'the job failed, no avatar was made (still 2)');
+    // the local AI answers (it was ready) but with no profile, ticked panes down → both said
+    const half = install(path.join(TMP, 'half'), { paneProblem: () => ({ code: 'LOGGED_OUT' }), localAsk: async () => ({ ok: false, error: 'NETWORK' }), localReady: async () => true });
+    x = await half.call('av:plan', { text: 'a cat', wait: true, ais: ['chatgpt', 'claude', 'gemini', 'local'] });
+    assert(!x.ok && /Alfred's local AI didn't answer with a profile\. ChatGPT, Claude and Gemini aren't open/.test(x.message) && (await half.call('av:list')).avatars.length === 0, `local failed + panes down → both named, nothing made (${x.message})`);
+    // and a plan that works makes the avatar then (created), with the user's words theirs
+    const ok = install(path.join(TMP, 'ok-new'));
+    x = await ok.call('av:plan', { text: 'a cat', ais: ['claude'] });
+    const fin2 = await until(async () => { const j = await ok.call('av:plan-status', { job: x.job }); return j.state !== 'running' ? j : null; });
+    const ev2 = ok.events.filter((e) => e.job === x.job && e.state !== 'running').pop();
+    assert(fin2 && fin2.state === 'done' && fin2.result.created && ev2.ok && ev2.created && ev2.id && (await ok.call('av:list')).avatars.length === 1, 'a plan that works creates the avatar once the profile is in (event: created + its id)');
+  }
+
   console.log('\n== presets, own picture ==');
   r = await call('av:preset-save', { id, kind: 'wardrobe', preset: { name: 'Rain gear', text: 'yellow raincoat' } });
   assert(r.ok && r.preset.id && r.avatar.wardrobe.length === 1, 'av:preset-save');

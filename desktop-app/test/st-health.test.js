@@ -177,6 +177,20 @@ const byId = (r, id) => r.rows.find((x) => x.id === id);
     assert(by.claude.ok === true && !by.claude.switched && by.gemini.ok === false && by.gemini.code === 'NO_LANE', 'real lanes status: no lane → not ok, with its code');
   }
 
+  {
+    // report #2 / #5: no Ollama on this PC — the REAL lanes engine with the real local probe (nothing listens) →
+    // the local row is ❌ with a plain reason (never "✅ … is answering"), and its fix opens the 🔀 AI lanes section
+    const lanesLib = require('../ai-lanes');
+    const probe = lanesLib.createLocalProbe({ config: () => ({ model: 'llama3.1' }), fetch: async () => { throw Object.assign(new Error('refused'), { code: 'ECONNREFUSED' }); } });
+    const lanes = lanesLib.createLanes({ secrets: { available: () => true, has: () => false, get: () => '' }, fetch: null,
+      panes: { ask: async () => ({ ok: true, text: 'x' }), problem: () => null, state: () => ({ state: 'ok' }) },
+      local: { ask: async () => ({ ok: false, error: 'NETWORK' }), ready: () => probe.ready(), status: () => probe.status() } });
+    const r = buildHealth({ lanes: await lanes.status(), checklist: { ok: true, items: [] } });
+    const loc = byId(r, 'lane-local');
+    assert(loc && loc.status === 'bad' && loc.icon === '❌' && !/is answering/.test(loc.text) && /Ollama/.test(loc.text) && loc.code === 'LOCAL_NOT_ANSWERING', `no Ollama → the local AI row is ❌ with the plain reason (${loc && loc.text})`);
+    assert(loc.todo && loc.todo.action === 'tab' && loc.todo.args.tab === 'main' && loc.todo.args.section === 'lanes', '"🔀 Open the AI lanes" switches tab AND opens the lanes section');
+  }
+
   console.log(`\n${passed} passed, ${failed} failed`);
   process.exit(failed ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

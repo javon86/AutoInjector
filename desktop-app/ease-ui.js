@@ -282,7 +282,11 @@
       const a = f.action, args = f.args || {};
       uiLog('fix', { action: a });
       try {
-        if (a === 'tab') { closeOverlay(true); showTab(args.tab); return { ok: true, closed: true }; }
+        if (a === 'tab') {
+          closeOverlay(true); showTab(args.tab);
+          if (args.section === 'lanes' && win.AiLanesUI && typeof win.AiLanesUI.open === 'function') { const p = win.AiLanesUI.open(); if (p && p.catch) p.catch(() => {}); } // 🔀 open + scroll to + highlight
+          return { ok: true, closed: true };
+        }
         if (a === 'wizard') { if (api.openWizard) await api.openWizard(args.tab); return { ok: true, message: 'The Setup Wizard is open in its own window.' }; }
         if (a === 'pane-open') {
           closeOverlay(true); showTab('main');

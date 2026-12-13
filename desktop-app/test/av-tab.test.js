@@ -48,11 +48,12 @@ const PITCHES = {
 };
 const handlers = {};
 const listeners = [];
+let panesDown = false;
 installAvatars({
   ipcMain: { handle: (ch, fn) => { handlers[ch] = fn; } }, root: () => TMP, logEvent: () => {},
   broadcast: (ch, p) => { if (ch === 'av:event') for (const fn of listeners) fn(p); },
   askPane: async (site, text) => { await tick(5); if (/Rank them/.test(text)) return { ok: true, text: JSON.stringify({ ranking: [...text.matchAll(/^([A-Z])\.$/gm)].map((m) => m[1]) }) }; return { ok: true, text: JSON.stringify(PITCHES[site]) }; },
-  paneProblem: () => null,
+  paneProblem: () => (panesDown ? { code: 'LOGGED_OUT', say: 'signed out' } : null),
   akoweApi: async (m, p) => (p === '/api/projects' ? { status: 200, json: [{ project_id: 'p1', profile: { title: 'The Lighthouse' } }] } : { status: 404 }),
 });
 const inv = (ch) => (p) => handlers[ch]({}, p || {});
@@ -91,12 +92,24 @@ const inv = (ch) => (p) => handlers[ch]({}, p || {});
   assert(d.body.dataset.appTab === 'avatars' && !$('avatars-tab').hidden, 'arrow left from 🤖 lands on 🧑‍🎨 Avatars (it is in the tab order)');
 
   console.log('\n== 🧠 plan with the 3 AIs ==');
+  // report #3: the AIs can't help → a clear message naming them; the typed words stay; no empty avatar appears
+  panesDown = true;
+  setVal('av-create-text', 'A ginger lighthouse cat named <Saffron>');
+  click('btn-av-plan');
+  await until(() => /aren't open/.test($('av-notice').textContent));
+  await tick(30);
+  assert(/ChatGPT, Claude and Gemini aren't open — sign in to their panes/.test($('av-notice').textContent), `the ticked AIs are named (${$('av-notice').textContent})`);
+  assert($('av-create-text').value === 'A ginger lighthouse cat named <Saffron>', 'the typed description is kept after a failed plan');
+  assert(!d.querySelector('.av-item') && (await av.list()).avatars.length === 0, 'no empty "New avatar" was made');
+  panesDown = false;
   setVal('av-create-text', 'A lighthouse keeper with a scar');
   click('btn-av-plan');
+  assert($('av-create-text').value === 'A lighthouse keeper with a scar', 'the words stay in the box while the AIs plan');
   const item = await until(() => d.querySelector('.av-item'));
-  assert(!!item, 'the new avatar is in the list at once');
+  assert(!!item, 'the new avatar is in the list once its profile is in');
   await until(() => $('av-pitch-grid'));
   assert(!$('av-view-pitches').hidden && d.querySelectorAll('.av-pitch').length === 3, 'when the AIs are done, the three pitches show side by side');
+  assert($('av-create-text').value === '', 'the plan worked → the create box is cleared (only now)');
   assert(/won the vote/.test($('av-plan-how').textContent) && d.querySelectorAll('#av-votes li').length === 3, 'how it was decided + each AI\'s ranking');
   assert(w.__pwned === undefined && !d.querySelector('#av-pitch-grid img') && d.getElementById('av-pitch-grid').textContent.includes('<img src=x'), 'an AI\'s text is shown as text, never HTML');
   const takeBtn = [...d.querySelectorAll('.av-take')].find((b) => b.dataset.path === 'appearance.skin' && b.dataset.from === 'gemini');

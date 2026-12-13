@@ -86,7 +86,7 @@ All answer `{ ok, … }`; failures carry `error` (a code) and `message` (plain w
 | `av:get` | `{ id }` | `{ avatar }` (decorated: `url` on refs and renders, `source_labels`, `folder`, `busy`) |
 | `av:save` | `{ id?, name?, profile?, take?: {path, from}, look?, wardrobe?/poses?/places? }` | no id → creates (`created: true`); `changed: [paths]` |
 | `av:remove` | `{ id }` | moved to `.removed` (`kept_in`) |
-| `av:plan` | `{ id?, text, mode: vote\|merge, ais?: [chatgpt, claude, gemini, local], profile?, name?, wait? }` | job; no id → a new avatar first; end: `{ avatar, method, winner, check, kept, message }` |
+| `av:plan` | `{ id?, text, mode: vote\|merge, ais?: [chatgpt, claude, gemini, local], profile?, name?, wait? }` | job; no id → the new avatar is made only once a profile arrives (a failed plan makes none; the event then carries `created: true`); end: `{ avatar, created?, method, winner, check, kept, skipped, message }` — ticked AIs that can't help are named in `message` / `skipped` |
 | `av:plan-status` | `{ job }` or `{ id? }` | `{ state: running\|done\|failed, step, result }` / `{ jobs }` |
 | `av:refs-make` | `{ id, count?, views?, wait? }` | job → `av-look.makeReferences`; adds candidates (not main) |
 | `av:ref-set` | `{ id, path, view?, main?, remove? }` · own picture: `{ id, pick: true \| file, consent: true, view, main? }` | `{ avatar }`; no consent → `NEED_CONSENT`; then the lock is synced (`look.lock_id`) |

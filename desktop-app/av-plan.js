@@ -16,7 +16,8 @@
  * planAvatar(input, { askOne(who, prompt, signal) → {ok, text}, available(who) → bool, log, mode, signal, ais?, onProgress? })
  *   input: a string, or { text, profile? (the user's own fields), keep? {profile, sources} (the avatar as it is now) }
  *   → { ok, profile, pitches:[{who, label, profile?, error?}], votes:[{who, label, ranking:[who…], reason, error?}],
- *       sources:{path: who}, method:'vote'|'merge'|'single', winner, check:{by, ok, problems[]}|null, error?, message? }
+ *       sources:{path: who}, method:'vote'|'merge'|'single', winner, check:{by, ok, problems[]}|null,
+ *       skipped:[who…] (ticked but not available — named in the message, never dropped silently), error?, message? }
  * Logs: who answered, codes and counts only — never the input, a pitch or a reason.
  */
 const pipelineLib = require('./yt-pipeline'); // parseJson (lenient: code fences, trailing commas …)
@@ -27,6 +28,20 @@ const LABEL = { chatgpt: 'ChatGPT', claude: 'Claude', gemini: 'Gemini', local: '
 const MERGER_ORDER = ['claude', 'chatgpt', 'gemini'];
 const clip = (s, n) => { const t = String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); return t.length > n ? `${t.slice(0, n - 1)}…` : t; };
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+/** ['chatgpt','claude','gemini'] → "ChatGPT, Claude and Gemini" */
+function namesOf(list) {
+  const n = (list || []).map((w) => LABEL[w] || String(w));
+  return n.length <= 1 ? (n[0] || '') : `${n.slice(0, -1).join(', ')} and ${n[n.length - 1]}`;
+}
+/** The ticked AIs that can't help now, in plain words (null when none): "ChatGPT and Claude aren't open — sign in to their panes, or turn on Alfred's local AI." */
+function downMessage(down, localTicked) {
+  const panes = (down || []).filter((w) => PANES.includes(w));
+  const local = (down || []).includes('local');
+  const parts = [];
+  if (panes.length) parts.push(`${namesOf(panes)} ${panes.length === 1 ? "isn't" : "aren't"} open — sign in to ${panes.length === 1 ? 'its pane' : 'their panes'}${local || localTicked ? '' : ", or turn on Alfred's local AI"}.`);
+  if (local) parts.push("Alfred's local AI isn't answering (is Ollama installed and running, with his model downloaded?).");
+  return parts.length ? parts.join(' ') : null;
+}
 
 /** the JSON shape every AI answers in (the keys are the avatar's / Akọwe's) */
 function shapeText() {
@@ -143,6 +158,8 @@ async function planAvatar(rawInput, deps = {}) {
   }
 
   const panesUp = PANES.filter(available);
+  const down = wanted.filter((w) => !available(w)); // ticked, but can't help now — said by name, never dropped silently
+  const downSay = downMessage(down, wanted.includes('local'));
   let pitches = [], votes = [], method, winner = null, check = null;
   let profile = null;
   const sources = {};
@@ -161,7 +178,7 @@ async function planAvatar(rawInput, deps = {}) {
     if (signal && signal.aborted) return { ok: false, error: 'CANCELLED', message: 'Stopped.', pitches };
     if (!good.length) {
       log('av-plan', { step: 'pitch', outcome: 'none', available: panesUp.length });
-      return { ok: false, error: 'NO_PITCH', message: 'None of the AIs answered with a profile. Check the AI panes and try again.', pitches, votes: [], method: mode };
+      return { ok: false, error: 'NO_PITCH', message: `None of the AIs answered with a profile.${downSay ? ` ${downSay}` : ''} Check the AI panes and try again.`, pitches, votes: [], method: mode, skipped: down };
     }
     if (good.length === 1) { // only one pitched: it is the profile, another one checks it below
       method = 'single'; winner = good[0].who;
@@ -220,12 +237,12 @@ async function planAvatar(rawInput, deps = {}) {
   // fewer than 2 AIs: one writes, another checks
   const candidates = panesUp.concat(available('local') ? ['local'] : []);
   if (!profile) {
-    if (!candidates.length) return { ok: false, error: 'NO_AI', message: 'No AI is free to help: open ChatGPT, Claude or Gemini in 🤖 AutoInjector, or choose a local model for Alfred.', pitches, votes, method: 'single' };
+    if (!candidates.length) return { ok: false, error: 'NO_AI', message: downSay ? `No AI could help: ${downSay}` : 'No AI is free to help: open ChatGPT, Claude or Gemini in 🤖 AutoInjector, or choose a local model for Alfred.', pitches, votes, method: 'single', skipped: down };
     const writer = candidates[0];
     progress('writing', { who: writer });
     const p = await pitch(writer);
     pitches = [p];
-    if (!p.profile) return { ok: false, error: p.error || 'NO_PITCH', message: `${LABEL[writer]} didn't answer with a profile. Try again.`, pitches, votes, method: 'single' };
+    if (!p.profile) return { ok: false, error: p.error || 'NO_PITCH', message: `${LABEL[writer]} didn't answer with a profile.${downSay ? ` ${downSay}` : ''} Try again.`, pitches, votes, method: 'single', skipped: down };
     method = 'single'; winner = writer;
     profile = storeLib.emptyProfile(); credit(p.profile, writer);
   }
@@ -257,7 +274,7 @@ async function planAvatar(rawInput, deps = {}) {
   for (const p of Object.keys(sources)) if (storeLib.isEmpty(storeLib.getPath(profile, p))) delete sources[p];
   log('av-plan', { step: 'done', method, fields: Object.keys(sources).length, user: Object.values(sources).filter((w) => w === 'user').length });
   progress('done', { method });
-  return { ok: true, profile, pitches, votes, sources, method, winner, winner_label: LABEL[winner] || winner, check };
+  return { ok: true, profile, pitches, votes, sources, method, winner, winner_label: LABEL[winner] || winner, check, skipped: down };
 }
 
-module.exports = { planAvatar, pitchPrompt, rankPrompt, mergePrompt, checkPrompt, tally, shapeText, PANES, LABEL };
+module.exports = { planAvatar, namesOf, downMessage, pitchPrompt, rankPrompt, mergePrompt, checkPrompt, tally, shapeText, PANES, LABEL };

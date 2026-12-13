@@ -47,7 +47,7 @@ function harness(o = {}) {
     secrets: { available: () => true, has: (w) => !!keys[w], get: (w) => keys[w] || '' },
     fetch,
     panes: { ask: async (site, p, op) => { paneAsks.push({ site, op }); return paneImpl(site, p, op); }, problem: (s) => problem[s] || null, state: (s) => state[s] || { state: 'ok' } },
-    local: o.noLocal ? null : { ask: async (p, op) => { localAsks.push(p); return localImpl(p, op); }, ready: () => o.localReady !== false },
+    local: o.noLocal ? null : Object.assign({ ask: async (p, op) => { localAsks.push(p); return localImpl(p, op); }, ready: () => o.localReady !== false }, o.localStatus ? { status: o.localStatus } : {}),
     settings: { load: () => saved, save: (x) => { saved = JSON.parse(JSON.stringify(x)); } },
     log: (k, d) => logs.push(JSON.stringify({ k, d })),
     notify: (n) => notes.push(n),
@@ -287,6 +287,52 @@ const clean = (h) => !h.logs.some((l) => l.includes(PROMPT) || l.includes(ANSWER
     assert(r.lane === 'api' && h.paneAsks.length === 0, 'after the warning the requests already go to the API');
     const back = h.lanes.checkSites({ chatgpt: { state: 'ok' } });
     assert(back.length === 1 && /works again/.test(back[0].text), 'fixed → "works again"');
+  }
+
+  console.log('💻 the local probe: really answering, not just a model name (report #2)');
+  {
+    const res = (status, body) => ({ ok: status >= 200 && status < 300, status, json: async () => body });
+    const refused = () => { const e = new Error('connect ECONNREFUSED'); e.code = 'ECONNREFUSED'; throw e; };
+    let calls = [];
+    const probeWith = (fetchImpl, cfg, extra) => L.createLocalProbe(Object.assign({ config: () => cfg, fetch: async (url, init) => { calls.push(url); return fetchImpl(url, init); } }, extra || {}));
+    // no Ollama installed: nothing listens → not ready, plain reason, one quick try (no second call to the same dead host)
+    calls = [];
+    let st = await probeWith(refused, { model: 'llama3.1' }).status();
+    assert(st.ready === false && st.code === 'LOCAL_NOT_ANSWERING' && /Ollama/.test(st.say) && calls.length === 1 && calls[0] === 'http://127.0.0.1:11434/api/tags', 'no Ollama → not ready ("is Ollama installed and running?"), asked at the default address once');
+    // a model name alone is never "ready"; no model → said so, nothing asked
+    calls = [];
+    st = await probeWith(refused, { model: '' }).status();
+    assert(st.ready === false && st.code === 'NO_LOCAL_MODEL' && calls.length === 0, 'no model chosen → NO_LOCAL_MODEL without a network call');
+    // Ollama answers and lists the model (":latest" ignored either way)
+    const tags = (names) => async (url) => (url.endsWith('/api/tags') ? res(200, { models: names.map((n) => ({ name: n })) }) : res(404, {}));
+    assert((await probeWith(tags(['llama3.1:latest', 'qwen2.5:7b']), { model: 'llama3.1', endpoint: 'http://127.0.0.1:11434/v1' }).status()).ready === true, 'Ollama lists "llama3.1:latest" → "llama3.1" is ready');
+    assert((await probeWith(tags(['llama3.1']), { model: 'llama3.1:latest' }).ready()) === true, '"llama3.1:latest" wanted, "llama3.1" listed → ready');
+    assert((await probeWith(tags(['qwen2.5:7b']), { model: 'qwen2.5' }).ready()) === true, 'no tag wanted → any tag of that model counts');
+    st = await probeWith(tags(['mistral:latest']), { model: 'llama3.1' }).status();
+    assert(st.ready === false && st.code === 'LOCAL_MODEL_MISSING' && /doesn't have the chosen model/.test(st.say), 'Ollama runs but the model is not downloaded → not ready, said so');
+    // another local server (LM Studio, llama.cpp): no /api/tags, an OpenAI-style /v1/models
+    calls = [];
+    const oai = async (url) => (url.endsWith('/v1/models') ? res(200, { data: [{ id: 'my-model' }] }) : res(404, {}));
+    assert((await probeWith(oai, { model: 'my-model', endpoint: 'http://127.0.0.1:1234/v1' }).ready()) === true && calls.includes('http://127.0.0.1:1234/v1/models'), 'an OpenAI-style local server: /v1/models lists the model → ready');
+    // a silent server: the short time limit, never a hang, never a throw
+    const t0 = Date.now();
+    st = await probeWith(() => new Promise(() => {}), { model: 'llama3.1' }, { timeoutMs: 60 }).status();
+    assert(st.ready === false && st.code === 'LOCAL_NOT_ANSWERING' && Date.now() - t0 < 1000, 'a server that never answers → not ready within the time limit');
+    st = await L.createLocalProbe({ config: () => { throw new Error('boom'); }, fetch: refused }).status();
+    assert(st.ready === false && st.code === 'NO_LOCAL_MODEL', 'a broken settings read → not ready (never throws)');
+    // the cache: a few seconds, so the UI isn't slowed
+    let clock = 1000; calls = [];
+    const cached = probeWith(tags(['llama3.1']), { model: 'llama3.1' }, { now: () => clock, cacheMs: 4000 });
+    await Promise.all([cached.status(), cached.status()]); await cached.status();
+    assert(calls.length === 1, 'asked once for several checks within the cache time (and at the same moment)');
+    clock += 5000; await cached.status();
+    assert(calls.length === 2, 'asked again once the cache is old');
+    // the lanes use it: status / plan / test say "not ready" with the reason
+    const h = harness({ localStatus: () => ({ ready: false, code: 'LOCAL_NOT_ANSWERING', say: L.LOCAL_SAY.LOCAL_NOT_ANSWERING }) });
+    const s2 = await h.lanes.status();
+    assert(s2.who.local.active === null && s2.who.local.lanes[0].why === 'LOCAL_NOT_ANSWERING' && /Ollama/.test(s2.who.local.reason), 'lanes status: the local AI is NOT ready, with a plain reason');
+    const t2 = await h.lanes.test({ who: 'local', lane: 'local' });
+    assert(!t2.ok && t2.error === 'LOCAL_NOT_ANSWERING' && /isn't ready: nothing answered/.test(t2.message) && h.localAsks.length === 0, 'the local lane test says why, without asking a dead server');
   }
 
   console.log('the daily check');

@@ -11198,6 +11198,16 @@ const alfred = require("./alfred-main").installAlfred({
 // cadence (idle-only GPU work) without Alfred being open. Channels yt:* — see YOUTUBE.md.
 const ytMain = require("./yt-main");
 let ytApp = null;
+// 💻 is Alfred's local model REALLY answering? (ai-lanes.js createLocalProbe: asks the local server for its model list,
+// 1.5 s limit, a few seconds' cache) — a model name in the settings alone is not "ready" (Studio health, lanes, Avatars)
+const localModelConfig = () => {
+  const s = (alfred && alfred.getSettings && alfred.getSettings()) || {};
+  const model = s.local && s.local.model;
+  let endpoint = s.local && s.local.endpoint;
+  if (model && !endpoint) { try { const m = ollamaManager.managedStatus(); if (m && m.running && m.endpoint) endpoint = `${String(m.endpoint).replace(/\/+$/, "")}/v1`; } catch (_) {} }
+  return { model: model || "", endpoint: endpoint || "" };
+};
+const localProbe = require("./ai-lanes").createLocalProbe({ config: localModelConfig, log: (k, d) => logEvent(k, d) });
 let ytDeps = null; // (🧑‍🎨 Avatars below reuse the same AI / Akọwe / media helpers)
 try {
   ytDeps = {
@@ -11220,7 +11230,8 @@ try {
       if (!res || !res.ok) return { ok: false, error: String((res && (res.kind || res.error)) || "LOCAL_FAILED").toUpperCase(), say: "Alfred's local AI didn't answer" };
       return { ok: true, text: String((res.message && res.message.content) || "") };
     },
-    localReady: async () => { try { const s = alfred.getSettings() || {}; return !!(s.local && s.local.model); } catch (_) { return false; } },
+    localReady: async () => { try { return await localProbe.ready(); } catch (_) { return false; } },
+    localStatus: () => localProbe.status(), // { ready, code, say } — the plain reason when it isn't
     // ✨ what the AIs' suggestions may pick from (yt-autofill.js): installed voices, saved picture recipes, character locks
     inventory: async () => {
       const out = { voices: piperVoiceNames() };
@@ -11303,7 +11314,7 @@ try {
       if (!res || !res.ok) return { ok: false, error: String((res && (res.kind || res.error)) || "LOCAL_FAILED").toUpperCase() };
       return { ok: true, text: String((res.message && res.message.content) || "") };
     },
-    localReady: d.localReady,
+    localReady: d.localReady, localStatus: d.localStatus,
     probe: (list) => (list ? selfRepair.probeMany(list, "you-asked", "demand") : selfRepair.probeMany(null, "lanes-daily", "periodic")), // the 🌅 daily check waits for idle panes
     notice: (kind, key, text, o) => { try { alfred.notice(kind, key, text, o); } catch (_) {} },
   });

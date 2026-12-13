@@ -26,6 +26,7 @@
     let cfg = null;     // lanes:get
     let stat = null;    // lanes:status
     let msg = '';
+    let testMsg = null; // { who, text, tone } — a 🧪 result, shown right under the buttons that were pressed
 
     function mk(tag, attrs, text) {
       const e = doc.createElement(tag);
@@ -36,6 +37,16 @@
       return e;
     }
     function say(text, tone) { msg = text || ''; const m = $('lanes-msg'); if (m) { m.textContent = msg; if (tone) m.dataset.tone = tone; else delete m.dataset.tone; } }
+
+    /** A 🧪 result for one AI: next to the button pressed, scrolled into view if it isn't. */
+    function sayTest(who, text, tone) {
+      testMsg = { who, text: text || '', tone: tone || null };
+      const m = $(`lanes-test-msg-${who}`);
+      if (!m) { say(text, tone); return; }
+      m.textContent = testMsg.text;
+      if (tone) m.dataset.tone = tone; else delete m.dataset.tone;
+      try { m.scrollIntoView({ block: 'nearest' }); } catch (_) {}
+    }
 
     async function refresh() {
       try { if (has('lanesGet')) cfg = await api.lanesGet(); } catch (_) {}
@@ -60,7 +71,7 @@
       const st = w && (w.lanes || []).find((x) => x.lane === lane);
       if (!st) return { text: 'not used', tone: 'off' };
       if (st.ready) return { text: w.active === lane ? 'in use' : 'ready', tone: w.active === lane ? 'on' : 'ok' };
-      const why = { LANE_OFF: 'off', NO_KEY: 'no key', NO_LOCAL_MODEL: 'no local model', OFFICIAL_ONLY: 'not used (Official only)', NEEDS_WEB_FOR_PICTURE: 'web only' }[st.why] || `not working (${st.why})`;
+      const why = { LANE_OFF: 'off', NO_KEY: 'no key', NO_LOCAL_MODEL: 'no local model', LOCAL_NOT_ANSWERING: 'not answering', LOCAL_MODEL_MISSING: 'model not downloaded', LOCAL_BAD_ANSWER: 'not answering', OFFICIAL_ONLY: 'not used (Official only)', NEEDS_WEB_FOR_PICTURE: 'web only' }[st.why] || `not working (${st.why})`;
       return { text: why, tone: st.why === 'LANE_OFF' ? 'off' : 'warn' };
     }
 
@@ -127,15 +138,19 @@
         const b = mk('button', { type: 'button', class: 'mini', 'data-test': `${who}:${lane}`, title: lane === 'api' ? 'One small paid call on your key' : '' }, `🧪 ${ICON[lane]} ${lane === 'web' ? 'Check the page' : `Test ${NAME[lane]}`}`);
         b.onclick = async () => {
           if (!has('lanesTest')) return;
-          b.disabled = true; say(`Testing ${LABEL[who]}'s ${NAME[lane]}…`);
+          b.disabled = true; sayTest(who, `Testing ${LABEL[who]}'s ${NAME[lane]}…`);
           let r = null; try { r = await api.lanesTest({ who, lane }); } catch (_) { r = null; }
           b.disabled = false;
-          say((r && r.message) || (r && r.ok ? 'It works.' : "The test didn't work."), r && r.ok ? 'ok' : 'err');
+          sayTest(who, (r && r.message) || (r && r.ok ? 'It works.' : "The test didn't work."), r && r.ok ? 'ok' : 'err');
           refresh();
         };
         tests.appendChild(b);
       }
       box.appendChild(tests);
+      // the 🧪 result sits right under its buttons (the bottom message line is often off-screen)
+      const tm = mk('div', { class: 'lanes-msg lanes-test-msg', id: `lanes-test-msg-${who}`, 'aria-live': 'polite' }, testMsg && testMsg.who === who ? testMsg.text : '');
+      if (testMsg && testMsg.who === who && testMsg.tone) tm.dataset.tone = testMsg.tone;
+      box.appendChild(tm);
       // 💳 use this month
       const u = w && w.usage;
       const use = mk('div', { class: 'lanes-row lanes-use' });
@@ -207,11 +222,26 @@
       line.appendChild(b);
     }
 
+    /** Open the 🔀 AI lanes section, bring it into view and highlight it for a moment (⚙ Change, 🩺 Studio health). */
     function open(site) {
       const sec = $('lanes-sec');
-      if (sec) { sec.open = true; try { sec.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (_) {} }
+      if (sec) {
+        for (let e = sec; e; e = e.parentElement) if (e.tagName === 'DETAILS') e.open = true; // and any section it sits in
+        try { sec.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (_) {}
+        sec.classList.add('lanes-flash');
+        try { win.setTimeout(() => sec.classList.remove('lanes-flash'), 4000); } catch (_) {}
+      }
       const more = $('butler-more'); if (more && 'open' in more) more.open = true;
-      refresh().then(() => { const f = site && doc.getElementById(`lanes-key-${site}`); if (f) try { f.focus(); } catch (_) {} });
+      return refresh().then(() => {
+        if (sec) { try { sec.scrollIntoView({ block: 'start' }); } catch (_) {} } // its contents just changed height
+        const f = site && doc.getElementById(`lanes-key-${site}`); if (f) try { f.focus(); } catch (_) {}
+        return !!sec;
+      });
+    }
+    if (!$('lanes-flash-style') && doc.head) {
+      const css = mk('style', { id: 'lanes-flash-style' });
+      css.textContent = '#lanes-sec.lanes-flash { outline:3px solid #e0b84a; outline-offset:2px; border-radius:6px; transition:outline-color .3s; }';
+      doc.head.appendChild(css);
     }
 
     if (has('onLanes')) {
