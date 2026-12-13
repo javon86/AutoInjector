@@ -16,7 +16,7 @@
   const api = (window.api && window.api.yt) || null;
   if (!$('youtube-tab')) return;
 
-  const STATE_LABEL = { idea: '💡 Idea', script: '📝 Script', voice: '🎙 Voice', visuals: '🖼 Pictures', assembled: '🎞 Video', thumbnail: '🖼 Thumbnail', metadata: '🏷 Title & tags', review: '👀 Waiting for you', approved: '✔ Approved', uploading: '⬆ Uploading', scheduled: '⏰ Scheduled', published: '✅ Published', failed: '⚠ Failed', dropped: '✖ Dropped', empty: '— empty slot' };
+  const STATE_LABEL = { idea: '💡 Idea', script: '📝 Script', voice: '🎙 Voice', visuals: '🖼 Pictures', assembled: '🎞 Video', thumbnail: '🖼 Thumbnail', metadata: '🏷 Title & tags', review: '👀 Waiting for you', approved: '✔ Approved', uploading: '⬆ Uploading', scheduled: '⏰ Scheduled', published: '✅ Published', failed: '⚠ Failed', dropped: '✖ Dropped', empty: '— empty slot', missed: '⌛ Missed (nothing was made)' };
   const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   const WRITER_LABEL = { auto: 'Automatic (first free)', local: '🎩 Alfred\'s local AI', chatgpt: 'ChatGPT pane', claude: 'Claude pane', gemini: 'Gemini pane' };
   const REMAKE_PARTS = [['script', '📝 Script (and everything after it)'], ['voice', '🎙 Voice'], ['visuals', '🖼 All pictures'], ['video', '🎞 Video (put together again)'], ['thumbnail', '🖼 Thumbnail'], ['metadata', '🏷 Title, description, tags']];
@@ -200,7 +200,8 @@
   // ------------------------------------------------------------ 📅 Calendar
   async function renderCalendar() {
     const v = $('yt-view-calendar');
-    const r = await call('schedule', { days: 14, from: new Date(Date.now() - 86400000).toISOString() });
+    const today = new Date(); today.setHours(0, 0, 0, 0); // from the start of today: yesterday's slots are not open any more
+    const r = await call('schedule', { days: 14, from: today.toISOString() });
     v.textContent = '';
     const s = r.scheduler || {};
     v.append(h('div', { class: 'sd-card', style: 'margin-bottom:10px;' }, h('div', { class: 'sd-row' },
@@ -279,7 +280,15 @@
       if (prof) for (const k of ['name', 'niche', 'audience', 'tone', 'language', 'voice', 'made_for_kids']) delete out[k];
       return out; };
     const save = h('button', { type: 'button', class: 'primary', id: 'btn-yt-ch-save', onclick: async () => {
-      const r = await call('channelSave', read());
+      const data = read();
+      if (!prof) { // the name is edited here (a new channel, or one without a 🪪 profile): never blank, never a second one
+        const name = String(data.name || '').trim();
+        if (!name) { notice('Give the channel a name first.', 'error'); f.name.focus(); return; }
+        const twin = (st.channels || []).find((x) => x && x.id !== (c && c.id) && String(x.name || '').trim().toLowerCase() === name.toLowerCase());
+        if (twin) { notice(`You already have a channel called “${twin.name}”. Give this one a different name.`, 'error'); f.name.focus(); return; }
+        data.name = name;
+      }
+      const r = await call('channelSave', data);
       say(r, r.ok ? (r.created ? `Channel “${r.channel.name}” made. Its next episodes are planned.` : 'Saved.') : null);
       if (r.ok) { st.channelId = r.channel.id; await loadChannels(); renderChannels(); refreshStatus(); }
     } }, c ? '💾 Save channel' : '＋ Make channel');

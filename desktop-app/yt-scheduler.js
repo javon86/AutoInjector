@@ -35,6 +35,8 @@ function slots(channel, fromMs, days) {
   }
   return out;
 }
+/** Midnight (local time) of the day ms falls on. */
+function startOfDay(ms) { const d = new Date(ms); d.setHours(0, 0, 0, 0); return d.getTime(); }
 function cadenceText(channel) {
   const c = (channel && channel.cadence) || {};
   const days = (c.days || []).map((d) => DAY_NAMES[d].slice(0, 3));
@@ -78,9 +80,11 @@ function createYtScheduler(deps) {
     return { ok: true, created, assigned };
   }
 
-  /** The calendar: slots and episodes between from and from + days. */
+  /** The calendar: slots and episodes between from (default: the start of today, local time) and from + days.
+   *  A slot that has passed with nothing made is "missed", never an open "empty" slot. */
   function calendar({ from, days = 14, channel_id } = {}) {
-    const f = Number.isFinite(Date.parse(from)) ? Date.parse(from) : now() - 86400000;
+    const f = Number.isFinite(Date.parse(from)) ? Date.parse(from) : startOfDay(now());
+    const t0 = now();
     const end = f + days * 86400000;
     const items = [];
     for (const ch of store.listChannels()) {
@@ -91,7 +95,7 @@ function createYtScheduler(deps) {
       for (const t of ch.active ? slots(ch, f, days) : []) {
         const e = byTime.get(t);
         if (e) seen.add(e.id);
-        items.push({ at: new Date(t).toISOString(), channel_id: ch.id, channel: ch.name, episode_id: e ? e.id : null, state: e ? e.state : 'empty', title: e ? ((e.meta && e.meta.title) || e.topic || '') : '' });
+        items.push({ at: new Date(t).toISOString(), channel_id: ch.id, channel: ch.name, episode_id: e ? e.id : null, state: e ? e.state : (t < t0 ? 'missed' : 'empty'), title: e ? ((e.meta && e.meta.title) || e.topic || '') : '' });
       }
       for (const e of eps) {
         if (seen.has(e.id) || !e.publish_at) continue;
@@ -172,4 +176,4 @@ function createYtScheduler(deps) {
   return { start, stop, tick, plan, calendar, status, slots: (ch, from, days) => slots(ch, from, days) };
 }
 
-module.exports = { createYtScheduler, slots, cadenceText, DAY_NAMES, IN_PROGRESS };
+module.exports = { createYtScheduler, slots, cadenceText, startOfDay, DAY_NAMES, IN_PROGRESS };
