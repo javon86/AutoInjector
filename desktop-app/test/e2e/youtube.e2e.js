@@ -91,6 +91,8 @@ async function main() {
     // 🔎 topic research asks the AI web panes first (they browse); this test is the writer → review flow, and on CI
     // the real AI sites load and take minutes to refuse — so research is off for this channel (yt-research tests cover it)
     await c.evaluate(async () => { const chs = await window.api.yt.channels(); const id = chs.channels[0].id; await window.api.yt.insightSettings(id, { research: { enabled: false } }); });
+    // 🔀 Official only: the fake local AI only — on CI the real ChatGPT site loads and takes ~80 s to refuse each review ask
+    { const lr = await c.evaluate(() => (window.api.lanesSet ? window.api.lanesSet({ officialOnly: true }) : { ok: true, skipped: true })); assert(lr && lr.ok !== false, '🔀 Official only is on (local AI only, no web panes)'); }
 
     // make an episode
     await c.click('#yt-sub-episodes');
