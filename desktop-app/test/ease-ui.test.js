@@ -195,6 +195,22 @@ async function main() {
   t.d.dispatchEvent(new t.w.KeyboardEvent('keydown', { key: 'Escape' }));
   assert(!t.d.getElementById('ease-tour'), 'Esc closes a tour');
   assert(!t.ui.startTour('alfred'), 'a tour with nothing on the screen does not start');
+  { // re-test N3: a step whose target is below the visible page is scrolled into view; the bubble stays on screen
+    const off = () => ({ left: 40, top: 2000, width: 200, height: 40, right: 240, bottom: 2040 });
+    const on = () => ({ left: 40, top: 300, width: 200, height: 40, right: 240, bottom: 340 });
+    const els = [...t.d.querySelectorAll('[id]')];
+    const saved = els.map((e) => [e, e.getBoundingClientRect, e.scrollIntoView]);
+    let scrolledTo = 0;
+    for (const e of els) { let shown = false; e.getBoundingClientRect = () => (shown ? on() : off()); e.scrollIntoView = () => { shown = true; scrolledTo++; }; }
+    t.ui.startTour('main', { force: true });
+    const tip = t.d.querySelector('#ease-tour .ease-tip'); const H = t.w.innerHeight || 720;
+    assert(scrolledTo >= 1 && tip && parseInt(tip.style.top, 10) >= 8 && parseInt(tip.style.top, 10) <= H - 8, `a target below the page is scrolled into view and the bubble is on the screen (top ${tip && tip.style.top}, window ${H})`);
+    for (const e of els) { e.getBoundingClientRect = () => off(); e.scrollIntoView = () => {}; } // one that cannot be scrolled
+    t.w.dispatchEvent(new t.w.Event('resize'));
+    assert(parseInt(tip.style.top, 10) <= H - 8, `even when it cannot be scrolled, Skip / Next stay on the screen (top ${tip.style.top})`);
+    t.d.dispatchEvent(new t.w.KeyboardEvent('keydown', { key: 'Escape' }));
+    for (const [e, g, sc] of saved) { e.getBoundingClientRect = g; e.scrollIntoView = sc; }
+  }
 
   console.log('\n== every main page has a tour, and every step points at a real element ==');
   const SRCS = HTML + fs.readdirSync(path.join(__dirname, '..')).filter((f) => /\.js$/.test(f)).map((f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8')).join('\n');

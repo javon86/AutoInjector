@@ -388,7 +388,11 @@
       const t = state.tour; if (!t) return;
       const s = t.steps[t.i];
       const el = doc.querySelector(s.sel);
-      const r = el ? el.getBoundingClientRect() : { left: 20, top: 60, width: 100, height: 30, right: 120, bottom: 90 };
+      const VH = win.innerHeight || 720;
+      let r = el ? el.getBoundingClientRect() : { left: 20, top: 60, width: 100, height: 30, right: 120, bottom: 90 };
+      // a target below (or above) the visible part of the page: bring it into view first — the bubble and its
+      // Skip / Next were drawn off-screen with the overlay blocking everything else (re-test N3, 🧑‍🎨 Avatars tour)
+      if (el && (r.top < 0 || r.bottom > VH)) { try { el.scrollIntoView({ block: 'center' }); r = el.getBoundingClientRect(); } catch (_) {} }
       const pad = 4;
       Object.assign(t.hole.style, { left: `${Math.round(r.left - pad)}px`, top: `${Math.round(r.top - pad)}px`, width: `${Math.round(r.width + pad * 2)}px`, height: `${Math.round(r.height + pad * 2)}px` });
       const last = t.i === t.steps.length - 1;
@@ -405,7 +409,8 @@
       const tw = Math.min(320, W - 24);
       const th = t.tip.getBoundingClientRect().height || 120;
       const below = r.bottom + 12 + th < H || r.top - 12 - th < 0;
-      const top = below ? Math.min(r.bottom + 12, H - th - 8) : Math.max(8, r.top - 12 - th);
+      // whatever happens, the bubble (and its buttons) stays on the screen
+      const top = Math.max(8, Math.min(below ? r.bottom + 12 : r.top - 12 - th, H - th - 8));
       const left = Math.max(12, Math.min(r.left + Math.min(r.width / 2, 160) - 24, W - tw - 12));
       t.tip.dataset.side = below ? 'below' : 'above';
       t.tip.style.top = `${Math.round(top)}px`; t.tip.style.left = `${Math.round(left)}px`;

@@ -1521,6 +1521,9 @@
     #avatars-tab[hidden] { display:none; }
     #av-bar { flex:0 0 auto; display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:6px 10px; background:#151515; border-bottom:1px solid #2a2a2a; font-size:12px; }
     #av-bar .spacer { flex:1 1 0; }
+    /* the sub-tab rows wrap onto a second line in a narrow window — at 900 px 🤖 Autopilot / ⚙ Settings and
+       🕘 History / 🩺 Check were cut off at the right edge with no way to reach them (re-test N4) */
+    #av-bar .sub-tabrow, #yt-bar .sub-tabrow { flex:1 1 auto; min-width:0; justify-content:flex-end; }
     #av-notice { margin:8px 10px 0; padding:8px 12px; border:1px solid #2d5a3a; background:#101d14; border-radius:8px; font-size:12.5px; display:flex; gap:10px; align-items:center; }
     #av-notice[hidden] { display:none; }
     #av-notice[data-tone="error"] { border-color:#6b3a3a; background:#1d1212; }
@@ -2587,7 +2590,7 @@
     <div id="av-bar">
       <span id="av-status" role="status" aria-live="polite">Loading…</span>
       <span class="spacer"></span>
-      <div role="tablist" aria-label="Avatar views" class="sd-row" style="flex:0 0 auto;">
+      <div role="tablist" aria-label="Avatar views" class="sd-row sub-tabrow">
         <button class="sd-subtab" id="av-sub-profile" role="tab" aria-selected="true" aria-controls="av-view-profile">📝 Profile</button>
         <button class="sd-subtab" id="av-sub-pitches" role="tab" aria-selected="false" aria-controls="av-view-pitches">🧠 The AIs' pitches</button>
         <button class="sd-subtab" id="av-sub-look" role="tab" aria-selected="false" aria-controls="av-view-look">🖼 Look &amp; gallery</button>
@@ -2618,7 +2621,7 @@
     <div id="yt-bar">
       <span id="yt-status" role="status" aria-live="polite"><span id="yt-dot" class="ak-dot" data-tone="off" aria-hidden="true"></span><span id="yt-status-text">Loading…</span></span>
       <span class="spacer"></span>
-      <div role="tablist" aria-label="YouTube views" class="sd-row" style="flex:0 0 auto;">
+      <div role="tablist" aria-label="YouTube views" class="sd-row sub-tabrow">
         <button class="sd-subtab" id="yt-sub-episodes" role="tab" aria-selected="true" aria-controls="yt-view-episodes">📋 Episodes</button>
         <button class="sd-subtab" id="yt-sub-review" role="tab" aria-selected="false" aria-controls="yt-view-review">✔ Review <span id="yt-review-count"></span></button>
         <button class="sd-subtab" id="yt-sub-calendar" role="tab" aria-selected="false" aria-controls="yt-view-calendar">📅 Calendar</button>

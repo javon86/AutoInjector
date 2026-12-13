@@ -222,18 +222,29 @@
       line.appendChild(b);
     }
 
+    /** Scroll the section to the top of the page, below the sticky User Panel (#col-userpanel) when it sticks —
+     *  scrollIntoView alone put the "🔀 AI lanes" heading behind it (re-test N2). */
+    function bringIntoView(sec, smooth) {
+      try {
+        const up = doc.getElementById('col-userpanel');
+        const sticky = up && win.getComputedStyle && win.getComputedStyle(up).position === 'sticky';
+        const h = sticky ? Math.ceil(up.getBoundingClientRect().height || 0) : 0;
+        sec.style.scrollMarginTop = `${h + 8}px`;
+      } catch (_) {}
+      try { sec.scrollIntoView(smooth ? { block: 'start', behavior: 'smooth' } : { block: 'start' }); } catch (_) {}
+    }
     /** Open the 🔀 AI lanes section, bring it into view and highlight it for a moment (⚙ Change, 🩺 Studio health). */
     function open(site) {
       const sec = $('lanes-sec');
       if (sec) {
         for (let e = sec; e; e = e.parentElement) if (e.tagName === 'DETAILS') e.open = true; // and any section it sits in
-        try { sec.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (_) {}
+        bringIntoView(sec, true);
         sec.classList.add('lanes-flash');
         try { win.setTimeout(() => sec.classList.remove('lanes-flash'), 4000); } catch (_) {}
       }
       const more = $('butler-more'); if (more && 'open' in more) more.open = true;
       return refresh().then(() => {
-        if (sec) { try { sec.scrollIntoView({ block: 'start' }); } catch (_) {} } // its contents just changed height
+        if (sec) bringIntoView(sec, false); // its contents just changed height
         const f = site && doc.getElementById(`lanes-key-${site}`); if (f) try { f.focus(); } catch (_) {}
         return !!sec;
       });

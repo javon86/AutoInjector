@@ -62,6 +62,19 @@ function composeSay(text, tone = "info") {
   clearTimeout(composeMsgTimer);
   if (text && tone !== "error" && tone !== "warn") composeMsgTimer = setTimeout(() => { if (box.textContent === text) { box.hidden = true; box.textContent = ""; } }, 8000);
 }
+// The compose line shows only the results of sends the user made from the compose box (→ ChatGPT / → All …): the app
+// also sends by itself (the start-up check, relays, Akọwe) and those results belong on #status, not in red under the
+// box the user did not touch (re-test N1). A compose send marks its targets for a while; a sent / send-error for a
+// marked target clears the mark.
+const COMPOSE_SEND_WINDOW_MS = 6 * 60 * 1000; // a send may wait up to 5 min for a busy AI (AI_BUSY), plus slack
+const composeSentAt = Object.create(null);
+function markComposeSend(targets) { const now = Date.now(); for (const t of targets || []) composeSentAt[t] = now; }
+function takeComposeSend(target) {
+  const at = composeSentAt[target];
+  if (!at) return false;
+  delete composeSentAt[target];
+  return Date.now() - at <= COMPOSE_SEND_WINDOW_MS;
+}
 const otherSites = (site) => SITES.filter((s) => s !== site);
 
 // Zooms the actual live embedded page (via Electron's real WebContents zoom
@@ -715,8 +728,10 @@ async function sendCompose(targets) {
     clearComposeAttachments();
   }
   composeSay(`Sending to ${targets.map((t) => SITE_LABELS[t]).join(", ")}…`);
-  const res = await window.api.sendCompose(text, targets);
-  if (!res?.ok) composeSay(`Send failed: ${res?.error || "unknown error"}`, "error");
+  markComposeSend(targets);
+  let res;
+  try { res = await window.api.sendCompose(text, targets); } catch (e) { res = { ok: false, error: String((e && e.message) || e) }; }
+  if (!res?.ok) { for (const t of targets) delete composeSentAt[t]; composeSay(`Send failed: ${res?.error || "unknown error"}`, "error"); }
 }
 
 // ---- 📁 Locker browser: what's in each AI's locker, click to use it ----
@@ -1774,7 +1789,8 @@ window.api.onCapture((turn) => {
 });
 window.api.onSent(({ target, from }) => {
   if (from) setStatus(`Sent ${SITE_LABELS[from]}'s reply to ${SITE_LABELS[target]}.`);
-  else composeSay(`Sent to ${SITE_LABELS[target]}.`, "ok");
+  else if (takeComposeSend(target)) composeSay(`Sent to ${SITE_LABELS[target]}.`, "ok");
+  else setStatus(`Sent to ${SITE_LABELS[target]}.`);
   flashReceived(target);
 });
 // Plain-language versions of the send errors people actually see.
@@ -1786,7 +1802,8 @@ const SEND_ERROR_TEXT = {
   NO_VIEW: "its pane isn't open",
 };
 window.api.onSendError(({ target, error }) => {
-  composeSay(`Error sending to ${SITE_LABELS[target] || target}: ${SEND_ERROR_TEXT[error] || error}`, "error");
+  const msg = `Error sending to ${SITE_LABELS[target] || target}: ${SEND_ERROR_TEXT[error] || error}`;
+  if (takeComposeSend(target)) composeSay(msg, "error"); else setStatus(msg);
 });
 // TR-14: Bucket Brigade progress on the status line (started from the Tools menu).
 if (window.api.onBrigadeProgress) window.api.onBrigadeProgress((p) => {

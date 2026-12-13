@@ -118,6 +118,13 @@ const KEY = 'sk-test-UIKEY-0123456789abcdef';
   let scrolled = 0; doc.getElementById('lanes-sec').scrollIntoView = () => { scrolled++; };
   const opened = await ui.open();
   assert(opened === true && doc.getElementById('lanes-sec').open && scrolled >= 1 && doc.getElementById('lanes-sec').classList.contains('lanes-flash'), 'open(): the section is opened, scrolled into view and highlighted');
+  // re-test N2: the heading must not land behind the sticky User Panel
+  { const up = doc.getElementById('col-userpanel') || doc.body.appendChild(Object.assign(doc.createElement('div'), { id: 'col-userpanel' }));
+    up.style.position = 'sticky'; up.getBoundingClientRect = () => ({ height: 240, top: 0, bottom: 240, left: 0, right: 800, width: 800 });
+    await ui.open();
+    assert(doc.getElementById('lanes-sec').style.scrollMarginTop === '248px', `open(): it stops below the sticky User Panel (scroll-margin-top ${doc.getElementById('lanes-sec').style.scrollMarginTop})`);
+    up.style.position = 'static'; await ui.open();
+    assert(doc.getElementById('lanes-sec').style.scrollMarginTop === '8px', 'a User Panel that does not stick (narrow page) leaves no gap'); }
   onLanes({ type: 'switched', who: 'gemini', text: "Gemini's page changed — I switched to its local model lane." });
   await tick(40);
   assert(/🔀 Gemini's page changed/.test(doc.getElementById('lanes-msg').textContent), 'a switch is shown as it happens');

@@ -1459,10 +1459,11 @@ class AutoBookService(_Runner):
                 self.save(run)
                 self._flush_notes_due(run, st)  # H14: the checks an "approve anyway" skipped, as notes
                 # ⚡ #116: the AI activity strip says which book, which step (N of M) and what the AI does now
+                step_n, steps_m = run_clock.step_position(run, st)  # #13: the same N of M as the run strip
                 with ai_activity.doing(STEP_DOING.get(sid, st["title"]), done=st["title"], kind="autobook",
                                        run_id=run["id"], book_id=run.get("project_id"),
-                                       branch_id=run.get("branch_id"), step=STEP_IDS.index(sid) + 1,
-                                       steps=len(STEP_IDS), step_title=st["title"]):
+                                       branch_id=run.get("branch_id"), step=step_n,
+                                       steps=steps_m, step_title=st["title"]):
                     getattr(self, f"_s_{sid}")(run, st)
                 st.update(state="done", finished_at=now_iso())
                 run_clock.step_done(run, st)

@@ -1469,8 +1469,16 @@ async function testComposeMessagesShowUnderTheBox() {
   allBtn.click();
   await new Promise((r) => setTimeout(r, 10));
   assert(!msg.hidden && msg.textContent === "Type a message first." && msg.dataset.tone === "warn" && doc.getElementById("status").textContent === "Type a message first.", `→ All with an empty box says so under the box: “${msg.textContent}”`);
+  // re-test N1: a send the app made by itself (the start-up check, a relay) goes to #status only, not in red under the box
+  api._sendErrorCb({ target: "claude", error: "INPUT_NOT_FOUND" });
+  assert(msg.textContent === "Type a message first." && /^Error sending to Claude/.test(doc.getElementById("status").textContent), `a send the user did not make stays off the compose line (“${msg.textContent}”)`);
+  // the user's own send: its error shows under the box
+  api.sendCompose = async () => ({ ok: true });
+  doc.getElementById("composer-text").value = "hello";
+  allBtn.click();
+  await new Promise((r) => setTimeout(r, 10));
   api._sendErrorCb({ target: "chatgpt", error: "INPUT_NOT_FOUND" });
-  assert(!msg.hidden && /^Error sending to ChatGPT: couldn't find its message box/.test(msg.textContent) && msg.dataset.tone === "error" && /^Error sending to ChatGPT/.test(doc.getElementById("status").textContent), `a send error shows there too: “${msg.textContent}”`);
+  assert(!msg.hidden && /^Error sending to ChatGPT: couldn't find its message box/.test(msg.textContent) && msg.dataset.tone === "error" && /^Error sending to ChatGPT/.test(doc.getElementById("status").textContent), `the user's own send error shows there too: “${msg.textContent}”`);
   assert(msg.closest("#up-zone-compose") && msg.closest("#up-zone-compose").querySelector("#composer-text"), "…in the compose zone, beside the box being typed in");
 }
 

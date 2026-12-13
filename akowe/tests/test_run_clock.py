@@ -298,3 +298,15 @@ def test_the_public_run_carries_the_step_numbers_the_window_uses():
     run["steps"].insert(1, {"id": "extra", "title": "extra", "state": "skipped", "items": []})
     p = run_clock.progress(run, True, "working", now=T0)
     assert (p["step_index"], p["step_total"]) == (3, 4)
+
+
+def test_step_position_matches_progress_step_index():
+    """#13: the AI activity row's "step N of M" uses the same count as the run strip (skipped steps left out)."""
+    from akowe import run_clock
+    run = {"settings": {}, "current": "c", "steps": [
+        {"id": "a", "state": "done"}, {"id": "x", "state": "skipped"}, {"id": "b", "state": "done"},
+        {"id": "c", "state": "running"}, {"id": "d", "state": "pending"}]}
+    p = run_clock.progress(run, True, "writing")
+    assert run_clock.step_position(run, {"id": "c"}) == (p["step_index"], p["step_total"]) == (3, 4)
+    assert run_clock.step_position(run, {"id": "zz"}) == (4, 4)
+    assert run_clock.step_position({"steps": []}, {"id": "c"}) == (1, 1)
