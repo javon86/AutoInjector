@@ -143,6 +143,8 @@ async function main() {
     // sweep 2026-11: 🩺 Check everything's note listed long folder paths / addresses that made the note scroll sideways
     const sideways = await controls.evaluate(() => { const q = document.getElementById('alfred-quick-msg'); q.textContent = '✔ Ollama installed — /tmp/a-very-long-folder-name-without-any-spaces-at-all/StabilityMatrix/Data/Packages/FramePack/hf_download/models--x'; const r = q.scrollWidth > q.clientWidth + 1; q.textContent = ''; return r; });
     assert(!sideways, 'a long path in his note wraps — the note never scrolls sideways');
+    // the terminal is folded away by default (simple UI) — open it with ⌨ Terminal so its buttons and box are really checked
+    if (await controls.evaluate(() => document.body.classList.contains('term-hidden'))) await controls.click('#btn-toggle-terminal');
     await controls.setViewportSize({ width: 1280, height: 720 }).catch(() => {}); await sleep(300);
     const cut = await controls.evaluate(() => { const t = document.getElementById('term-tools').getBoundingClientRect(); return [...document.querySelectorAll('#term-tools > *')].filter((e) => e.offsetParent && e.getBoundingClientRect().right > t.right + 1).map((e) => e.id || e.textContent.trim()); });
     assert(cut.length === 0, `1280×720 with his panel open: no terminal button is cut off (${cut.join(', ') || 'none'})`);

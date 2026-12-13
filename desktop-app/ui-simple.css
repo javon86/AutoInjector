@@ -47,7 +47,7 @@ summary { cursor: pointer; }
 kbd { font: 11.5px/1 ui-monospace, SFMono-Regular, Consolas, monospace; padding: 2px 5px; border: 1px solid var(--ui-border-strong); border-bottom-width: 2px; border-radius: 4px; background: var(--ui-surface-2); color: var(--ui-text); }
 
 /* ---- the title bar ------------------------------------------------------------------------------------------ */
-#window-titlebar { height: 42px; background: #161616; }
+#window-titlebar { height: 38px; background: #161616; }
 #window-titlebar .wt-name { font-size: 14px; letter-spacing: .01em; }
 .app-tab { font-size: 13px; padding: 5px 12px; border-radius: var(--ui-radius); border-color: transparent; background: transparent; color: #d4d4d4; position: relative; }
 .app-tab:hover { background: var(--ui-surface-2); border-color: var(--ui-border); color: #fff; }
