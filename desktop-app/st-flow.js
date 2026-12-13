@@ -13,7 +13,7 @@
  *
  * A stage kind (registered by name; st-kinds.js owns them, a tiny demo set is below for tests):
  *   kinds[kind] = { title, inputs:[asset kinds it uses], run(stage, project, ctx) → { outputs:[asset], notes?, review? },
- *                   estimate(stage, project) → seconds, gate?:'ask'|'go', public?, gpu?, idle?, idleMinutes? }
+ *                   estimate(stage, project) → seconds | { seconds, left_s }, gate?:'ask'|'go', public?, gpu?, idle?, idleMinutes? }
  *   ctx = { signal, inputs:[assets of the stages it needs], assets:[all], find(kind), progress(0..1, step?), dir, log, stage, project }
  *   An asset: { kind:'character'|'book'|'chapter'|'script'|'picture'|'clip'|'audio'|'cover'|'thumbnail'|'video'|'upload'|'card',
  *               path?, ref?:{tab, id}, label, meta? }. Errors: throw an Error with .code (A_CODE), .message (plain words)
@@ -72,12 +72,19 @@ function createFlow(deps) {
     timings[kind] = t;
     try { fs.mkdirSync(path.dirname(timingsFile), { recursive: true }); fs.writeFileSync(timingsFile, JSON.stringify(timings)); } catch (_) {}
   }
-  function estimateStage(s, p) {
+  /** what the kind says: { est, left } — left only when the part doing the work knows its own time left */
+  function kindEstimate(s, p) {
     const k = kindsOf()[s.kind];
-    let est = null;
-    if (k && typeof k.estimate === 'function') {
-      try { const e = k.estimate(s, p); est = typeof e === 'number' ? e : isObj(e) ? Number(e.seconds) : null; } catch (_) { est = null; }
-    }
+    if (!k || typeof k.estimate !== 'function') return { est: null, left: null };
+    try {
+      const e = k.estimate(s, p);
+      if (typeof e === 'number') return { est: e, left: null };
+      if (isObj(e)) return { est: Number(e.seconds), left: typeof e.left_s === 'number' && e.left_s >= 0 ? e.left_s : null };
+    } catch (_) {}
+    return { est: null, left: null };
+  }
+  function estimateStage(s, p) {
+    let est = kindEstimate(s, p).est;
     if (!(est > 0) && timings[s.kind] && timings[s.kind].avg > 0) est = timings[s.kind].avg;
     if (!(est > 0)) est = DEFAULT_EST[s.kind] || 300;
     return Math.round(est);
@@ -90,7 +97,8 @@ function createFlow(deps) {
       let left = 0;
       if (s.state === 'running') {
         const el = s.started_at ? Math.max(0, (now() - Date.parse(s.started_at)) / 1000) : 0;
-        left = s.progress > 0.05 ? (el * (1 - s.progress)) / s.progress : Math.max(est - el, est * 0.1);
+        const own = kindEstimate(s, p).left; // e.g. Akọwe's own time left for the book it writes (the same as its run window)
+        left = own != null ? own : s.progress > 0.05 ? (el * (1 - s.progress)) / s.progress : Math.max(est - el, est * 0.1);
       } else if (!['done', 'skipped', 'failed'].includes(s.state)) left = est;
       out.stages[s.id] = { est_s: est, left_s: Math.round(left) };
       out.left_s += left;
@@ -249,6 +257,12 @@ function createFlow(deps) {
       if (!s) return false;
       s.ended_at = new Date(now()).toISOString();
       if (aborted && r.why === 'skip') return false; // skip() already marked it
+      if (aborted && err && err.stopFailed) {
+        // stopped here, but the part it started would not stop (an Akọwe run that would not cancel): say so on the step
+        s.state = 'needs_you'; s.waiting_for = 'fix'; s.progress = 0; s.step = 'stopped';
+        s.error = { code: codeOf(err.code) || 'STOP_FAILED', message: String(err.message || 'Stopped here, but the work it started did not stop.').slice(0, 600), todo: String(err.todo || '').slice(0, 400) };
+        return;
+      }
       if (aborted) {
         s.state = 'waiting'; s.progress = 0; s.step = r.why === 'stop' ? 'stopped' : 'paused'; s.ended_at = null;
         return;
@@ -437,7 +451,7 @@ function createFlow(deps) {
   function summary(p) {
     const d2 = decorate(p);
     const now2 = p.stages.find((s) => s.state === 'running');
-    return { id: p.id, title: p.title, state: p.state, template: p.template, updated_at: p.updated_at, created_at: p.created_at, counts: d2.counts, progress: d2.progress, left_s: d2.left_s, now: now2 ? { stage: now2.id, title: now2.title, kind: now2.kind, progress: now2.progress, step: now2.step || null } : null, needs_you: p.stages.filter((s) => s.state === 'needs_you').map((s) => ({ stage: s.id, title: s.title, kind: s.kind, why: s.waiting_for || 'ok' })), failed: p.stages.filter((s) => s.state === 'failed').map((s) => ({ stage: s.id, title: s.title, kind: s.kind, error: s.error })), assets: p.assets.length };
+    return { id: p.id, title: p.title, state: p.state, stopped: p.stopped === true, template: p.template, updated_at: p.updated_at, created_at: p.created_at, counts: d2.counts, progress: d2.progress, left_s: d2.left_s, now: now2 ? { stage: now2.id, title: now2.title, kind: now2.kind, progress: now2.progress, step: now2.step || null } : null, needs_you: p.stages.filter((s) => s.state === 'needs_you').map((s) => ({ stage: s.id, title: s.title, kind: s.kind, why: s.waiting_for || 'ok' })), failed: p.stages.filter((s) => s.state === 'failed').map((s) => ({ stage: s.id, title: s.title, kind: s.kind, error: s.error })), assets: p.assets.length };
   }
   function status(id) {
     if (id) { const p = store.get(id); return p ? { ok: true, project: summary(p) } : NOT_FOUND; }
