@@ -1,5 +1,5 @@
 'use strict';
-// test/st-flow.test.js — 🎬 Studio: the project store (st-store.js) and the runner (st-flow.js) with tiny fake kinds:
+// test/st-flow.test.js — 🎛️ Studio: the project store (st-store.js) and the runner (st-flow.js) with tiny fake kinds:
 // the DAG order and hand-offs, gates (ask / go, defaults), review, pause / resume / stop, retry / skip of a failed stage,
 // restart safety (a running stage starts again; memo carried), idle rules, the one-GPU-stage rule, estimates and logs.
 //      node test/st-flow.test.js

@@ -1,6 +1,6 @@
 'use strict';
 /*
- * st-flow.js — 🎬 Studio: the runner. One project = a DAG of stages; each stage is a "kind" (st-kinds.js) that calls an
+ * st-flow.js — 🎛️ Studio: the runner. One project = a DAG of stages; each stage is a "kind" (st-kinds.js) that calls an
  * existing part of AutoInjector (Akọwe, 🧑‍🎨 Avatars, 🎨 Images, 🎬 Video, 📺 YouTube). The runner only decides WHEN a
  * stage runs, hands it the outputs of the stages it needs, keeps the project's asset library, and survives restarts.
  *

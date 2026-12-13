@@ -1,6 +1,6 @@
 'use strict';
 /*
- * st-store.js — 🎬 Studio: the projects, saved as JSON (one folder per project). Pure Node, no Electron.
+ * st-store.js — 🎛️ Studio: the projects, saved as JSON (one folder per project). Pure Node, no Electron.
  *
  *   <root>/                          root = "stuff and thing"/studio (main.js passes it; tests pass a temp folder)
  *     <project id>/

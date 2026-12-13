@@ -1,7 +1,7 @@
 'use strict';
 /*
- * st-main.js — 🎬 Studio in the main process: the projects (st-store.js), the runner (st-flow.js), the stage kinds
- * (st-kinds.js, when it is in this build) and every st:* IPC channel the 🎬 Studio tab (st-studio.js), 🎩 Alfred and the
+ * st-main.js — 🎛️ Studio in the main process: the projects (st-store.js), the runner (st-flow.js), the stage kinds
+ * (st-kinds.js, when it is in this build) and every st:* IPC channel the 🎛️ Studio tab (st-studio.js), 🎩 Alfred and the
  * 📱 phone (st-phone.js) use. main.js only calls installStudio({...}) inside a try/catch, like 📺 / 🧑‍🎨.
  *
  *   st:list                      → { projects:[summary] }
@@ -96,7 +96,7 @@ function installStudio(h) {
     const proj = store.get(p.id); const s = proj && proj.stages.find((x) => x.id === p.stage);
     if (!proj || !s) return;
     const what = p.why === 'review' ? 'look at' : 'say go ahead for';
-    try { h.notice(`st:${p.id}:${p.stage}`, `🎬 Studio — “${proj.title}” needs you: ${what} “${s.title}”.`); } catch (_) {}
+    try { h.notice(`st:${p.id}:${p.stage}`, `🎛️ Studio — “${proj.title}” needs you: ${what} “${s.title}”.`); } catch (_) {}
   }
 
   const NOT_FOUND = { ok: false, error: 'NOT_FOUND', message: 'That project was not found.' };

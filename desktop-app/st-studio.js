@@ -1,6 +1,6 @@
 'use strict';
 /*
- * st-studio.js — the 🎬 Studio tab in the control panel (the engine is st-main.js / st-flow.js in main).
+ * st-studio.js — the 🎛️ Studio tab in the control panel (the engine is st-main.js / st-flow.js in main).
  *   left        ✨ Start: describe the idea once (+ an optional template, which AIs plan) → 🧠 Plan with the 3 AIs, or
  *               📋 start from the template; the projects below it (state, how far, what needs you)
  *   the project ▶ Run / Resume · ⏸ Pause · ⏹ Stop · 🧠 Plan again · 🗑 Remove; progress and time left; the AIs' other plan
@@ -232,11 +232,11 @@
         btn('🧠 Plan with the 3 AIs', planNew, { id: 'btn-st-plan', class: 'primary', title: 'Each AI pitches a plan, they vote, and you edit the winner before anything runs' }),
         btn('📋 Start empty', createNew, { id: 'btn-st-create', title: 'A draft from the template\'s steps (no AI) — you edit it, then ▶ Run' })),
       h('div', { class: 'st-small' }, 'Nothing runs until you press ▶ Run. Uploads and long graphics-card work ask you first.')),
-    h('div', { class: 'st-card' }, h('h3', { id: 'st-list-head' }, '🎬 Projects'), h('div', { class: 'st-list', id: 'st-list', role: 'list' })));
+    h('div', { class: 'st-card' }, h('h3', { id: 'st-list-head' }, '🎛️ Projects'), h('div', { class: 'st-list', id: 'st-list', role: 'list' })));
     fillTemplates();
   }
   function drawList() {
-    $('st-list-head').textContent = `🎬 Projects (${st.list.length})`;
+    $('st-list-head').textContent = `🎛️ Projects (${st.list.length})`;
     const list = $('st-list'); list.textContent = '';
     if (!st.list.length) list.append(h('div', { class: 'st-dim' }, 'No projects yet — describe one above.'));
     for (const p of st.list) {
@@ -303,7 +303,7 @@
   function drawHead() {
     const head = $('st-head'); head.textContent = '';
     const p = st.current;
-    if (!p) { head.append(h('div', { class: 'st-card' }, h('h3', {}, '🎬 Studio — one project through every part'), h('p', { class: 'st-dim' }, 'Describe an idea once and it goes from the plan to the script, the characters, the pictures, the video and the upload — each step uses the tab that already does it (📖 Akọwe, 🧑‍🎨 Avatars, 🎨 Images, 🎬 Video, 📺 YouTube). Pick or start a project on the left.'))); return; }
+    if (!p) { head.append(h('div', { class: 'st-card' }, h('h3', {}, '🎛️ Studio — one project through every part'), h('p', { class: 'st-dim' }, 'Describe an idea once and it goes from the plan to the script, the characters, the pictures, the video and the upload — each step uses the tab that already does it (📖 Akọwe, 🧑‍🎨 Avatars, 🎨 Images, 🎬 Video, 📺 YouTube). Pick or start a project on the left.'))); return; }
     syncBanner(p);
     const running = p.state === 'running';
     const canRun = !running && p.stages.length > 0 && p.state !== 'done';
@@ -543,7 +543,7 @@
     const editing = st.view === 'plan' && (st.dirty || $('st-view-plan').contains(document.activeElement));
     if (!editing) drawView();
     const run = st.list.filter((p) => p.state === 'running').length; const need = st.list.reduce((n, p) => n + p.needs_you.length, 0);
-    status(`🎬 ${st.list.length} project${st.list.length === 1 ? '' : 's'}${run ? ` · ⚙ ${run} running` : ''}${need ? ` · ✋ ${need} need${need === 1 ? 's' : ''} you` : ''}`);
+    status(`🎛️ ${st.list.length} project${st.list.length === 1 ? '' : 's'}${run ? ` · ⚙ ${run} running` : ''}${need ? ` · ✋ ${need} need${need === 1 ? 's' : ''} you` : ''}`);
   }
   async function refreshList() { const r = await call('list'); if (r.ok) st.list = r.projects; drawSide(); }
   async function refresh() { await refreshList(); if (st.current) await open(st.current.id); else drawAll(); }

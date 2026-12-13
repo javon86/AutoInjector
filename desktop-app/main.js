@@ -10905,9 +10905,22 @@ async function akoweApi(method, p, body, timeoutMs) {
   const base = akoweServerBase();
   const tok = akoweServer && akoweServer.token();
   if (!base || !tok) return { status: 0, json: null, error: "NOT_READY" };
+  let res;
   try {
-    return await akoweLinkTest.nodeHttp({ method, url: base.replace(/\/$/, "") + p, headers: { Authorization: `Bearer ${tok}`, Accept: "application/json" }, body, timeoutMs: timeoutMs || 15000 });
+    res = await akoweLinkTest.nodeHttp({ method, url: base.replace(/\/$/, "") + p, headers: { Authorization: `Bearer ${tok}`, Accept: "application/json" }, body, timeoutMs: timeoutMs || 15000 });
   } catch (e) { return { status: 0, json: null, error: (e && e.code) || "ERROR" }; }
+  // ⏹ a book run was cancelled / paused / resumed from here (🎛️ Studio's ⏹ Stop, the panel, Alfred): show it in the
+  // title bar's run strip now, not at the next run-guard tick (up to 15 s) — the strip used to linger after ⏹ Stop
+  if (method === "POST" && /^\/api\/autobook\/[^/]+\/(cancel|pause|resume)$/.test(String(p)) && res && res.status >= 200 && res.status < 300) akoweRunChangedSoon();
+  return res;
+}
+/** Re-read the book run and push the new status to the window (the run strip, the 📖 panel) right away. */
+function akoweRunChangedSoon() {
+  setImmediate(() => {
+    runGuardTick().catch(() => {}).finally(() => {
+      try { broadcast("akowe-activity", { event: null, status: akoweStatusSnapshot() }); } catch (_) {}
+    });
+  });
 }
 // Pair Akọwe with the bridge by itself (what "🔗 Connect" + Akọwe's #/pair page do, without the browser):
 // bridge on, a one-time code, and Akọwe's POST /api/slots/pair-autoinjector. Leaves Akọwe alone when

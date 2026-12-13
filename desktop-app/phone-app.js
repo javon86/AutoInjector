@@ -1,5 +1,5 @@
 // phone-app.js — 📱 the phone app (served by phone-server.js; runs in the phone's browser).
-// Eight tabs: 🏠 Home · 💬 Chat · 📖 Book · 📺 YouTube (phone-yt.js) · 🎬 Studio (phone-st.js) · 🧑‍🎨 Avatars (phone-av.js) · 🎩 Alfred · 🔔 Alerts. Everything shown that came from an AI or a book is
+// Eight tabs: 🏠 Home · 💬 Chat · 📖 Book · 📺 YouTube (phone-yt.js) · 🎛️ Studio (phone-st.js) · 🧑‍🎨 Avatars (phone-av.js) · 🎩 Alfred · 🔔 Alerts. Everything shown that came from an AI or a book is
 // set as text (textContent), never parsed as HTML. The pairing key arrives in the link's #k=… and is kept on the
 // phone (localStorage); every call carries it.
 (function (root) {
@@ -386,7 +386,7 @@
     // -------------------------------------------------------------- 🧑‍🎨 Avatars (phone-av.js)
     const av = root.PhoneAv && $('s-av') ? root.PhoneAv.create({ doc, api, el, fill, toast, confirmBox, now }) : null;
 
-    // -------------------------------------------------------------- 🎬 Studio (phone-st.js)
+    // -------------------------------------------------------------- 🎛️ Studio (phone-st.js)
     const stu = root.PhoneSt && $('s-st') ? root.PhoneSt.create({ doc, api, el, fill, toast, confirmBox, now }) : null;
 
     // -------------------------------------------------------------- wiring

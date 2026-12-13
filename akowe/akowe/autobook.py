@@ -766,6 +766,9 @@ class AutoBookService(_Runner):
         out["state"], out["state_words"] = self.run_state(run)
         out["needs_you"] = out["state"] in ("paused", "needs_decision", "problem", "interrupted")
         out["needs_decision"] = out["state"] == "needs_decision"
+        # ⏹ Cancel was pressed while an AI answer is still on its way: the run stops when it arrives, but it is no
+        # longer working — AutoInjector's title-bar run strip can go now instead of waiting for that answer
+        out["cancelling"] = bool(out["alive"] and (self._ctl.get(run["id"]) or {}).get("cancel"))
         try:  # 🔔 what the alert says: category, what, what is wrong, why it stopped, what happens next (alerts.py)
             out["alert"] = alerts_mod.describe(run, out["state"])
         except Exception:  # noqa: BLE001 - display only

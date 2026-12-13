@@ -25,7 +25,7 @@
 //   📺 YouTube (yt-phone.js): GET /api/yt (queue + dashboard) · GET /api/yt/episode/<id> · POST /api/yt/action
 //   GET  /ytmedia/<id>/<video|thumb>?e=&s=   an episode's video / thumbnail (a signed link, no key: <video> can't send it)
 //   🧑‍🎨 Avatars (av-phone.js): GET /api/av · GET /api/av/avatar/<id> · POST /api/av/render · GET /api/av/job/<id>
-//   🎬 Studio (st-phone.js): GET /api/st · GET /api/st/project/<id> · POST /api/st/action
+//   🎛️ Studio (st-phone.js): GET /api/st · GET /api/st/project/<id> · POST /api/st/action
 //   GET  /avmedia/<id>/<ref|render>/<n>?e=&s=   an avatar's picture (a signed link, no key: <img> can't send it)
 //   🔔 push (phone-push.js): GET /api/push/key · POST /api/push/subscribe {subscription} · POST /api/push/unsubscribe {endpoint}
 

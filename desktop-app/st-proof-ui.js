@@ -1,6 +1,6 @@
 // st-proof-ui.js — 🩺 Studio health and 🧪 Prove it on my PC, in the window. Vanilla JS, no libraries.
 // Talks to main only through window.api.stProof (st-proof-main.js). Lives in ❓ Help (two menu items, through
-// window.EASE_MENU_EXTRA, which ease-ui.js adds to its menu) and can be mounted anywhere else — the 🎬 Studio tab calls
+// window.EASE_MENU_EXTRA, which ease-ui.js adds to its menu) and can be mounted anywhere else — the 🎛️ Studio tab calls
 //
 //   window.StudioProof.mountHealth(el)  → draws the health list into el (↻ Check again; each row's one thing to do)
 //   window.StudioProof.mountProof(el)   → draws the run kit into el (steps, ⬆ upload tick, ▶ Start / ⏹ Stop, 📤 Save report)

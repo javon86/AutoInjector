@@ -20,7 +20,7 @@ menu) opens this page. For how the parts work behind the buttons, see
 start installs what it needs (a minute or two). After that the window opens in a few seconds. Akọwe starts by
 itself with it — you do not need to start Akọwe separately.
 
-**The window** has seven tabs at the top: **🎬 Studio** (one idea → everything, see [2b](#2b--studio-one-idea--everything)),
+**The window** has seven tabs at the top: **🎛️ Studio** (one idea → everything, see [2b](#2b--studio-one-idea--everything)),
 **🤖 AutoInjector** (the three AIs), **📖 Akọwe** (your books), **🎨 Images** (pictures), **🎬 Video** (short clips),
 **📺 YouTube** (channels) and **🧑‍🎨 Avatars** (characters). On the right of the top bar are **🎤** (talk to the
 AIs), **❓ Help** and the **🎩 Alfred** switch. **❓ Help → ℹ About** shows the app's version and build.
@@ -44,7 +44,7 @@ always open it from **❓ Help → ✅ Setup checklist**.
 
 ### 🧭 Guided tours
 
-The first time you open each main page (🎬 Studio, the AutoInjector page, 📖 Akọwe, 🎨 Images, 🎬 Video, 📺 YouTube,
+The first time you open each main page (🎛️ Studio, the AutoInjector page, 📖 Akọwe, 🎨 Images, 🎬 Video, 📺 YouTube,
 🧑‍🎨 Avatars and Alfred's panel), a
 short tour points at the important parts, one sentence at a time. Press **Next**, **Done** or **Skip**. A tour you
 finished or skipped does not come back. **❓ Help → 🧭 Replay tours** shows them again. Akọwe's own My books page has
@@ -91,9 +91,9 @@ its own short tour too (Akọwe → ❓ Help → 🧭 Take the tour).
 - Saves stay on your PC (`%APPDATA%\autoinjector-desktop\saved-states\`, one file each). Nothing is sent anywhere.
   A save only ever opens chats on chatgpt.com, chat.openai.com, claude.ai and gemini.google.com.
 
-## 2b. 🎬 Studio: one idea → everything
+## 2b. 🎛️ Studio: one idea → everything
 
-The **🎬 Studio** tab is the first tab. Describe an idea once (for example a story with a cover and a trailer, or a
+The **🎛️ Studio** tab is the first tab. Describe an idea once (for example a story with a cover and a trailer, or a
 YouTube series) and the Studio makes it with the other tabs, step by step. Pick a **template**, or press
 **🧠 Plan with the 3 AIs** to get a plan you can edit. **Nothing runs until you press ▶ Run**; **⏸ Pause** and
 **⏹ Stop** keep everything made so far. **🗂 Board** shows each step, **🖼 Assets** everything the project made.

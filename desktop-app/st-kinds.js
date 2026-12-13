@@ -1,6 +1,6 @@
 'use strict';
 /*
- * st-kinds.js — 🎬 Studio: the stage kinds. Each kind calls one EXISTING part of AutoInjector through the same
+ * st-kinds.js — 🎛️ Studio: the stage kinds. Each kind calls one EXISTING part of AutoInjector through the same
  * main-process handlers its own tab uses (no new pipelines); the hand-offs (one stage's output assets → the next
  * stage's inputs), the project templates, the 3-AI project planner and the "open in workshop" refs live here too.
  * The runner (st-flow.js) registers these kinds by name; st-main.js builds them with createKinds(deps).

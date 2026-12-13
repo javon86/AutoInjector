@@ -195,6 +195,7 @@ def test_pause_resume_and_cancel(tmp_path):
     assert fake.waiting.wait(30), "the run never asked the AI"
     app.autobook.pause("author", r["id"])
     assert app.autobook.get(r["id"])["status"] == "pausing"
+    assert app.autobook.public(app.autobook.get(r["id"]))["cancelling"] is False, "a pause is not a cancel"
     fake.gate.set()
     app.autobook.wait_for(r["id"], 60)
     run = app.autobook.get(r["id"])
@@ -213,9 +214,13 @@ def test_pause_resume_and_cancel(tmp_path):
     r2 = app.autobook.start("author", {"author_confirms": True})
     assert fake.waiting.wait(30), "the second run never asked the AI"
     app.autobook.cancel("author", r2["id"])
+    # ⏹ while the AI answer is still on its way: "cancelling", so AutoInjector's run strip can go at once
+    mid = app.autobook.public(app.autobook.get(r2["id"]))  # what GET /api/autobook sends
+    assert mid["status"] == "pausing" and mid["cancelling"] is True
     fake.gate.set()
     app.autobook.wait_for(r2["id"], 60)
     assert app.autobook.get(r2["id"])["status"] == "cancelled"
+    assert app.autobook.public(app.autobook.get(r2["id"]))["cancelling"] is False
     with pytest.raises(AkoweError):
         app.autobook.resume("author", r2["id"])
 

@@ -62,7 +62,7 @@
       { sel: '#up-zone-compose', text: 'Type your message here, then click an AI\'s name (or → All) to send it.' },
       { sel: '#send-active-grid', text: 'Send to one AI or to all of them. Untick Active to leave an AI out.' },
       { sel: '#ai-row', text: 'These are the real ChatGPT, Claude and Gemini websites. Sign in once in each; they remember you.' },
-      { sel: '#app-tabs', text: '🎬 Studio runs a whole project, 📖 Akọwe writes your books, 🎨 Images and 🎬 Video make pictures and clips, 📺 YouTube runs a channel and 🧑‍🎨 Avatars keeps your characters.' },
+      { sel: '#app-tabs', text: '🎛️ Studio runs a whole project, 📖 Akọwe writes your books, 🎨 Images and 🎬 Video make pictures and clips, 📺 YouTube runs a channel and 🧑‍🎨 Avatars keeps your characters.' },
       { sel: '#btn-ease-help', text: 'Stuck? ❓ Help has the setup checklist, "Something\'s wrong?" and the user guide.' },
     ] },
     akowe: { title: '📖 Akọwe', steps: [
@@ -84,7 +84,7 @@
       { sel: '#vd-sub-trailer', text: '🎞 Trailer joins shots and title cards into a book trailer.' },
       { sel: '#vd-sub-selftest', text: '🩺 Test pictures & video checks that everything works, with tips for anything that fails.' },
     ] },
-    studio: { title: '🎬 Studio', steps: [
+    studio: { title: '🎛️ Studio', steps: [
       { sel: '#st-idea', text: 'Describe your idea once: a story, a trailer, a YouTube series — or all of them.' },
       { sel: '#st-template', text: 'Pick a template, or leave it to the AIs to choose what to make from your words.' },
       { sel: '#btn-st-plan', text: 'The AIs pitch a plan and vote; you edit the winner. Nothing runs until you press ▶ Run.' },
