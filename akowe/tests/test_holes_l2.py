@@ -42,8 +42,7 @@ def start_with_profile(app, profile: dict, body=None):
     fake = app.engine.providers.test_adapter
     fake.gate = threading.Event()
     fake.waiting.clear()
-    r = app.autobook.start("author", dict({"author_confirms": True, "length": "short_story", "pictures": False,
-                                           "review_decide": "show_me"},  # ⚖️ the author's own decisions
+    r = app.autobook.start("author", dict({"author_confirms": True, "length": "short_story", "pictures": False},
                                           **(body or {})))
     assert fake.waiting.wait(30)
     pid = app.autobook.get(r["id"])["project_id"]
