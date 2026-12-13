@@ -147,10 +147,12 @@ async function main() {
       const vp = c.viewportSize();
       await c.setViewportSize({ width: 900, height: 650 }).catch(() => {});
       await c.waitForTimeout(300);
-      const cut = async (bar) => c.evaluate((id) => [...document.querySelectorAll(`#${id} [role="tab"]`)].filter((t) => { const r = t.getBoundingClientRect(); return !(r.width > 0 && r.left >= 0 && r.right <= window.innerWidth + 0.5); }).map((t) => t.textContent.trim()), bar);
+      const cut = async (bar) => c.evaluate((id) => [...document.querySelectorAll(`#${id} [role="tab"]`)].filter((t) => !t.closest('.sub-more-menu')).filter((t) => { const r = t.getBoundingClientRect(); return !(r.width > 0 && r.left >= 0 && r.right <= window.innerWidth + 0.5); }).map((t) => t.textContent.trim()), bar);
       const ytCut = await cut('yt-bar');
       await c.click('#tab-app-avatars'); await c.waitForTimeout(400);
       const avCut = await cut('av-bar');
+      const moreOk = await c.evaluate(() => [...document.querySelectorAll('.sub-more-btn')].filter((b) => b.offsetParent).every((b) => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= window.innerWidth + 0.5; }));
+      assert(moreOk, '900 px: the ⋯ More button (the rest of the sub-tabs) is on the screen');
       assert(!ytCut.length && !avCut.length, `900 px: every 📺 / 🧑‍🎨 sub-tab is on the screen (cut off: ${JSON.stringify(ytCut.concat(avCut))})`);
       await shot(c, 'yt07-subtabs-900');
       await c.click('#tab-app-youtube'); await c.waitForTimeout(300);

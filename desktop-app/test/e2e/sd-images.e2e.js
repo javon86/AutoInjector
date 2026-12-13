@@ -135,6 +135,9 @@ async function main() {
     await c.click('#btn-sd-i2i-current');
     await c.waitForFunction(() => { const i = document.getElementById('sd-i2i-img'); return i.complete && i.naturalWidth > 0 && document.getElementById('sd-mask-canvas').width === i.naturalWidth; }, null, { timeout: 10000 }).catch(() => {});
     await shot(c, '03b-images-inpaint-mask');
+    // the canvas sits inside 🧰 Advanced picture settings — scroll it into view the way a person would
+    await c.$eval('#sd-mask-canvas', (el) => el.scrollIntoView({ block: 'center' }));
+    await c.waitForTimeout(200);
     const box = await c.$eval('#sd-mask-canvas', (el) => { const r = el.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
     await c.mouse.move(box.x + box.w * 0.3, box.y + box.h * 0.3);
     await c.mouse.down();

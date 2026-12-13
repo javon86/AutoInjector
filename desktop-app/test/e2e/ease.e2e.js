@@ -159,7 +159,10 @@ async function main() {
     await size1280(app);
     await sleep(6000);
     assert(!(await c.$('#ease-checklist')), '"Don\'t show this by itself again" → the checklist stays closed');
-    assert(!(await c.$('#ease-tour')), 'the main tour (skipped) does not come back');
+    // 🏠 Home is the start page, so its own one-time tour may open now (it was never shown) — only the skipped one must stay away
+    const tourNow = await c.evaluate(() => { const t = document.getElementById('ease-tour'); return t ? t.dataset.tour : ''; });
+    assert(tourNow !== 'main', `the main tour (skipped) does not come back (${tourNow || 'no tour'})`);
+    if (tourNow) await c.click('#ease-tour-skip').catch(() => {});
     await c.click('#tab-app-video'); await sleep(1500);
     assert(!(await c.$('#ease-tour')), 'nor the 🎬 Video tour (done)');
     await c.click('#btn-ease-help'); await c.click('#ease-m-checklist');
