@@ -281,7 +281,7 @@ function installYouTube(h) {
     let action = null;
     if (p.action === 'plan') action = scheduler.plan({ channel_id: p.channel_id });
     else if (p.action === 'run') action = await scheduler.tick({ force: true });
-    const from = p.from || new Date(Date.now() - 86400000).toISOString();
+    const from = p.from || undefined; // none given: the scheduler starts at the beginning of today (local time)
     return { ok: true, settings, scheduler: scheduler.status(), calendar: scheduler.calendar({ from, days: Math.min(62, Math.max(1, Number(p.days) || 14)), channel_id: p.channel_id }), action };
   }));
   ipcMain.handle('yt:status', safe(async () => {

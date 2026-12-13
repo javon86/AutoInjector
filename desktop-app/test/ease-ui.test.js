@@ -60,6 +60,7 @@ function setup(over = {}) {
       report: async () => { calls.push(['report']); return { ok: true, file: 'C:\\AI\\stuff and thing\\logs\\support-report-1.txt' }; },
       fix: async (action, args) => { calls.push(['fix', action, args]); return { ok: true }; },
       guide: async () => { calls.push(['guide']); return { ok: true }; },
+      about: async () => { calls.push(['about']); return { ok: true, name: 'AutoInjector Desktop', version: '1.0.0', build: 'Build: v1.0.0 · commit abc1234 (2026-12-12) · branch main · running from C:\\AI', electron: '43.0.0', node: '24.17.0' }; },
       onShow: (cb) => { showCb = cb; },
     },
   };
@@ -81,10 +82,24 @@ async function main() {
   const { d } = t;
   d.getElementById('btn-ease-help').click();
   const menu = d.querySelector('.ease-menu[role="menu"]');
-  assert(menu && [...menu.querySelectorAll('button')].map((b) => b.textContent).join(' | ') === "✅ Setup checklist | 🩺 Something's wrong? | 📖 User guide | 🧭 Replay tours", 'four items');
+  assert(menu && [...menu.querySelectorAll('button')].map((b) => b.textContent).join(' | ') === "✅ Setup checklist | 🩺 Something's wrong? | 📖 User guide | 🧭 Replay tours | ℹ About", 'five items (ℹ About as in README §4)');
   d.getElementById('ease-m-guide').click();
   await tick();
   assert(t.calls.some((c) => c[0] === 'guide') && !d.querySelector('.ease-menu'), '📖 User guide asks main to open the guide window; the menu closes');
+
+  console.log('\n== ℹ About (report: README §4 listed it in ❓ Help, it was only in the native menu) ==');
+  d.getElementById('btn-ease-help').click();
+  d.getElementById('ease-m-about').click();
+  await tick(40);
+  const ab = d.getElementById('ease-about');
+  const abText = ab ? d.getElementById('ease-about-lines').textContent : '';
+  assert(ab && ab.getAttribute('role') === 'dialog' && t.calls.some((c) => c[0] === 'about') && !d.querySelector('.ease-menu'), 'ℹ About asks main (ease:about) and opens as a dialog; the menu closes');
+  assert(/AutoInjector Desktop 1\.0\.0/.test(abText) && /v1\.0\.0 · commit abc1234/.test(abText) && !/Build: Build/.test(abText) && /Electron: 43\.0\.0/.test(abText) && /Node: 24\.17\.0/.test(abText), `the same lines as the native About: app + version, build, Electron, Node (${abText})`);
+  d.dispatchEvent(new t.w.KeyboardEvent('keydown', { key: 'Escape' }));
+  assert(!d.getElementById('ease-about'), 'Esc closes it');
+  t.api.ease.about = async () => ({ ok: false, error: 'FAILED' });
+  d.getElementById('btn-ease-help').click(); d.getElementById('ease-m-about').click(); await tick(40);
+  assert(!d.getElementById('ease-about') && /could not be read/.test(d.getElementById('ease-toast').textContent), 'when main cannot answer: a short message, no empty box');
 
   console.log('\n== ✅ checklist ==');
   d.getElementById('btn-ease-help').click();
@@ -172,6 +187,20 @@ async function main() {
   t.d.dispatchEvent(new t.w.KeyboardEvent('keydown', { key: 'Escape' }));
   assert(!t.d.getElementById('ease-tour'), 'Esc closes a tour');
   assert(!t.ui.startTour('alfred'), 'a tour with nothing on the screen does not start');
+
+  console.log('\n== every main page has a tour, and every step points at a real element ==');
+  const SRCS = HTML + fs.readdirSync(path.join(__dirname, '..')).filter((f) => /\.js$/.test(f)).map((f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8')).join('\n');
+  const TOURS = t.ui.TOURS;
+  assert(['main', 'studio', 'akowe', 'images', 'video', 'youtube', 'avatars'].every((k) => TOURS[k] && TOURS[k].steps.length >= 4 && TOURS[k].steps.length <= 5), 'a 4–5 step tour for each of the seven tabs (🎬 Studio, 📺 YouTube, 🧑‍🎨 Avatars added)');
+  const missing = [];
+  for (const [k, def] of Object.entries(TOURS)) for (const s of def.steps) { const id = (/^#([\w-]+)$/.exec(s.sel) || [])[1]; const re = new RegExp(`id="${id}"|id: '${id}'|id: "${id}"`); if (!id || !re.test(SRCS)) missing.push(`${k}:${s.sel}`); }
+  assert(!missing.length, `each step's target is an element id the app really has (${missing.join(', ') || 'all found'})`);
+  t.d.body.insertAdjacentHTML('beforeend', '<div id="youtube-tab"><button id="yt-sub-episodes">e</button><button id="yt-sub-review">r</button><button id="yt-sub-channels">c</button><button id="yt-sub-autopilot">a</button><button id="yt-sub-settings">s</button></div>');
+  t.d.body.dataset.appTab = 'youtube';
+  await tick(900);
+  assert(t.d.getElementById('ease-tour') && t.d.getElementById('ease-tour').dataset.tour === 'youtube' && /📺 YouTube · 1 of 5/.test(t.d.querySelector('.ease-tip-n').textContent) && /📡 Channels/.test(t.d.getElementById('ease-tip-text').textContent), 'opening 📺 YouTube the first time starts its tour (5 steps)');
+  t.d.getElementById('ease-tour-skip').click();
+  t.d.body.dataset.appTab = 'main'; await tick(800);
 
   console.log('\n== the first start: the checklist, then the main tour ==');
   t = setup();
