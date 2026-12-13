@@ -10993,11 +10993,27 @@ function lockAkoweContents(wc) {
   });
   wc.on("did-finish-load", () => { try { broadcast("akowe-server", akoweServerPublicStatus()); } catch (_) {} });
 }
+// 🌙 Akọwe has its own dark theme (its style.css follows prefers-color-scheme); AutoInjector is always dark. So the
+// Akọwe view reports "dark" whatever the OS says — Chromium's media emulation for this one page only (the AI panes
+// and everything else keep the OS setting). Applied again after each navigation; a failure only leaves the OS look.
+function akoweDarkScheme(wc) {
+  const apply = () => {
+    try {
+      if (wc.isDestroyed()) return;
+      if (!wc.debugger.isAttached()) wc.debugger.attach("1.3");
+      wc.debugger.sendCommand("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "dark" }] })
+        .catch(() => logEvent("akowe-view-theme", { outcome: "error", severity: "warn" }));
+    } catch (_) { logEvent("akowe-view-theme", { outcome: "error", severity: "warn" }); }
+  };
+  apply();
+  wc.on("did-navigate", apply); // main-frame page loads only (a reload or a new start link)
+}
 function ensureAkoweView() {
   if (akoweView && !akoweView.webContents.isDestroyed()) return akoweView;
   akoweView = new WebContentsView({ webPreferences: { partition: "persist:akowe", contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false, // PR #123: keeps working while minimised
     preload: path.join(__dirname, "akowe-view-preload.js") } }); // 🎯 Reconnect only (akowe-reconnect.js)
   lockAkoweContents(akoweView.webContents);
+  akoweDarkScheme(akoweView.webContents);
   try { akoweView.setVisible(false); } catch (_) {}
   if (win) win.contentView.addChildView(akoweView); // added last: above the AI panes when its tab shows
   return akoweView;
