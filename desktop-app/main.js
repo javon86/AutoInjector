@@ -11197,6 +11197,7 @@ const alfred = require("./alfred-main").installAlfred({
   akoweViewUrl: () => { try { return akoweView && !akoweView.webContents.isDestroyed() ? akoweView.webContents.getURL() : ""; } catch (_) { return ""; } },
   akowePushedBook: () => (akoweCarry.akowe && akoweCarry.akowe.project) || null,
   sendTextTo, withEnvelope, selfRepair, selfRepairStatus, buildExtract,
+  paneProblem: (site) => paneProblemRaw(site), // 💬 "AIs n/3" counts the panes that can take a message (report #15)
   askPane: (site, text, o) => lanesAskPane(site, text, o), // 💬 ask_ai (🔀 through the AI lanes): send + wait for THAT message's answer (PR #126)
   outputManager, dbService, imageProvider, videoProvider, interpreterProvider, ollamaManager,
   videoStatus: () => videoQuickStatus(), // 🎬 FramePack / Wan count as "video ✓", not only the old endpoint

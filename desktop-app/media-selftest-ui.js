@@ -77,8 +77,13 @@
     // a run started elsewhere (🎩 Alfred's mediatest.run) ended: ▶ works again and the summary shows
     if (busy && !ownRun) { setBusy(false); $('mt-progress').textContent = ''; if (st.last) $('mt-summary').textContent = st.last; }
   });
-  // 🎨 Images has the same button: it opens this view.
-  if ($('btn-sd-mediatest')) $('btn-sd-mediatest').addEventListener('click', () => { try { $('tab-app-video').click(); } catch (_) {} if (window.vdSubTab) window.vdSubTab('selftest'); });
+  // 🎨 Images has the same button: it opens this view AND starts the ▶ Quick test (it only switched tabs before —
+  // the person then had to find ▶ Quick themselves). A run already going is just shown, not started twice.
+  if ($('btn-sd-mediatest')) $('btn-sd-mediatest').addEventListener('click', () => {
+    try { $('tab-app-video').click(); } catch (_) {}
+    try { if (window.vdSubTab) window.vdSubTab('selftest'); } catch (_) {}
+    if (!busy) run('quick');
+  });
   // Opening the view shows the last report (this session, or the newest saved one).
   document.addEventListener('vd-subtab', async (e) => {
     if (e.detail !== 'selftest' || busy) return;

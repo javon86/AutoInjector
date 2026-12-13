@@ -82,6 +82,14 @@ async function main() {
   d.getElementById('btn-ease-help').click();
   const menu = d.querySelector('.ease-menu[role="menu"]');
   assert(menu && [...menu.querySelectorAll('button')].map((b) => b.textContent).join(' | ') === "✅ Setup checklist | 🩺 Something's wrong? | 📖 User guide | 🧭 Replay tours", 'four items');
+  {
+    const key = (k) => d.activeElement.dispatchEvent(new t.w.KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
+    assert(d.activeElement && d.activeElement.id === 'ease-m-checklist', 'the menu opens with the first item focused');
+    key('ArrowDown'); const a = d.activeElement.id; key('ArrowDown'); const b = d.activeElement.id;
+    key('End'); const e = d.activeElement.id; key('ArrowDown'); const wrap = d.activeElement.id;
+    key('ArrowUp'); const up = d.activeElement.id; key('Home'); const home = d.activeElement.id;
+    assert(a === 'ease-m-problems' && b === 'ease-m-guide' && e === 'ease-m-tours' && wrap === 'ease-m-checklist' && up === 'ease-m-tours' && home === 'ease-m-checklist', `↑/↓ move through the menu and wrap, Home/End jump (report #17): ${[a, b, e, wrap, up, home].join(' → ')}`);
+  }
   d.getElementById('ease-m-guide').click();
   await tick();
   assert(t.calls.some((c) => c[0] === 'guide') && !d.querySelector('.ease-menu'), '📖 User guide asks main to open the guide window; the menu closes');

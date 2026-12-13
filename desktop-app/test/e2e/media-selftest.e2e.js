@@ -67,6 +67,9 @@ async function main() {
     await c.click('#btn-sd-mediatest');
     await c.waitForSelector('#vd-view-selftest:not([hidden])', { timeout: 10000 }).catch(() => {});
     assert(await c.evaluate(() => !document.getElementById('video-tab').hidden && !document.getElementById('vd-view-selftest').hidden), '…it opens 🎬 Video → 🩺 Test pictures & video');
+    // …and starts the Quick test itself (report #14: it only switched tabs); let that run finish first
+    await c.waitForFunction(() => /self-test \(Quick/.test(document.getElementById('mt-summary').textContent), null, { timeout: 60000 }).catch(() => {});
+    assert(/self-test \(Quick/.test(await c.textContent('#mt-summary')) && await c.evaluate(() => !document.getElementById('vd-view-selftest').hidden), '…and the ▶ Quick test ran from that one press (it stays on 🩺 Test, not ⚙ Setup)');
     await c.click('#vd-sub-make'); await c.click('#vd-sub-selftest');
     assert(await c.evaluate(() => !document.getElementById('vd-view-selftest').hidden && document.getElementById('vd-view-make').hidden), 'the 🩺 Test pictures & video tab button in 🎬 Video opens it too (sweep 2026-11: it did nothing)');
 

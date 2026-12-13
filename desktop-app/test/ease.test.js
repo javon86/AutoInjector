@@ -142,6 +142,12 @@ async function main() {
   assert(/<ol><li>first<\/li><li>second<\/li><\/ol>/.test(r.html), 'numbered list');
   assert(/<table><thead><tr><th>A<\/th><th>B<\/th><\/tr><\/thead><tbody><tr><td>x<\/td><td><a href="https:\/\/example\.com" class="ext">y<\/a><\/td>/.test(r.html), 'a table with an outside link');
   assert(/<a href="#1-start">section<\/a>/.test(r.html) && !/README\.md/.test(r.html.replace(/a file/, '')) && !/javascript:/.test(r.html), 'only #anchors and http(s) links; file and javascript: links become words');
+  {
+    const q = guide.render('> There are no\n> API bills. Use it.\n>\n> Second note.\n').html;
+    assert(q === '<blockquote><p>There are no API bills. Use it.</p><p>Second note.</p></blockquote>', `a note wrapped over two lines stays one paragraph; a bare ">" starts the next (report #19): ${q}`);
+    const realQ = guide.render(fs.readFileSync(path.join(__dirname, '..', '..', 'docs', 'USER_GUIDE.md'), 'utf8')).html;
+    assert(/There are no API bills\./.test(realQ), 'the user guide\'s own callout reads “There are no API bills.” in one paragraph');
+  }
   assert(/<blockquote><p>a note<\/p><\/blockquote>/.test(r.html) && /<pre><code>code &lt;b&gt;<\/code><\/pre>/.test(r.html), 'notes and code blocks');
   const pg = guide.page(md);
   assert(/Content-Security-Policy" content="default-src 'none'/.test(pg) && !/<script/i.test(pg) && /<nav aria-label="Contents">/.test(pg), 'the page: strict CSP, no scripts, a contents list');
@@ -215,6 +221,14 @@ async function main() {
   await new Promise((r) => setTimeout(r, 5));
   assert(opened.length === 2 && ev.prevented, 'outside links open in the browser, never inside the guide window');
   assert(g.openGuide().already && made.length === 1, 'a second press focuses the same window');
+  {
+    let closed = 0; made[0].close = () => { closed++; };
+    const k = (input) => { const e = { prevented: false, preventDefault() { this.prevented = true; } }; made[0].view.webContents.handlers['before-input-event'](e, input); return e; };
+    const other = k({ type: 'keyDown', key: 'a' }); const up = k({ type: 'keyUp', key: 'Escape' });
+    assert(closed === 0 && !other.prevented && !up.prevented, 'other keys (and the Esc key-up) leave the guide open');
+    const esc = k({ type: 'keyDown', key: 'Escape' });
+    assert(closed === 1 && esc.prevented, 'Esc closes the guide window (report #19: it ignored Esc)');
+  }
   const g2 = installEase({ userDataDir: () => ud, BaseWindow, WebContentsView, guideFiles: [path.join(ud, 'missing.md')] });
   const r2 = g2.openGuide();
   const html2 = Buffer.from(made[1].view.webContents.url.split(',')[1], 'base64').toString('utf8');

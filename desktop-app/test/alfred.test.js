@@ -732,6 +732,21 @@ async function main() {
     const submit = async () => { d.getElementById('alfred-form').dispatchEvent(new dom.window.Event('submit', { cancelable: true })); await sleep(20); };
     assert(!!d.getElementById('alfred-drawer') && d.body.classList.contains('alfred-open') && d.getElementById('alfred-title').textContent === '🎩 Jeeves', 'On: the side panel is docked beside the app (with his name)');
     assert(!d.getElementById('alfred-set-mode') && !d.getElementById('alfred-set-ontop') && !d.getElementById('alfred-window'), 'no "His panel: separate window" choice and no "keep on top" box any more');
+    {
+      const line = () => d.getElementById('alfred-statusline').textContent;
+      assert(/💬 AIs 3\/3 working/.test(line()), `the status line counts the working AI panes: “${line()}”`);
+      onAlfred({ type: 'state', state: status({ connected: { akowe: true, images: true, panes: 0, panesOn: 3, panesChecking: 0 } }) }); await sleep(10);
+      assert(/💬 AIs 0\/3 working · 3 not answering/.test(line()), `all three on but failing → “AIs 0/3 working · 3 not answering”, not 3/3 (report #15): “${line()}”`);
+      onAlfred({ type: 'state', state: status({ connected: { akowe: true, images: true, panes: 1, panesOn: 3, panesChecking: 1 } }) }); await sleep(10);
+      assert(/💬 AIs 1\/3 working · 1 checking · 1 not answering/.test(line()), `a mix: “${line()}”`);
+      const { countUsablePanes } = require('../alfred-main');
+      const probs = { chatgpt: { code: 'SIGNED_OUT' }, claude: { code: 'LOAD_FAILED' }, gemini: { code: 'NO_MESSAGE_BOX' } };
+      assert(JSON.stringify(countUsablePanes(['chatgpt', 'claude', 'gemini'], (s) => probs[s])) === JSON.stringify({ panes: 0, panesOn: 3, panesChecking: 0 }), 'alfred-main: signed out / failed load / no message box → 0 working');
+      const mix = { chatgpt: null, claude: { code: 'BUSY' }, gemini: { code: 'CHECKING' } };
+      assert(JSON.stringify(countUsablePanes(['chatgpt', 'claude', 'gemini'], (s) => mix[s])) === JSON.stringify({ panes: 2, panesOn: 3, panesChecking: 1 }), 'fine and busy count; a page not checked yet is "checking"');
+      assert(countUsablePanes(['chatgpt'], () => { throw new Error('x'); }).panes === 0 && countUsablePanes(['chatgpt', 'claude']).panes === 2, 'a check that throws does not count; no checker → the switched-on count');
+      onAlfred({ type: 'state', state: status() }); await sleep(10);
+    }
     const tg = d.getElementById('btn-alfred-drawer');
     assert(!!tg && tg.textContent === '▸ Panel' && /Shift\+A/.test(tg.title), 'the title-bar "▸ Panel" button (with the shortcut in its tooltip)');
     tg.click(); await sleep(10);

@@ -153,6 +153,8 @@ function installEase(deps = {}) {
       const ext = (url) => { try { if (/^https?:\/\//i.test(url) && deps.shell && deps.shell.openExternal) Promise.resolve(deps.shell.openExternal(url)).catch(() => {}); } catch (_) {} };
       try { if (wc.setWindowOpenHandler) wc.setWindowOpenHandler(({ url }) => { ext(url); return { action: 'deny' }; }); } catch (_) {}
       try { if (wc.on) wc.on('will-navigate', (e, url) => { if (!/^data:/.test(url)) { e.preventDefault(); ext(url); } }); } catch (_) {}
+      // Esc closes the guide like the other help pop-ups (report #19). The page runs no scripts, so main listens.
+      try { if (wc.on) wc.on('before-input-event', (e, input) => { if (input && input.type === 'keyDown' && input.key === 'Escape' && !input.alt && !input.control && !input.meta && !input.shift) { e.preventDefault(); try { if (guideWin && !(guideWin.isDestroyed && guideWin.isDestroyed())) guideWin.close(); } catch (_) {} } }); } catch (_) {}
       wc.loadURL(`data:text/html;charset=utf-8;base64,${Buffer.from(html, 'utf8').toString('base64')}`);
       if (guideWin.on) guideWin.on('closed', () => { try { if (guideView && !guideView.webContents.isDestroyed()) guideView.webContents.close(); } catch (_) {} guideWin = null; guideView = null; });
       log('guide', { found: !!md });
