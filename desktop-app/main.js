@@ -1112,6 +1112,10 @@ function buildLine() {
   const b = buildInfo();
   return `Build: v${b.version || "?"}${b.commit ? ` · commit ${b.commit}${b.date ? ` (${b.date})` : ""}` : ""}${b.branch ? ` · branch ${b.branch}` : ""} · running from ${b.dir}`;
 }
+// ℹ About: the same lines for the native Help menu's "About AutoInjector" and the in-app ❓ Help → ℹ About (ease:about).
+function aboutInfo() {
+  return { name: "AutoInjector Desktop", version: (app && app.getVersion ? app.getVersion() : "") || "", build: buildLine(), electron: process.versions.electron || "?", node: process.versions.node || "?" };
+}
 
 // TR-13: Relay Trace — follows every [MSG #n] through each provable stage.
 const relayTraceLib = require("./relay-trace");
@@ -5568,7 +5572,7 @@ function buildAppMenu() {
         // ✅ EASE: Setup checklist · Something's wrong? · 📖 User guide (docs/USER_GUIDE.md in an app window) · Replay tours
         ...(() => { try { return easeApi.helpMenuItems((what) => { try { showMainWindow(); } catch (_) {} broadcast("ease-show", { what }); }); } catch (_) { return []; } })(),
         { type: "separator" },
-        { label: "About AutoInjector", click: () => { if (dialog && dialog.showMessageBox) dialog.showMessageBox({ type: "info", title: "AutoInjector", message: `AutoInjector Desktop ${app.getVersion ? app.getVersion() : ""}`.trim(), detail: `${buildLine()}\nElectron ${process.versions.electron || "?"} · Node ${process.versions.node}\n\nRuns ChatGPT, Claude and Gemini together. See the User Guide (Help menu).` }); } },
+        { label: "About AutoInjector", click: () => { const a = aboutInfo(); if (dialog && dialog.showMessageBox) dialog.showMessageBox({ type: "info", title: "AutoInjector", message: `${a.name} ${a.version}`.trim(), detail: `${a.build}\nElectron ${a.electron} · Node ${a.node}\n\nRuns ChatGPT, Claude and Gemini together. See the User Guide (Help menu).` }); } },
       ] },
     ];
     Menu.setApplicationMenu(Menu.buildFromTemplate(template));
@@ -11447,6 +11451,7 @@ const easeApi = require("./ease-main").installEase({
   ipcMain, shell, BaseWindow, WebContentsView, userDataDir, logEvent,
   hasSwitch: (sw) => !!(app.commandLine && typeof app.commandLine.hasSwitch === "function" && app.commandLine.hasSwitch(sw)), // no checklist / tours popping up under Playwright
   guideFiles: [path.join(__dirname, "..", "docs", "USER_GUIDE.md"), path.join(__dirname, "docs", "USER_GUIDE.md")],
+  about: aboutInfo, // ❓ Help → ℹ About (the same lines as the native Help → About AutoInjector)
   parts: {
     sites: () => { const sr = selfRepairStatus(); return SITE_IDS.map((s) => { const x = (sr.sites && sr.sites[s]) || {}; return { site: s, label: x.label || siteLabel(s), active: !!x.active, state: x.state, problem: x.problem }; }); },
     akowe: () => akoweServerPublicStatus(),

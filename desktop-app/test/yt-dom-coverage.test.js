@@ -273,7 +273,8 @@ function reach(ch, payload) {
     ['review', async () => { await sub('review'); }],
     ['calendar', () => sub('calendar')],
     ['channel', async () => { await sub('channels'); await tryClick('#yt-view-channels .yt-item'); }],
-    ['new-channel', async () => { await sub('channels'); await tryClick('#btn-yt-new-channel'); }],
+    // a new channel needs a name before ＋ Make channel saves it (report #6) — typed here as a person would
+    ['new-channel', async () => { await sub('channels'); await tryClick('#btn-yt-new-channel'); const n = d.getElementById('yt-ch-name'); if (n && !n.value) { n.value = 'zqx channel'; fire(n); } }],
     ['profile', async () => { await sub('channels'); await tryClick('#yt-view-channels .yt-item'); if (w.ytOpenProfile) { w.ytOpenProfile(t.chId); await t.settle(); } }],
     ['insight', () => sub('insight')],
     ['content', () => sub('content')],

@@ -185,7 +185,8 @@ work and close it to stop. `create-shortcut.bat` puts an **Akọwe** shortcut on
   thing") chosen, enough free disk space. *Optional extras* (⚪ when not set up — nothing is broken): Alfred's AI
   (Ollama and a model), the voice engine, Stable Diffusion, the video engine and the Claude Code helpers. It opens by
   itself on later starts only while something needed is ❌; **❓ Help → ✅ Setup checklist** opens it any time.
-- **🧭 Guided tours**: the first time you open each main page a short tour points at the important parts.
+- **🧭 Guided tours**: the first time you open each main page (🎬 Studio, 🤖 AutoInjector, 📖 Akọwe, 🎨 Images,
+  🎬 Video, 📺 YouTube, 🧑‍🎨 Avatars and Alfred's panel) a short tour points at the important parts.
   **❓ Help → 🧭 Replay tours** shows them again. Akọwe's My books page has its own tour (Akọwe → ❓ Help).
 - Trying it for the first time with the real AIs? Follow [`docs/FIRST_REAL_TEST.md`](docs/FIRST_REAL_TEST.md).
 
@@ -200,16 +201,17 @@ Your books, settings, sign-ins and the "stuff and thing" folder are kept when yo
 
 ## 4. The window at a glance
 
-The window has **six tabs** at the top: **🤖 AutoInjector** (the three AIs), **📖 Akọwe** (your books),
-**🎨 Images** (pictures), **🎬 Video** (clips and trailers), **📺 YouTube** (channels) and **🧑‍🎨 Avatars**
-(characters).
+The window has **seven tabs** at the top: **🎬 Studio** (one idea → everything, see [§12b](#12b--studio-one-idea--everything)),
+**🤖 AutoInjector** (the three AIs), **📖 Akọwe** (your books), **🎨 Images** (pictures), **🎬 Video** (clips and
+trailers), **📺 YouTube** (channels) and **🧑‍🎨 Avatars** (characters).
 
 The top bar also has:
 
 - **🎤** — talk to the AIs (see [§15](#15--voice-and-the-microphone)).
 - **💾 Save state / 📂 Load state** — come back to exactly where you were (see [below](#-save-state---load-state)).
-- **❓ Help** — 📖 User guide, ✅ Setup checklist, 🧭 Replay tours, 🩺 Something's wrong?, About (it names the
-  version and branch you run).
+- **❓ Help** — ✅ Setup checklist, 🩺 Something's wrong?, 📖 User guide, 🧭 Replay tours, **ℹ About** (the app's
+  version, build and branch, Electron and Node — the same as the window's Help → About AutoInjector), and the Studio's
+  🩺 Studio health and 🧪 Prove it.
 - **🎩 Alfred: Off / On** — the assistant's switch (see [§13](#13--alfred-your-assistant)).
 - While a book is being written, a **⏳ run line** ("⏳ 1 h 40 m left · ~11:05 · 12/19"); hover it for more, click it
   to open the run.
@@ -1028,8 +1030,10 @@ fake ComfyUI and a fake FramePack runner); this test shows what works on your PC
 A faceless, automated channel made from the tools already in AutoInjector, with 🎩 Alfred keeping the calendar. Full
 technical detail: [`desktop-app/YOUTUBE.md`](desktop-app/YOUTUBE.md).
 
-1. **📡 Channels → New channel:** topic, audience, tone, Shorts or long videos, voice, picture style, host, key facts
-   and when to publish (for example Mon / Wed / Fri at 5 pm) — or let **✨ Suggest** fill it from one sentence.
+1. **📡 Channels → ＋ New channel:** a name (each channel needs its own), topic, audience, tone, Shorts or long videos,
+   voice, picture style, host, key facts and when to publish (for example Mon / Wed / Fri at 5 pm). Or open
+   **🤖 Autopilot → ✨ Suggest a set-up**, choose **＋ a new channel** and let the AIs fill it in from one sentence (you
+   see it as a preview first). The **📅 Calendar** starts today; a slot that passed with nothing made shows as ⌛ Missed.
 2. **Episodes are made ahead of time, while the PC is idle:** idea → script (the channel's writer AI, checked by a
    second AI) → voice → pictures and clips → video with captions → thumbnails → title, description and tags. Every step
    is saved, so ⏹ Stop loses nothing; a failure is retried later.

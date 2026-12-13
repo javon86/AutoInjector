@@ -128,7 +128,7 @@ const IPC_INVENTORY = [
   'voice:transcribe', 'voice:synthesize', 'voice:piper-voices', 'voice:replies', 'voice:reply-text',
   'voice:catalog', 'voice:download', 'voice:download-cancel', 'voice:sample', 'voice:kokoro-install', 'voice:kokoro-cancel', // 🔊 ✨ Better voices (voice-picker.js)
   'window:toggle-collapse', 'wizard-window:close', 'wizard:catalog', 'wizard:open', 'wizard:open-app-tab',
-  'ease:prefs', 'ease:set-prefs', 'ease:checklist', 'ease:problems', 'ease:report', 'ease:report-show', 'ease:fix', 'ease:guide', // ✅ EASE (ease-main.js)
+  'ease:prefs', 'ease:set-prefs', 'ease:checklist', 'ease:problems', 'ease:report', 'ease:report-show', 'ease:fix', 'ease:guide', 'ease:about', // ✅ EASE (ease-main.js)
 ];
 IPC_INVENTORY.push('st:health', 'st:proof-run', 'st:proof-report'); // 🩺 Studio health + 🧪 Prove it on my PC (st-proof-main.js)
 // 📺 YouTube (yt-*.js): its tab and the yt:* channels are added to main.js / controls.html / preload.js by the yt-core

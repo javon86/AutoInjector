@@ -61,6 +61,13 @@ async function main() {
   assert(r.created === 0 && r.assigned === 0, 'planning again changes nothing (idempotent)');
   const cal = sched.calendar({ from: '2026-11-30T00:00:00Z', days: 7 });
   assert(cal.length === 3 && cal[0].state === 'idea' && cal[0].title === 'Clownfish homes' && cal[2].state === 'empty', 'the calendar: two planned, Friday still empty');
+  { // report #12: the calendar started yesterday and showed its passed slots as open "— empty slot"
+    const def = sched.calendar({ days: 7 });
+    assert(Y.startOfDay(t) === Date.parse('2026-11-29T23:00:00Z') && def.length === 3 && def.every((x) => Date.parse(x.at) >= Y.startOfDay(t)) && def[0].state === 'idea', `no "from": it starts at the beginning of today, local time (${def.map((x) => x.at).join(', ')})`);
+    const past = sched.calendar({ from: '2026-11-23T00:00:00Z', days: 7 });
+    assert(past.length === 3 && past.every((x) => x.state === 'missed'), `last week's slots with nothing made are "missed", not open empty slots (${past.map((x) => x.state).join(', ')})`);
+    assert(cal[2].state === 'empty' && Date.parse(cal[2].at) > t, 'a slot still to come stays "empty" (open)');
+  }
 
   console.log('\n== work: idle only (a slot under a day away is made anyway) ==');
   sched.start();

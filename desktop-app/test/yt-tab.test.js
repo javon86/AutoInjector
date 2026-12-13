@@ -77,6 +77,10 @@ const inv = (ch) => (p) => handlers[ch]({}, p);
   click('btn-yt-first-channel');
   await until(() => $('yt-channel-form'));
   assert(!$('yt-view-channels').hidden && $('yt-ch-approval-review').checked && $('yt-ch-synth').checked && !$('yt-ch-kids').checked, 'the channel form: "Show me first", synthetic label on, not for kids by default');
+  click('btn-yt-ch-save'); // every field blank (report #6: it used to make "My channel", and again a second one)
+  await until(() => /Give the channel a name first/.test($('yt-notice').textContent));
+  assert(/Give the channel a name first/.test($('yt-notice').textContent) && d.activeElement === $('yt-ch-name'), 'a blank name is refused: "Give the channel a name first." and the Name box gets the focus');
+  assert((await yt.channels()).channels.length === 0, 'nothing was saved');
   setVal('yt-ch-name', 'Lighthouse Tales'); setVal('yt-ch-niche', 'lighthouses'); setVal('yt-ch-seconds', '40'); setVal('yt-ch-writer', 'claude');
   for (const cb of $('yt-channel-form').querySelectorAll('input[data-day]')) cb.checked = cb.value === '2' || cb.value === '6';
   setVal('yt-ch-time', '09:15');
@@ -85,6 +89,13 @@ const inv = (ch) => (p) => handlers[ch]({}, p);
   const ch = (await yt.channels()).channels[0];
   assert(ch && ch.name === 'Lighthouse Tales' && ch.cadence.days.join() === '2,6' && ch.cadence.time === '09:15' && ch.writer === 'claude' && ch.target_seconds === 40, 'saved: days, time, writer, length');
   assert($('yt-view-channels').querySelectorAll('.yt-item').length === 1 && /Tue, Sat at 09:15/.test($('yt-view-channels').textContent), 'listed with its cadence in words');
+  click('btn-yt-new-channel');
+  await until(() => $('yt-ch-name') && !$('yt-ch-name').value);
+  setVal('yt-ch-name', '  lighthouse TALES ');
+  click('btn-yt-ch-save');
+  await until(() => /already have a channel called/.test($('yt-notice').textContent));
+  assert(/already have a channel called “Lighthouse Tales”/.test($('yt-notice').textContent) && d.activeElement === $('yt-ch-name'), 'the same name again (case and spaces aside) is refused, the Name box focused');
+  assert((await yt.channels()).channels.length === 1, 'no second channel with that name was made');
 
   console.log('\n== ＋ Make an episode → review ==');
   click('yt-sub-episodes');

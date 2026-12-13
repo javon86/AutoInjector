@@ -114,7 +114,7 @@ function normChannel(input, prev, now) {
   const format = FORMATS.includes(c.format) ? c.format : 'shorts';
   const out = {
     id: p.id || safeId(c.id) || `ch-${rid(4)}`,
-    name: str(c.name, 100).trim() || 'My channel',
+    name: str(c.name, 100).trim() || str(p.name, 100).trim() || 'My channel', // a blank name keeps the old one (saveChannel picks a free default for a new channel)
     niche: str(c.niche, 300).trim(),
     topics: (Array.isArray(c.topics) ? c.topics : String(c.topics || '').split(/\n/)).map((t) => str(t, 200).trim()).filter(Boolean).slice(0, 300),
     audience: str(c.audience, 300).trim(),
@@ -193,9 +193,19 @@ function createYtStore({ root, now = Date.now, log = () => {} } = {}) {
     return names.map((n) => readJson(channelFile(n))).filter((c) => c && c.id).sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
   }
   function getChannel(id) { return safeId(id) ? readJson(channelFile(id)) : null; }
+  /** base, or "base 2", "base 3" … — the first name no channel has yet (case and spaces ignored) */
+  function freeName(base) {
+    const taken = new Set(listChannels().map((c) => String(c.name || '').trim().toLowerCase()));
+    if (!taken.has(base.toLowerCase())) return base;
+    for (let n = 2; n < 10000; n++) if (!taken.has(`${base} ${n}`.toLowerCase())) return `${base} ${n}`;
+    return `${base} ${rid(4)}`;
+  }
   function saveChannel(input) {
     const prev = isObj(input) && input.id ? getChannel(input.id) : null;
     if (isObj(input) && input.id && !prev) return { ok: false, error: 'NO_CHANNEL', message: 'That channel was not found.' };
+    // a new channel with no name (🎩 Alfred's yt.channel_save may leave it out): a default no other channel has —
+    // "My channel", then "My channel 2", "My channel 3" … — never a second "My channel"
+    if (!prev && !(isObj(input) && str(input.name, 100).trim())) input = Object.assign({}, isObj(input) ? input : {}, { name: freeName('My channel') });
     const ch = normChannel(input, prev, now);
     writeJson(channelFile(ch.id), ch);
     fs.mkdirSync(episodesDir(ch.id), { recursive: true });
