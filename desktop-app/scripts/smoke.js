@@ -35,7 +35,7 @@ const CHECKS = [
   { part: 'youtube', label: '📺 YouTube (store, pipeline)', node: ['yt-store', 'yt-pipeline'] },
   { part: 'avatars', label: '🧑‍🎨 Avatars (store, plan)', node: ['av-store', 'av-plan'] },
   { part: 'phone', label: '📱 Phone (PC side)', node: ['phone-pc'] },
-  { part: 'studio', label: '🎬 Studio (projects, runner)', node: ['st-store', 'st-flow'], optional: true },
+  { part: 'studio', label: '🎛️ Studio (projects, runner)', node: ['st-store', 'st-flow'], optional: true },
   { part: 'health', label: '🩺 Studio health + 🧪 proof kit + health watch', node: ['st-health', 'st-proof', 'health-watch'] },
   { part: 'files', label: '📂 Content folder + build file list', node: ['output-manager', 'build-files'] },
 ];

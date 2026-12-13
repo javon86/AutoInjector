@@ -1,7 +1,7 @@
 # Keeping AutoInjector working: the parts, their tests and their checks
 
 AutoInjector is broad: three AI panes plus their lanes, Alfred, Akọwe, Images, Video, YouTube, Avatars, the phone app
-and the 🎬 Studio that runs a project through all of them. This page says, for every part, **where it lives**, **which
+and the 🎛️ Studio that runs a project through all of them. This page says, for every part, **where it lives**, **which
 tests cover it**, **what its health check is** and **which module owns it**. When something breaks, start here.
 
 Three layers keep the parts working:

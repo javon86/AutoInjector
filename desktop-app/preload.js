@@ -641,7 +641,7 @@ contextBridge.exposeInMainWorld("api", {
     onEvent: (cb) => ipcRenderer.on("av:event", (_e, payload) => cb(payload)),
   },
   // ==== end 🧑‍🎨 Avatars ====
-  // ==== 🎬 Studio (st-main.js): one project flows through the parts — the tab is st-studio.js ====
+  // ==== 🎛️ Studio (st-main.js): one project flows through the parts — the tab is st-studio.js ====
   st: {
     list: () => ipcRenderer.invoke("st:list"),
     get: (id) => ipcRenderer.invoke("st:get", { id }),
@@ -662,5 +662,5 @@ contextBridge.exposeInMainWorld("api", {
     status: (id) => ipcRenderer.invoke("st:status", id ? { id } : {}),
     onEvent: (cb) => ipcRenderer.on("st:event", (_e, payload) => cb(payload)),
   },
-  // ==== end 🎬 Studio ====
+  // ==== end 🎛️ Studio ====
 });

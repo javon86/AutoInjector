@@ -1,7 +1,7 @@
 'use strict';
 // test/st-proof-ui.test.js — st-proof-ui.js in jsdom with a stub window.api: the two ❓ Help items (through ease-ui.js'
 // EASE_MENU_EXTRA), 🩺 Studio health (grouped ✅/⚠️/❌ rows, each one thing to do: a tab, or the ✅ checklist's own fix),
-// mounting both views into any element (what the 🎬 Studio tab calls), and 🧪 Prove it on my PC (steps, the ⬆ upload
+// mounting both views into any element (what the 🎛️ Studio tab calls), and 🧪 Prove it on my PC (steps, the ⬆ upload
 // tick off by default, ▶ Start / ⏹ Stop, live steps, the codes-only report, 📤 Save report, 📂 Show it).
 // Run: node test/st-proof-ui.test.js
 const fs = require('fs');
@@ -105,7 +105,7 @@ function setup() {
   d.querySelector('#stp-health .stp-row[data-id="sd-cutout"] button').click(); await tick(30);
   assert(t.tabClicks.includes('tab-app-images') && !d.getElementById('stp-health'), 'a "tab" todo shows that tab and closes the pop-up');
 
-  console.log('\n== mounted into the 🎬 Studio tab ==');
+  console.log('\n== mounted into the 🎛️ Studio tab ==');
   const slot = d.getElementById('studio-slot');
   const m = t.ui.mountHealth(slot);
   await m.ready;

@@ -83,7 +83,7 @@ Write any "no" next to the report when you send it. Afterwards you can delete th
 
 The kit is `desktop-app/st-proof.js` (the steps, the report and its codes-only guard), `st-health.js` (the health
 list), `st-proof-main.js` (IPC `st:health`, `st:proof-run`, `st:proof-report`) and `st-proof-ui.js` (❓ Help and the
-mount points the 🎬 Studio tab uses). Each step calls an existing part through its IPC handler (`av:save`,
+mount points the 🎛️ Studio tab uses). Each step calls an existing part through its IPC handler (`av:save`,
 `av:refs-make`, `av:render`, `video:animate`, `yt:channel-save`, `yt:book-make`, `yt:approve`) or Akọwe's own API
 (`/api/projects`, `/api/autobook`) — no new pipelines. The report is JSON at the end of the text file:
 

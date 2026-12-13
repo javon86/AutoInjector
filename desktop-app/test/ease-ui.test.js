@@ -215,7 +215,7 @@ async function main() {
   console.log('\n== every main page has a tour, and every step points at a real element ==');
   const SRCS = HTML + fs.readdirSync(path.join(__dirname, '..')).filter((f) => /\.js$/.test(f)).map((f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8')).join('\n');
   const TOURS = t.ui.TOURS;
-  assert(['main', 'studio', 'akowe', 'images', 'video', 'youtube', 'avatars'].every((k) => TOURS[k] && TOURS[k].steps.length >= 4 && TOURS[k].steps.length <= 5), 'a 4–5 step tour for each of the seven tabs (🎬 Studio, 📺 YouTube, 🧑‍🎨 Avatars added)');
+  assert(['main', 'studio', 'akowe', 'images', 'video', 'youtube', 'avatars'].every((k) => TOURS[k] && TOURS[k].steps.length >= 4 && TOURS[k].steps.length <= 5), 'a 4–5 step tour for each of the seven tabs (🎛️ Studio, 📺 YouTube, 🧑‍🎨 Avatars added)');
   const missing = [];
   for (const [k, def] of Object.entries(TOURS)) for (const s of def.steps) { const id = (/^#([\w-]+)$/.exec(s.sel) || [])[1]; const re = new RegExp(`id="${id}"|id: '${id}'|id: "${id}"`); if (!id || !re.test(SRCS)) missing.push(`${k}:${s.sel}`); }
   assert(!missing.length, `each step's target is an element id the app really has (${missing.join(', ') || 'all found'})`);

@@ -46,6 +46,14 @@ const needsYou = Object.assign({}, interrupted, { status: "paused", pause_reason
     assert(n.state === "needs_you" && /needs your decision/.test(n.text) && n.needsDecision && !n.resumable, `paused on a decision: “${n.text}”, no Resume button (the decision stays the author's)`);
     const p = runLib.summarizeRun({ id: "x", status: "paused", pause_reason: "author", steps: steps(3, "paused") });
     assert(p.state === "paused" && /^Paused at step 4 of 16/.test(p.text) && p.resumable, `paused by the author: “${p.text}”`);
+    // ⏹ Cancel pressed while an AI answer is on its way (Akọwe: status "pausing", cancelling: true) → cancelled now,
+    // not live, so the title bar's run strip goes at once (it showed "Pausing after the current answer" for ~35 s)
+    const cx = runLib.summarizeRun(Object.assign({}, running, { status: "pausing", state: "pausing", state_words: "Cancelling after the current answer…", cancelling: true }));
+    assert(cx.state === "cancelled" && !cx.live && cx.tone === "off" && /^Cancelled at step 9 of 16 — it stops after the AI answer/.test(cx.text), `cancelling counts as cancelled, not live: “${cx.text}”`);
+    const px = runLib.summarizeRun(Object.assign({}, running, { status: "pausing", cancelling: false }));
+    assert(px.state === "pausing" && px.live, "a pause in progress is still a live run");
+    const stripUi = require("../run-strip-ui");
+    assert(stripUi.stripOf(cx, { now: Date.now() }) === null && stripUi.stripOf(px, { now: Date.now() }) !== null, "the run strip shows nothing for a cancelling run (and still shows a pausing one)");
     const pushed = runLib.summarizeRun({ id: "x", status: "running", step: 7, steps_total: 16, steps_done: 6 });
     assert(pushed.text === "Writing — step 7 of 16", "a pushed run with only numbers (a newer Akọwe) works too");
     const odd = runLib.summarizeRun({ id: "x", status: "brewing", phase: "Thinking about it" });

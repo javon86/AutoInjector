@@ -490,7 +490,7 @@ A('av.story_spark', 'av:story-spark', { t: '✍🧑‍🎨 Short story spark: 1�
 A('av.story_make', 'av:story-make', { t: '📖✍🧑‍🎨 Make one sparked story idea a new short-story book in Akọwe with the avatars as its cast (fills only empty fields) and start ⚡ Make a book for me on it — the user\'s ✔ is the consent for that one run', c: true, a: { spark_id: text(40), pitch: { type: 'integer', minimum: 0, maximum: 5 } }, r: ['spark_id'], call: avOne, ex: { spark_id: 's-0a1b2c3d', pitch: 0 } });
 A('av.stories', 'av:alive', { t: '✨🧑‍🎨 What is alive: one avatar\'s voice, talking clips, cards, Round Table picks (⭐) and its story ideas (id), or with no id the short-story sparks and the short-story collection made in Akọwe', c: false, a: { id: opt(80) }, call: avOne, ex: { id: 'av-mara' } });
 
-// ---- 🎬 Studio (st-main.js): one project flows idea → plan → stages (Akọwe, 🧑‍🎨, 🎨, 🎬, 📺) → finished; look-ups direct, changes ask
+// ---- 🎛️ Studio (st-main.js): one project flows idea → plan → stages (Akọwe, 🧑‍🎨, 🎨, 🎬, 📺) → finished; look-ups direct, changes ask
 const stId = { type: 'string', minLength: 1, maxLength: 80, description: 'the project id (from st.list)' };
 const stStage = { type: 'string', minLength: 1, maxLength: 40, description: 'the stage id (from st.show)' };
 const stOne = (a) => [a];
@@ -512,7 +512,7 @@ A('st.skip', 'st:skip', { t: '⏭🎬 Skip a stage of a Studio project (the stag
 A('st.remove', 'st:remove', { t: '🗑🎬 Remove a Studio project (moved to studio/.removed; the books, avatars, pictures and episodes it made stay in their own tabs)', c: true, a: { id: stId }, r: ['id'], call: stOne, ex: { id: 'st-0a1b2c3d' } });
 
 // ---- 🪟 what the window shows (inside Alfred: no IPC) ---------------------------------------------------------
-A('ui.show_tab', null, { t: 'Show a tab (🎬 Studio, 🤖 AutoInjector, 📖 Akọwe, 🎨 Images, 🎬 Video, 📺 YouTube, 🧑‍🎨 Avatars)', c: false, local: 'showTab', a: { tab: { type: 'string', enum: ['studio', 'main', 'akowe', 'images', 'video', 'youtube', 'avatars'] } }, r: ['tab'], ex: { tab: 'images' } });
+A('ui.show_tab', null, { t: 'Show a tab (🎛️ Studio, 🤖 AutoInjector, 📖 Akọwe, 🎨 Images, 🎬 Video, 📺 YouTube, 🧑‍🎨 Avatars)', c: false, local: 'showTab', a: { tab: { type: 'string', enum: ['studio', 'main', 'akowe', 'images', 'video', 'youtube', 'avatars'] } }, r: ['tab'], ex: { tab: 'images' } });
 
 /** Channels the AI must not drive — each with the reason. The coverage test checks every channel is
  *  either an ACTIONS entry, a direct Alfred tool (TOOL_CHANNELS), or here. */
@@ -600,7 +600,7 @@ const EXCLUDED = {
   'lockers:set-enabled': 'the ⚙ Advanced switch that brings back the hidden AI lockers (file commands for the web AIs) — only the person at the screen turns it on, never an AI',
   'savestate:view': 'the 📂 read-only viewer of a save\'s backup text, for the person at the screen (whole chat replies) — Alfred lists saves with saves.list and loads one with saves.load',
   'sequence:draft': 'internal: the 🧵 Sequence editor picks up the steps a loaded save put back',
-  'st:plan-status': 'internal: the 🎬 Studio tab follows its own planning job — Alfred reads the same with st.status and st.show',
+  'st:plan-status': 'internal: the 🎛️ Studio tab follows its own planning job — Alfred reads the same with st.status and st.show',
   'video:framepack-choose-folder': 'opens a folder chooser for the person at the screen — Alfred sets the FramePack folder by path through video_call video.settings { framepackDir }',
 };
 /** IPC channels that a dedicated Alfred tool covers (alfred-tools.js). */

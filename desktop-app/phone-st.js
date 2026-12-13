@@ -1,4 +1,4 @@
-// phone-st.js — 📱🎬 the phone app's Studio screen (the PC side is st-phone.js). Loaded by phone-app.html before
+// phone-st.js — 📱🎛️ the phone app's Studio screen (the PC side is st-phone.js). Loaded by phone-app.html before
 // phone-app.js, which creates it with its own helpers. It shows the projects (how far, time left, ✋ what needs you) and
 // one project's stage board: ✔ Go ahead on a stage that waits for you, 🔁 Retry / ⏭ Skip a failed one, ▶ / ⏸ / ⏹.
 // Every text from the PC is set with textContent, never as HTML.
@@ -24,11 +24,11 @@
         if (!r || r.ok === false) { fill($('st-main'), el(doc, 'div', { class: 'empty', text: (r && r.words) || 'The projects could not be read.' })); return r; }
         if (!r.available) { fill($('st-main'), el(doc, 'div', { class: 'empty', text: r.words || 'The Studio isn\'t set up on this PC.' })); return r; }
         fill($('st-main'), el(doc, 'div', { class: 'card' }, [
-          el(doc, 'div', { class: 'card-head', text: '🎬 Studio projects' }),
+          el(doc, 'div', { class: 'card-head', text: '🎛️ Studio projects' }),
           r.projects.length ? el(doc, 'div', { class: 'list', id: 'st-list' }, r.projects.map((p) => el(doc, 'button', { class: 'item st-item', type: 'button', 'data-id': p.id, onclick: () => openProject(p.id) }, [
-            el(doc, 'span', { class: 'big', text: p.needs_you ? '✋' : p.state === 'running' ? '⚙' : p.state === 'done' ? '✅' : '🎬' }),
+            el(doc, 'span', { class: 'big', text: p.needs_you ? '✋' : p.state === 'running' ? '⚙' : p.state === 'done' ? '✅' : '🎛️' }),
             el(doc, 'div', { class: 'grow' }, [el(doc, 'div', { class: 't', text: p.title }), el(doc, 'div', { class: 's', text: [PROJECT[p.state] || p.state, `${p.steps} steps`, p.now, p.state === 'running' ? left(p.left_s) : '', p.needs_you ? `${p.needs_you} need you` : ''].filter(Boolean).join(' · ') })]),
-          ]))) : el(doc, 'p', { class: 'dim', text: 'No projects yet — start one in the 🎬 Studio tab on the PC (or ask 🎩 Alfred).' }),
+          ]))) : el(doc, 'p', { class: 'dim', text: 'No projects yet — start one in the 🎛️ Studio tab on the PC (or ask 🎩 Alfred).' }),
         ]));
         return r;
       } finally { S.loading = false; }

@@ -1,5 +1,5 @@
 'use strict';
-// test/st-kinds.test.js — 🎬 Studio stage kinds (st-kinds.js) against fakes of every part: Akọwe's HTTP API (books,
+// test/st-kinds.test.js — 🎛️ Studio stage kinds (st-kinds.js) against fakes of every part: Akọwe's HTTP API (books,
 // ⚡ runs that move on each poll, chapters, 📥 bring in a book), the av:* and yt:* handlers, sd-studio requestFrom,
 // the trailer maker, the voice and scripted AIs. Covers: the planner prompt + parser + the 3-AI vote, plan → stages
 // (templates, gates: upload always asks), the hand-offs (inputsOf), "open in workshop" refs, every kind's run with

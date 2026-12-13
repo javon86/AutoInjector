@@ -123,7 +123,11 @@ function summarizeRun(run) {
   const needsDecision = typeof run.needs_decision === 'boolean' ? run.needs_decision || stateWord === 'needs_decision'
     : stateWord === 'needs_decision' || (status === 'paused' && !!(problem && (problem.record_id || problem.options)));
   let state; let text; let tone;
-  if (status === 'running' || status === 'queued') { state = 'writing'; text = `Writing${of}`; tone = 'work'; }
+  // ⏹ Akọwe says Cancel was pressed (it stops after the AI answer already on its way): it counts as cancelled now, so
+  // the title bar's run strip goes at once instead of showing "Pausing after the current answer" for half a minute
+  const cancelling = run.cancelling === true && !['done', 'cancelled', 'canceled', 'replaced'].includes(status);
+  if (cancelling) { state = 'cancelled'; text = `Cancelled${ofAt} — it stops after the AI answer already on its way`; tone = 'off'; }
+  else if (status === 'running' || status === 'queued') { state = 'writing'; text = `Writing${of}`; tone = 'work'; }
   else if (status === 'waiting') { state = 'waiting'; text = `Waiting for an AI${of}`; tone = 'work'; }
   else if (status === 'pausing') { state = 'pausing'; text = `Pausing after the current answer${of}`; tone = 'work'; }
   else if (status === 'paused' && needsDecision) { state = 'needs_you'; text = `Paused — needs your decision${s.total ? ` (step ${stepNo} of ${s.total})` : ''}`; tone = 'warn'; }
@@ -136,11 +140,11 @@ function summarizeRun(run) {
   else { state = 'unknown'; text = str(run.phase, 160) || (status ? status.replace(/[_-]+/g, ' ') : 'Unknown'); tone = 'off'; }
   // Akọwe's own sentence, shown as it is (with the step number in front while the run is not finished)
   const words = str(run.state_words, 300);
-  if (words) text = state === 'finished' || state === 'replaced' || state === 'cancelled' || !stepNo ? words : `Step ${stepNo} of ${s.total}: ${words}`;
+  if (words && !cancelling) text = state === 'finished' || state === 'replaced' || state === 'cancelled' || !stepNo ? words : `Step ${stepNo} of ${s.total}: ${words}`;
   return {
     id: str(run.id || run.run_id, 80) || null, project_id: str(run.project_id, 100) || null, title: str(run.title, 160),
     status, state, text, tone, done: s.done, total: s.total, at: s.at, stepTitle: s.stepTitle,
-    resumable: RESUMABLE.has(status) && !needsDecision && !run.replaced_by, needsDecision, live: LIVE.has(status),
+    resumable: RESUMABLE.has(status) && !needsDecision && !run.replaced_by, needsDecision, live: LIVE.has(status) && !cancelling,
     phase: str(run.phase, 200), problem: problem ? str(problem.message, 200) : '',
     updated_at: str(run.updated_at || run.finished_at || run.started_at, 40) || null,
     alert: ['needs_you', 'paused', 'interrupted', 'problem'].includes(state) ? alertOf(run.alert) : null,

@@ -160,7 +160,7 @@ const AV_CHANNELS = ['av:list', 'av:get', 'av:save', 'av:remove', 'av:plan', 'av
 const AV_IN_APP = fs.readdirSync(ROOT).filter((x) => x.endsWith('.js')).some((f) => /ipcMain\.handle\(\s*['"]av:/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')));
 if (AV_IN_APP) IPC_INVENTORY.push(...AV_CHANNELS);
 IPC_INVENTORY.push('lanes:get', 'lanes:set', 'lanes:test', 'lanes:status'); // 🔀 AI lanes (ai-lanes-main.js)
-// 🎬 Studio (st-main.js, the st-flow work): the same rule — once the st:* handlers are in the app, every one is listed and mapped
+// 🎛️ Studio (st-main.js, the st-flow work): the same rule — once the st:* handlers are in the app, every one is listed and mapped
 const ST_CHANNELS = ['st:list', 'st:get', 'st:create', 'st:plan', 'st:plan-status', 'st:save', 'st:run', 'st:pause', 'st:stop', 'st:approve', 'st:retry', 'st:skip', 'st:remove', 'st:assets', 'st:open', 'st:templates', 'st:status'];
 const ST_IN_APP = fs.existsSync(path.join(ROOT, 'st-main.js'));
 if (ST_IN_APP) IPC_INVENTORY.push(...ST_CHANNELS);

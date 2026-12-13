@@ -1,5 +1,5 @@
 'use strict';
-// test/st-main.test.js — 🎬 Studio's st:* IPC channels (st-main.js) with a fake ipcMain and a fake st-kinds.js module
+// test/st-main.test.js — 🎛️ Studio's st:* IPC channels (st-main.js) with a fake ipcMain and a fake st-kinds.js module
 // in its createKinds(deps) shape (planProject + planToStages + workshopRef + inputsOf): create from a template, 🧠 plan
 // (and the plan offered as a proposal once the user changed theirs), save (cycles refused), run → done, approve,
 // assets + "open in workshop", status, remove, and no text in the logs. With ST_KINDS=<path to a real st-kinds.js>,

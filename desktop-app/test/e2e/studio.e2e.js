@@ -1,5 +1,5 @@
 'use strict';
-// studio.e2e.js — the REAL app's 🎬 Studio tab with the built-in demo kinds (AUTOINJECTOR_ST_DEMO=1: every step writes
+// studio.e2e.js — the REAL app's 🎛️ Studio tab with the built-in demo kinds (AUTOINJECTOR_ST_DEMO=1: every step writes
 // a small file — no AI, no GPU, nothing public): describe an idea → 📋 start from the "Idea → YouTube series" template →
 // the plan editor (an edit is saved as the user's) → ▶ Run → the stage board runs by itself up to the upload, which
 // waits for the user → ✔ Go ahead (the "this makes something public" question) → done → the timeline → the asset
@@ -32,7 +32,7 @@ async function main() {
   });
   try {
     const c = await findWindow(app, '#tab-app-studio', 40000);
-    assert(!!c, 'the control panel shows the 🎬 Studio tab');
+    assert(!!c, 'the control panel shows the 🎛️ Studio tab');
     if (!c) throw new Error('no window');
     await c.setViewportSize({ width: 1400, height: 900 }).catch(() => {});
     const dialogs = [];

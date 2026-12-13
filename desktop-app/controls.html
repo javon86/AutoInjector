@@ -1763,7 +1763,7 @@
     <div id="app-tabs-wrap">
     <button id="tabs-scroll-prev" class="tabs-arrow" type="button" tabindex="-1" aria-label="Show the tabs to the left" title="More tabs to the left" hidden>◀</button>
     <div id="app-tabs" role="tablist" aria-label="What this window shows">
-      <button id="tab-app-studio" class="app-tab" role="tab" aria-selected="false" aria-controls="studio-tab" title="Studio: describe an idea once — it goes through the plan, the story, the characters, pictures, video and the upload by itself, asking you at the checkpoints">🎬 <span class="tab-lbl">Studio</span></button>
+      <button id="tab-app-studio" class="app-tab" role="tab" aria-selected="false" aria-controls="studio-tab" title="Studio: describe an idea once — it goes through the plan, the story, the characters, pictures, video and the upload by itself, asking you at the checkpoints">🎛️ <span class="tab-lbl">Studio</span></button>
       <button id="tab-app-main" class="app-tab" role="tab" aria-selected="true" aria-controls="wrap" title="The AIs, the butler and everything else">🤖 <span class="tab-lbl">AutoInjector</span></button>
       <button id="tab-app-akowe" class="app-tab" role="tab" aria-selected="false" aria-controls="akowe-tab" title="Akọwe, the book workspace — it starts with AutoInjector">📖 <span class="tab-lbl">Akọwe</span> <span id="akowe-tab-dot" class="ak-dot" data-tone="off" aria-hidden="true"></span></button>
       <button id="tab-app-images" class="app-tab" role="tab" aria-selected="false" aria-controls="images-tab" title="Stable Diffusion: make pictures with your checkpoints and LoRAs, and organise them">🎨 <span class="tab-lbl">Images</span> <span id="sd-tab-dot" class="ak-dot" data-tone="off" aria-hidden="true"></span></button>
@@ -2583,7 +2583,7 @@
       </div>
     </div>
   </div>
-  <!-- 🎬 Studio tab: one project flows through every part (st-studio.js builds it; st-main.js in main). -->
+  <!-- 🎛️ Studio tab: one project flows through every part (st-studio.js builds it; st-main.js in main). -->
   <div id="studio-tab" role="tabpanel" aria-labelledby="tab-app-studio" hidden></div>
   <!-- 🧑‍🎨 Avatars tab: the avatar library and one avatar's profile, pitches, look, renders and uses. av-studio.js builds the views. -->
   <div id="avatars-tab" role="tabpanel" aria-labelledby="tab-app-avatars" hidden>
@@ -3380,6 +3380,6 @@
   <script src="save-state-ui.js"></script><!-- 💾 Save state / 📂 Load state (save-state.js in main) -->
   <script src="ai-lanes-ui.js"></script><!-- 🔀 AI lanes: ⚙ More settings → 🔀 AI lanes + the line on each 🎯 card (ai-lanes-main.js) -->
   <script src="ease-ui.js"></script><!-- ✅ EASE: Setup checklist, Something's wrong?, guided tours, ❓ Help (ease-main.js) -->
-  <script src="st-proof-ui.js"></script><!-- 🩺 Studio health + 🧪 Prove it on my PC (st-proof-main.js): in ❓ Help, and window.StudioProof.mount* for the 🎬 Studio tab -->
+  <script src="st-proof-ui.js"></script><!-- 🩺 Studio health + 🧪 Prove it on my PC (st-proof-main.js): in ❓ Help, and window.StudioProof.mount* for the 🎛️ Studio tab -->
 </body>
 </html>

@@ -1,8 +1,8 @@
 'use strict';
-// test/st-phone.test.js — 📱🎬 the Studio on the phone, end to end on this PC: the REAL phone server (phone-main.js +
+// test/st-phone.test.js — 📱🎛️ the Studio on the phone, end to end on this PC: the REAL phone server (phone-main.js +
 // phone-server.js + st-phone.js) over HTTP, fed by the REAL st:* handlers (st-main.js) with the built-in demo kinds (no
 // AI, no GPU): the key is needed, the project list, one project's board (no file paths), ▶ run from the phone, ✔ Go
-// ahead on the upload that waits, bad ids / actions refused; then phone-app.js + phone-st.js in jsdom: the 🎬 tab, the
+// ahead on the upload that waits, bad ids / actions refused; then phone-app.js + phone-st.js in jsdom: the 🎛️ tab, the
 // list, a project, a title with "<img onerror>" stays text. Logs: no idea text.
 //      node test/st-phone.test.js
 const fs = require('fs');
@@ -103,7 +103,7 @@ async function main() {
   w.PhoneApp.start(w.document, { fetch: fetchFn, poll: false, location: w.location, history: w.history });
   const $ = (x) => w.document.getElementById(x);
   await tick(100);
-  assert(!!w.document.querySelector('#tabs button[data-tab="st"]'), 'a 🎬 Studio tab in the bar');
+  assert(!!w.document.querySelector('#tabs button[data-tab="st"]'), 'a 🎛️ Studio tab in the bar');
   w.document.querySelector('#tabs button[data-tab="st"]').click();
   const item = await until(() => w.document.querySelector(`#st-list .st-item[data-id="${id}"]`));
   assert(!!item && /Done/.test(item.textContent), 'the list shows the project, done');
