@@ -38,9 +38,34 @@
        real Akọwe page (a native view, like the AI panes) is laid over. */
     /* A narrow window (or many tabs): the app name gives way first (it ellipsizes), then the tab row scrolls
        sideways (wheel / the selected tab is brought into view) — nothing ever sits on top of the 🎤 or the 🎩 switch. */
-    #window-titlebar .wt-name { flex:0 100 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-    #app-tabs { display:flex; gap:4px; align-items:center; flex:1 50 auto; min-width:0; margin-left:14px; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; }
+    /* Room for the 7 tabs (report #1: tabs were cut off with no sign more existed). The app name gives way first,
+       then tabRowFit() in controls.js steps the title bar down: tighter tabs, the 💾/📂 words, the run line and the 🎤
+       heard line shorter, then the other tabs show only their icon one by one from the right (the name stays in the
+       tooltip and for screen readers), then the shortest run / heard lines. If tabs are still out of view, ◀ ▶ show (with a fade on that side) and the wheel scrolls the row. */
+    #window-titlebar .wt-name { flex:0 1000 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    #window-titlebar.tb-fit1 .wt-name { display:none; }
+    #app-tabs-wrap { display:flex; align-items:center; gap:2px; flex:1 1 auto; min-width:96px; margin-left:14px; margin-right:4px; }
+    #app-tabs { display:flex; gap:4px; align-items:center; flex:1 1 auto; min-width:0; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; }
     #app-tabs::-webkit-scrollbar { display:none; }
+    #app-tabs[data-more="left"] { -webkit-mask-image:linear-gradient(to right, transparent 0, #000 22px); mask-image:linear-gradient(to right, transparent 0, #000 22px); }
+    #app-tabs[data-more="right"] { -webkit-mask-image:linear-gradient(to left, transparent 0, #000 22px); mask-image:linear-gradient(to left, transparent 0, #000 22px); }
+    #app-tabs[data-more="both"] { -webkit-mask-image:linear-gradient(to right, transparent 0, #000 22px, #000 calc(100% - 22px), transparent 100%); mask-image:linear-gradient(to right, transparent 0, #000 22px, #000 calc(100% - 22px), transparent 100%); }
+    .tabs-arrow { flex:0 0 auto; font-size:10px; line-height:1; padding:5px 5px; border-radius:6px; border:1px solid #3a3a3a; background:#1d1d1d; color:#e6e6e6; cursor:pointer; }
+    .tabs-arrow[hidden] { display:none; }
+    .tabs-arrow:disabled { opacity:.35; cursor:default; }
+    .tabs-arrow:not(:disabled):hover { border-color:#5a5a5a; background:#262626; }
+    #window-titlebar.tb-fit1 .app-tab { padding:4px 8px; gap:4px; }
+    #window-titlebar.tb-fit1 #app-tabs { gap:3px; }
+    #window-titlebar.tb-fit1 .ss-lbl { display:none; }
+    #window-titlebar.tb-fit2 #voice-heard { max-width:220px; }
+    #window-titlebar.tb-fit2 #btn-run-strip .rsx-long { display:none; }
+    #window-titlebar.tb-fit2 #btn-run-strip .rsx-short { display:block; }
+    #window-titlebar.tb-fit3 .app-tab.tab-icon:not([aria-selected="true"]) { padding:4px 6px; }
+    #window-titlebar.tb-fit3 .app-tab.tab-icon:not([aria-selected="true"]) .tab-lbl { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
+    #window-titlebar.tb-fit4 #voice-heard { max-width:130px; }
+    #window-titlebar.tb-fit4 #btn-run-strip .rsx-short { display:none !important; }
+    #window-titlebar.tb-fit4 #btn-run-strip .rsx-tiny { display:block; }
+    #window-titlebar.tb-fit4 #btn-run-strip { max-width:170px; }
     .app-tab { font-size:12.5px; padding:4px 12px; border-radius:7px; border:1px solid #2a2a2a; background:#151515; color:#cfcfcf; cursor:pointer; display:inline-flex; align-items:center; gap:6px; }
     .app-tab[aria-selected="true"] { background:#1f2a22; border-color:#3f6b4c; color:#e9fff0; }
     .app-tab:focus-visible { outline:2px solid #7c5ce0; outline-offset:1px; }
@@ -605,6 +630,8 @@
     /* while the 🎤 heard line shows (it needs the room), 💾 / 📂 shrink to their icons (the tooltip still says it) */
     #window-titlebar:has(#voice-heard:not([hidden])) .ss-lbl { display:none; }
     @media (max-width:1180px) { #window-titlebar .ss-lbl { display:none; } }
+    #savestate-toast { position:fixed; top:46px; right:14px; z-index:62; max-width:min(460px, calc(100vw - 28px)); padding:8px 12px; border-radius:8px; border:1px solid #3f6b4c; background:#122017; color:#c9f5d6; font-size:12.5px; box-shadow:0 4px 18px rgba(0,0,0,.45); overflow-wrap:anywhere; }
+    #savestate-toast[hidden] { display:none; }
     #savestate-modal { position:fixed; inset:0; z-index:61; background:rgba(0,0,0,.6); display:none; align-items:center; justify-content:center; padding:14px; }
     #savestate-modal.on { display:flex; }
     #savestate-modal .sheet { background:#12161c; border:1px solid #2c3440; border-radius:12px; max-width:680px; width:100%; max-height:92vh; overflow:auto; overflow-x:hidden; padding:14px 16px; font-size:12.5px; overflow-wrap:anywhere; }
@@ -946,15 +973,23 @@
       .card-head .zoom-level { min-width:28px; }
       .card-head > .pane-name { margin:0 3px; }
     }
-    @container (max-width: 320px) {
-      .card-head .zoom-btn, .card-head .pick-btn, .card-head .login-btn, .card-head .inspect-btn, .card-head .reload-btn, .card-head .vmic-btn { padding:3px 1px; min-width:20px; }
+    @container (max-width: 340px) {
+      .card-head > .pane-name { margin:0 1px; }
+      .card-head .zoom-btn, .card-head .pick-btn, .card-head .login-btn, .card-head .inspect-btn, .card-head .reload-btn, .card-head .vmic-btn { padding:3px 1px; min-width:18px; font-size:13px; }
       .card-head .collapse-btn { padding:3px 1px; min-width:20px; }
       .card-head .zoom-level { min-width:0; font-size:10.5px; }
       .card-head { gap:1px; }
     }
+    /* report #20: with the 🎩 panel open (or a ~900-1100px window) the names were cut to "Ch… / Cla… / Ge…". Below
+       380px the "60%" label steps aside (the % is in the − / ＋ tooltips) and the name never shrinks; below 296px the
+       buttons go to a second line (as below) */
+    @container (max-width: 380px) {
+      .card-head .zoom-level { display:none; }
+      .ai-col:not(.state-min) .card-head > .pane-name { flex-shrink:0; overflow:visible; }
+    }
     /* very narrow (🎩 panel open on a ~1024px window): the buttons go to a second line in all three
        columns alike, so the three AI pages still start at the same height */
-    @container (max-width: 240px) {
+    @container (max-width: 296px) {
       .card-head { flex-wrap:wrap; row-gap:2px; }
       .card-head > .spacer { flex:0 0 100%; height:0; }
     }
@@ -1163,7 +1198,13 @@
     #retire-notice .rn-text { min-width:0; flex:1 1 auto; }
     #retire-notice button { flex:0 0 auto; font-size:11.5px; padding:1px 7px; white-space:nowrap; }
     #retire-notice .rn-x { background:none; border:1px solid transparent; color:inherit; opacity:.7; cursor:pointer; padding:1px 4px; }
-    #char-count { font-size:11px; opacity:.78; text-align:right; margin-top:2px; }
+    #char-count { font-size:11px; opacity:.78; text-align:right; margin-top:2px; margin-left:auto; flex:0 0 auto; white-space:nowrap; }
+    #compose-foot { display:flex; align-items:flex-start; gap:8px; min-width:0; }
+    #compose-msg { flex:1 1 auto; min-width:0; margin-top:2px; font-size:11.5px; line-height:1.35; color:#cfd8e3; overflow-wrap:anywhere; }
+    #compose-msg[hidden] { display:none; }
+    #compose-msg[data-tone="error"] { color:#ffb3b3; }
+    #compose-msg[data-tone="warn"] { color:#f3dfa6; }
+    #compose-msg[data-tone="ok"] { color:#9fe7b5; }
     #char-count.warn { color:#f0ac52; opacity:1; }
 
     .turn { border-left:3px solid #444; padding:4px 8px; margin-bottom:8px; background:#141414; border-radius:0 6px 6px 0; position:relative; }
@@ -1714,14 +1755,20 @@
 <body>
   <div id="window-titlebar">
     <span class="wt-name">AutoInjector Desktop — Automation</span>
+    <!-- the tab row: when the title bar is short of room the tabs get tighter, then show only their icons (the
+         name stays in the tooltip and for screen readers), and ◀ ▶ appear when some are still out of view -->
+    <div id="app-tabs-wrap">
+    <button id="tabs-scroll-prev" class="tabs-arrow" type="button" tabindex="-1" aria-label="Show the tabs to the left" title="More tabs to the left" hidden>◀</button>
     <div id="app-tabs" role="tablist" aria-label="What this window shows">
-      <button id="tab-app-studio" class="app-tab" role="tab" aria-selected="false" aria-controls="studio-tab" title="Studio: describe an idea once — it goes through the plan, the story, the characters, pictures, video and the upload by itself, asking you at the checkpoints">🎬 Studio</button>
-      <button id="tab-app-main" class="app-tab" role="tab" aria-selected="true" aria-controls="wrap" title="The AIs, the butler and everything else">🤖 AutoInjector</button>
-      <button id="tab-app-akowe" class="app-tab" role="tab" aria-selected="false" aria-controls="akowe-tab" title="Akọwe, the book workspace — it starts with AutoInjector">📖 Akọwe <span id="akowe-tab-dot" class="ak-dot" data-tone="off" aria-hidden="true"></span></button>
-      <button id="tab-app-images" class="app-tab" role="tab" aria-selected="false" aria-controls="images-tab" title="Stable Diffusion: make pictures with your checkpoints and LoRAs, and organise them">🎨 Images <span id="sd-tab-dot" class="ak-dot" data-tone="off" aria-hidden="true"></span></button>
-      <button id="tab-app-video" class="app-tab" role="tab" aria-selected="false" aria-controls="video-tab" title="Make short videos from text or from a picture (Wan on ComfyUI, installs inside AutoInjector)">🎬 Video <span id="vd-tab-dot" class="ak-dot" data-tone="off" aria-hidden="true"></span></button>
-      <button id="tab-app-youtube" class="app-tab" role="tab" aria-selected="false" aria-controls="youtube-tab" title="A faceless YouTube channel: scripts, voice, pictures, video, thumbnails and uploads on a schedule — you check each video first">📺 YouTube <span id="yt-tab-dot" class="ak-dot" data-tone="off" aria-hidden="true"></span></button>
-      <button id="tab-app-avatars" class="app-tab" role="tab" aria-selected="false" aria-controls="avatars-tab" title="Avatars: characters with a fixed face and look — change the outfit, pose and place, keep the person; use them in books, YouTube and video">🧑‍🎨 Avatars</button>
+      <button id="tab-app-studio" class="app-tab" role="tab" aria-selected="false" aria-controls="studio-tab" title="Studio: describe an idea once — it goes through the plan, the story, the characters, pictures, video and the upload by itself, asking you at the checkpoints">🎬 <span class="tab-lbl">Studio</span></button>
+      <button id="tab-app-main" class="app-tab" role="tab" aria-selected="true" aria-controls="wrap" title="The AIs, the butler and everything else">🤖 <span class="tab-lbl">AutoInjector</span></button>
+      <button id="tab-app-akowe" class="app-tab" role="tab" aria-selected="false" aria-controls="akowe-tab" title="Akọwe, the book workspace — it starts with AutoInjector">📖 <span class="tab-lbl">Akọwe</span> <span id="akowe-tab-dot" class="ak-dot" data-tone="off" aria-hidden="true"></span></button>
+      <button id="tab-app-images" class="app-tab" role="tab" aria-selected="false" aria-controls="images-tab" title="Stable Diffusion: make pictures with your checkpoints and LoRAs, and organise them">🎨 <span class="tab-lbl">Images</span> <span id="sd-tab-dot" class="ak-dot" data-tone="off" aria-hidden="true"></span></button>
+      <button id="tab-app-video" class="app-tab" role="tab" aria-selected="false" aria-controls="video-tab" title="Make short videos from text or from a picture (Wan on ComfyUI, installs inside AutoInjector)">🎬 <span class="tab-lbl">Video</span> <span id="vd-tab-dot" class="ak-dot" data-tone="off" aria-hidden="true"></span></button>
+      <button id="tab-app-youtube" class="app-tab" role="tab" aria-selected="false" aria-controls="youtube-tab" title="A faceless YouTube channel: scripts, voice, pictures, video, thumbnails and uploads on a schedule — you check each video first">📺 <span class="tab-lbl">YouTube</span> <span id="yt-tab-dot" class="ak-dot" data-tone="off" aria-hidden="true"></span></button>
+      <button id="tab-app-avatars" class="app-tab" role="tab" aria-selected="false" aria-controls="avatars-tab" title="Avatars: characters with a fixed face and look — change the outfit, pose and place, keep the person; use them in books, YouTube and video">🧑‍🎨 <span class="tab-lbl">Avatars</span></button>
+    </div>
+    <button id="tabs-scroll-next" class="tabs-arrow" type="button" tabindex="-1" aria-label="Show the tabs to the right" title="More tabs to the right" hidden>▶</button>
     </div>
     <!-- 🎤 talk to the AIs: mic + who hears it + what was heard (voice-ui.js builds it) -->
     <div id="voice-bar" role="group" aria-label="Talk to the AIs"></div>
@@ -2606,7 +2653,8 @@
         <p class="zone-label">User Panel — Compose</p>
         <textarea id="composer-text" placeholder="Type a message and click an AI's name — or type a command and press Enter to run it"></textarea>
         <div id="compose-attachments" aria-label="Files to upload with your next send"></div>
-        <div id="char-count">0 chars</div>
+        <!-- compose / send messages show here, under the box the person is typing in (they also go to #status) -->
+        <div id="compose-foot"><div id="compose-msg" role="status" aria-live="polite" hidden></div><div id="char-count">0 chars</div></div>
         <div id="retire-notice" role="status" aria-live="polite" hidden></div>
       </div>
 

@@ -161,6 +161,27 @@ const q = S.busyQuestion({ busy: true, why: ['a book is being written'] }, ['a p
 assert(q && /a book is being written, a prompt sequence is running/.test(q.message) && /Load it anyway\?/.test(q.message), `a plain question (${q && q.message})`);
 assert(S.busyQuestion({ busy: false, why: [] }, ['a House Rule is running']).why.length === 1, 'extra reasons alone also ask');
 
-console.log(`\n${passed} passed, ${failed} failed`);
-try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (_) {}
-process.exit(failed ? 1 : 0);
+(async () => {
+  console.log('\n== 💾 Save state says “Saved” where you are looking, the name as text (report #16) ==');
+  {
+    const { JSDOM } = require('jsdom');
+    const dom = new JSDOM(fs.readFileSync(path.join(__dirname, '..', 'controls.html'), 'utf8'), { runScripts: 'outside-only', url: 'http://localhost/controls.html' });
+    const w = dom.window; const $ = (id) => w.document.getElementById(id);
+    const saved = [];
+    w.api = { saveStateList: async () => ({ ok: true, saves: [], count: 0, max: 200 }), saveStateSave: async (name, replace) => { saved.push(name); return { ok: true, name, replaced: !!replace, message: `Saved as “${name}”.` }; } };
+    w.eval(fs.readFileSync(path.join(__dirname, '..', 'save-state-ui.js'), 'utf8'));
+    $('btn-save-state').click();
+    const name = '<img src=x onerror=alert(1)> & ch 12';
+    $('savestate-name').value = name;
+    $('savestate-name').dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await new Promise((r) => setTimeout(r, 20));
+    const t = $('savestate-toast');
+    assert(saved[0] === name && !$('savestate-modal').classList.contains('on'), 'the save is made and the dialog closes');
+    assert(t && !t.hidden && t.getAttribute('role') === 'status' && t.textContent.includes(`Saved as “${name}”`), `a visible “Saved” note with the name: “${t && t.textContent}”`);
+    assert(!t.querySelector('img') && t.children.length === 0, 'the name is shown as text, not run as HTML');
+    w.close();
+  }
+  console.log(`\n${passed} passed, ${failed} failed`);
+  try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (_) {}
+  process.exit(failed ? 1 : 0);
+})();

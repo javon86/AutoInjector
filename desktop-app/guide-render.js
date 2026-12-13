@@ -66,7 +66,13 @@ function render(md) {
       flush();
       const buf = [];
       while (i < lines.length && /^\s*>/.test(lines[i])) { buf.push(lines[i].replace(/^\s*>\s?/, '')); i++; }
-      out.push(`<blockquote>${buf.map((b) => (b.trim() ? `<p>${inline(b)}</p>` : '')).join('')}</blockquote>`);
+      // lines that follow each other are ONE paragraph (a note wrapped over two lines read "There are no" / "API
+      // bills" as two paragraphs); a bare ">" line starts a new one
+      const paras = [];
+      let cur = [];
+      for (const b of buf) { if (b.trim()) cur.push(b.trim()); else if (cur.length) { paras.push(cur); cur = []; } }
+      if (cur.length) paras.push(cur);
+      out.push(`<blockquote>${paras.map((p) => `<p>${inline(p.join(' '))}</p>`).join('')}</blockquote>`);
       continue;
     }
     if (isTableRow(line) && i + 1 < lines.length && /^\s*\|[\s:|-]+\|\s*$/.test(lines[i + 1])) {

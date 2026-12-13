@@ -355,7 +355,10 @@ function installAlfred(h) {
     speeds: typeof h.speeds === 'function' ? () => h.speeds() : undefined,
     connected: () => {
       const im = h.imageProvider.status(); const vi = (h.videoStatus ? h.videoStatus() : null) || h.videoProvider.status(); const oi = h.interpreterProvider.status();
-      return { akowe: !!h.akoweServerBase(), images: !!(im.enabled && im.configured && !im.noModels), video: !!(vi.enabled && vi.configured), panes: SITE_IDS.filter((s) => h.state.enabled[s]).length, interpreter: !!(oi.enabled && oi.configured) };
+      // 💬 the panes that can take a message now — not only the switched-on ones (report #15: "AIs 3/3" while all three
+      // were signed out / failing). Busy (Akọwe or another question) still counts: it works, it is just answering.
+      const pc = countUsablePanes(SITE_IDS.filter((s) => h.state.enabled[s]), h.paneProblem);
+      return { akowe: !!h.akoweServerBase(), images: !!(im.enabled && im.configured && !im.noModels), video: !!(vi.enabled && vi.configured), panes: pc.panes, panesOn: pc.panesOn, panesChecking: pc.panesChecking, interpreter: !!(oi.enabled && oi.configured) };
     },
   });
 
@@ -450,4 +453,21 @@ function installAlfred(h) {
   return alfred;
 }
 
-module.exports = { canOpenOutput, SAFE_OPEN, peekPath, openBookFromUrl, installAlfred, captureIpc, ipcHandlers, invokeChannel, sdMethodsOf, SD_META, GENERATE_SCHEMA, isToggleShortcut, SHORTCUT_LABEL };
+// 💬 of the switched-on panes, how many can take a message now (main's paneProblem: null = fine). Busy (Akọwe or
+// another question) still counts — it works, it is just answering; a page still loading / not checked yet is
+// "checking"; signed out, no message box, a failed load, a missing pane… do not count. No paneProblem → the
+// switched-on count (the old behaviour).
+function countUsablePanes(on, paneProblem) {
+  const list = Array.isArray(on) ? on : [];
+  if (typeof paneProblem !== 'function') return { panes: list.length, panesOn: list.length, panesChecking: 0 };
+  let panes = 0; let panesChecking = 0;
+  for (const s of list) {
+    let p = null; try { p = paneProblem(s); } catch (_) { p = { code: 'ERROR' }; }
+    const code = p && p.code;
+    if (!code || code === 'BUSY' || code === 'AKOWE_USING') panes++;
+    else if (code === 'CHECKING' || code === 'LOADING') panesChecking++;
+  }
+  return { panes, panesOn: list.length, panesChecking };
+}
+
+module.exports = { countUsablePanes, canOpenOutput, SAFE_OPEN, peekPath, openBookFromUrl, installAlfred, captureIpc, ipcHandlers, invokeChannel, sdMethodsOf, SD_META, GENERATE_SCHEMA, isToggleShortcut, SHORTCUT_LABEL };

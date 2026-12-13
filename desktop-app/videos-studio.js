@@ -49,6 +49,7 @@
     if (document.body.dataset.appTab === 'video') document.body.dataset.appTab = id === 'tab-app-akowe' ? 'akowe' : id === 'tab-app-images' ? 'images' : 'main';
   });
   function subTab(which) {
+    st.subPicks = (st.subPicks || 0) + 1; // init() must not send someone who already picked a view to ⚙ Setup
     for (const w of ['make', 'trailer', 'setup', 'selftest']) { if (!$(`vd-sub-${w}`)) continue; $(`vd-sub-${w}`).setAttribute('aria-selected', String(w === which)); $(`vd-view-${w}`).hidden = w !== which; }
     if (which === 'setup') { refreshSetup(); loadOtherServer(); refreshFramePack(); }
     try { document.dispatchEvent(new CustomEvent('vd-subtab', { detail: which })); } catch (_) {}
@@ -810,12 +811,15 @@
   });
 
   async function init() {
+    const picks = st.subPicks || 0;
     await refreshStatus();
     const s = st.status;
     if (s && s.settings && s.settings.model) { $('vd-model').value = s.settings.model; applyModelLimits(true); } else applyModelLimits(true);
     applyEngine();
     loadLocks(); loadGallery();
-    if (s && !s.ready) subTab('setup');
+    // not ready → ⚙ Setup, unless a view was picked while the status loaded (🎨 Images' 🩺 Test button opens
+    // 🩺 Test and starts it — it was then thrown over to ⚙ Setup a moment later)
+    if (s && !s.ready && (st.subPicks || 0) === picks) subTab('setup');
   }
   // The tab's dot: ready or not, even before the tab is opened.
   setTimeout(() => { refreshStatus().catch(() => {}); }, 2500);

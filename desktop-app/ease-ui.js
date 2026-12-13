@@ -133,6 +133,18 @@
         // more items other parts add (st-proof-ui.js: 🩺 Studio health, 🧪 Prove it on my PC)
         (Array.isArray(win.EASE_MENU_EXTRA) ? win.EASE_MENU_EXTRA : []).filter((x) => x && x.label && typeof x.run === 'function')
           .map((x) => h('button', { role: 'menuitem', id: x.id || null, onclick: () => { closeMenu(); x.run(); } }, x.label)));
+      // a role=menu moves with the arrow keys (report #17: only Tab worked): ↑/↓ wrap round, Home/End jump
+      menu.addEventListener('keydown', (e) => {
+        const items = [...menu.querySelectorAll('[role="menuitem"]')].filter((b) => !b.disabled);
+        if (!items.length) return;
+        const i = items.indexOf(doc.activeElement);
+        let next = null;
+        if (e.key === 'ArrowDown') next = items[(i + 1) % items.length];
+        else if (e.key === 'ArrowUp') next = items[(i - 1 + items.length) % items.length];
+        else if (e.key === 'Home') next = items[0];
+        else if (e.key === 'End') next = items[items.length - 1];
+        if (next) { e.preventDefault(); next.focus(); }
+      });
       doc.body.appendChild(menu);
       const w = menu.getBoundingClientRect().width || 220;
       menu.style.top = `${Math.round(r.bottom + 4)}px`;
