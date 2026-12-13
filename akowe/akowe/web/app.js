@@ -8276,9 +8276,9 @@ async function refreshRunChip() {
   btn.classList.toggle('needs-you', !live && !!pend);
   btn.hidden = !live && !pend;
   if (live) {
-    const done = live.steps.filter(s => s.state === 'done').length;
-    lab.textContent = `AI working ${done}/${live.steps.length}`;
-    btn.setAttribute('aria-label', `AI working on “${live.title || 'a new book'}”: ${done} of ${live.steps.length} steps done${live.status === 'waiting' ? ', waiting for an AI' : ''}. Open the progress window`);
+    const cnt = runStepCount(live);
+    lab.textContent = `AI working ${cnt.at}/${cnt.total}`;
+    btn.setAttribute('aria-label', `AI working on “${live.title || 'a new book'}”: step ${cnt.at} of ${cnt.total}${live.status === 'waiting' ? ', waiting for an AI' : ''}. Open the progress window`);
     btn.title = 'The AI is making a book. What each AI is doing right now shows just below the top bar. Click to watch, pause or cancel.';
   } else if (pend) {
     const al = pend.alert;  // 🔔 what kind of issue, what it is about and why it stopped (alerts.py)
@@ -8785,6 +8785,19 @@ function whoRead(u, who, at) {
   if (!u[who]) return 'not read';
   return u[at] && u.version && u[at] !== u.version ? `${u[who]} (read version ${u[at]})` : u[who];
 }
+/** ⏳ The run's step count from the steps this run really does (run_clock.py step_index / step_total): "2 of 20 steps
+ *  done" while the top strip, AutoInjector's run strip and the Studio say "Step 3 of 20" — the same numbers. An older
+ *  server: the finished steps out of all of them. */
+function runStepCount(r) {
+  const idx = Number(r && r.step_index), tot = Number(r && r.step_total);
+  if (idx > 0 && tot > 0) {
+    const at = Math.min(idx, tot), finished = r.status === 'done';
+    return { at, done: finished ? tot : at - 1, total: tot, words: `${finished ? tot : at - 1} of ${tot} steps done` };
+  }
+  const steps = (r && r.steps) || [];
+  const done = steps.filter(s => s.state === 'done').length;
+  return { at: Math.min(done + 1, steps.length), done, total: steps.length, words: `${done} of ${steps.length} steps done` };
+}
 function renderRun() {
   const r = MB.run; if (!r || !MB.dialog) return;
   const sig = JSON.stringify([r.status, r.phase, r.current, r.problem && r.problem.code, (r.waiting || {}).retry_at, r.steps.map(s => [s.state, s.message, s.review_note, s.editor_note, s.writer_note, (s.items || []).map(i => [i.state, i.editor, i.scenes, i.phase, i.note, i.planned, i.length, i.continuity, i.memory, i.length_warning]), s.planned_note, s.checkpoints]), (r.files || []).length, r.ais, r.ai_alerts, r.review_summary, r.editor_summary, r.planned_summary, r.eta, r.report, r.save, r.costs && [r.costs.calls, r.costs.ais], r.check_later, (r.waiting || {}).message, r.alert && r.alert.key, r.stand_in]);
@@ -8792,15 +8805,15 @@ function renderRun() {
   MB.sig = sig;
   const w = r.state === 'replaced' ? ['↪', 'Replaced by a newer run', 'b-muted'] : r.state === 'interrupted' ? RUN_WORD.interrupted
     : r.state === 'needs_decision' ? ['⏸', 'Paused — needs your decision', 'b-warn'] : RUN_WORD[r.status] || ['?', r.status, 'b-muted'];
-  const done = r.steps.filter(s => s.state === 'done').length;
+  const cnt = runStepCount(r);
   const head = h('div', { class: 'mb-head' },
     h('div', null, h('p', { class: 'mb-book' }, r.title ? `“${r.title}”` : 'A new book', r.settings && r.settings.length ? h('span', { class: 'muted small' }, ` · ${(LENGTH_INFO[r.settings.length] || [''])[0]}`) : null),
-      h('div', { class: 'row' }, badge(w[0], w[1], w[2]), h('span', { class: 'small' }, `${done} of ${r.steps.length} steps`), h('span', { class: 'small muted' }, '⏱ ', h('span', { class: 'mb-elapsed' }, fmtElapsed(sinceMs(r.started_at, runEnd(r))))),
+      h('div', { class: 'row' }, badge(w[0], w[1], w[2]), h('span', { class: 'small', 'data-testid': 'mb-steps-count' }, cnt.words), h('span', { class: 'small muted' }, '⏱ ', h('span', { class: 'mb-elapsed' }, fmtElapsed(sinceMs(r.started_at, runEnd(r))))),
         (r.eta || r.left_s != null) && ['running', 'waiting', 'queued', 'pausing'].includes(r.status) ? h('span', { class: 'small mb-eta', 'data-testid': 'mb-eta', title: r.eta ? `Estimated from this run's measured times: ${r.eta.per_chapter_s} s per chapter, ${r.eta.calls} AI answers so far (${r.eta.avg_call_s} s each on average)` : 'The estimate made before the start, corrected by how fast this run went so far' },
           // ⏳ run_clock.py: the whole run's time left (every step, the end steps too); the chapters still to go (P15)
           `⏳ ${etaWords(r.left_s != null ? r.left_s : r.eta.seconds_left)} left`, r.total_estimate_s ? ` (estimate at start: ${RS.durWords(r.total_estimate_s)})` : '', r.eta ? ` · ${r.eta.chapters_left} chapter(s) to go` : '') : null),
       runVariantLine(r), runCostLine(gridUI(), r), CC.runLine(s7c(), r)),
-    h('progress', { class: 'mb-bar', max: String(r.steps.length), value: String(done), 'aria-label': `${done} of ${r.steps.length} steps done` }));
+    h('progress', { class: 'mb-bar', max: String(cnt.total), value: String(cnt.done), 'aria-label': `${cnt.done} of ${cnt.total} steps done` }));
   const phase = h('p', { class: `mb-phase ${r.status}`, 'aria-live': 'polite' },
     ['running', 'queued'].includes(r.status) ? h('span', { class: 'spinner', 'aria-hidden': 'true' }) : null, ' ',
     r.waiting ? (r.waiting.kind ? [h('strong', { 'data-testid': 'mb-limit-wait' }, r.waiting.message)]  // ⏳ PR #122: usage limits / a second AI: the plain time it goes on
