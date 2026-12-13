@@ -65,10 +65,12 @@
 
     // ---------------------------------------------------------------- the one thing to do (the ✅ checklist's fixes)
     function showTab(t) { const b = $(`tab-app-${t}`); if (b) { b.click(); return true; } return false; }
+    // a section inside the tab (🔀 'lanes': AiLanesUI opens, scrolls to and highlights it)
+    function openSection(sec) { if (sec === 'lanes' && win.AiLanesUI && typeof win.AiLanesUI.open === 'function') { try { const p = win.AiLanesUI.open(); if (p && p.catch) p.catch(() => {}); } catch (_) {} } }
     async function runTodo(todo) {
       if (!todo || !todo.action) return { ok: false };
       uiLog('todo', { action: todo.action });
-      if (todo.action === 'tab') { close(); return { ok: showTab(todo.args && todo.args.tab), closed: true }; }
+      if (todo.action === 'tab') { close(); const ok = showTab(todo.args && todo.args.tab); openSection(todo.args && todo.args.section); return { ok, closed: true }; }
       const E = win.EaseUI;
       if (E && typeof E.runFix === 'function') { const r = await E.runFix(todo); if (r && r.closed) close(); return r || { ok: false }; }
       if (api && api.ease && typeof api.ease.fix === 'function') return (await api.ease.fix(todo.action, todo.args || {})) || { ok: false };

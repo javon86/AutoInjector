@@ -591,6 +591,27 @@ async function main() {
     release({ ok: true, model: 'wan22-ti2v-5b' }); await tk(50);
     dom.window.close();
   }
+  console.log('\n== not set up: the first open goes to ⚙ Setup — unless a view was picked meanwhile (report #14) ==');
+  {
+    const { JSDOM } = require('jsdom');
+    const html = fs.readFileSync(path.join(__dirname, '..', 'controls.html'), 'utf8');
+    const mk = () => {
+      const dom = new JSDOM(html, { runScripts: 'outside-only', url: 'http://localhost/controls.html' });
+      let releaseStatus = null;
+      const video = { status: () => new Promise((r) => { releaseStatus = () => r({ ok: true, ready: false, comfy: { connected: false, installed: false }, settings: { model: 'wan22-ti2v-5b' }, message: 'not set up' }); }), models: async () => ({ ok: true, models: [] }) };
+      dom.window.api = new Proxy({ video, akoweTab: async () => ({}) }, { get(t, k) { if (k in t) return t[k]; if (typeof k === 'string' && /^on[A-Z]/.test(k)) return () => {}; return async () => ({ ok: true }); } });
+      dom.window.eval(fs.readFileSync(path.join(__dirname, '..', 'videos-studio.js'), 'utf8'));
+      return { dom, $: (id) => dom.window.document.getElementById(id), release: () => releaseStatus && releaseStatus() };
+    };
+    const a = mk();
+    a.$('tab-app-video').dispatchEvent(new a.dom.window.Event('click')); await sleep(10); a.release(); await sleep(40);
+    assert(!a.$('vd-view-setup').hidden, 'nothing picked: the first open of a not-set-up Video lands on ⚙ Setup (unchanged)');
+    a.dom.window.close();
+    const b = mk();
+    b.$('tab-app-video').dispatchEvent(new b.dom.window.Event('click')); b.dom.window.vdSubTab('selftest'); await sleep(10); b.release(); await sleep(40);
+    assert(!b.$('vd-view-selftest').hidden && b.$('vd-view-setup').hidden, '🩺 Test picked while the status loaded: it stays on 🩺 Test (it was thrown to ⚙ Setup)');
+    b.dom.window.close();
+  }
   console.log('\n== ⚙ Setup → Advanced: other video server (was the old Video Generation panel\'s Connection) ==');
   {
     const { JSDOM } = require('jsdom');

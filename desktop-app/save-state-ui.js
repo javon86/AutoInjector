@@ -109,6 +109,19 @@
   function msg(text, bad) { const n = $("savestate-msg"); if (n) { n.textContent = text || ""; n.dataset.bad = bad ? "1" : "0"; } }
 
   // 💾
+  // A short "💾 Saved" note where the person is looking (report #16: the dialog just closed, the line went to #status
+  // far below). The name goes in as text, never as HTML.
+  let toastTimer = null;
+  function savedToast(r) {
+    try {
+      let t = $("savestate-toast");
+      if (!t) { t = mk("div", { id: "savestate-toast", role: "status", "aria-live": "polite" }); document.body.append(t); }
+      t.textContent = r && r.name ? `💾 Saved as “${r.name}”${r.replaced ? " (replaced the old one)" : ""} — 📂 Load state brings it back.` : `💾 ${(r && r.message) || "Saved."}`;
+      t.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { t.hidden = true; }, 5000);
+    } catch (_) { /* the #status line still says it */ }
+  }
   function openSave() {
     const body = open("💾 Save state", "Saves the chat each AI pane is on, a copy of their recent replies, and how everything is set up — on this PC only.");
     if (!body) return;
@@ -124,7 +137,7 @@
       let r;
       try { r = await api.saveStateSave(name, replace); } catch (e) { r = { ok: false, message: String(e) }; }
       go.disabled = false;
-      if (r && r.ok) { close(); say(`💾 ${r.message}`); return; }
+      if (r && r.ok) { close(); say(`💾 ${r.message}`); savedToast(r); return; }
       if (r && r.error === "NAME_TAKEN") {
         msg(r.message, true);
         const rep = mk("button", { type: "button", id: "btn-savestate-replace", text: `Replace “${r.name}”`, onclick: () => { rep.remove(); doSave(true); } });

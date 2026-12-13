@@ -4,7 +4,7 @@
 // field credited); the merge (fields credited to the pitch they came from) and its fallback to the vote; one AI down;
 // fewer than 2 AIs → one writes, another checks (Alfred's local AI); only one → nobody checked, said; none → NO_AI;
 // the user's own words always win; logs carry no text.        Run: node test/av-plan.test.js
-const { planAvatar, tally } = require('../av-plan');
+const { planAvatar, tally, downMessage } = require('../av-plan');
 
 let passed = 0, failed = 0;
 function assert(c, m) { if (c) { passed++; console.log(`  ok   - ${m}`); } else { failed++; console.log(`  FAIL - ${m}`); } return c; }
@@ -100,7 +100,10 @@ const panesOnly = (w) => w !== 'local';
   r = await planAvatar('a baker', { askOne: s.askOne, available: (w) => w === 'local' });
   assert(r.ok && r.winner === 'local' && r.check.by === null && /nobody checked/.test(r.check.note), 'only one AI → it writes, and the answer says nobody checked');
   r = await planAvatar('a baker', { askOne: s.askOne, available: () => false });
-  assert(!r.ok && r.error === 'NO_AI' && /No AI is free/.test(r.message), 'no AI → NO_AI, said plainly');
+  assert(!r.ok && r.error === 'NO_AI' && /No AI could help: ChatGPT, Claude and Gemini aren't open/.test(r.message) && /local AI isn't answering/.test(r.message), 'no AI → NO_AI, each ticked AI named plainly');
+  r = await planAvatar('a baker', { askOne: s.askOne, available: (w) => w === 'claude', ais: ['chatgpt', 'claude', 'gemini'] });
+  assert(r.ok && r.winner === 'claude' && r.skipped.join() === 'chatgpt,gemini', 'ticked AIs that are down are listed in skipped (report #3), the one that is up still writes');
+  assert(downMessage(['chatgpt', 'claude', 'gemini'], false) === "ChatGPT, Claude and Gemini aren't open — sign in to their panes, or turn on Alfred's local AI." && downMessage(['gemini'], true) === "Gemini isn't open — sign in to its pane." && downMessage([], false) === null, 'the down message names each AI in plain words');
   s = scripted();
   r = await planAvatar('a baker', { askOne: s.askOne, available: all, ais: ['gemini'] });
   assert(r.ok && r.winner === 'gemini' && r.check.by === null && s.calls.every((c) => c.who === 'gemini'), 'the user\'s choice of AIs is respected (only Gemini asked)');

@@ -35,7 +35,7 @@
   const USE_LABEL = { book: '📖 Book', youtube: '📺 YouTube', images: '🎨 Images', video: '🎬 Video' };
   const STEP_LABEL = { starting: 'Starting…', pitching: '🧠 The AIs are each writing a profile…', voting: '🗳 The AIs are ranking each other\'s profiles…', merging: '🧩 Merging the best of each…', writing: '✍ Writing the profile…', checking: '🔎 Checking…', making: '🖼 Making reference pictures…', rendering: '🎬 Making the picture…', 're-rolling': '🔁 Not the same person — making it again…', animating: '🎬 Bringing it to life…', done: 'Done' };
   Object.assign(STEP_LABEL, (window.AvSheetsUI && window.AvSheetsUI.STEPS) || {}); // 🗂 av-sheets-ui.js's steps
-  const st = { loaded: false, view: 'profile', avatars: [], fields: [], groups: [], who: {}, current: null, caps: null, status: null, running: {} };
+  const st = { loaded: false, view: 'profile', avatars: [], fields: [], groups: [], who: {}, current: null, caps: null, status: null, running: {}, ended: {} };
 
   async function call(fn, ...args) {
     if (!api || typeof api[fn] !== 'function') return { ok: false, error: 'NO_API', message: 'This part of the app is not available (restart AutoInjector).' };
@@ -144,8 +144,14 @@
       if (ev.state === 'running') st.running[ev.job] = { step: ev.step, id: ev.id, type: ev.type };
       else {
         delete st.running[ev.job];
+        st.ended[ev.job] = true;
         if (ev.message || ev.state === 'failed') notice(ev.message || 'That didn\'t work.', ev.ok ? 'ok' : 'error');
-        if (ev.id && (!st.current || st.current.id === ev.id) && ev.type === 'plan' && ev.ok) { open(ev.id).then(() => { if (st.view === 'profile') subTab('pitches'); }); }
+        if (ev.type === 'plan' && ev.ok && ev.created && st.createText != null) { // the new avatar exists now: its words may go
+          const box = $('av-create-text');
+          if (box && box.value === st.createText) box.value = '';
+          st.createText = null;
+        }
+        if (ev.id && (!st.current || st.current.id === ev.id || ev.created) && ev.type === 'plan' && ev.ok) { open(ev.id).then(() => { if (st.view === 'profile') subTab('pitches'); }); }
         refresh();
       }
       renderStatus();
@@ -182,11 +188,12 @@
     const text = id ? ($('av-replan-text') ? $('av-replan-text').value : '') : $('av-create-text').value;
     const ais = chosenAis();
     if (!ais.length) return notice('Tick at least one AI to help.', 'error');
+    if (!id) st.createText = text; // cleared from the box only when the plan WORKED (onEvent) — never lost on a failure
     const r = await call('plan', { id: id || undefined, text, mode: $('av-plan-mode') ? $('av-plan-mode').value : 'vote', ais });
     if (!r.ok) return say(r);
+    if (r.job && st.ended[r.job]) { await refresh(); renderStatus(); return r; } // it already finished (a quick failure): its own message stays
     if (r.job) st.running[r.job] = { step: 'starting', id: r.id, type: 'plan' };
     notice(r.message || 'The AIs are planning.', 'ok');
-    if (!id && $('av-create-text')) $('av-create-text').value = '';
     await refresh();
     if (r.id) await open(r.id);
     renderStatus();

@@ -226,7 +226,9 @@ def test_make_a_book_run_labels_every_ai_call_in_plain_words(tmp_path, no_provid
     ch = next(r for r in seen if r["task"] == "Writing chapter 2")
     n = len([s for s in run["steps"] if s["id"] == "chapters"][0]["items"])
     assert (ch["chapter"], ch["chapters"], ch["run_id"], ch["kind"]) == (2, n, run["id"], "autobook")
-    assert ch["step"] and ch["steps"] == len(run["steps"]) and ch["book_title"] == run["title"]
+    # #13: "step N of M" counts the steps this run really does (as the run strip does), not every possible step
+    from akowe import run_clock
+    assert ch["step"] and ch["steps"] == len(run_clock._relevant(run)) <= len(run["steps"]) and ch["book_title"] == run["title"]
     assert ch["slot"] == "AI-1" and ch["ai"] and ch["book_id"] == run["project_id"]
     rv = next(r for r in seen if r["task"] == "Reviewing chapter 2")
     assert rv["slot"] == "AI-2"  # the independent reviewer shows as the other AI

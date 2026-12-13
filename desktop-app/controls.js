@@ -48,6 +48,33 @@ const pickRolesFor = (site) => (site === "chatgpt" ? PICK_ROLES.concat(["image"]
 
 const el = (id) => document.getElementById(id);
 const setStatus = (s) => { el("status").textContent = s; };
+// Compose / send messages ("Type a message first.", "Error sending to ChatGPT: …") also show right under the compose
+// box — #status sits far below the panes, off-screen (report #7). Errors stay until the next compose message;
+// the rest clear themselves after a while. #status keeps getting every message too.
+let composeMsgTimer = null;
+function composeSay(text, tone = "info") {
+  setStatus(text);
+  const box = el("compose-msg");
+  if (!box) return;
+  box.textContent = text;
+  box.dataset.tone = tone;
+  box.hidden = !text;
+  clearTimeout(composeMsgTimer);
+  if (text && tone !== "error" && tone !== "warn") composeMsgTimer = setTimeout(() => { if (box.textContent === text) { box.hidden = true; box.textContent = ""; } }, 8000);
+}
+// The compose line shows only the results of sends the user made from the compose box (→ ChatGPT / → All …): the app
+// also sends by itself (the start-up check, relays, Akọwe) and those results belong on #status, not in red under the
+// box the user did not touch (re-test N1). A compose send marks its targets for a while; a sent / send-error for a
+// marked target clears the mark.
+const COMPOSE_SEND_WINDOW_MS = 6 * 60 * 1000; // a send may wait up to 5 min for a busy AI (AI_BUSY), plus slack
+const composeSentAt = Object.create(null);
+function markComposeSend(targets) { const now = Date.now(); for (const t of targets || []) composeSentAt[t] = now; }
+function takeComposeSend(target) {
+  const at = composeSentAt[target];
+  if (!at) return false;
+  delete composeSentAt[target];
+  return Date.now() - at <= COMPOSE_SEND_WINDOW_MS;
+}
 const otherSites = (site) => SITES.filter((s) => s !== site);
 
 // Zooms the actual live embedded page (via Electron's real WebContents zoom
@@ -61,7 +88,17 @@ async function adjustZoom(site, delta) {
     zoomLevels[site] = res.factor;
     const label = el(`zoom-level-${site}`);
     if (label) label.textContent = `${Math.round(res.factor * 100)}%`;
+    paintZoomTitles(site, res.factor);
   }
+}
+// the zoom % also sits in the − / ＋ tooltips: a narrow pane hides the "60%" label so the AI's name stays readable
+function paintZoomTitles(site, factor) {
+  const pct = `${Math.round((Number(factor) || DEFAULT_PANE_ZOOM) * 100)}%`;
+  const col = el(`col-${site}`);
+  if (!col) return;
+  const [out, inn] = col.querySelectorAll(".card-head .zoom-btn");
+  if (out) out.title = `Zoom out this pane (fit more of the real conversation) — now ${pct}`;
+  if (inn) inn.title = `Zoom in this pane — now ${pct}`;
 }
 
 // --- P38 🎯 picker: "What do you want to point at?" ---------------------------------
@@ -673,26 +710,28 @@ function buildComposerButtons() {
 async function sendCompose(targets) {
   let text = el("composer-text").value.trim();
   const atts = composeAttachments.slice();
-  if (!text && !atts.length) { setStatus("Type a message first."); return; }
-  if (!targets.length) { setStatus("No enabled participants to send to."); return; }
+  if (!text && !atts.length) { composeSay("Type a message first.", "warn"); return; }
+  if (!targets.length) { composeSay("No AI is ticked under Active — tick one to send to it.", "warn"); return; }
   // Locker files (pictures, PDFs, …) go up first as real uploads, so the text
   // that follows is sent together with them.
   if (atts.length) {
-    if (typeof window.api.lockersAttach !== "function") { setStatus("Uploading locker files isn't available in this build."); return; }
-    setStatus(`Uploading ${atts.length} file${atts.length === 1 ? "" : "s"} to ${targets.map((t) => SITE_LABELS[t]).join(", ")}…`);
+    if (typeof window.api.lockersAttach !== "function") { composeSay("Uploading locker files isn't available in this build.", "error"); return; }
+    composeSay(`Uploading ${atts.length} file${atts.length === 1 ? "" : "s"} to ${targets.map((t) => SITE_LABELS[t]).join(", ")}…`);
     const failed = [];
     for (const a of atts) {
       let r;
       try { r = await window.api.lockersAttach(a.site, a.rel, targets); } catch (e) { r = { ok: false, error: String(e) }; }
       if (!r || !r.ok) failed.push(`${a.rel} (${(r && r.error) || "upload failed"})`);
     }
-    if (failed.length) { setStatus(`Couldn't upload: ${failed.join(", ")} — nothing was sent. Fix it or remove the file and try again.`); return; }
+    if (failed.length) { composeSay(`Couldn't upload: ${failed.join(", ")} — nothing was sent. Fix it or remove the file and try again.`, "error"); return; }
     if (!text) text = `(Sent you ${atts.length === 1 ? "a file" : `${atts.length} files`}: ${atts.map((a) => a.rel).join(", ")})`;
     clearComposeAttachments();
   }
-  setStatus(`Sending to ${targets.map((t) => SITE_LABELS[t]).join(", ")}…`);
-  const res = await window.api.sendCompose(text, targets);
-  if (!res?.ok) setStatus(`Send failed: ${res?.error || "unknown error"}`);
+  composeSay(`Sending to ${targets.map((t) => SITE_LABELS[t]).join(", ")}…`);
+  markComposeSend(targets);
+  let res;
+  try { res = await window.api.sendCompose(text, targets); } catch (e) { res = { ok: false, error: String((e && e.message) || e) }; }
+  if (!res?.ok) { for (const t of targets) delete composeSentAt[t]; composeSay(`Send failed: ${res?.error || "unknown error"}`, "error"); }
 }
 
 // ---- 📁 Locker browser: what's in each AI's locker, click to use it ----
@@ -996,7 +1035,7 @@ function buildAiColumn(site) {
 
   const head = document.createElement("div");
   head.className = "card-head";
-  head.innerHTML = `<span class="led" id="led-${site}" title="Page not loaded"></span><span class="gendot" id="gendot-${site}"></span><span class="pane-name">${SITE_LABELS[site]}</span><span class="role-badge" id="role-badge-${site}"></span><span class="test-led" id="test-led-${site}" title="Connectivity test: not run yet"></span><span class="spacer"></span>`;
+  head.innerHTML = `<span class="led" id="led-${site}" title="Page not loaded"></span><span class="gendot" id="gendot-${site}"></span><span class="pane-name" title="${SITE_LABELS[site]}">${SITE_LABELS[site]}</span><span class="role-badge" id="role-badge-${site}"></span><span class="test-led" id="test-led-${site}" title="Connectivity test: not run yet"></span><span class="spacer"></span>`;
   const zoomOutBtn = document.createElement("button");
   zoomOutBtn.className = "zoom-btn";
   zoomOutBtn.textContent = "－";
@@ -1316,6 +1355,7 @@ function buildAiRow() {
   const box = el("expanded-strip");
   box.innerHTML = "";
   for (const site of SITES) box.appendChild(buildAiColumn(site));
+  for (const site of SITES) paintZoomTitles(site, zoomLevels[site]);
   for (const site of SITES) { if (lockersUI.on) addLockerUI(site); paintLockerRefresh(site); } // 📁 only while switched on
   try { wireLedChecks(); } catch (_) {}
 }
@@ -1748,7 +1788,9 @@ window.api.onCapture((turn) => {
   if (typeof databaseRefresh === "function" && el("database-status")) databaseRefresh();
 });
 window.api.onSent(({ target, from }) => {
-  setStatus(from ? `Sent ${SITE_LABELS[from]}'s reply to ${SITE_LABELS[target]}.` : `Sent to ${SITE_LABELS[target]}.`);
+  if (from) setStatus(`Sent ${SITE_LABELS[from]}'s reply to ${SITE_LABELS[target]}.`);
+  else if (takeComposeSend(target)) composeSay(`Sent to ${SITE_LABELS[target]}.`, "ok");
+  else setStatus(`Sent to ${SITE_LABELS[target]}.`);
   flashReceived(target);
 });
 // Plain-language versions of the send errors people actually see.
@@ -1760,7 +1802,8 @@ const SEND_ERROR_TEXT = {
   NO_VIEW: "its pane isn't open",
 };
 window.api.onSendError(({ target, error }) => {
-  setStatus(`Error sending to ${SITE_LABELS[target] || target}: ${SEND_ERROR_TEXT[error] || error}`);
+  const msg = `Error sending to ${SITE_LABELS[target] || target}: ${SEND_ERROR_TEXT[error] || error}`;
+  if (takeComposeSend(target)) composeSay(msg, "error"); else setStatus(msg);
 });
 // TR-14: Bucket Brigade progress on the status line (started from the Tools menu).
 if (window.api.onBrigadeProgress) window.api.onBrigadeProgress((p) => {
@@ -1884,9 +1927,17 @@ el("btn-collapse-window").onclick = () => window.api.toggleWindowCollapse("autom
 // matches how a native modal behaves.
 function wirePopup(openBtnId, overlayId, closeBtnId) {
   const overlay = el(overlayId);
-  el(openBtnId).onclick = () => overlay.classList.add("open");
-  el(closeBtnId).onclick = () => overlay.classList.remove("open");
-  overlay.addEventListener("click", (e) => { if (e.target === overlay) overlay.classList.remove("open"); });
+  const opener = el(openBtnId);
+  const close = () => {
+    if (!overlay.classList.contains("open")) return;
+    overlay.classList.remove("open");
+    try { if (opener && overlay.contains(document.activeElement)) opener.focus(); } catch (_) {}
+  };
+  opener.onclick = () => overlay.classList.add("open");
+  el(closeBtnId).onclick = close;
+  overlay.addEventListener("click", (e) => { if (e.target === overlay) close(); });
+  // Esc closes it like every other pop-up (report #11: the Roles popup stayed open and blocked clicks)
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && overlay.classList.contains("open")) { e.preventDefault(); close(); } });
 }
 wirePopup("btn-open-messages", "messages-popup", "btn-close-messages");
 wirePopup("btn-open-roles", "roles-popup", "btn-close-roles");
@@ -2602,19 +2653,19 @@ async function alfredOpenPanel() {
 // "→ 🎩 Alfred": the composed message goes to Alfred; his side panel opens and he answers there.
 async function sendToAlfred(preset) {
   const text = String(typeof preset === "string" ? preset : el("composer-text").value).trim();
-  if (!text) { setStatus("Type a message first."); return; }
-  if (typeof window.api.alfredAsk !== "function") { setStatus("🎩 Alfred isn't available in this build."); return; }
+  if (!text) { composeSay("Type a message first.", "warn"); return; }
+  if (typeof window.api.alfredAsk !== "function") { composeSay("🎩 Alfred isn't available in this build.", "error"); return; }
   uiLog("click", { id: "btn-send-butler", msg: "send to Alfred" });
   const wasOn = !!(alfredTop && alfredTop.enabled);
   const st = await alfredOpenPanel();
-  if (!st) { setStatus("Couldn't turn 🎩 Alfred on — try the 🎩 switch at the top."); return; }
-  if (st.card) { setStatus("🎩 Alfred is waiting for your answer on his card first (✔ Do it or ✖ No) — see his panel."); return; }
-  if (st.busy) { setStatus("🎩 Alfred is still working — see his panel (■ Stop cancels)."); return; }
-  setStatus(wasOn ? "Sent to 🎩 Alfred — he answers in his panel." : "Turned 🎩 Alfred on and sent him your message — he answers in his panel.");
+  if (!st) { composeSay("Couldn't turn 🎩 Alfred on — try the 🎩 switch at the top.", "error"); return; }
+  if (st.card) { composeSay("🎩 Alfred is waiting for your answer on his card first (✔ Do it or ✖ No) — see his panel.", "warn"); return; }
+  if (st.busy) { composeSay("🎩 Alfred is still working — see his panel (■ Stop cancels).", "warn"); return; }
+  composeSay(wasOn ? "Sent to 🎩 Alfred — he answers in his panel." : "Turned 🎩 Alfred on and sent him your message — he answers in his panel.", "ok");
   if (typeof preset !== "string") { el("composer-text").value = ""; if (typeof updateCharCount === "function") try { updateCharCount(); } catch (_) {} }
   let r = null;
   try { r = await window.api.alfredAsk(text); } catch (_) { r = null; }
-  if (r && r.ok === false && r.message) setStatus(`🎩 ${r.message}`);
+  if (r && r.ok === false && r.message) composeSay(`🎩 ${r.message}`, "error");
 }
 if (el("btn-butler-status")) el("btn-butler-status").onclick = async () => {
   uiLog("click", { id: "btn-butler-status", msg: "open Alfred" });
@@ -5615,20 +5666,79 @@ try { wireAkoweTab(); } catch (e) { console.error("Akọwe tab init failed", e);
 
 // ---- the title bar's tab row: in a narrow window it scrolls sideways instead of covering the 🎤 / 🎩 buttons.
 // The mouse wheel scrolls it, and whichever tab gets selected (by a click, Alfred, the phone…) is brought into view.
+// Report #1: with the run line, 🎩 Alfred's buttons, the 🎤 "No microphone" line or a small window, tabs were cut off
+// with no sign that more existed. tabRowFit steps the title bar down until every tab fits (tb-fit1…4 in
+// controls.html: tighter tabs / no app name / no 💾📂 words → shorter run and heard lines → icon-only tabs → shortest),
+// and ◀ ▶ (with a fade on that side) show only while some tab is still out of view.
+const TAB_FIT_LEVELS = 4;
 (function tabRowScroll() {
   try {
     const row = document.getElementById('app-tabs');
-    if (!row || row.dataset.scrollWired) return;
+    const bar = document.getElementById('window-titlebar');
+    if (!row || !bar || row.dataset.scrollWired) return;
     row.dataset.scrollWired = '1';
+    const prev = document.getElementById('tabs-scroll-prev');
+    const next = document.getElementById('tabs-scroll-next');
+    const overflows = () => row.scrollWidth > row.clientWidth + 1;
+    // the arrows and the fade: shown only while the row really overflows; greyed at the end they can't go past
+    const paintArrows = () => {
+      const over = overflows();
+      const left = over && row.scrollLeft > 1;
+      const right = over && row.scrollLeft + row.clientWidth < row.scrollWidth - 1;
+      for (const [b, on] of [[prev, left], [next, right]]) if (b) { if (b.hidden !== !over) b.hidden = !over; if (b.disabled !== !on) b.disabled = !on; }
+      const more = left && right ? 'both' : left ? 'left' : right ? 'right' : '';
+      if (more) row.dataset.more = more; else delete row.dataset.more;
+    };
+    const reveal = (tab) => { try { if (tab && typeof tab.scrollIntoView === 'function') tab.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (_) {} };
+    // the smallest step at which the tabs fit (all the levels at once when nothing fits; the arrows cover the rest)
+    let fitting = false;
+    const fit = () => {
+      if (fitting) return;
+      fitting = true;
+      try {
+        for (const b of [prev, next]) if (b && !b.hidden) b.hidden = true; // measured without the arrows' room
+        for (let i = 1; i <= TAB_FIT_LEVELS; i++) bar.classList.remove(`tb-fit${i}`);
+        const tabs = [...row.querySelectorAll('.app-tab')];
+        for (const t of tabs) t.classList.remove('tab-icon');
+        let level = 0;
+        for (let i = 1; i <= TAB_FIT_LEVELS && overflows(); i++) {
+          bar.classList.add(`tb-fit${i}`); level = i;
+          // step 3 goes tab by tab: only as many tabs lose their name as needed (the selected one never does)
+          if (i === 3) for (const t of tabs.slice().reverse()) { if (!overflows()) break; if (t.getAttribute('aria-selected') !== 'true') t.classList.add('tab-icon'); }
+        }
+        bar.dataset.tabFit = String(level);
+        // the arrows take room too: settle once more with them showing
+        paintArrows();
+        reveal(row.querySelector('[aria-selected="true"]'));
+        paintArrows();
+      } finally { fitting = false; }
+    };
+    let queued = false;
+    const refit = () => { if (queued) return; queued = true; (window.requestAnimationFrame || setTimeout)(() => { queued = false; fit(); }); };
     row.addEventListener('wheel', (e) => {
-      if (row.scrollWidth <= row.clientWidth || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      if (!overflows() || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
       row.scrollLeft += e.deltaY; e.preventDefault();
     }, { passive: false });
-    const reveal = (tab) => { try { if (tab && typeof tab.scrollIntoView === 'function') tab.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (_) {} };
+    row.addEventListener('scroll', paintArrows, { passive: true });
+    const step = (dir) => {
+      const by = Math.max(60, Math.round(row.clientWidth * 0.7)) * dir;
+      try { row.scrollBy({ left: by, behavior: 'smooth' }); } catch (_) { row.scrollLeft += by; }
+      setTimeout(paintArrows, 350);
+    };
+    if (prev) prev.addEventListener('click', () => step(-1));
+    if (next) next.addEventListener('click', () => step(1));
     if (typeof MutationObserver === 'function') {
       new MutationObserver((list) => {
-        for (const m of list) if (m.target && m.target.getAttribute && m.target.getAttribute('aria-selected') === 'true') reveal(m.target);
+        for (const m of list) if (m.type === 'attributes' && m.attributeName === 'aria-selected' && m.target && m.target.getAttribute && m.target.getAttribute('aria-selected') === 'true') reveal(m.target);
+        refit(); // the selected tab keeps its name in icon-only mode, so its width changes too
       }).observe(row, { subtree: true, attributes: true, attributeFilter: ['aria-selected'] });
+      // anything else in the title bar appearing, going or changing its words (the run line, 🎩's ▸ Panel, the 🎤 line)
+      new MutationObserver((list) => { if (list.some((m) => m.target !== prev && m.target !== next)) refit(); }).observe(bar, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'style'] });
     }
+    if (typeof ResizeObserver === 'function') new ResizeObserver(refit).observe(bar);
+    window.addEventListener('resize', refit);
+    try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit).catch(() => {}); } catch (_) {}
+    window.tabRowFit = fit; // tests / other modules can ask for a fit now
+    fit();
   } catch (_) { /* the tab row works without this; it only helps narrow windows */ }
 })();

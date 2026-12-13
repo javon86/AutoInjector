@@ -256,3 +256,57 @@ def test_a_paused_run_says_it_waits_for_the_author(app):
     out = app.autobook.public(stored)
     assert out["state"] == "paused" and out["waiting_since"] == "2026-11-12T09:33:00Z" and out["finish_at"] is None
     assert out["left_s"] is not None and out["percent"] < 100
+
+
+# ---------------------------------------------------------------- the run window counts the same steps as the strip
+def test_the_run_window_counts_the_same_steps_as_the_progress_strip():
+    """The ⚡ run window said "2 of 22 steps" while the top strip and AutoInjector said "Step 3 of 20": the window
+    counted every step (switched-off and optional ones too). It now uses run_clock's step_index / step_total."""
+    import json
+    import re
+    import shutil
+    import subprocess
+    from pathlib import Path
+
+    app_js = (Path(__file__).resolve().parents[1] / "akowe" / "web" / "app.js").read_text(encoding="utf-8")
+    run = app_js[app_js.index("function renderRun()"):app_js.index("function runAiAlerts")]
+    assert "runStepCount(r)" in run and "r.steps.length} steps" not in run, "the run window uses the shared count"
+    chip = app_js[app_js.index("// ONE status chip for runs"):app_js.index("// ONE status chip for runs") + 1200]
+    assert "runStepCount(live)" in chip, "the ⚡ chip uses it too"
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node is not installed")
+    fn = re.search(r"function runStepCount\(r\) \{.*?\n\}\n", app_js, re.S).group(0)
+    steps22 = [{"id": f"s{i}", "state": "done" if i < 2 else "pending"} for i in range(22)]
+    cases = [
+        {"status": "running", "steps": steps22, "step_index": 3, "step_total": 20},  # a newer server
+        {"status": "done", "steps": steps22, "step_index": 20, "step_total": 20},
+        {"status": "running", "steps": steps22},  # an older server: no run_clock fields
+    ]
+    out = subprocess.run([node, "-e", f"{fn}\nconsole.log(JSON.stringify({json.dumps(cases)}.map(runStepCount)))"],
+                         capture_output=True, text=True, timeout=30, check=True).stdout
+    a, b, c = json.loads(out)
+    assert (a["at"], a["done"], a["total"], a["words"]) == (3, 2, 20, "2 of 20 steps done"), a  # = "Step 3 of 20"
+    assert (b["done"], b["total"], b["words"]) == (20, 20, "20 of 20 steps done"), b
+    assert (c["done"], c["total"], c["words"]) == (2, 22, "2 of 22 steps done"), c
+
+
+def test_the_public_run_carries_the_step_numbers_the_window_uses():
+    """step_index / step_total are counted over the steps this run really does (switched-off / skipped ones out)."""
+    run = _run([("profile", "done"), ("canon", "done"), ("characters", "running"), ("chapters", "pending")],
+               {"profile": 10, "canon": 10, "characters": 10, "chapters": 10}, current="characters")
+    run["steps"].insert(1, {"id": "extra", "title": "extra", "state": "skipped", "items": []})
+    p = run_clock.progress(run, True, "working", now=T0)
+    assert (p["step_index"], p["step_total"]) == (3, 4)
+
+
+def test_step_position_matches_progress_step_index():
+    """#13: the AI activity row's "step N of M" uses the same count as the run strip (skipped steps left out)."""
+    from akowe import run_clock
+    run = {"settings": {}, "current": "c", "steps": [
+        {"id": "a", "state": "done"}, {"id": "x", "state": "skipped"}, {"id": "b", "state": "done"},
+        {"id": "c", "state": "running"}, {"id": "d", "state": "pending"}]}
+    p = run_clock.progress(run, True, "writing")
+    assert run_clock.step_position(run, {"id": "c"}) == (p["step_index"], p["step_total"]) == (3, 4)
+    assert run_clock.step_position(run, {"id": "zz"}) == (4, 4)
+    assert run_clock.step_position({"steps": []}, {"id": "c"}) == (1, 1)

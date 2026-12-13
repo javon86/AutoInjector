@@ -26,6 +26,14 @@
   let catalog = null;    // the "❓ Everything I can do" list, once loaded
   let formKind = null;   // which big button's form is open
   const $ = (id) => document.getElementById(id);
+  // 💬 how many AI panes can take a message now (main counts the ones that work, not the switched-on ones —
+  // report #15: "AIs 3/3" while all three were signed out), and how many are still being checked
+  function panesText(c) {
+    const n = Number(c && c.panes) || 0; const checking = Number(c && c.panesChecking) || 0;
+    const on = c && c.panesOn != null ? Number(c.panesOn) || 0 : n;
+    const notWorking = Math.max(0, on - n - checking);
+    return `💬 AIs ${n}/3 working${checking ? ` · ${checking} checking` : ''}${notWorking ? ` · ${notWorking} not answering` : ''}`;
+  }
   function h(tag, attrs, ...kids) {
     const e = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs || {})) {
@@ -410,7 +418,7 @@
     } else if (hs && hs.ok === false) lines.push(`🩺 The app: ${hs.error || 'the health check did not answer.'}`);
     if (hs && Array.isArray(hs.info)) for (const row of hs.info.slice(0, 4)) if (row && row.text && !(hs.problems || []).some((p) => p.check === row.check)) lines.push(`  ${row.text}`);
     const c = last && last.connected;
-    if (c) lines.push(`🧰 Connected: 📖 Akọwe ${c.akowe ? '✔' : '✖'} · 🎨 pictures ${c.images ? '✔' : '✖'} · 🎬 video ${c.video ? '✔' : 'not yet'} · 💬 AIs ${c.panes || 0}/3`);
+    if (c) lines.push(`🧰 Connected: 📖 Akọwe ${c.akowe ? '✔' : '✖'} · 🎨 pictures ${c.images ? '✔' : '✖'} · 🎬 video ${c.video ? '✔' : 'not yet'} · ${panesText(c)}`);
     // 🩺 Test pictures & video: the last report in one line (+ its ❌ steps), and a button to run it
     const mt = api.mediaTest;
     if (mt && typeof mt.status === 'function') {
@@ -609,7 +617,7 @@
       h('span', { class: c.akowe ? 'good' : 'bad' }, `📖 Akọwe ${c.akowe ? '✓' : '✗'}`), ' · ',
       h('span', { class: c.images ? 'good' : 'bad' }, `🎨 images ${c.images ? '✓' : '✗'}`), ' · ',
       h('span', { class: c.video ? 'good' : 'bad' }, `🎬 video ${c.video ? '✓' : 'not yet'}`), ' · ',
-      `💬 AIs ${c.panes || 0}/3`, st.settings.interpreter ? ` · 🧪 Open Interpreter ${c.interpreter ? '✓' : '(not set up)'}` : '');
+      panesText(c), st.settings.interpreter ? ` · 🧪 Open Interpreter ${c.interpreter ? '✓' : '(not set up)'}` : '');
     // chat
     const chat = $('alfred-chat');
     const atBottom = chat.scrollHeight - chat.scrollTop - chat.clientHeight < 40;

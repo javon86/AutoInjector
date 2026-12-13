@@ -46,7 +46,13 @@ function fakeAkowe(o = {}) {
       const state = r.script.length > 1 ? r.script.shift() : r.script[0];
       if (state === 'done') { const b = books.get(r.pid); if (b && !b.chapters.length) b.chapters = [{ number: 1, title: 'One', words: 1200, text: `# One\n\nThe keeper ${SECRET} climbed.` }, { number: 2, title: 'Two', words: 900, text: 'The cat watched.' }]; }
       r.polls++;
-      return { status: 200, json: { id: r.id, state, state_words: state === 'needs_decision' ? 'Paused: it needs your decision.' : 'Working.', steps_done: r.polls, steps_total: 4, project_id: r.pid } };
+      return { status: 200, json: Object.assign({ id: r.id, state, state_words: state === 'needs_decision' ? 'Paused: it needs your decision.' : 'Working.', steps_done: r.polls, steps_total: 4, project_id: r.pid }, typeof o.runExtra === 'function' ? o.runExtra(r) : o.runExtra || {}) };
+    }
+    if (method === 'POST' && (m = p.match(/^\/api\/autobook\/([^/]+)\/cancel$/))) {
+      if (o.cancelStatus) return { status: o.cancelStatus, json: o.cancelStatus === 0 ? null : { errors: [{ code: 'BUSY', message: 'cannot cancel now' }] } };
+      const r = runs.get(m[1]); if (!r) return { status: 404, json: {} };
+      r.cancelled = true; r.script = ['cancelled'];
+      return { status: 200, json: { id: r.id, state: 'cancelled' } };
     }
     if (method === 'POST' && (m = p.match(/^\/api\/autobook\/([^/]+)\/resume$/))) { const r = runs.get(m[1]); r.script = ['working', 'done']; return { status: 200, json: { id: r.id } }; }
     if (method === 'POST' && p === '/api/import/read') { o.imported = body.text; return { status: 201, json: { draft_id: 'd1', chapters: [] } }; }
@@ -91,7 +97,13 @@ function fakeYt(o = {}) {
   return { channels, episodes, calls, call: async (ch, p) => { calls.push({ ch, p }); return h[ch] ? h[ch](p) : { ok: false, error: 'NO_HANDLER' }; } };
 }
 function fakeSd() { const calls = []; return { calls, requestFrom: async (b, from) => { calls.push({ b, from }); const p = png(); return { ok: true, paths: [p], images: [{ path: p }], seed: 7 }; } }; }
-function fakeTrailer() { const calls = []; return { calls, make: async (req) => { calls.push(req); return { ok: true, path: path.join(tmp, 't.webm'), mp4: path.join(tmp, 't.mp4'), seconds: 21 }; } }; }
+function fakeTrailer() {
+  const calls = []; let hold = null;
+  const t = { calls, cancels: 0, holdNext: false,
+    make: async (req) => { calls.push(req); if (t.holdNext) { t.holdNext = false; await new Promise((res) => { hold = res; if (t.onHold) t.onHold(); }); return { ok: false, error: 'VIDEO_CANCELLED', message: 'Stopped.' }; } return { ok: true, path: path.join(tmp, 't.webm'), mp4: path.join(tmp, 't.mp4'), seconds: 21 }; },
+    cancel: async () => { t.cancels++; if (hold) { hold(); hold = null; } return { ok: true, cancelled: true }; } };
+  return t;
+}
 
 function setup(o = {}) {
   const ak = fakeAkowe(o.akowe || {}); const av = fakeAv(); const yt = fakeYt(o.yt || {}); const sd = fakeSd(); const trailer = fakeTrailer();
@@ -282,6 +294,48 @@ async function run(k, pr, stage, o) { const ctx = ctxFor(stage, o); return keep(
     const s7 = setup();
     const e7 = await throws(s7.k.kinds.story.run({ id: 's', kind: 'story', needs: [], params: {} }, project(), ctxFor({}, { signal: ac.signal })));
     assert(e7 && e7.code === 'CANCELLED', '⏹ Stop → CANCELLED');
+    assert(!s7.ak.calls.some((c) => /\/cancel$/.test(c.p)), 'stopped before any Akọwe run started → nothing to cancel');
+
+    // #4 ⏹ Stop while the step follows the Akọwe run → the run is cancelled in Akọwe too (not only on Studio's side)
+    const s8 = setup({ akowe: { runScript: ['working', 'working', 'working', 'done'] } });
+    const ac8 = new AbortController();
+    const st8 = { id: 's', kind: 'story', needs: [], params: {} };
+    const ctx8 = Object.assign(ctxFor(st8, { signal: ac8.signal }), { progress: (f, w) => { if (f > 0.05) ac8.abort(); } });
+    const e8 = await throws(s8.k.kinds.story.run(st8, project(), ctx8));
+    const run8 = [...s8.ak.runs.values()][0];
+    assert(e8 && e8.code === 'CANCELLED' && run8 && run8.cancelled === true, '⏹ Stop mid-run → Studio stops AND cancels the Akọwe run it started');
+    assert(s8.ak.calls.some((c) => c.method === 'POST' && c.p === `/api/autobook/${run8.id}/cancel`), 'the same cancel as Akọwe\'s own ✖ Cancel (POST /api/autobook/<id>/cancel)');
+    assert(s8.logs.some((l) => l.d && l.d.step === 'autobook-cancel' && l.d.outcome === 'ok'), 'the cancel is logged (code + status only)');
+    // ▶ Resume afterwards: the cancelled run is not followed again — a new run carries on the same book
+    const books8 = s8.ak.books.size;
+    const r8 = await s8.k.kinds.story.run(st8, project(), Object.assign(ctxFor(st8), { memo: st8.memo }));
+    assert(r8.outputs[0].kind === 'book' && s8.ak.books.size === books8 && s8.ak.runs.size === 2, '▶ Resume after Stop: a new run on the same book (the cancelled one is not waited for)');
+    // Akọwe will not cancel → said plainly (stopFailed: the flow shows it on the step instead of a quiet "stopped")
+    for (const cancelStatus of [409, 500]) {
+      const s9 = setup({ akowe: { runScript: ['working', 'working', 'done'], cancelStatus } });
+      const ac9 = new AbortController();
+      const st9 = { id: 's', kind: 'story', needs: [], params: {} };
+      const e9 = await throws(s9.k.kinds.story.run(st9, project(), Object.assign(ctxFor(st9, { signal: ac9.signal }), { progress: (f) => { if (f > 0.05) ac9.abort(); } })));
+      assert(e9 && e9.code === 'AKOWE_CANCEL_FAILED' && e9.stopFailed === true && /did not stop its writing run/.test(e9.message) && /✖ Cancel/.test(e9.todo), `Akọwe refuses the cancel (HTTP ${cancelStatus}) → AKOWE_CANCEL_FAILED, in plain words with what to do`);
+    }
+    const s10 = setup({ akowe: { runScript: ['working', 'done'] } });
+    const ac10 = new AbortController();
+    const st10 = { id: 's', kind: 'story', needs: [], params: {} };
+    const realApi = s10.ak.api;
+    s10.deps.akoweApi = async (m, p, b) => { if (/\/cancel$/.test(p)) throw new Error('socket hang up'); return realApi(m, p, b); };
+    const k10 = K.createKinds(s10.deps);
+    const e10 = await throws(k10.kinds.story.run(st10, project(), Object.assign(ctxFor(st10, { signal: ac10.signal }), { progress: (f) => { if (f > 0.05) ac10.abort(); } })));
+    assert(e10 && e10.code === 'AKOWE_CANCEL_FAILED' && /did not answer/.test(e10.message), 'the cancel call throws → AKOWE_CANCEL_FAILED ("Akọwe did not answer"), never a crash');
+
+    // #13 Akọwe's own numbers: the step words and the time left are the run's (run_clock.py), not a guess
+    const s11 = setup({ akowe: { runScript: ['working', 'working', 'done'], runExtra: (r) => ({ step_index: 3, step_total: 20, total_estimate_s: 9780, left_s: 9300 - r.polls * 60, percent: 5 }) } });
+    const st11 = { id: 's', kind: 'story', needs: [], params: { length: 'short_story' } };
+    const words11 = [];
+    await s11.k.kinds.story.run(st11, project(), Object.assign(ctxFor(st11), { progress: (f, w) => { if (w) words11.push(w); } }));
+    assert(words11.some((w) => /^step 3 of 20 · /.test(w)), `the progress words carry Akọwe's own "step 3 of 20" (${words11.find((w) => /step/.test(w))})`);
+    assert(st11.memo.akowe_est_s === 9780 && typeof st11.memo.akowe_left_s === 'number' && st11.memo.akowe_left_s <= 9300, 'Akọwe\'s estimate and time left are remembered on the step');
+    const est11 = s11.k.kinds.story.estimate(st11);
+    assert(est11 && est11.seconds === 9780 && est11.left_s >= 0 && est11.left_s <= 9300, `the story estimate is Akọwe's own once the run exists (${JSON.stringify(est11)})`);
   }
 
   // ================================================================ collection
@@ -337,6 +391,13 @@ async function run(k, pr, stage, o) { const ctx = ctxFor(stage, o); return keep(
     assert(s.trailer.calls[1].items.some((i) => i.type === 'shot'), 'engine "video" → shots for the 🎬 video engine');
     const e = await throws(s.k.kinds.trailer.run({ id: 't3', kind: 'trailer', needs: ['nothing'], params: {} }, { assets: [] }, ctxFor({})));
     assert(e && e.code === 'NO_PICTURES', 'a trailer with no pictures → NO_PICTURES');
+    // ⏹ Stop while the trailer is being made → it is stopped in 🎬 Video too (its cancel), and the step says CANCELLED
+    const acT = new AbortController();
+    s.trailer.holdNext = true; s.trailer.onHold = () => acT.abort();
+    const eT = await throws(s.k.kinds.trailer.run({ id: 't4', kind: 'trailer', needs: ['pics'], params: {} }, pr, ctxFor({}, { signal: acT.signal })));
+    assert(eT && eT.code === 'CANCELLED' && s.trailer.cancels === 1, '⏹ Stop during the trailer → 🎬 Video\'s trailer is cancelled too');
+    await s.k.kinds.trailer.run({ id: 't5', kind: 'trailer', needs: ['pics'], params: {} }, pr, ctxFor({}));
+    assert(s.trailer.cancels === 1, 'a trailer that finishes is never cancelled');
     s.ak.addBook('p9', { title: 'The Keeper' }, [{ number: 1, title: 'One', words: 3, text: `# One\n\nThe keeper ${SECRET} climbed.` }]);
     const v = await run(s.k, pr, { id: 'voice', kind: 'voice', needs: ['story'], params: {} });
     const said = s.asks.find((a) => a.voiceText).voiceText;
@@ -412,6 +473,13 @@ async function run(k, pr, stage, o) { const ctx = ctxFor(stage, o); return keep(
       assert(Number.isFinite(v) && v > 0, `${k}: estimate ${v} s`);
     }
     assert(s.k.kinds.story.estimate({ params: { length: 'novel' } }) > s.k.kinds.story.estimate({ params: { length: 'short_story' } }), 'a novel takes longer than a short story');
+    // #13 before the run exists: a realistic first guess per chapter, near Akọwe's own (a short story: ~2 h 45 m, not 30 min)
+    const short = s.k.kinds.story.estimate({ params: { length: 'short_story' } });
+    assert(short >= 2 * 3600 && short <= 3.5 * 3600 && short === K.LENGTH_SECONDS.short_story, `a short story is estimated at ${Math.round(short / 60)} min (Akọwe said 2 h 43 m)`);
+    assert(s.k.kinds.story.estimate({ params: { length: 'novel' } }) >= 10 * 3600, 'a novel: many hours');
+    assert(s.k.kinds.story.estimate({ params: { project_id: 'x' } }) === 10, 'a book the user picked: seconds');
+    assert(s.k.kinds.story.estimate({ params: {}, memo: { akowe_est_s: 7200 } }) === 7200, 'Akọwe\'s remembered estimate wins over the first guess');
+    assert(s.k.kinds.story.estimate({ params: {}, memo: { akowe_est_s: 7200, akowe_left_s: null } }) === 7200, 'a new run (time left cleared): just the estimate');
     // run a whole template's worth and check no log carries text
     const pr2 = project();
     for (const st of [{ id: 'cast', kind: 'cast', needs: [], params: {} }, { id: 'story', kind: 'story', needs: ['cast'], params: {} }, { id: 'pics', kind: 'pictures', needs: ['story'], params: { count: 1 } }, { id: 'episode', kind: 'episode', needs: ['story'], params: {} }]) await run(s.k, pr2, st);

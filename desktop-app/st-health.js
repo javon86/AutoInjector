@@ -22,7 +22,8 @@
  *
  * Row: { id, part, title, status: 'ok'|'warn'|'bad', icon, text, code, todo?: { label, action, args } }
  * `todo` uses the ✅ checklist's fix format ({ label, action, args }: 'tab', 'wizard', 'pane-open', or an ease:fix
- * action), so the window runs it with the same code the checklist uses. `code` is a short code for the 🧪 report.
+ * action), so the window runs it with the same code the checklist uses. 'tab' may carry args.section ('lanes': the
+ * 🔀 AI lanes section is opened, scrolled to and highlighted after the tab switch). `code` is a short code for the 🧪 report.
  * Logs: counts only.
  */
 
@@ -45,6 +46,8 @@ const PART_MS = 8000;
 const str = (v, max = 300) => (v == null ? '' : String(v).replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, max));
 const codeOf = (v) => str(v, 60).toUpperCase().replace(/[^A-Z0-9_.:-]+/g, '_').replace(/^_+|_+$/g, '') || 'UNKNOWN';
 const tab = (label, t) => ({ label, action: 'tab', args: { tab: t } });
+// the 🔀 AI lanes: switch to the 🤖 AutoInjector tab AND open / scroll to / highlight its lanes section (AiLanesUI.open)
+const LANES_TODO = Object.freeze({ label: '🔀 Open the AI lanes', action: 'tab', args: Object.freeze({ tab: 'main', section: 'lanes' }) });
 function row(id, part, title, status, text, todo, code) {
   const r = { id, part, title, status, icon: ICON[status], text: str(text, 400), code: codeOf(code || (status === 'ok' ? 'OK' : status === 'bad' ? 'NEEDS_FIX' : 'CHECK')) };
   if (todo && todo.label && todo.action) r.todo = { label: str(todo.label, 80), action: String(todo.action), args: todo.args && typeof todo.args === 'object' ? todo.args : {} };
@@ -86,7 +89,7 @@ function laneEntries(s) {
   let list = [];
   if (Array.isArray(src)) list = src;
   else if (src && typeof src === 'object' && Array.isArray(s.problems)) { // ai-lanes status: { who: {chatgpt: {active, order}}, problems: [{who, code, text}] }
-    list = Object.entries(src).map(([who, v]) => { const pr = s.problems.find((p) => p && p.who === who) || {}; return Object.assign({ who }, v && typeof v === 'object' ? v : {}, { switched: pr.code === 'SWITCHED', message: pr.text || '', code: pr.code || '' }); });
+    list = Object.entries(src).map(([who, v]) => { const pr = s.problems.find((p) => p && p.who === who) || {}; return Object.assign({ who }, v && typeof v === 'object' ? v : {}, { switched: pr.code === 'SWITCHED', message: pr.text || (v && v.reason) || '', code: pr.code || (v && !v.active && Array.isArray(v.lanes) ? ((v.lanes.find((l) => l && l.lane === 'local' && l.why && l.why !== 'LANE_OFF') || {}).why || '') : '') }); });
   }
   else if (src && typeof src === 'object') list = Object.entries(src).map(([who, v]) => Object.assign({ who }, v && typeof v === 'object' ? v : {}));
   else return null;
@@ -105,7 +108,7 @@ function laneRows(s) {
     const L = SITE_LABEL[x.who] || str(x.who, 30);
     const via = LANE_LABEL[x.lane] || (x.lane ? str(x.lane, 20) : '');
     const title = `${L}${via ? ` — ${via}` : ''}`;
-    const todo = tab('🔀 Open the AI lanes', 'main');
+    const todo = LANES_TODO;
     if (x.ok === true && x.switched) return row(`lane-${x.who}`, 'ai', title, 'warn', str(x.message) || `${L}'s web page has a problem, so it is answering through its ${via || 'next lane'} for now.`, todo, x.code || 'SWITCHED');
     if (x.ok === true) return row(`lane-${x.who}`, 'ai', title, 'ok', str(x.message) || `${L} is answering${via ? ` through its ${via}` : ''}.${official ? ' (Official only: no web pages.)' : ''}`, null, 'OK');
     if (x.ok === false) return row(`lane-${x.who}`, 'ai', title, 'bad', str(x.message) || `${L} has no working lane right now.`, todo, x.code || 'NO_LANE');

@@ -91,6 +91,8 @@ async function main() {
     // 🔎 topic research asks the AI web panes first (they browse); this test is the writer → review flow, and on CI
     // the real AI sites load and take minutes to refuse — so research is off for this channel (yt-research tests cover it)
     await c.evaluate(async () => { const chs = await window.api.yt.channels(); const id = chs.channels[0].id; await window.api.yt.insightSettings(id, { research: { enabled: false } }); });
+    // 🔀 Official only: the fake local AI only — on CI the real ChatGPT site loads and takes ~80 s to refuse each review ask
+    { const lr = await c.evaluate(() => (window.api.lanesSet ? window.api.lanesSet({ officialOnly: true }) : { ok: true, skipped: true })); assert(lr && lr.ok !== false, '🔀 Official only is on (local AI only, no web panes)'); }
 
     // make an episode
     await c.click('#yt-sub-episodes');
@@ -139,6 +141,21 @@ async function main() {
     assert(/inauthentic content/.test(await c.textContent('#yt-view-settings')), 'settings carry the help text (monetisation rule, synthetic label)');
     await shot(c, 'yt06-settings');
     assert(await c.evaluate(() => { const b = document.getElementById('yt-body'); return b.scrollWidth <= b.clientWidth + 2; }), 'nothing sticks out sideways');
+    // re-test N4: at 900 px the 📺 and 🧑‍🎨 sub-tab rows wrap — every sub-tab can be seen and clicked (🤖 Autopilot / ⚙ Settings,
+    // 🕘 History / 🩺 Check were cut off at the right edge)
+    {
+      const vp = c.viewportSize();
+      await c.setViewportSize({ width: 900, height: 650 }).catch(() => {});
+      await c.waitForTimeout(300);
+      const cut = async (bar) => c.evaluate((id) => [...document.querySelectorAll(`#${id} [role="tab"]`)].filter((t) => { const r = t.getBoundingClientRect(); return !(r.width > 0 && r.left >= 0 && r.right <= window.innerWidth + 0.5); }).map((t) => t.textContent.trim()), bar);
+      const ytCut = await cut('yt-bar');
+      await c.click('#tab-app-avatars'); await c.waitForTimeout(400);
+      const avCut = await cut('av-bar');
+      assert(!ytCut.length && !avCut.length, `900 px: every 📺 / 🧑‍🎨 sub-tab is on the screen (cut off: ${JSON.stringify(ytCut.concat(avCut))})`);
+      await shot(c, 'yt07-subtabs-900');
+      await c.click('#tab-app-youtube'); await c.waitForTimeout(300);
+      if (vp) await c.setViewportSize(vp).catch(() => {});
+    }
     // 🤖 Autopilot: the user's switch (with a confirm), the ⏹ in the bar
     c.on('dialog', (d) => d.accept().catch(() => {}));
     await c.click('#yt-sub-autopilot');

@@ -261,8 +261,8 @@ function install(ext) {
       log('av-ease', { op: 'start', template: t.id, empty: true, id: c.avatar.id });
       return { ok: true, created: true, template: t.id, avatar: decorate(store.get(c.avatar.id)), message: `A new ${t.label.toLowerCase()} with its starter outfit, pose and place — fill in the rest, or ask the AIs to fill the gaps.` };
     }
-    const r = await plan({ text: templateText(t, p.text), mode: p.mode, ais: chosenAis(p), name: p.name, wait: p.wait });
-    if (r && r.ok !== false && (r.id || (r.avatar && r.avatar.id))) addPresets(r.id || r.avatar.id);
+    // the avatar is made only once the AIs' profile arrives (av-main) — its starter presets go on it then
+    const r = await plan({ text: templateText(t, p.text), mode: p.mode, ais: chosenAis(p), name: p.name, wait: p.wait, onCreated: addPresets });
     log('av-ease', { op: 'start', template: t.id, outcome: r && r.ok !== false ? 'ok' : String((r && r.error) || 'failed').slice(0, 40) });
     return Object.assign({}, r, { template: t.id });
   }));
@@ -271,8 +271,8 @@ function install(ext) {
     const sp = surpriseIdeas(p.seed);
     const t = p.template ? templateOf(p.template) : null;
     if (p.preview) return { ok: true, seed: sp.seed, ideas: sp.ideas, text: sp.text };
-    const r = await plan({ text: surpriseText(sp, t), mode: p.mode, ais: chosenAis(p), wait: p.wait });
-    if (r && r.ok !== false && t && (r.id || (r.avatar && r.avatar.id))) for (const kind of ['wardrobe', 'poses', 'places']) for (const pr of presetsOf(t, kind)) store.savePreset(r.id || r.avatar.id, kind, pr);
+    const r = await plan({ text: surpriseText(sp, t), mode: p.mode, ais: chosenAis(p), wait: p.wait,
+      onCreated: t ? (id) => { for (const kind of ['wardrobe', 'poses', 'places']) for (const pr of presetsOf(t, kind)) store.savePreset(id, kind, pr); } : undefined });
     log('av-ease', { op: 'surprise', seed: sp.seed, outcome: r && r.ok !== false ? 'ok' : String((r && r.error) || 'failed').slice(0, 40) });
     return Object.assign({}, r, { seed: sp.seed, ideas: sp.ideas, message: r && r.ok !== false ? `🎲 Seed ${sp.seed}: the AIs are inventing someone — ${sp.text}` : r && r.message });
   }));

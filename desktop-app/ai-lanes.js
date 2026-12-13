@@ -22,12 +22,18 @@
  *     fetch    the fetch to call the APIs with (tests: a fake)
  *     panes    { ask(site, prompt, opts) -> {ok, text}|{ok:false, error, code?, typed?},
  *                problem(site) -> {code, say}|null, state(site) -> {state, problem, since, last_probe_ok_at}|null }
- *     local    { ask(prompt, {signal, timeoutMs}) -> {ok, text}|{ok:false, error}, ready() -> bool|Promise<bool> }
+ *     local    { ask(prompt, {signal, timeoutMs}) -> {ok, text}|{ok:false, error}, ready() -> bool|Promise<bool>,
+ *                status?() -> {ready, code, say} (createLocalProbe below: the reason it isn't ready, in plain words) }
  *     settings { load() -> object|null, save(object) }   (no keys in it, ever)
  *     log(kind, detail)    codes and numbers only — never prompts, answers or keys
  *     notify({ type:'switched'|'back'|'warning', who, from?, to?, code?, text })
  *     now()
  *   }) -> { ask, status, get, set, test, checkSites, coverProblem, laneFirst, hasAlt, officialOnly, ... }
+ *
+ *   createLocalProbe({ config() -> {model, endpoint}, fetch, timeoutMs, cacheMs, now, log }) -> { status(), ready() }
+ *     is the local model REALLY answering? Asks the local server for its model list (Ollama GET /api/tags, else the
+ *     OpenAI-style GET /v1/models of other local servers) with a short time limit and a few seconds' cache, and is
+ *     ready only when it answers and lists the chosen model (":latest" and the like are ignored). Never throws.
  *
  *   createDailyCheck({ lanes, probe, readStates, notify, log, now, everyMs, firstDelayMs, settleMs, noTimers })
  *     the 🌅 site-change early warning: once a day a check-in of every AI pane (the existing self-repair
@@ -192,6 +198,93 @@ function parseReply(who, body) {
   return { ok: !!text, error: text ? undefined : 'API_EMPTY', text, in: Number(u.promptTokenCount) || 0, out: Number(u.candidatesTokenCount) || 0 };
 }
 
+// ---------------------------------------------------------------------------------- 💻 is the local model answering?
+const DEFAULT_LOCAL_ENDPOINT = 'http://127.0.0.1:11434/v1';
+const LOCAL_PROBE_MS = 1500;
+const LOCAL_CACHE_MS = 4000;
+const sentence = (t) => (/[.?!]$/.test(String(t)) ? String(t) : `${t}.`);
+const LOCAL_SAY = {
+  NO_LOCAL_MODEL: "no local model is chosen for Alfred (🎩 Alfred → his AI)",
+  LOCAL_NOT_ANSWERING: "nothing answered on this PC — is Ollama (or your local AI server) installed and running?",
+  LOCAL_MODEL_MISSING: "the local AI server is running but doesn't have the chosen model — download it, or pick one it has",
+  LOCAL_BAD_ANSWER: "something answered at the local AI's address, but not like an AI server",
+};
+/** "llama3.1:latest" ≈ "llama3.1"; "qwen2.5" ≈ "qwen2.5:7b"; "models/x.gguf" ≈ "x.gguf" (lenient on tags and paths). */
+function sameLocalModel(listed, wanted) {
+  const norm = (v) => String(v || '').trim().toLowerCase().replace(/:latest$/, '');
+  const a = norm(listed), b = norm(wanted);
+  if (!a || !b) return false;
+  if (a === b) return true;
+  const tail = (v) => v.split('/').pop();
+  if (tail(a) === tail(b)) return true;
+  return !b.includes(':') && tail(a).split(':')[0] === tail(b); // no tag wanted → any tag of that model
+}
+function createLocalProbe(deps = {}) {
+  const f = deps.fetch || (typeof fetch === 'function' ? fetch : null);
+  const timeoutMs = Number(deps.timeoutMs) > 0 ? Number(deps.timeoutMs) : LOCAL_PROBE_MS;
+  const cacheMs = Number(deps.cacheMs) >= 0 && deps.cacheMs != null ? Number(deps.cacheMs) : LOCAL_CACHE_MS;
+  const now = typeof deps.now === 'function' ? deps.now : () => Date.now();
+  const log = (d) => { try { if (typeof deps.log === 'function') deps.log('lanes', d); } catch (_) {} };
+  let cache = null; // { key, at, value }
+  let inflight = null; // { key, promise }
+
+  async function getJson(url) {
+    if (typeof f !== 'function') return { ok: false };
+    const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    let timer = null;
+    const limit = new Promise((resolve) => { timer = setTimeout(() => { try { if (ctl) ctl.abort(); } catch (_) {} resolve({ ok: false, timeout: true }); }, timeoutMs); });
+    const go = (async () => {
+      try {
+        const r = await f(url, ctl ? { signal: ctl.signal } : {});
+        if (!r || !r.ok) return { ok: false, http: (r && r.status) || 0 };
+        let j = null; try { j = await r.json(); } catch (_) { j = null; }
+        return { ok: true, json: j };
+      } catch (e) { return { ok: false, timeout: !!(e && e.name === 'AbortError') }; }
+    })();
+    try { return await Promise.race([go, limit]); } finally { clearTimeout(timer); }
+  }
+  const answer = (code, extra) => Object.assign({ ready: !code, code: code || null, say: code ? LOCAL_SAY[code] : null }, extra || {});
+
+  async function check(model, endpoint) {
+    const ep = String(endpoint || DEFAULT_LOCAL_ENDPOINT).trim().replace(/\/+$/, '');
+    const base = ep.replace(/\/v1$/i, '');
+    const v1 = /\/v1$/i.test(ep) ? ep : `${ep}/v1`;
+    let names = null, kind = null;
+    const t0 = now();
+    const a = await getJson(`${base}/api/tags`); // Ollama
+    if (a.ok && a.json && Array.isArray(a.json.models)) { kind = 'ollama'; names = a.json.models.map((m) => m && (m.name || m.model)).filter(Boolean).map(String); }
+    else if (!a.timeout && (a.ok || a.http)) { // a server answered, just not Ollama's way → the OpenAI-style list
+      const b = await getJson(`${v1}/models`);
+      if (b.ok && b.json && Array.isArray(b.json.data)) { kind = 'openai'; names = b.json.data.map((m) => m && (m.id || m.name)).filter(Boolean).map(String); }
+      else if (!b.timeout && (b.ok || b.http)) { log({ step: 'local-probe', outcome: 'LOCAL_BAD_ANSWER', ms: now() - t0 }); return answer('LOCAL_BAD_ANSWER'); }
+    }
+    if (!names) { log({ step: 'local-probe', outcome: 'LOCAL_NOT_ANSWERING', ms: now() - t0 }); return answer('LOCAL_NOT_ANSWERING'); }
+    if (!names.some((n) => sameLocalModel(n, model))) { log({ step: 'local-probe', outcome: 'LOCAL_MODEL_MISSING', models: names.length, ms: now() - t0 }); return answer('LOCAL_MODEL_MISSING', { kind }); }
+    return answer(null, { kind });
+  }
+
+  /** → { ready, code, say, kind? }  (cached for a few seconds; one probe at a time; never throws) */
+  async function status() {
+    try {
+      let c = null;
+      try { c = (typeof deps.config === 'function' ? await deps.config() : null) || {}; } catch (_) { c = {}; }
+      const model = String(c.model || '').trim();
+      if (!model) return answer('NO_LOCAL_MODEL');
+      const key = `${model}\n${c.endpoint || ''}`;
+      if (cache && cache.key === key && now() - cache.at < cacheMs) return cache.value;
+      if (inflight && inflight.key === key) return await inflight.promise;
+      const promise = check(model, c.endpoint).catch(() => answer('LOCAL_NOT_ANSWERING'));
+      inflight = { key, promise };
+      try {
+        const value = await promise;
+        cache = { key, at: now(), value };
+        return value;
+      } finally { if (inflight && inflight.promise === promise) inflight = null; }
+    } catch (_) { return answer('LOCAL_NOT_ANSWERING'); }
+  }
+  return { status, ready: async () => !!(await status()).ready, clear: () => { cache = null; } };
+}
+
 function createLanes(deps) {
   const d = deps || {};
   const now = typeof d.now === 'function' ? d.now : Date.now;
@@ -215,9 +308,17 @@ function createLanes(deps) {
   const hasKey = (who) => { try { return !!(SITES.includes(who) && secrets.has(who)); } catch (_) { return false; } };
   const apiOn = (who) => SITES.includes(who) && s.api[who].enabled && hasKey(who);
   const localOnFor = (who) => (who === 'local' ? true : !!s.localFor[who]);
-  async function localReady() {
-    if (!local || typeof local.ask !== 'function') return false;
-    try { return typeof local.ready === 'function' ? !!(await local.ready()) : true; } catch (_) { return false; }
+  // → { ready, code, say }: local.status() when given (the real probe, with its plain reason), else local.ready()
+  async function localCheck() {
+    if (!local || typeof local.ask !== 'function') return { ready: false, code: 'NO_LOCAL_MODEL', say: LOCAL_SAY.NO_LOCAL_MODEL };
+    try {
+      if (typeof local.status === 'function') {
+        const r = (await local.status()) || {};
+        return r.ready ? { ready: true, code: null, say: null } : { ready: false, code: String(r.code || 'LOCAL_NOT_ANSWERING').slice(0, 40), say: r.say || LOCAL_SAY[r.code] || LOCAL_SAY.LOCAL_NOT_ANSWERING };
+      }
+      const ok = typeof local.ready === 'function' ? !!(await local.ready()) : true;
+      return ok ? { ready: true, code: null, say: null } : { ready: false, code: 'NO_LOCAL_MODEL', say: LOCAL_SAY.NO_LOCAL_MODEL };
+    } catch (_) { return { ready: false, code: 'LOCAL_NOT_ANSWERING', say: LOCAL_SAY.LOCAL_NOT_ANSWERING }; }
   }
   const safeProblem = (site) => { try { return typeof panes.problem === 'function' ? panes.problem(site) : null; } catch (_) { return null; } };
   const safeState = (site) => { try { return typeof panes.state === 'function' ? panes.state(site) : null; } catch (_) { return null; } };
@@ -260,8 +361,9 @@ function createLanes(deps) {
       if (lane === 'api') out.push({ lane, ready: apiOn(who), why: !SITES.includes(who) ? 'NO_API' : !s.api[who].enabled ? 'LANE_OFF' : !hasKey(who) ? 'NO_KEY' : null });
       else if (lane === 'local') {
         const on = localOnFor(who);
-        const ready = on && (await localReady());
-        out.push({ lane, ready, why: !on ? 'LANE_OFF' : ready ? null : 'NO_LOCAL_MODEL' });
+        const c = on ? await localCheck() : null;
+        const ready = !!(c && c.ready);
+        out.push(Object.assign({ lane, ready, why: !on ? 'LANE_OFF' : ready ? null : c.code }, on && !ready && c.say ? { say: c.say } : {}));
       }
     }
     return out;
@@ -483,6 +585,7 @@ function createLanes(deps) {
         web: SITES.includes(w) ? { ok: webHealth(w).ok, problem: webHealth(w).ok ? null : webHealth(w).code, down: !!webDown[w] } : null,
         api: SITES.includes(w) ? { enabled: s.api[w].enabled, hasKey: hasKey(w), model: s.api[w].model, provider: PROVIDERS[w].name } : null,
         local: { enabled: localOnFor(w) },
+        reason: (() => { if (steps.some((x) => x.ready)) return null; const l = steps.find((x) => x.lane === 'local' && x.say); return l ? sentence(`${LABEL.local}: ${l.say}`) : null; })(),
         lastLane: lastLane[w] || null, lastSwitch: lastSwitch[w] || null, lastError: lastError[w] || null,
         usage: Object.assign({}, u, { month, cost: SITES.includes(w) ? estCost(w, u) : null }),
       };
@@ -506,7 +609,10 @@ function createLanes(deps) {
     if (lane === 'api' && !SITES.includes(who)) return { ok: false, error: 'NO_API', message: 'This one has no API lane.' };
     if (lane === 'api' && !s.api[who].enabled) return { ok: false, error: 'LANE_OFF', message: `Switch ${LABEL[who]}'s API lane on first (each test is a small paid call on your key).` };
     if (lane === 'api' && !hasKey(who)) return { ok: false, error: 'NO_KEY', message: `Add ${LABEL[who]}'s API key first.` };
-    if (lane === 'local' && !(await localReady())) return { ok: false, error: 'NO_LOCAL_MODEL', message: "Alfred's local model isn't set up (🎩 Alfred → his AI)." };
+    if (lane === 'local') {
+      const c = await localCheck();
+      if (!c.ready) return { ok: false, error: c.code, message: sentence(`${LABEL.local} isn't ready: ${c.say}`) };
+    }
     const t0 = now();
     const r = lane === 'api' ? await callApi(who, 'Reply with only this word: READY', { timeoutMs: timeoutMs || 60000, signal })
       : await callLocal('Reply with only this word: READY', { timeoutMs: timeoutMs || 120000, signal });
@@ -598,4 +704,4 @@ function createDailyCheck(deps) {
   return { start, stop, runNow, running: () => running };
 }
 
-module.exports = { createLanes, createDailyCheck, buildRequest, parseReply, normalize, defaults, PROVIDERS, SITES, WHO, LANES, LABEL, LANE_NAME, LANE_ICON, API_SAY, WEB_DOWN_PROBLEMS };
+module.exports = { createLanes, createDailyCheck, createLocalProbe, sameLocalModel, LOCAL_SAY, DEFAULT_LOCAL_ENDPOINT, buildRequest, parseReply, normalize, defaults, PROVIDERS, SITES, WHO, LANES, LABEL, LANE_NAME, LANE_ICON, API_SAY, WEB_DOWN_PROBLEMS };

@@ -13,6 +13,7 @@
  *   ease:report       -> { ok, file }   a privacy-safe file for support (the last 24 hours; see buildReport)
  *   ease:fix          { action, args } -> { ok, message }   only the actions listed in MAIN_ACTIONS
  *   ease:guide        -> { ok }   opens docs/USER_GUIDE.md rendered in an app window
+ *   ease:about        -> { ok, name, version, build, electron, node }   for ❓ Help → ℹ About (deps.about from main.js)
  *
  * "auto" (the checklist and tours opening by themselves) is off under automation (Playwright starts Electron with
  * --remote-debugging-port) unless AUTOINJECTOR_EASE_AUTO=1; AUTOINJECTOR_EASE_AUTO=0 turns it off everywhere.
@@ -136,6 +137,15 @@ function installEase(deps = {}) {
     for (const f of deps.guideFiles || []) { try { if (fs.existsSync(f)) return fs.readFileSync(f, 'utf8'); } catch (_) {} }
     return null;
   }
+  /** ℹ About: the app name, version, build line, Electron and Node — what the native Help → About shows. */
+  function about() {
+    let a = null;
+    try { a = typeof deps.about === 'function' ? deps.about() : null; } catch (_) { a = null; }
+    const s = (v, fb) => (v == null || v === '' ? fb : String(v).slice(0, 400));
+    const x = a && typeof a === 'object' ? a : {};
+    return { ok: true, name: s(x.name, 'AutoInjector Desktop'), version: s(x.version, ''), build: s(x.build, ''), electron: s(x.electron, process.versions.electron || '?'), node: s(x.node, process.versions.node || '?') };
+  }
+
   function openGuide() {
     try {
       if (guideWin && !(guideWin.isDestroyed && guideWin.isDestroyed())) { try { guideWin.focus(); } catch (_) {} return { ok: true, already: true }; }
@@ -153,6 +163,8 @@ function installEase(deps = {}) {
       const ext = (url) => { try { if (/^https?:\/\//i.test(url) && deps.shell && deps.shell.openExternal) Promise.resolve(deps.shell.openExternal(url)).catch(() => {}); } catch (_) {} };
       try { if (wc.setWindowOpenHandler) wc.setWindowOpenHandler(({ url }) => { ext(url); return { action: 'deny' }; }); } catch (_) {}
       try { if (wc.on) wc.on('will-navigate', (e, url) => { if (!/^data:/.test(url)) { e.preventDefault(); ext(url); } }); } catch (_) {}
+      // Esc closes the guide like the other help pop-ups (report #19). The page runs no scripts, so main listens.
+      try { if (wc.on) wc.on('before-input-event', (e, input) => { if (input && input.type === 'keyDown' && input.key === 'Escape' && !input.alt && !input.control && !input.meta && !input.shift) { e.preventDefault(); try { if (guideWin && !(guideWin.isDestroyed && guideWin.isDestroyed())) guideWin.close(); } catch (_) {} } }); } catch (_) {}
       wc.loadURL(`data:text/html;charset=utf-8;base64,${Buffer.from(html, 'utf8').toString('base64')}`);
       if (guideWin.on) guideWin.on('closed', () => { try { if (guideView && !guideView.webContents.isDestroyed()) guideView.webContents.close(); } catch (_) {} guideWin = null; guideView = null; });
       log('guide', { found: !!md });
@@ -175,6 +187,7 @@ function installEase(deps = {}) {
     }));
     ipcMain.handle('ease:fix', safe((a) => runFix(String(a.action || ''), a.args && typeof a.args === 'object' ? a.args : {})));
     ipcMain.handle('ease:guide', safe(async () => openGuide()));
+    ipcMain.handle('ease:about', safe(async () => about()));
   }
 
   /** The Help menu's ease items (main.js puts them in its menu template). show(what): tell the panel to open it. */
@@ -187,7 +200,7 @@ function installEase(deps = {}) {
     ];
   }
 
-  return { checklist, problems, report, runFix, openGuide, helpMenuItems, prefs, auto };
+  return { checklist, problems, report, runFix, openGuide, about, helpMenuItems, prefs, auto };
 }
 
 module.exports = { installEase, autoAllowed, MAIN_ACTIONS, GUIDE_URL };

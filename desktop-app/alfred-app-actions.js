@@ -548,6 +548,7 @@ const EXCLUDED = {
   'ease:report-show': 'shows the support file the user just made in its folder — not a control',
   'ease:fix': 'the pop-ups\' Fix it buttons run existing controls Alfred already has (akowe, llm, health.fix, participants)',
   'ease:guide': 'opens the user guide window for the user to read — not a control',
+  'ease:about': 'the ℹ About pop-up (app name, version, build, Electron, Node) for the user to read — not a control',
   'voice:transcribe': 'the control panel\'s 🎤 hands its recording (audio bytes) to the voice engine — Alfred listens with voice.listen',
   'voice:synthesize': 'returns a WAV for the control panel to play (🔊 read-aloud) — Alfred speaks with voice.speak',
   'voice:sample': 'returns a short recording for the 🔊 Voice box to play (▶ Sample) — not a control',

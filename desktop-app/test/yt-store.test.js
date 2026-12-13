@@ -31,6 +31,13 @@ assert(store.saveChannel({ id: 'ch-deadbeef', name: 'x' }).error === 'NO_CHANNEL
 store.saveChannel({ id: ch.id, format: 'shorts', approval: 'review', synthetic_media: true });
 const ch2 = store.saveChannel({ name: 'Second' }).channel;
 assert(store.listChannels().length === 2, 'two channels listed');
+{ // report #6: a new channel without a name (🎩 Alfred's yt.channel_save may leave it out) gets a free default, never a duplicate
+  const s2 = S.createYtStore({ root: fs.mkdtempSync(path.join(TMP, 'names-')), now: () => t });
+  const a = s2.saveChannel({}).channel, b = s2.saveChannel({ name: '   ' }).channel, c = s2.saveChannel({ niche: 'x' }).channel;
+  assert(a.name === 'My channel' && b.name === 'My channel 2' && c.name === 'My channel 3', `blank names → "My channel", "My channel 2", "My channel 3" (${a.name} / ${b.name} / ${c.name})`);
+  assert(s2.saveChannel({ id: b.id, name: '' }).channel.name === 'My channel 2', 'editing with a blank name keeps the channel\'s name');
+  assert(s2.saveChannel({ name: 'Ocean Facts' }).channel.name === 'Ocean Facts', 'a given name is kept as it is');
+}
 
 console.log('\n== episodes ==');
 r = store.createEpisode(ch.id, { topic: 'The anglerfish', publish_at: '2026-12-02T17:00:00Z' });

@@ -132,7 +132,7 @@ function makeApi({ initialPrompts, pickResult, selfTestResult, tunerRunResult, l
       logins: savedLogins,
       prompts
     }),
-    onCapture: (cb) => { captureCb = cb; }, onSent: () => {}, onSendError: () => {}, onWaitingChanged: () => {},
+    onCapture: (cb) => { captureCb = cb; }, onSent: () => {}, onSendError: (cb) => { api._sendErrorCb = cb; }, onWaitingChanged: () => {},
     onHouseRuleState: (cb) => { houseRuleCb = cb; }, onLog: (cb) => { logCb = cb; },
     logTagsInfo: async () => { const lt = require("../log-tags"); return { TAGS: lt.TAGS, TAG_IDS: lt.TAG_IDS }; },
     uiLog: async (action, detail) => { calls.push({ fn: "uiLog", action, detail }); return { ok: true }; },
@@ -447,6 +447,12 @@ async function testZoomControls() {
   zoomInBtn.dispatchEvent(new dom.window.Event("click", { bubbles: true }));
   await new Promise((r) => setTimeout(r, 20));
   assert(zoomLabel.textContent === "70%", `label updates back up (got "${zoomLabel.textContent}")`);
+  // report #20: a narrow pane (🎩 panel open) hides the "60%" label so the AI's name is not cut to "Ch…"; the % stays
+  // in the − / ＋ tooltips and the full name in the name's tooltip
+  assert(/now 70%/.test(zoomOutBtn.title) && /now 70%/.test(zoomInBtn.title), `the zoom % is in the − / ＋ tooltips (“${zoomInBtn.title}”)`);
+  assert(doc.querySelector("#col-gemini .pane-name").title === "Gemini", "the pane name has its full name as a tooltip");
+  const html = fs.readFileSync(path.join(__dirname, "..", "controls.html"), "utf8");
+  assert(/@container \(max-width: 380px\) \{\s*\.card-head \.zoom-level \{ display:none; \}\s*\.ai-col:not\(\.state-min\) \.card-head > \.pane-name \{ flex-shrink:0;/.test(html), "below 380px the % label steps aside and the name never shrinks (checked in Electron: names whole at 1280 with 🎩 open, 1100, 1024, 900)");
 }
 
 async function testSelectorPickMenuToggle() {
@@ -1450,7 +1456,81 @@ async function testTranscriptTrim() {
   assert(/reply 521\b/.test(exported) && !/reply 520\n/.test(exported) && /new 19/.test(exported), "memory keeps the newest 2,000 turns (the export has them, not older)");
 }
 
+// report #7: "Type a message first." and "Error sending to ChatGPT: …" went only to #status, far below the panes
+async function testComposeMessagesShowUnderTheBox() {
+  console.log("\n== Compose / send messages show right under the compose box (and still in #status) ==");
+  const api = makeApi();
+  const dom = await loadWindow(api);
+  const doc = dom.window.document;
+  const msg = doc.getElementById("compose-msg");
+  assert(msg && msg.hidden && msg.getAttribute("role") === "status", "the line under the box exists, empty and hidden at first");
+  doc.getElementById("composer-text").value = "";
+  const allBtn = [...doc.querySelectorAll("#send-active-grid button")].find((b) => b.textContent === "→ All");
+  allBtn.click();
+  await new Promise((r) => setTimeout(r, 10));
+  assert(!msg.hidden && msg.textContent === "Type a message first." && msg.dataset.tone === "warn" && doc.getElementById("status").textContent === "Type a message first.", `→ All with an empty box says so under the box: “${msg.textContent}”`);
+  // re-test N1: a send the app made by itself (the start-up check, a relay) goes to #status only, not in red under the box
+  api._sendErrorCb({ target: "claude", error: "INPUT_NOT_FOUND" });
+  assert(msg.textContent === "Type a message first." && /^Error sending to Claude/.test(doc.getElementById("status").textContent), `a send the user did not make stays off the compose line (“${msg.textContent}”)`);
+  // the user's own send: its error shows under the box
+  api.sendCompose = async () => ({ ok: true });
+  doc.getElementById("composer-text").value = "hello";
+  allBtn.click();
+  await new Promise((r) => setTimeout(r, 10));
+  api._sendErrorCb({ target: "chatgpt", error: "INPUT_NOT_FOUND" });
+  assert(!msg.hidden && /^Error sending to ChatGPT: couldn't find its message box/.test(msg.textContent) && msg.dataset.tone === "error" && /^Error sending to ChatGPT/.test(doc.getElementById("status").textContent), `the user's own send error shows there too: “${msg.textContent}”`);
+  assert(msg.closest("#up-zone-compose") && msg.closest("#up-zone-compose").querySelector("#composer-text"), "…in the compose zone, beside the box being typed in");
+}
+
+// report #11: the Roles popup (and Messages) ignored Esc
+async function testPopupsCloseOnEsc() {
+  console.log("\n== Roles / Messages popups close on Esc ==");
+  const api = makeApi();
+  const dom = await loadWindow(api);
+  const doc = dom.window.document;
+  const esc = () => doc.dispatchEvent(new dom.window.KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+  for (const [btn, pop] of [["btn-open-roles", "roles-popup"], ["btn-open-messages", "messages-popup"]]) {
+    click(dom, btn);
+    assert(doc.getElementById(pop).classList.contains("open"), `${pop} opens`);
+    esc();
+    assert(!doc.getElementById(pop).classList.contains("open"), `Esc closes ${pop}`);
+  }
+}
+
+// report #1: the 7 tabs were cut off with no sign that more existed. jsdom has no layout, so the row's widths are
+// stood in for: each step (tb-fit1…4) and each icon-only tab makes the tabs narrower.
+async function testTabRowFitsOrShowsArrows() {
+  console.log("\n== Title-bar tabs: step down until all 7 fit, ◀ ▶ only while some are still out of view ==");
+  const api = makeApi();
+  const dom = await loadWindow(api);
+  const doc = dom.window.document;
+  const bar = doc.getElementById("window-titlebar");
+  const row = doc.getElementById("app-tabs");
+  const prev = doc.getElementById("tabs-scroll-prev"); const next = doc.getElementById("tabs-scroll-next");
+  assert(row.querySelectorAll(".app-tab").length === 7 && [...row.querySelectorAll(".app-tab")].every((t) => t.querySelector(".tab-lbl") && t.title), "7 tabs, each with its name in a label (hidden visually in icon-only mode) and a tooltip");
+  let room = 2000;
+  const need = () => { let w = 0; for (const t of row.querySelectorAll(".app-tab")) w += t.classList.contains("tab-icon") && bar.classList.contains("tb-fit3") ? 34 : 110; for (let i = 1; i <= 2; i++) if (bar.classList.contains(`tb-fit${i}`)) w -= 20; return w; };
+  Object.defineProperty(row, "scrollWidth", { configurable: true, get: () => need() });
+  Object.defineProperty(row, "clientWidth", { configurable: true, get: () => Math.min(room, need()) });
+  const fit = (w) => { room = w; dom.window.tabRowFit(); return { level: bar.dataset.tabFit, icons: row.querySelectorAll(".tab-icon").length, arrows: !next.hidden && !prev.hidden }; };
+  let r = fit(2000);
+  assert(r.level === "0" && r.icons === 0 && !r.arrows, `plenty of room: nothing changes, no arrows (${JSON.stringify(r)})`);
+  r = fit(760);
+  assert(r.level === "1" && !r.arrows, `a little short: step 1 only (${JSON.stringify(r)})`);
+  r = fit(600);
+  const sel = row.querySelector('[aria-selected="true"]');
+  assert(r.level === "3" && r.icons >= 1 && r.icons < 6 && !sel.classList.contains("tab-icon") && !r.arrows, `shorter: only as many tabs as needed show just their icon, never the selected one (${JSON.stringify(r)})`);
+  assert(row.lastElementChild.classList.contains("tab-icon") && !row.firstElementChild.classList.contains("tab-icon"), "…from the right");
+  r = fit(150);
+  assert(r.level === "4" && r.icons === 6 && r.arrows && next.disabled === false && prev.disabled === true, `no room even then: ◀ ▶ show (◀ greyed at the start) (${JSON.stringify(r)})`);
+  r = fit(2000);
+  assert(r.level === "0" && r.icons === 0 && !r.arrows && !row.dataset.more, `room again: back to full names, arrows gone (${JSON.stringify(r)})`);
+}
+
 async function main() {
+  await testComposeMessagesShowUnderTheBox();
+  await testPopupsCloseOnEsc();
+  await testTabRowFitsOrShowsArrows();
   await testTranscriptTrim();
   await testPaneCollapseToggle();
   await testUtilityPanelHeadingCollapses();

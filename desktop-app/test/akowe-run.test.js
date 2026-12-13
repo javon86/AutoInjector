@@ -181,6 +181,19 @@ const needsYou = Object.assign({}, interrupted, { status: "paused", pause_reason
     assert(box("claude").hidden, "bridge off: no notice");
   }
 
+  console.log("\n== #13 one step count: Akọwe's run_clock numbers (step_index / step_total) win over the raw step list ==");
+  {
+    // more steps in the list than the run does (some switched off), 2 done: Akọwe's window, its strip and the run strip say "step 3 of 20"
+    const all = Object.assign({}, running, { steps: steps(2, "running").map((x, i) => Object.assign({}, x, { state: i < 2 ? "done" : i === 2 ? "running" : "pending" })), steps_done: 2, steps_total: 22, step_index: 3, step_total: 20, step_label: "Characters and places" });
+    const sum = runLib.summarizeRun(all);
+    assert(sum.total === 20 && sum.at === 3 && sum.done === 2 && /step 3 of 20/.test(sum.text), `the panel says step 3 of 20 like the strip (“${sum.text}”)`);
+    assert(sum.stepTitle === "Characters and places", "the step's name is Akọwe's label for it");
+    const fin = runLib.summarizeRun(Object.assign({}, all, { status: "done", state: "done", step_index: 20 }));
+    assert(fin.done === 20 && fin.total === 20, "finished: 20 of 20");
+    const old = runLib.summarizeRun(Object.assign({}, running));
+    assert(old.total === 16 && /step \d+ of 16/.test(old.text), "an older Akọwe (no run_clock fields): the step list as before");
+  }
+
   console.log(`\n${passed} passed, ${failed} failed`);
   process.exit(failed ? 1 : 0);
 })();

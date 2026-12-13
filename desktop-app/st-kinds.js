@@ -55,7 +55,8 @@
  *   ctx (all optional): { signal, progress(fraction 0..1, words?), dir (this project's assets folder), memo (what this
  *     stage remembered last time: stage.memo), remember(patch) (the flow merges patch into stage.memo and saves it,
  *     so a restart / 🔁 Retry carries on — e.g. an Akọwe run is followed again instead of a new book), log }
- *   estimate(...) → seconds (a rough figure for "time left").
+ *   estimate(...) → seconds (a rough figure for "time left"), or { seconds, left_s } when the part doing the work knows
+ *     its own time left (the story step: Akọwe's run estimate) — st-flow then shows that while the step runs.
  *   inputsOf(stage, project, kind?) → the assets this stage takes in: outputs of the stages it needs (stage.needs);
  *     when they made none of the kinds wanted, any of the project's assets of those kinds. stage.params.inputs
  *     (asset ids the user picked) wins.
@@ -72,7 +73,13 @@ const LABEL = { chatgpt: 'ChatGPT', claude: 'Claude', gemini: 'Gemini', local: '
 const KIND_NAMES = Object.freeze(['plan', 'cast', 'faces', 'story', 'collection', 'cover', 'pictures', 'trailer', 'voice', 'episode', 'series', 'shorts', 'card', 'upload', 'export']);
 const ASSET_KINDS = Object.freeze(['character', 'book', 'chapter', 'script', 'picture', 'clip', 'audio', 'cover', 'thumbnail', 'video', 'upload', 'card']);
 const LENGTHS = Object.freeze(['short_story', 'novelette', 'novella', 'novel']);
-const LENGTH_SECONDS = { short_story: 1800, novelette: 5400, novella: 14400, novel: 43200 };
+// ⚡ an Akọwe run before it starts: the planning and the end steps, then each chapter (Akọwe's default chapter count per
+// length, akowe/lengths.py). Near what Akọwe's own estimate says for an unmeasured PC (a 3-chapter short story: about
+// 2 h 45 m). Once the run exists, Akọwe's own estimate (run_clock.py: total_estimate_s / left_s) replaces this one.
+const AKOWE_RUN_BASE_S = 5400;
+const AKOWE_CHAPTER_S = 1500;
+const LENGTH_CHAPTERS = { short_story: 3, novelette: 6, novella: 12, novel: 25 };
+const LENGTH_SECONDS = Object.freeze(Object.fromEntries(Object.entries(LENGTH_CHAPTERS).map(([k, n]) => [k, AKOWE_RUN_BASE_S + n * AKOWE_CHAPTER_S])));
 // what the planner may choose (each becomes one or more stages: planToStages)
 const OUTPUTS = Object.freeze(['avatars', 'book', 'stories', 'collection', 'cover', 'pictures', 'trailer', 'narration', 'episode', 'series', 'shorts', 'cards', 'upload', 'export']);
 const OUTPUT_WORDS = {
@@ -437,17 +444,72 @@ function createKinds(deps = {}) {
   const loglineOf = (project) => clip((project && project.plan && project.plan.logline) || (project && project.idea) || '', 600);
   const dirFor = (ctx, stage) => { const d = path.join((ctx && ctx.dir) || path.join(require('os').tmpdir(), 'autoinjector-studio'), slug(stage.id)); fs.mkdirSync(d, { recursive: true }); return d; };
 
-  /** follow an Akọwe ⚡ run to its end → the run's final view */
+  /**
+   * ⏱ the story step's estimate: a book the user picked takes seconds; a new book takes what Akọwe itself estimated
+   * for the run it is writing (remembered from the run while it is followed), else the per-length first guess.
+   * While the run works, its time left is Akọwe's own (counted down since it was read) → { seconds, left_s }.
+   */
+  function storyEstimate(stage) {
+    const p = (stage && stage.params) || {};
+    if (p.project_id || p.pick) return 10;
+    const m = (stage && stage.memo) || {};
+    const seconds = typeof m.akowe_est_s === 'number' && m.akowe_est_s > 0 ? m.akowe_est_s : LENGTH_SECONDS[p.length] || LENGTH_SECONDS.short_story;
+    if (typeof m.akowe_left_s !== 'number' || !(m.akowe_left_s >= 0)) return seconds;
+    const since = typeof m.akowe_left_at === 'number' ? Math.max(0, (Date.now() - m.akowe_left_at) / 1000) : 0;
+    return { seconds, left_s: Math.round(Math.max(0, m.akowe_left_s - since)) };
+  }
+  /**
+   * ⏹ Studio stopped (or skipped) the step while it followed an Akọwe run: cancel that run in Akọwe too (the same
+   * POST …/cancel as Akọwe's own ✖ Cancel), so the book does not go on writing behind a step that says "stopped".
+   * A run Akọwe no longer knows (404) counts as stopped. When Akọwe will not cancel it, a StageError with
+   * stopFailed: true says so plainly (st-flow shows it on the step instead of a quiet "stopped").
+   */
+  async function cancelAkoweRun(runId) {
+    let r;
+    try { r = typeof deps.akoweApi === 'function' ? await deps.akoweApi('POST', `/api/autobook/${encodeURIComponent(runId)}/cancel`, {}, 15000) : null; } catch (_) { r = null; }
+    const status = (r && r.status) || 0;
+    if ((status >= 200 && status < 300) || status === 404) { L({ step: 'autobook-cancel', outcome: 'ok', status }); return true; }
+    L({ step: 'autobook-cancel', outcome: 'failed', status, severity: 'warn' });
+    fail('AKOWE_CANCEL_FAILED', `Stopped here, but Akọwe did not stop its writing run (${status ? (akErr(r) || `HTTP ${status}`) : 'Akọwe did not answer'}) — the book may still be writing.`, {
+      stopFailed: true, needsYou: true, retry: true, todo: 'Open the book in 📖 Akọwe and press ✖ Cancel there (or let it finish), then press 🔁 Try again here.',
+    });
+  }
+  /** Akọwe's own numbers for a run (run_clock.py): the estimate, the time left, and step N of M — what its run window,
+   *  its top strip and AutoInjector's run strip show, so the Studio says the same. Older Akọwe: the step counts. */
+  function runNumbers(run) {
+    const n = (v) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : null);
+    const total = n(run.step_total) || n(run.steps_total) || 0;
+    const at = n(run.step_index);
+    const pct = n(run.percent);
+    const frac = pct != null ? Math.min(1, pct / 100) : total ? Math.min(1, (at != null ? Math.max(0, at - 1) : n(run.steps_done) || 0) / total) : null;
+    return { est_s: n(run.total_estimate_s), left_s: n(run.left_s), at, total, frac };
+  }
+  /** follow an Akọwe ⚡ run to its end → the run's final view (⏹ Stop also cancels the run in Akọwe) */
   async function followRun(runId, ctx, base, span) {
+    try { return await followRunLoop(runId, ctx, base, span); } catch (e) {
+      if (e && e.code === 'CANCELLED') await cancelAkoweRun(runId); // throws AKOWE_CANCEL_FAILED when Akọwe would not stop
+      throw e;
+    }
+  }
+  async function followRunLoop(runId, ctx, base, span) {
     const t0 = Date.now();
+    let kept = '';
     for (;;) {
       checkStop(ctx);
       const r = await akowe('GET', `/api/autobook/${encodeURIComponent(runId)}`);
       if (r.status === 404) fail('AKOWE_RUN_GONE', 'Akọwe no longer knows that writing run. Press 🔁 Retry to start writing again.', { retry: true });
       const run = r.json || {};
-      const done = Number(run.steps_done) || 0, total = Number(run.steps_total) || 0;
-      if (total) progress(ctx, base + span * (done / total), clip(run.state_words || run.phase || '', 120));
-      if (run.project_id) remember(ctx, { project_id: run.project_id });
+      const nums = runNumbers(run);
+      const stepWords = nums.at && nums.total ? `step ${nums.at} of ${nums.total}` : '';
+      const said = clip(run.state_words || run.step_label || run.phase || '', 100);
+      if (nums.frac != null) progress(ctx, base + span * nums.frac, [stepWords, said].filter(Boolean).join(' · '));
+      // Akọwe's own estimate for this run → the Studio's "about … left" (st-flow estimate uses akowe_left_s)
+      const patch = {};
+      if (run.project_id) patch.project_id = run.project_id;
+      if (nums.est_s != null) patch.akowe_est_s = Math.round(nums.est_s);
+      if (nums.left_s != null) { patch.akowe_left_s = Math.round(nums.left_s); patch.akowe_left_at = Date.now(); }
+      const sig = `${patch.project_id || ''}|${patch.akowe_est_s || ''}|${patch.akowe_left_s != null ? Math.round(patch.akowe_left_s / 60) : ''}`;
+      if (sig !== kept) { kept = sig; remember(ctx, patch); }
       const st = String(run.state || '');
       if (st === 'done') return run;
       if (st === 'cancelled' || st === 'replaced') fail('AKOWE_CANCELLED', 'The writing run in Akọwe was cancelled. Press 🔁 Retry to start it again, or ⏭ Skip.', { retry: true });
@@ -652,7 +714,7 @@ function createKinds(deps = {}) {
           await sleep(POLL, ctx && ctx.signal);
         }
         if (!runId) fail('AKOWE_FAILED', 'Akọwe started writing but did not say which run. Look in 📖 Akọwe and press 🔁 Retry.', { retry: true });
-        remember(ctx, { run_id: runId });
+        remember(ctx, { run_id: runId, akowe_left_s: null, akowe_left_at: null }); // a new run: the old run's time left no longer counts
         L({ step: 'autobook', started: true });
       }
       await followRun(runId, ctx, 0.05, 0.9);
@@ -662,7 +724,7 @@ function createKinds(deps = {}) {
       L({ step: 'story-done', chapters: chs.length });
       return { outputs: [bookAsset(info, { chapters: chs.length, words: chs.reduce((n, c) => n + (c.words || 0), 0) })].concat(chapterAssets(info, chs)), notes: `“${info.title}” is written in 📖 Akọwe (${chs.length} chapter${chs.length === 1 ? '' : 's'}).` };
     },
-    estimate: (stage) => (stage && stage.params && (stage.params.project_id || stage.params.pick) ? 10 : LENGTH_SECONDS[stage && stage.params && stage.params.length] || LENGTH_SECONDS.short_story),
+    estimate: storyEstimate,
   });
 
   def('collection', {
@@ -794,7 +856,14 @@ function createKinds(deps = {}) {
       if (cover) items.push({ type: 'still', image: cover.path, seconds: 3, motion: 'zoom-in' });
       items.push({ type: 'card', text: title, subtitle: clip(stage.params.ending || 'Coming soon', 150), seconds: 3 });
       progress(ctx, 0.05, 'making the trailer');
-      let r; try { r = await maker.make({ book: title, title, items: items.slice(0, 24), mp4: true, wait: true, from: 'studio' }); } catch (e) { r = { ok: false, error: 'ERROR', message: String((e && e.message) || e).slice(0, 200) }; }
+      checkStop(ctx);
+      // ⏹ Stop while the trailer is being made stops it in 🎬 Video too (its own ⏹ cancel), not only on Studio's side
+      const signal = ctx && ctx.signal;
+      const onStop = () => { try { if (typeof maker.cancel === 'function') Promise.resolve(maker.cancel()).then((c) => L({ step: 'trailer-cancel', outcome: c && c.ok === false ? 'failed' : 'ok' }), () => L({ step: 'trailer-cancel', outcome: 'failed', severity: 'warn' })); } catch (_) { L({ step: 'trailer-cancel', outcome: 'failed', severity: 'warn' }); } };
+      if (signal) signal.addEventListener('abort', onStop, { once: true });
+      let r;
+      try { r = await maker.make({ book: title, title, items: items.slice(0, 24), mp4: true, wait: true, from: 'studio' }); } catch (e) { r = { ok: false, error: 'ERROR', message: String((e && e.message) || e).slice(0, 200) }; } finally { if (signal) signal.removeEventListener('abort', onStop); }
+      checkStop(ctx);
       if (!r || !r.ok) fail(String((r && (r.error || r.code)) || 'TRAILER_FAILED'), `${(r && r.message) || 'The trailer could not be made.'}${r && r.fix ? ` ${r.fix}` : ''}`, { retry: true });
       progress(ctx, 1);
       L({ step: 'trailer', items: items.length, mp4: !!r.mp4 });
@@ -1021,4 +1090,4 @@ function createKinds(deps = {}) {
   };
 }
 
-module.exports = { createKinds, planPrompt, rankPrompt, parsePlan, cleanPlan, planProject, planToStages, inputsOf, workshopRef, findTemplate, gateFor, StageError, TEMPLATES, KIND_NAMES, ASSET_KINDS, OUTPUTS, LENGTHS };
+module.exports = { createKinds, planPrompt, rankPrompt, parsePlan, cleanPlan, planProject, planToStages, inputsOf, workshopRef, findTemplate, gateFor, StageError, TEMPLATES, KIND_NAMES, ASSET_KINDS, OUTPUTS, LENGTHS, LENGTH_SECONDS };

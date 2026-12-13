@@ -67,14 +67,19 @@ async function main() {
     await c.click('#btn-sd-mediatest');
     await c.waitForSelector('#vd-view-selftest:not([hidden])', { timeout: 10000 }).catch(() => {});
     assert(await c.evaluate(() => !document.getElementById('video-tab').hidden && !document.getElementById('vd-view-selftest').hidden), '…it opens 🎬 Video → 🩺 Test pictures & video');
+    // …and starts the Quick test itself (report #14: it only switched tabs); let that run finish first
+    await c.waitForFunction(() => /self-test \(Quick/.test(document.getElementById('mt-summary').textContent), null, { timeout: 60000 }).catch(() => {});
+    assert(/self-test \(Quick/.test(await c.textContent('#mt-summary')) && await c.evaluate(() => !document.getElementById('vd-view-selftest').hidden), '…and the ▶ Quick test ran from that one press (it stays on 🩺 Test, not ⚙ Setup)');
     await c.click('#vd-sub-make'); await c.click('#vd-sub-selftest');
     assert(await c.evaluate(() => !document.getElementById('vd-view-selftest').hidden && document.getElementById('vd-view-make').hidden), 'the 🩺 Test pictures & video tab button in 🎬 Video opens it too (sweep 2026-11: it did nothing)');
 
     // ---- 1. Quick
     console.log('\n== 1. ▶ Quick ==');
     const tq = Date.now();
+    // (the one-press run above already wrote a report: wait for THIS run's report, not that one's summary)
+    const before = await c.evaluate(async () => { const s = await window.api.mediaTest.status(); return s && s.last && s.last.files ? s.last.files.md : null; });
     await c.click('#btn-mt-quick');
-    await c.waitForFunction(() => /self-test \(Quick/.test(document.getElementById('mt-summary').textContent), null, { timeout: 60000 }).catch(() => {});
+    await c.waitForFunction(async (b) => { const s = await window.api.mediaTest.status(); return !!(s && s.last && s.last.files && s.last.files.md !== b) && /self-test \(Quick/.test(document.getElementById('mt-summary').textContent); }, before, { timeout: 60000, polling: 200 }).catch(() => {});
     const qSummary = await c.textContent('#mt-summary');
     assert(/Pictures & video self-test \(Quick/.test(qSummary) && Date.now() - tq < 40000, `Quick finished in ${Math.round((Date.now() - tq) / 1000)} s: ${qSummary}`);
     const qSteps = await c.$$eval('#mt-steps li', (l) => l.map((x) => ({ id: x.dataset.id, status: x.dataset.status, text: x.textContent })));
@@ -88,7 +93,7 @@ async function main() {
     assert(!qSteps.some((s) => ['picture', 'clip', 'trailer'].includes(s.id)) && !forge.state.lastTxt2img, 'Quick: nothing was drawn');
     const st1 = await c.evaluate(() => window.api.mediaTest.status());
     reportFiles.push(st1.last.files.md, st1.last.files.json);
-    assert(st1.last && /media-selftest-\d{8}-\d{6}\.md$/.test(st1.last.files.md) && fs.existsSync(st1.last.files.md) && fs.existsSync(st1.last.files.json), `the report is saved: ${path.basename(st1.last.files.md)} + .json`);
+    assert(st1.last && /media-selftest-\d{8}-\d{6}(-\d+)?\.md$/.test(st1.last.files.md) && fs.existsSync(st1.last.files.md) && fs.existsSync(st1.last.files.json), `the report is saved: ${path.basename(st1.last.files.md)} + .json`);
     assert(path.basename(path.dirname(st1.last.files.md)) === 'logs' && /stuff and thing/.test(st1.last.files.md), 'in "stuff and thing/logs"');
     const qJson = JSON.parse(fs.readFileSync(st1.last.files.json, 'utf8'));
     assert(qJson.kind === 'media-selftest' && qJson.mode === 'quick' && Array.isArray(qJson.steps) && qJson.steps.length === qSteps.length, 'the JSON report has every step');

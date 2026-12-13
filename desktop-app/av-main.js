@@ -85,6 +85,12 @@ function installAvatars(h) {
     return h.askPane(who, prompt, Object.assign({ signal, freshChat: true, timeoutMs: Number(process.env.AUTOINJECTOR_AV_AI_MS) || 300000 }, extra && extra.attach ? { attach: extra.attach } : {}));
   }
   const available = (who) => (who === 'local' ? typeof h.localAsk === 'function' : SITES.includes(who) && typeof h.askPane === 'function' && !(h.paneProblem && h.paneProblem(who)));
+  // is Alfred's local model really answering (main.js: the ai-lanes probe)? Without a probe, a localAsk counts as ready.
+  async function localReady() {
+    if (typeof h.localAsk !== 'function') return false;
+    if (typeof h.localReady !== 'function') return true;
+    try { return !!(await h.localReady()); } catch (_) { return false; }
+  }
 
   // ---------------- jobs (plan, references, render, animate)
   const jobs = new Map();
@@ -100,7 +106,7 @@ function installAvatars(h) {
       }
       r = r || { ok: false, error: 'ERROR' };
       job.state = r.ok ? 'done' : 'failed'; job.result = r; job.ended_at = new Date().toISOString();
-      broadcast({ type: kind, job: job.job, id: job.id || (r.avatar && r.avatar.id) || null, state: job.state, ok: !!r.ok, error: r.error, message: r.message });
+      broadcast(Object.assign({ type: kind, job: job.job, id: job.id || (r.avatar && r.avatar.id) || null, state: job.state, ok: !!r.ok, error: r.error, message: r.message }, r.created ? { created: true } : {}));
       for (const [k, j] of jobs) if (j.state !== 'running' && jobs.size > 50) jobs.delete(k); // keep the last ones
       return r;
     })();
@@ -158,31 +164,42 @@ function installAvatars(h) {
     const text = String(p.text || '').trim();
     const userProfile = isObj(p.profile) ? p.profile : null;
     if (!text && !userProfile && !(a && Object.keys(storeLib.flatten(a.profile)).length)) return { ok: false, error: 'EMPTY', message: 'Write a few words about the avatar first.' };
-    if (!a) { // a new avatar; the words the user typed are theirs
-      const c = store.create({ name: p.name || (userProfile && userProfile.identity && userProfile.identity.name) || '', profile: userProfile || {} });
-      if (!c.ok) return c;
-      a = c.avatar;
-    } else if (userProfile) {
+    // a NEW avatar is only made once a profile has arrived — a failed plan leaves no empty "New avatar" behind
+    if (a && userProfile) {
       const s = store.applyProfile(a.id, userProfile, 'user');
       if (s.ok) a = s.avatar;
     }
-    const id = a.id;
-    const job = startJob('plan', id, async ({ step, signal }) => {
-      const cur = store.get(id);
-      const r = await planLib.planAvatar({ text, keep: { profile: cur.profile, sources: cur.sources } }, {
-        askOne, available, log, mode: p.mode === 'merge' ? 'merge' : 'vote', signal, ais: Array.isArray(p.ais) ? p.ais.map(String) : undefined,
+    const mode = p.mode === 'merge' ? 'merge' : 'vote';
+    const job = startJob('plan', a ? a.id : null, async ({ step, signal }) => {
+      let id = a ? a.id : null;
+      const cur = id ? store.get(id) : null;
+      if (id && !cur) return NO_AVATAR;
+      const localUp = await localReady(); // really answering, not just a model name in the settings
+      const r = await planLib.planAvatar({ text, profile: cur ? undefined : userProfile || undefined, keep: cur ? { profile: cur.profile, sources: cur.sources } : undefined }, {
+        askOne, available: (w) => (w === 'local' ? localUp : available(w)), log, mode, signal, ais: Array.isArray(p.ais) ? p.ais.map(String) : undefined,
         onProgress: (x) => step(x.step, { who: x.who ? LABEL[x.who] : undefined }),
       });
-      const plan = { pitches: (r.pitches || []).map((x) => ({ who: x.who, label: x.label, profile: x.profile || null, error: x.error })), votes: r.votes || [], method: r.method, winner: r.winner || null, check: r.check || null, mode: p.mode === 'merge' ? 'merge' : 'vote', at: new Date().toISOString(), ok: !!r.ok };
-      if (!r.ok) { // keep what each AI said, change nothing
+      const plan = { pitches: (r.pitches || []).map((x) => ({ who: x.who, label: x.label, profile: x.profile || null, error: x.error })), votes: r.votes || [], method: r.method, winner: r.winner || null, check: r.check || null, mode, at: new Date().toISOString(), ok: !!r.ok };
+      if (!r.ok) { // keep what each AI said on an existing avatar, change nothing; a new one is simply not made
+        if (!id) return Object.assign({}, r, { id: null, avatar: null });
         const s = store.applyProfile(id, {}, 'user', { plan });
-        return Object.assign({}, r, { id, avatar: s.ok ? decorate(s.avatar) : null }); }
+        return Object.assign({}, r, { id, avatar: s.ok ? decorate(s.avatar) : null });
+      }
+      let created = false;
+      if (!id) { // the words the user typed are theirs
+        const c = store.create({ name: p.name || (userProfile && userProfile.identity && userProfile.identity.name) || '', profile: userProfile || {} });
+        if (!c.ok) return c;
+        id = c.avatar.id; created = true;
+      }
       const s = store.applyProfile(id, r.profile, r.winner || 'claude', { plan, sources: r.sources });
       if (!s.ok) return s;
-      return { ok: true, id, avatar: decorate(s.avatar), method: r.method, winner: r.winner, winner_label: r.winner_label, check: r.check, kept: s.kept, changed: s.changed.length,
-        message: `${r.method === 'merge' ? 'Merged the best of each' : r.method === 'vote' ? `${r.winner_label}'s pitch won the vote` : `${r.winner_label} wrote it`}${s.kept.length ? ` — your own words were kept (${s.kept.length} field${s.kept.length === 1 ? '' : 's'})` : ''}.` };
+      // in-process callers only (av-ease's templates add their starter presets); IPC can't carry a function
+      if (created && typeof p.onCreated === 'function') { try { p.onCreated(id); } catch (_) { log('av-main', { step: 'plan-created-hook', outcome: 'error', severity: 'warn' }); } }
+      const skipped = (r.skipped || []).length ? ` (${planLib.namesOf(r.skipped)} ${r.skipped.length === 1 ? "wasn't" : "weren't"} open, so ${r.skipped.length === 1 ? 'it was' : 'they were'} left out.)` : '';
+      return { ok: true, id, created, avatar: decorate(store.get(id) || s.avatar), method: r.method, winner: r.winner, winner_label: r.winner_label, check: r.check, kept: s.kept, changed: s.changed.length, skipped: r.skipped || [],
+        message: `${r.method === 'merge' ? 'Merged the best of each' : r.method === 'vote' ? `${r.winner_label}'s pitch won the vote` : `${r.winner_label} wrote it`}${s.kept.length ? ` — your own words were kept (${s.kept.length} field${s.kept.length === 1 ? '' : 's'})` : ''}.${skipped}` };
     });
-    return jobReply(job, p.wait, { avatar: decorate(store.get(id)), message: 'The AIs are planning — their pitches show up here.' });
+    return jobReply(job, p.wait, { avatar: a ? decorate(store.get(a.id)) : null, message: 'The AIs are planning — their pitches show up here.' });
   }));
   ipcMain.handle('av:plan-status', safe((p) => {
     if (p.job) { const j = jobs.get(String(p.job)); return j ? Object.assign({ ok: true }, jobView(j)) : { ok: false, error: 'NO_JOB', message: 'That job is not running any more.' }; }

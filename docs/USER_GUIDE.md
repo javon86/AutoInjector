@@ -20,9 +20,10 @@ menu) opens this page. For how the parts work behind the buttons, see
 start installs what it needs (a minute or two). After that the window opens in a few seconds. Akọwe starts by
 itself with it — you do not need to start Akọwe separately.
 
-**The window** has four tabs at the top: **🤖 AutoInjector** (the three AIs), **📖 Akọwe** (your books),
-**🎨 Images** (pictures) and **🎬 Video** (short clips). On the right of the top bar are **🎤** (talk to the AIs),
-**❓ Help** and the **🎩 Alfred** switch.
+**The window** has seven tabs at the top: **🎬 Studio** (one idea → everything, see [2b](#2b--studio-one-idea--everything)),
+**🤖 AutoInjector** (the three AIs), **📖 Akọwe** (your books), **🎨 Images** (pictures), **🎬 Video** (short clips),
+**📺 YouTube** (channels) and **🧑‍🎨 Avatars** (characters). On the right of the top bar are **🎤** (talk to the
+AIs), **❓ Help** and the **🎩 Alfred** switch. **❓ Help → ℹ About** shows the app's version and build.
 
 **Sign in once:** in the 🤖 AutoInjector tab, sign in to ChatGPT, Claude and Gemini inside their own panes. The
 sites remember you, so you only do this once.
@@ -43,7 +44,8 @@ always open it from **❓ Help → ✅ Setup checklist**.
 
 ### 🧭 Guided tours
 
-The first time you open each main page (the AutoInjector page, 📖 Akọwe, 🎨 Images, 🎬 Video and Alfred's panel), a
+The first time you open each main page (🎬 Studio, the AutoInjector page, 📖 Akọwe, 🎨 Images, 🎬 Video, 📺 YouTube,
+🧑‍🎨 Avatars and Alfred's panel), a
 short tour points at the important parts, one sentence at a time. Press **Next**, **Done** or **Skip**. A tour you
 finished or skipped does not come back. **❓ Help → 🧭 Replay tours** shows them again. Akọwe's own My books page has
 its own short tour too (Akọwe → ❓ Help → 🧭 Take the tour).
@@ -88,6 +90,22 @@ its own short tour too (Akọwe → ❓ Help → 🧭 Take the tour).
   shows an "I will…" card.
 - Saves stay on your PC (`%APPDATA%\autoinjector-desktop\saved-states\`, one file each). Nothing is sent anywhere.
   A save only ever opens chats on chatgpt.com, chat.openai.com, claude.ai and gemini.google.com.
+
+## 2b. 🎬 Studio: one idea → everything
+
+The **🎬 Studio** tab is the first tab. Describe an idea once (for example a story with a cover and a trailer, or a
+YouTube series) and the Studio makes it with the other tabs, step by step. Pick a **template**, or press
+**🧠 Plan with the 3 AIs** to get a plan you can edit. **Nothing runs until you press ▶ Run**; **⏸ Pause** and
+**⏹ Stop** keep everything made so far. **🗂 Board** shows each step, **🖼 Assets** everything the project made.
+Uploads and long graphics-card work always ask you first. **❓ Help → 🩺 Studio health** checks that what it needs works.
+
+### 🔀 AI lanes: when an AI website stops working
+
+Each AI can answer in up to three ways: its **🌐 web pane** (free, as always), its official **🔑 API** with your own
+key (paid per answer, on your key), or **💻 Alfred's local model** on this PC (free, usually weaker). Set them up in
+**🎩 Alfred → ⚙ More settings → 🔀 AI lanes**: the order, the key (kept locked, never shown), the model, and a 🧪 test
+for each. If a pane breaks, AutoInjector moves to the next lane and tells you once; it goes back to the pane when it
+works again. A paid lane is used only after you add its key **and** switch it on.
 
 ## 3. Making a book (📖 Akọwe)
 
@@ -563,8 +581,10 @@ fully confirmed on your PC; the 🩺 test shows what works.
 
 A faceless, automated channel that uses the tools already in AutoInjector.
 
-1. **📡 Channels → New channel:** topic, audience, tone, Shorts or long videos, voice, picture style, host, key
-   facts and when to publish (for example Mon / Wed / Fri at 5 pm). Or let **✨ Suggest** fill it from one sentence.
+1. **📡 Channels → ＋ New channel:** a name (each channel needs its own), topic, audience, tone, Shorts or long
+   videos, voice, picture style, host, key facts and when to publish (for example Mon / Wed / Fri at 5 pm). Or open
+   **🤖 Autopilot → ✨ Suggest a set-up**, choose **＋ a new channel**, and let the AIs fill it in from one sentence.
+   The **📅 Calendar** starts today; a slot that passed with nothing made shows as ⌛ Missed.
 2. Episodes are made ahead of time, while the PC is idle: idea → script (the AIs) → voice → pictures and clips →
    video → thumbnails → title and description.
 3. **Review:** watch it, look at the thumbnail and text, then ✔ approve, ✏ edit, 🔁 remake a part or ✖ drop.

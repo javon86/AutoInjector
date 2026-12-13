@@ -1112,6 +1112,10 @@ function buildLine() {
   const b = buildInfo();
   return `Build: v${b.version || "?"}${b.commit ? ` · commit ${b.commit}${b.date ? ` (${b.date})` : ""}` : ""}${b.branch ? ` · branch ${b.branch}` : ""} · running from ${b.dir}`;
 }
+// ℹ About: the same lines for the native Help menu's "About AutoInjector" and the in-app ❓ Help → ℹ About (ease:about).
+function aboutInfo() {
+  return { name: "AutoInjector Desktop", version: (app && app.getVersion ? app.getVersion() : "") || "", build: buildLine(), electron: process.versions.electron || "?", node: process.versions.node || "?" };
+}
 
 // TR-13: Relay Trace — follows every [MSG #n] through each provable stage.
 const relayTraceLib = require("./relay-trace");
@@ -5568,7 +5572,7 @@ function buildAppMenu() {
         // ✅ EASE: Setup checklist · Something's wrong? · 📖 User guide (docs/USER_GUIDE.md in an app window) · Replay tours
         ...(() => { try { return easeApi.helpMenuItems((what) => { try { showMainWindow(); } catch (_) {} broadcast("ease-show", { what }); }); } catch (_) { return []; } })(),
         { type: "separator" },
-        { label: "About AutoInjector", click: () => { if (dialog && dialog.showMessageBox) dialog.showMessageBox({ type: "info", title: "AutoInjector", message: `AutoInjector Desktop ${app.getVersion ? app.getVersion() : ""}`.trim(), detail: `${buildLine()}\nElectron ${process.versions.electron || "?"} · Node ${process.versions.node}\n\nRuns ChatGPT, Claude and Gemini together. See the User Guide (Help menu).` }); } },
+        { label: "About AutoInjector", click: () => { const a = aboutInfo(); if (dialog && dialog.showMessageBox) dialog.showMessageBox({ type: "info", title: "AutoInjector", message: `${a.name} ${a.version}`.trim(), detail: `${a.build}\nElectron ${a.electron} · Node ${a.node}\n\nRuns ChatGPT, Claude and Gemini together. See the User Guide (Help menu).` }); } },
       ] },
     ];
     Menu.setApplicationMenu(Menu.buildFromTemplate(template));
@@ -10993,11 +10997,27 @@ function lockAkoweContents(wc) {
   });
   wc.on("did-finish-load", () => { try { broadcast("akowe-server", akoweServerPublicStatus()); } catch (_) {} });
 }
+// 🌙 Akọwe has its own dark theme (its style.css follows prefers-color-scheme); AutoInjector is always dark. So the
+// Akọwe view reports "dark" whatever the OS says — Chromium's media emulation for this one page only (the AI panes
+// and everything else keep the OS setting). Applied again after each navigation; a failure only leaves the OS look.
+function akoweDarkScheme(wc) {
+  const apply = () => {
+    try {
+      if (wc.isDestroyed()) return;
+      if (!wc.debugger.isAttached()) wc.debugger.attach("1.3");
+      wc.debugger.sendCommand("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "dark" }] })
+        .catch(() => logEvent("akowe-view-theme", { outcome: "error", severity: "warn" }));
+    } catch (_) { logEvent("akowe-view-theme", { outcome: "error", severity: "warn" }); }
+  };
+  apply();
+  wc.on("did-navigate", apply); // main-frame page loads only (a reload or a new start link)
+}
 function ensureAkoweView() {
   if (akoweView && !akoweView.webContents.isDestroyed()) return akoweView;
   akoweView = new WebContentsView({ webPreferences: { partition: "persist:akowe", contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false, // PR #123: keeps working while minimised
     preload: path.join(__dirname, "akowe-view-preload.js") } }); // 🎯 Reconnect only (akowe-reconnect.js)
   lockAkoweContents(akoweView.webContents);
+  akoweDarkScheme(akoweView.webContents);
   try { akoweView.setVisible(false); } catch (_) {}
   if (win) win.contentView.addChildView(akoweView); // added last: above the AI panes when its tab shows
   return akoweView;
@@ -11181,6 +11201,7 @@ const alfred = require("./alfred-main").installAlfred({
   akoweViewUrl: () => { try { return akoweView && !akoweView.webContents.isDestroyed() ? akoweView.webContents.getURL() : ""; } catch (_) { return ""; } },
   akowePushedBook: () => (akoweCarry.akowe && akoweCarry.akowe.project) || null,
   sendTextTo, withEnvelope, selfRepair, selfRepairStatus, buildExtract,
+  paneProblem: (site) => paneProblemRaw(site), // 💬 "AIs n/3" counts the panes that can take a message (report #15)
   askPane: (site, text, o) => lanesAskPane(site, text, o), // 💬 ask_ai (🔀 through the AI lanes): send + wait for THAT message's answer (PR #126)
   outputManager, dbService, imageProvider, videoProvider, interpreterProvider, ollamaManager,
   videoStatus: () => videoQuickStatus(), // 🎬 FramePack / Wan count as "video ✓", not only the old endpoint
@@ -11198,6 +11219,16 @@ const alfred = require("./alfred-main").installAlfred({
 // cadence (idle-only GPU work) without Alfred being open. Channels yt:* — see YOUTUBE.md.
 const ytMain = require("./yt-main");
 let ytApp = null;
+// 💻 is Alfred's local model REALLY answering? (ai-lanes.js createLocalProbe: asks the local server for its model list,
+// 1.5 s limit, a few seconds' cache) — a model name in the settings alone is not "ready" (Studio health, lanes, Avatars)
+const localModelConfig = () => {
+  const s = (alfred && alfred.getSettings && alfred.getSettings()) || {};
+  const model = s.local && s.local.model;
+  let endpoint = s.local && s.local.endpoint;
+  if (model && !endpoint) { try { const m = ollamaManager.managedStatus(); if (m && m.running && m.endpoint) endpoint = `${String(m.endpoint).replace(/\/+$/, "")}/v1`; } catch (_) {} }
+  return { model: model || "", endpoint: endpoint || "" };
+};
+const localProbe = require("./ai-lanes").createLocalProbe({ config: localModelConfig, log: (k, d) => logEvent(k, d) });
 let ytDeps = null; // (🧑‍🎨 Avatars below reuse the same AI / Akọwe / media helpers)
 try {
   ytDeps = {
@@ -11220,7 +11251,8 @@ try {
       if (!res || !res.ok) return { ok: false, error: String((res && (res.kind || res.error)) || "LOCAL_FAILED").toUpperCase(), say: "Alfred's local AI didn't answer" };
       return { ok: true, text: String((res.message && res.message.content) || "") };
     },
-    localReady: async () => { try { const s = alfred.getSettings() || {}; return !!(s.local && s.local.model); } catch (_) { return false; } },
+    localReady: async () => { try { return await localProbe.ready(); } catch (_) { return false; } },
+    localStatus: () => localProbe.status(), // { ready, code, say } — the plain reason when it isn't
     // ✨ what the AIs' suggestions may pick from (yt-autofill.js): installed voices, saved picture recipes, character locks
     inventory: async () => {
       const out = { voices: piperVoiceNames() };
@@ -11303,7 +11335,7 @@ try {
       if (!res || !res.ok) return { ok: false, error: String((res && (res.kind || res.error)) || "LOCAL_FAILED").toUpperCase() };
       return { ok: true, text: String((res.message && res.message.content) || "") };
     },
-    localReady: d.localReady,
+    localReady: d.localReady, localStatus: d.localStatus,
     probe: (list) => (list ? selfRepair.probeMany(list, "you-asked", "demand") : selfRepair.probeMany(null, "lanes-daily", "periodic")), // the 🌅 daily check waits for idle panes
     notice: (kind, key, text, o) => { try { alfred.notice(kind, key, text, o); } catch (_) {} },
   });
@@ -11419,6 +11451,7 @@ const easeApi = require("./ease-main").installEase({
   ipcMain, shell, BaseWindow, WebContentsView, userDataDir, logEvent,
   hasSwitch: (sw) => !!(app.commandLine && typeof app.commandLine.hasSwitch === "function" && app.commandLine.hasSwitch(sw)), // no checklist / tours popping up under Playwright
   guideFiles: [path.join(__dirname, "..", "docs", "USER_GUIDE.md"), path.join(__dirname, "docs", "USER_GUIDE.md")],
+  about: aboutInfo, // ❓ Help → ℹ About (the same lines as the native Help → About AutoInjector)
   parts: {
     sites: () => { const sr = selfRepairStatus(); return SITE_IDS.map((s) => { const x = (sr.sites && sr.sites[s]) || {}; return { site: s, label: x.label || siteLabel(s), active: !!x.active, state: x.state, problem: x.problem }; }); },
     akowe: () => akoweServerPublicStatus(),

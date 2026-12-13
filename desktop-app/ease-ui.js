@@ -62,7 +62,7 @@
       { sel: '#up-zone-compose', text: 'Type your message here, then click an AI\'s name (or → All) to send it.' },
       { sel: '#send-active-grid', text: 'Send to one AI or to all of them. Untick Active to leave an AI out.' },
       { sel: '#ai-row', text: 'These are the real ChatGPT, Claude and Gemini websites. Sign in once in each; they remember you.' },
-      { sel: '#app-tabs', text: '📖 Akọwe writes your books, 🎨 Images makes pictures and 🎬 Video makes short clips.' },
+      { sel: '#app-tabs', text: '🎬 Studio runs a whole project, 📖 Akọwe writes your books, 🎨 Images and 🎬 Video make pictures and clips, 📺 YouTube runs a channel and 🧑‍🎨 Avatars keeps your characters.' },
       { sel: '#btn-ease-help', text: 'Stuck? ❓ Help has the setup checklist, "Something\'s wrong?" and the user guide.' },
     ] },
     akowe: { title: '📖 Akọwe', steps: [
@@ -83,6 +83,27 @@
       { sel: '#btn-vd-generate', text: 'Press 🎬 Make video. Clips are saved in "stuff and thing/videos".' },
       { sel: '#vd-sub-trailer', text: '🎞 Trailer joins shots and title cards into a book trailer.' },
       { sel: '#vd-sub-selftest', text: '🩺 Test pictures & video checks that everything works, with tips for anything that fails.' },
+    ] },
+    studio: { title: '🎬 Studio', steps: [
+      { sel: '#st-idea', text: 'Describe your idea once: a story, a trailer, a YouTube series — or all of them.' },
+      { sel: '#st-template', text: 'Pick a template, or leave it to the AIs to choose what to make from your words.' },
+      { sel: '#btn-st-plan', text: 'The AIs pitch a plan and vote; you edit the winner. Nothing runs until you press ▶ Run.' },
+      { sel: '#st-list', text: 'Your projects. Open one to see its steps, then ▶ Run, ⏸ Pause or ⏹ Stop it.' },
+      { sel: '#st-status', text: 'This line says what the Studio is doing. ❓ Help → 🩺 Studio health checks that everything it needs works.' },
+    ] },
+    youtube: { title: '📺 YouTube', steps: [
+      { sel: '#yt-sub-channels', text: '📡 Channels: make a channel — its name, topic, publishing days and whether you check each video first.' },
+      { sel: '#yt-sub-episodes', text: '📋 Episodes: every video and the step it is at. ＋ Make an episode starts one now.' },
+      { sel: '#yt-sub-review', text: '✔ Review: watch each video and approve it before it goes up.' },
+      { sel: '#yt-sub-autopilot', text: '🤖 Autopilot: ✨ Suggest a whole channel set-up from an idea, or let Alfred run a channel within your limits.' },
+      { sel: '#yt-sub-settings', text: '⚙ Settings: connect your YouTube account (or only export the videos) and the scheduler.' },
+    ] },
+    avatars: { title: '🧑‍🎨 Avatars', steps: [
+      { sel: '#av-create-text', text: 'Describe a character in your own words: who they are and how they look.' },
+      { sel: '#btn-av-plan', text: '🧠 Plan with the 3 AIs: each pitches the character and they vote or merge. ＋ Start empty lets you write it yourself.' },
+      { sel: '#av-list', text: 'Your avatars. Pick one to see and edit its profile.' },
+      { sel: '#av-sub-render', text: '🎬 New picture: the same face in a new outfit, pose or place.' },
+      { sel: '#av-sub-used', text: '🔗 Used in: the books, YouTube channels and videos this avatar is in.' },
     ] },
     alfred: { title: '🎩 Alfred', steps: [
       { sel: '#alfred-actions', text: 'Alfred\'s big buttons: a picture, a video, a cover, a character, your book.' },
@@ -130,9 +151,22 @@
         h('button', { role: 'menuitem', id: 'ease-m-problems', onclick: () => { closeMenu(); openProblems(); } }, "🩺 Something's wrong?"),
         h('button', { role: 'menuitem', id: 'ease-m-guide', onclick: () => { closeMenu(); openGuide(); } }, '📖 User guide'),
         h('button', { role: 'menuitem', id: 'ease-m-tours', onclick: () => { closeMenu(); replayTours(); } }, '🧭 Replay tours'),
+        h('button', { role: 'menuitem', id: 'ease-m-about', onclick: () => { closeMenu(); openAbout(); } }, 'ℹ About'),
         // more items other parts add (st-proof-ui.js: 🩺 Studio health, 🧪 Prove it on my PC)
         (Array.isArray(win.EASE_MENU_EXTRA) ? win.EASE_MENU_EXTRA : []).filter((x) => x && x.label && typeof x.run === 'function')
           .map((x) => h('button', { role: 'menuitem', id: x.id || null, onclick: () => { closeMenu(); x.run(); } }, x.label)));
+      // a role=menu moves with the arrow keys (report #17: only Tab worked): ↑/↓ wrap round, Home/End jump
+      menu.addEventListener('keydown', (e) => {
+        const items = [...menu.querySelectorAll('[role="menuitem"]')].filter((b) => !b.disabled);
+        if (!items.length) return;
+        const i = items.indexOf(doc.activeElement);
+        let next = null;
+        if (e.key === 'ArrowDown') next = items[(i + 1) % items.length];
+        else if (e.key === 'ArrowUp') next = items[(i - 1 + items.length) % items.length];
+        else if (e.key === 'Home') next = items[0];
+        else if (e.key === 'End') next = items[items.length - 1];
+        if (next) { e.preventDefault(); next.focus(); }
+      });
       doc.body.appendChild(menu);
       const w = menu.getBoundingClientRect().width || 220;
       menu.style.top = `${Math.round(r.bottom + 4)}px`;
@@ -148,7 +182,7 @@
     }
     if (helpBtn) {
       helpBtn.setAttribute('aria-haspopup', 'menu');
-      if (!helpBtn.title) helpBtn.title = "Setup checklist, Something's wrong?, the user guide and the guided tours";
+      if (!helpBtn.title) helpBtn.title = "Setup checklist, Something's wrong?, the user guide, the guided tours and About";
       helpBtn.addEventListener('click', (e) => { e.preventDefault(); if (menu) closeMenu(); else openMenu(helpBtn); });
     }
 
@@ -282,7 +316,11 @@
       const a = f.action, args = f.args || {};
       uiLog('fix', { action: a });
       try {
-        if (a === 'tab') { closeOverlay(true); showTab(args.tab); return { ok: true, closed: true }; }
+        if (a === 'tab') {
+          closeOverlay(true); showTab(args.tab);
+          if (args.section === 'lanes' && win.AiLanesUI && typeof win.AiLanesUI.open === 'function') { const p = win.AiLanesUI.open(); if (p && p.catch) p.catch(() => {}); } // 🔀 open + scroll to + highlight
+          return { ok: true, closed: true };
+        }
         if (a === 'wizard') { if (api.openWizard) await api.openWizard(args.tab); return { ok: true, message: 'The Setup Wizard is open in its own window.' }; }
         if (a === 'pane-open') {
           closeOverlay(true); showTab('main');
@@ -299,6 +337,25 @@
       } catch (_) { return { ok: false, message: 'That did not work. Try again.' }; }
     }
 
+    // ---------------------------------------------------------------- ℹ About (the native Help → About's lines)
+    async function openAbout() {
+      let a = null;
+      try { a = ease && typeof ease.about === 'function' ? await ease.about() : null; } catch (_) { a = null; }
+      if (!a || !a.ok) { say('The app details could not be read.'); return; }
+      const o = openOverlay('about', 'ℹ About AutoInjector', 'ease-about-title');
+      o.el.querySelector('.ease-box').style.width = 'min(560px, 100%)';
+      const line = (label, value) => h('div', { class: 'ease-row' }, h('div', { class: 'ease-txt' }, h('b', {}, `${label}: `), value || '?'));
+      o.body.appendChild(h('div', { id: 'ease-about-lines' },
+        line('App', `${a.name || 'AutoInjector Desktop'} ${a.version || ''}`.trim()),
+        line('Build', String(a.build || '').replace(/^Build:\s*/, '')),
+        line('Electron', a.electron), line('Node', a.node)));
+      o.body.appendChild(h('p', { class: 'ease-sum' }, 'Runs ChatGPT, Claude and Gemini together. See the 📖 User guide in this menu.'));
+      o.foot.appendChild(h('span', { class: 'sp' }));
+      o.foot.appendChild(h('button', { type: 'button', class: 'primary', id: 'ease-about-close', onclick: () => closeOverlay() }, 'Close'));
+      uiLog('open', { what: 'about' });
+      const b = $('ease-about-close'); if (b) { try { b.focus(); } catch (_) {} }
+    }
+
     async function openGuide() {
       try { const r = await ease.guide(); if (!r || !r.ok) say('The user guide could not be opened.'); } catch (_) { say('The user guide could not be opened.'); }
     }
@@ -307,7 +364,7 @@
     const visible = (el) => { if (!el) return false; const r = el.getBoundingClientRect(); if (r.width < 4 || r.height < 4) return false; const cs = win.getComputedStyle(el); return cs.visibility !== 'hidden' && cs.display !== 'none'; };
     function currentTab() {
       const t = doc.body.dataset.appTab || 'main';
-      return ['main', 'akowe', 'images', 'video'].includes(t) ? t : 'main';
+      return Object.prototype.hasOwnProperty.call(TOURS, t) && t !== 'alfred' ? t : 'main';
     }
     function startTour(id, { force } = {}) {
       const def = TOURS[id];
@@ -331,7 +388,11 @@
       const t = state.tour; if (!t) return;
       const s = t.steps[t.i];
       const el = doc.querySelector(s.sel);
-      const r = el ? el.getBoundingClientRect() : { left: 20, top: 60, width: 100, height: 30, right: 120, bottom: 90 };
+      const VH = win.innerHeight || 720;
+      let r = el ? el.getBoundingClientRect() : { left: 20, top: 60, width: 100, height: 30, right: 120, bottom: 90 };
+      // a target below (or above) the visible part of the page: bring it into view first — the bubble and its
+      // Skip / Next were drawn off-screen with the overlay blocking everything else (re-test N3, 🧑‍🎨 Avatars tour)
+      if (el && (r.top < 0 || r.bottom > VH)) { try { el.scrollIntoView({ block: 'center' }); r = el.getBoundingClientRect(); } catch (_) {} }
       const pad = 4;
       Object.assign(t.hole.style, { left: `${Math.round(r.left - pad)}px`, top: `${Math.round(r.top - pad)}px`, width: `${Math.round(r.width + pad * 2)}px`, height: `${Math.round(r.height + pad * 2)}px` });
       const last = t.i === t.steps.length - 1;
@@ -348,7 +409,8 @@
       const tw = Math.min(320, W - 24);
       const th = t.tip.getBoundingClientRect().height || 120;
       const below = r.bottom + 12 + th < H || r.top - 12 - th < 0;
-      const top = below ? Math.min(r.bottom + 12, H - th - 8) : Math.max(8, r.top - 12 - th);
+      // whatever happens, the bubble (and its buttons) stays on the screen
+      const top = Math.max(8, Math.min(below ? r.bottom + 12 : r.top - 12 - th, H - th - 8));
       const left = Math.max(12, Math.min(r.left + Math.min(r.width / 2, 160) - 24, W - tw - 12));
       t.tip.dataset.side = below ? 'below' : 'above';
       t.tip.style.top = `${Math.round(top)}px`; t.tip.style.left = `${Math.round(left)}px`;

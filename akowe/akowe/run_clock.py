@@ -241,6 +241,18 @@ def ratio_of(run: dict, plan: dict, now_active: float | None = None) -> float:
     return 1.0 + w * (raw - 1.0)
 
 
+def step_position(run: dict, st: dict) -> tuple[int, int]:
+    """(N, M) for "step N of M" — counted over the steps this run really does, like progress()'s step_index /
+    step_total, so the ⚡ AI activity row agrees with the run window and the run strip (report #13: "step 3 of 22"
+    next to "Step 3 of 20"). Falls back to (1, 1) for a step that is not in the list."""
+    steps = _relevant(run)
+    sid = (st or {}).get("id")
+    ids = [x.get("id") for x in steps]
+    if not ids:
+        return 1, 1
+    return (ids.index(sid) + 1 if sid in ids else len(ids)), len(ids)
+
+
 def progress(run: dict, alive: bool, state: str, now: float | None = None) -> dict:
     """The fields of the always-visible progress strip (top bar of Akọwe and AutoInjector):
     total_estimate_s, elapsed_active_s, left_s, finish_at, percent, step_index, step_total, step_label,

@@ -255,6 +255,26 @@ async function main() {
     w.close();
   }
 
+  console.log('\n== 🎨 Images → 🩺 Test pictures & video starts the test, not only the tab (report #14) ==');
+  {
+    const { JSDOM } = require('jsdom');
+    const dom = new JSDOM(fs.readFileSync(path.join(__dirname, '..', 'controls.html'), 'utf8'), { runScripts: 'outside-only', url: 'http://localhost/controls.html' });
+    const w = dom.window; const $ = (id) => w.document.getElementById(id);
+    const runs = []; const views = []; let tabClicks = 0; let release = null;
+    w.api = { mediaTest: { run: (o) => { runs.push(o); return new Promise((r) => { release = r; }); }, status: async () => ({ running: false }), stop: async () => ({ ok: true }), copy: async () => ({ ok: true }), openReport: async () => ({ ok: true }), onProgress: () => {} } };
+    w.vdSubTab = (v) => views.push(v);
+    $('tab-app-video').addEventListener('click', () => { tabClicks++; });
+    w.eval(fs.readFileSync(path.join(__dirname, '..', 'media-selftest-ui.js'), 'utf8'));
+    $('btn-sd-mediatest').click(); await sleep(10);
+    assert(tabClicks === 1 && views[0] === 'selftest', 'it opens 🎬 Video → 🩺 Test');
+    assert(runs.length === 1 && runs[0].mode === 'quick' && $('btn-mt-quick').disabled && /Quick test/.test($('mt-progress').textContent), 'and the ▶ Quick test starts at once');
+    $('btn-sd-mediatest').click(); await sleep(10);
+    assert(runs.length === 1, 'a second press while it runs does not start a second run');
+    release({ ok: true, mode: 'quick', summary: '🩺 Quick: 12 ✅', counts: { pass: 12 }, steps: [] }); await sleep(10);
+    assert(!$('btn-mt-quick').disabled && /12 ✅/.test($('mt-summary').textContent), 'its summary shows when it ends');
+    w.close();
+  }
+
   console.log(`\n${passed} passed, ${failed} failed`);
   try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (_) {}
   process.exit(failed ? 1 : 0);

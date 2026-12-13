@@ -784,7 +784,7 @@ function createAlfred(deps = {}) {
   }
   function connectedTools() {
     const c = deps.connected ? (() => { try { return deps.connected(); } catch (_) { return {}; } })() : {};
-    return { akowe: !!(c.akowe), images: !!(c.images), video: !!(c.video), panes: c.panes || 0, interpreter: settings.interpreter && !!c.interpreter };
+    return { akowe: !!(c.akowe), images: !!(c.images), video: !!(c.video), panes: c.panes || 0, panesOn: c.panesOn == null ? (c.panes || 0) : c.panesOn, panesChecking: c.panesChecking || 0, interpreter: settings.interpreter && !!c.interpreter };
   }
   function emitState() { emit({ type: 'state', state: status() }); }
   function say(role, text, extra) {

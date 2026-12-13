@@ -28,6 +28,14 @@ const num = (v) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math
 /** Step numbers of a run: { done, total, at } — at = the step it is on (1-based), or null. */
 function stepsOf(run) {
   const steps = Array.isArray(run && run.steps) ? run.steps.filter((s) => s && typeof s === 'object') : [];
+  // ⏳ a newer Akọwe counts only the steps this run really does (run_clock.py step_index / step_total): its run
+  // window, its top strip and AutoInjector's run strip all say that, so the panel says it too ("Step 3 of 20")
+  const idx = num(run && run.step_index), tot = num(run && run.step_total);
+  if (idx && tot) {
+    const at = Math.min(idx, tot);
+    const finished = /^(done|finished|complete|completed)$/i.test(str((run && (run.state || run.status)) || '', 20));
+    return { done: finished ? tot : at - 1, total: tot, at, stepTitle: str(run.step_label, 80) };
+  }
   let total = num(run && run.steps_total);
   let done = num(run && run.steps_done);
   if (steps.length) {

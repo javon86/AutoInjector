@@ -86,6 +86,9 @@ async function main() {
     assert(!!vis, `it is laid into the window and visible (${vis ? vis.w + '×' + vis.h : 'hidden'})`);
     const shown = await until(async () => { const s = await controls.evaluate(() => window.api.akoweServerStatus()); return s.view && s.view.shown; }, 5000, 200);
     assert(!!shown, 'the window reports the Akọwe view as shown over the tab');
+    // 🌙 Akọwe's own dark theme inside the dark app, whatever the OS says (main.js akoweDarkScheme)
+    const dark = await until(() => page.evaluate(() => (matchMedia('(prefers-color-scheme: dark)').matches ? getComputedStyle(document.body).backgroundColor : null)), 5000, 200);
+    assert(!!dark && dark.replace(/\s/g, '') === 'rgb(18,20,24)', `the Akọwe view uses its dark theme (body ${dark})`);
     await sleep(800);
     screen('akowe-tab-inside-autoinjector');
 

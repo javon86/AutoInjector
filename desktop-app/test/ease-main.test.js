@@ -48,7 +48,7 @@ async function main() {
 
   require(path.join(__dirname, "..", "main.js"));
   await waitUntil(() => reg("claude") && reg("controls-ui"));
-  for (const ch of ["ease:prefs", "ease:set-prefs", "ease:checklist", "ease:problems", "ease:report", "ease:report-show", "ease:fix", "ease:guide"]) assert(typeof mockElectron.__ipcHandlers[ch] === "function", `${ch} is registered`);
+  for (const ch of ["ease:prefs", "ease:set-prefs", "ease:checklist", "ease:problems", "ease:report", "ease:report-show", "ease:fix", "ease:guide", "ease:about"]) assert(typeof mockElectron.__ipcHandlers[ch] === "function", `${ch} is registered`);
 
   console.log("\n== ✅ ease:checklist from the app's own state ==");
   const cl = await call("ease:checklist", {});
@@ -115,6 +115,10 @@ async function main() {
   assert(p.ok && p.toursSeen.akowe && p.dontShowChecklist === true && fs.existsSync(path.join(ud, "autoinjector-ease.json")), "prefs saved in the settings folder");
   const cl3 = await call("ease:checklist", {});
   assert(cl3.autoOpen === false, "\"don't show again\" → it never opens by itself");
+
+  console.log("\n== ℹ ease:about (❓ Help → ℹ About: the native About's lines) ==");
+  const ab = await call("ease:about", {});
+  assert(ab.ok && ab.name === "AutoInjector Desktop" && /^Build: v/.test(ab.build) && ab.node === process.versions.node && typeof ab.electron === "string" && typeof ab.version === "string", `app name, version, build line, Electron, Node (${ab.name} ${ab.version} · ${ab.build.slice(0, 40)}… · Node ${ab.node})`);
 
   console.log(`\n${passed} passed, ${failed} failed`);
   process.exit(failed ? 1 : 0);
