@@ -99,6 +99,40 @@ YouTube series) and the Studio makes it with the other tabs, step by step. Pick 
 **⏹ Stop** keep everything made so far. **🗂 Board** shows each step, **🖼 Assets** everything the project made.
 Uploads and long graphics-card work always ask you first. **❓ Help → 🩺 Studio health** checks that what it needs works.
 
+### 📄 Your stories: bring in a story, read it, storyboard it
+
+Already have a story? In the Studio, **📄 Your stories → ➕ Bring in a story** (or drop the file on the Studio). It reads
+**Word (.docx)**, **PDF** (with real text, not scanned pages), **text (.txt)**, **Markdown (.md)** and **OpenDocument (.odt)**
+files and finds the title and the chapters. Your file itself is never changed.
+
+- **📖 Read**: the story chapter by chapter; **🔊 Read aloud** reads it with the app's voice.
+- **🎞 Storyboard**: choose how many frames (4–16) and a look (film still, storybook, anime, comic, watercolor,
+  photo-real, pencil sketch), press **📋 Plan the frames** to get one moment per frame, then **▶ Make the pictures**.
+  Each frame is a **square picture** from the picture engine you have set up (Stable Diffusion on this PC, ChatGPT, or
+  OpenAI pictures). **✏** changes a frame's moment, **🔁** draws it again.
+- **▶ Play the sequence** shows the frames one after another (← → to step, Esc to close). **📸 Save as one picture**
+  saves the whole storyboard as one sheet with numbers and captions.
+- **🎛️ Make it a project** or **🧠 Plan it with the AIs** turns the story (and its storyboard) into a Studio project
+  for the video and the rest. The AIs keep your story as it is.
+
+### 🎙 Talk: a spoken conversation with Alfred
+
+Press **🎙 Talk** in the Studio bar. Alfred says hello **out loud**, then **listens**: just speak, and when you stop
+talking he writes down what you said, answers out loud, and listens again, until you say **"goodbye"** or press
+**⏹ End**.
+
+- **Quick things** work even before his AI is set up: *"bring in a story"*, *"read it to me"*, *"make the storyboard
+  with nine frames in anime style"*, *"play it"*, *"stop the pictures"*, *"make it a project"*, *"plan it with the AIs"*.
+- **Anything else** goes to 🎩 Alfred together with what the Studio shows (the open story and its storyboard).
+- When he wants to **do** something he says what, and asks: say **"yes"** or **"no"** (or press ✔ / ✖). Nothing that
+  changes things happens without your yes.
+- **Interrupt him** by talking while he speaks, by pressing **Space**, or with **⏹ Stop talking**. Esc twice ends.
+- **⌨ Typing** works too, in the box at the bottom. If there is no microphone, or the speech engine is not set up, he
+  tells you and you type, but he still answers out loud.
+- **What it needs:** a microphone and the speech engine (🔊 Voice settings → "Talk to the AIs" installs it, free, on
+  this PC) to hear you; a voice (Piper, or Windows' own voices) to speak; and 🎩 Alfred switched on with an AI for
+  questions. Headphones help him not hear himself. What you say is turned into text on this PC and isn't logged.
+
 ### 🔀 AI lanes: when an AI website stops working
 
 Each AI can answer in up to three ways: its **🌐 web pane** (free, as always), its official **🔑 API** with your own

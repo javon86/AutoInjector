@@ -510,6 +510,17 @@ A('st.approve', 'st:approve', { t: '✔🎬 Say go ahead for a stage that waits 
 A('st.retry', 'st:retry', { t: '🔁🎬 Try a failed (or done) stage of a Studio project again; the rest is kept', c: true, a: { id: stId, stage: stStage }, r: ['id', 'stage'], call: stOne, ex: { id: 'st-0a1b2c3d', stage: 'cover' } });
 A('st.skip', 'st:skip', { t: '⏭🎬 Skip a stage of a Studio project (the stages after it carry on without its output)', c: true, a: { id: stId, stage: stStage }, r: ['id', 'stage'], call: stOne, ex: { id: 'st-0a1b2c3d', stage: 'cover' } });
 A('st.remove', 'st:remove', { t: '🗑🎬 Remove a Studio project (moved to studio/.removed; the books, avatars, pictures and episodes it made stay in their own tabs)', c: true, a: { id: stId }, r: ['id'], call: stOne, ex: { id: 'st-0a1b2c3d' } });
+// ---- 📄 a story the user already has → 🎞 a storyboard of square frames (st-board.js) ---------------------------------
+const sty = { type: 'string', minLength: 12, maxLength: 12, pattern: '^sty-[0-9a-f]{8}$', description: 'the story id (from st.stories)' };
+A('st.stories', 'st:story-list', { t: '📄🎬 The stories the user brought into the Studio (Word / PDF / text): title, words, chapters, how many storyboard frames are made', c: false });
+A('st.story', 'st:story-get', { t: '📄🎬 One story in full: its chapters (the user\'s own text — read it, never rewrite it) and its storyboard (each frame: caption, prompt, made / waiting / failed and why)', c: false, a: { id: sty }, r: ['id'], call: stOne, ex: { id: 'sty-0a1b2c3d' } });
+A('st.story_open', 'st:story-open', { t: '📄🎬 Bring a story file into the Studio by its path (.docx, .odt, .pdf, .txt, .md). Use it only for a file the user named', c: true, a: { path: text(1000) }, r: ['path'], call: stOne, ex: { path: 'C:\\Users\\me\\Documents\\My Story.docx' } });
+A('st.board_plan', 'st:board-plan', { t: '🎞🎬 Plan a storyboard for a story: count square frames (1–24, default 9) spread over the story, in a look (cinematic, storybook, anime, comic, watercolor, photo, sketch). No pictures yet', c: true, aa: true, a: { id: sty, count: { type: 'integer', minimum: 1, maximum: 24 }, style: { type: 'string', enum: ['cinematic', 'storybook', 'anime', 'comic', 'watercolor', 'photo', 'sketch'] } }, r: ['id'], call: stOne, ex: { id: 'sty-0a1b2c3d', count: 9, style: 'cinematic' } });
+A('st.board_make', 'st:board-make', { t: '🎞🎬 Make the storyboard\'s square pictures (the missing ones, or just frames [n…]) one by one in the background, with the picture engine that is set up (engine auto / sd / chatgpt / openai)', c: true, a: { id: sty, frames: { type: 'array', maxItems: 24, items: { type: 'integer', minimum: 1, maximum: 24 } }, engine: { type: 'string', enum: ['auto', 'sd', 'chatgpt', 'openai'] } }, r: ['id'], call: stOne, ex: { id: 'sty-0a1b2c3d' } });
+A('st.board_stop', 'st:board-stop', { t: '⏹🎞 Stop making the storyboard (after the picture being made now; what is made is kept). Do it at once when the user says stop', c: true, aa: true, a: { id: sty }, r: ['id'], call: stOne, ex: { id: 'sty-0a1b2c3d' } });
+A('st.board_frame', 'st:board-frame', { t: '✏🎞 Change one storyboard frame: its prompt (what to draw) and/or caption, and remake: true makes that frame again', c: true, a: { id: sty, n: { type: 'integer', minimum: 1, maximum: 24 }, prompt: opt(900), caption: opt(300), remake: { type: 'boolean' } }, r: ['id', 'n'], call: stOne, ex: { id: 'sty-0a1b2c3d', n: 3, prompt: 'Mara on the tower stairs holding a lantern', remake: true } });
+A('st.board_status', 'st:board-status', { t: '🎞🎬 Is a storyboard being made: how many frames are made / failed of how many', c: false, a: { id: sty }, r: ['id'], call: stOne, ex: { id: 'sty-0a1b2c3d' } });
+A('st.story_project', 'st:story-project', { t: '🎛️📄 Make a Studio project from a story (the idea carries its chapters and storyboard moments); plan: true = the AIs plan it now (who: which AIs). Nothing runs until st.run', c: true, a: { id: sty, plan: { type: 'boolean' }, who: { type: 'array', items: { type: 'string', enum: ['chatgpt', 'claude', 'gemini', 'local'] }, maxItems: 4 } }, r: ['id'], call: stOne, ex: { id: 'sty-0a1b2c3d', plan: true } });
 
 // ---- 🪟 what the window shows (inside Alfred: no IPC) ---------------------------------------------------------
 A('ui.show_tab', null, { t: 'Show a tab (🎛️ Studio, 🤖 AutoInjector, 📖 Akọwe, 🎨 Images, 🎬 Video, 📺 YouTube, 🧑‍🎨 Avatars)', c: false, local: 'showTab', a: { tab: { type: 'string', enum: ['studio', 'main', 'akowe', 'images', 'video', 'youtube', 'avatars'] } }, r: ['tab'], ex: { tab: 'images' } });
@@ -530,6 +541,11 @@ A('lanes.test', 'lanes:test', { t: '🔀 Test one AI lane now (web = a check-in 
   a: { who: { type: 'string', enum: S.concat(['local']) }, lane: { type: 'string', enum: ['web', 'api', 'local'] }, daily: { type: 'boolean' } }, ex: { who: 'gemini', lane: 'web' } });
 
 const EXCLUDED = {
+  // 📄 the Studio's story room (st-board.js): the user's own clicks
+  'st:story-pick': 'user only: the file dialog is the user choosing a file — Alfred brings in a file the user named with st.story_open',
+  'st:story-remove': 'user only: deleting a story and its storyboard pictures is the user\'s click (🗑 in the 🎛️ Studio)',
+  'st:board-sheet': 'internal: the page draws the storyboard sheet and hands over the PNG; Alfred has nothing to draw it with',
+  'st:story-folder': 'user only: opens a folder window on the PC (Alfred tells the user where the story is: st.story)',
   // 🪪 the channel profile's pictures (yt-profile.js): Alfred makes host test pictures with yt.host_test and reads the main picture with yt.profile
   // 🤖 the user's own switch: Autopilot / Round Table on, its daily limits, the extra voter (the handler also refuses Alfred's calls)
   'yt:autopilot-set': 'switching 🤖 Autopilot / 🗳 Round Table on or off and its daily limits are the user\'s decision alone (📺 → 🤖 Autopilot) — Alfred can only stop it (yt.autopilot_stop)',

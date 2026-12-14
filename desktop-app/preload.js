@@ -1,6 +1,11 @@
 // preload.js — runs in the control panel pane before controls.html loads. Exposes a
 // small, explicit API bridge instead of giving the renderer raw Node/IPC access.
-const { contextBridge, ipcRenderer } = require("electron");
+const { contextBridge, ipcRenderer, webUtils } = require("electron");
+// 📄 a file dropped on the page → its path on disk (Electron 32+: webUtils.getPathForFile); a string stays a string
+function storyPath(file) {
+  if (typeof file === "string") return file;
+  try { return file && webUtils && typeof webUtils.getPathForFile === "function" ? webUtils.getPathForFile(file) : ""; } catch (_) { return ""; }
+}
 
 contextBridge.exposeInMainWorld("api", {
   sendCompose: (text, targets) => ipcRenderer.invoke("send:compose", { text, targets }),
@@ -661,6 +666,21 @@ contextBridge.exposeInMainWorld("api", {
     templates: () => ipcRenderer.invoke("st:templates"),
     status: (id) => ipcRenderer.invoke("st:status", id ? { id } : {}),
     onEvent: (cb) => ipcRenderer.on("st:event", (_e, payload) => cb(payload)),
+    // 📄 a story the user already has → 🎞 a storyboard of square frames (st-board.js)
+    storyPick: () => ipcRenderer.invoke("st:story-pick"),
+    storyOpen: (file) => ipcRenderer.invoke("st:story-open", { path: storyPath(file) }),
+    storyList: () => ipcRenderer.invoke("st:story-list"),
+    storyGet: (id) => ipcRenderer.invoke("st:story-get", { id }),
+    storyRemove: (id) => ipcRenderer.invoke("st:story-remove", { id }),
+    storyFolder: (id) => ipcRenderer.invoke("st:story-folder", { id }),
+    storyProject: (id, opts) => ipcRenderer.invoke("st:story-project", Object.assign({}, opts || {}, { id })),
+    boardPlan: (id, count, style) => ipcRenderer.invoke("st:board-plan", { id, count, style }),
+    boardMake: (id, frames, engine) => ipcRenderer.invoke("st:board-make", { id, frames, engine }),
+    boardStop: (id) => ipcRenderer.invoke("st:board-stop", { id }),
+    boardFrame: (id, n, patch) => ipcRenderer.invoke("st:board-frame", Object.assign({}, patch || {}, { id, n })),
+    boardStatus: (id) => ipcRenderer.invoke("st:board-status", { id }),
+    boardSheet: (id, png) => ipcRenderer.invoke("st:board-sheet", { id, png }),
+    onBoard: (cb) => ipcRenderer.on("st:board", (_e, payload) => cb(payload)),
   },
   // ==== end 🎛️ Studio ====
 });

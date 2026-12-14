@@ -11382,6 +11382,22 @@ try {
     },
   });
 } catch (e) { logEvent("st-main", { step: "install", outcome: "error", severity: "warn" }); }
+// 📄 a story the user already has (Word / PDF / text) → read it → 🎞 a storyboard of square frames (st-board.js)
+let stBoard = null;
+try {
+  stBoard = require("./st-board").installStoryBoard({
+    ipcMain, dialog, logEvent, broadcast, getWin: () => win,
+    root: () => process.env.AUTOINJECTOR_ST_DIR || path.join((() => { try { return outputManager.root(); } catch (_) { return null; } })() || userDataDir(), "studio"),
+    makePicture: (req, from) => sdStudio().requestFrom(req, from),
+    openPath: (p) => shell.openPath(p),
+    // a 🎛️ Studio project from the story: a draft (st:create), or planned by the AIs (st:plan)
+    createProject: async (req) => {
+      if (!stApp) return { ok: false, error: "NO_STUDIO", message: "The Studio is not available." };
+      if (req.plan) return stApp.call("st:plan", { idea: req.idea, title: req.title, who: req.who });
+      return stApp.call("st:create", { idea: req.idea, title: req.title });
+    },
+  });
+} catch (e) { logEvent("st-board", { step: "install", outcome: "error", severity: "warn" }); }
 // ==== end 🎬 STUDIO ====
 
 // ==== 🩺 HEALTH WATCH (health-watch.js) — warn BEFORE something breaks ====
